@@ -157,3 +157,8 @@ Der Nutzer antwortete auf meinen Vorschlag `buildReminderGreeting` mit «No» un
 **Rule**: For any output a person works through (QA list, suggestions), check during planning how many entries real data gives and what the top 20 look like, not just the runtime.
 
 **How to apply**: Run the throwaway implementation on the local data export before showing the plan, and put count + top examples into the plan.
+
+## Prüfskripte für Migrationen pro Schritt schneiden (2026-11-14, Product Matching 3.1)
+
+- **Fehler:** Ein Prüfskript für eine ganze Migration, die Schritte ✋ aber einzeln. Die Anleitung «Teil 1 auskommentieren» für Schritt 2 war falsch, weil Synonym-Prüfungen in vier Teilen steckten; zudem verdeckte ein Node-EPIPE-Stacktrace das `ERROR:` von psql, der Nutzer meldete «grün», obwohl `CREATE TABLE` scheiterte.
+- **Regel:** Prüfskripte so aufteilen, dass jeder ✋-Schritt eine eigene Datei/einen eigenen Aufruf hat, und jede Anleitung «Schritt X prüfen» vorher selbst gegen eine Referenz nur mit den Schritten bis X laufen lassen. Erzeugende Skripte in einer Pipe übergehen EPIPE. Im Aufruf sagen, woran «grün» zu erkennen ist (letzte Zeile «… BESTANDEN»), und eine Meldung «grün» selbst nachprüfen.
