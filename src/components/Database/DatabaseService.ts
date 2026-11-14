@@ -36,6 +36,7 @@ import {CronJobLogRepository} from "./Repository/CronJobLogRepository";
 import {MailLogRepository} from "./Repository/MailLogRepository";
 import {ExpenseStorageRepository} from "./Repository/ExpenseStorageRepository";
 import {ItemCreationLogRepository} from "./Repository/ItemCreationLogRepository";
+import {ProductNameWordRepository} from "./Repository/ProductNameWordRepository";
 /* =====================================================================
 // DatabaseService — Zentraler Einstiegspunkt für Datenbankzugriff
 // Bündelt alle Repository-Instanzen und den AuthService.
@@ -60,6 +61,7 @@ import {ItemCreationLogRepository} from "./Repository/ItemCreationLogRepository"
  * @property materials - Repository für Materialien
  * @property products - Repository für Produkte
  * @property productSynonyms - Repository für Produkt-Synonyme
+ * @property productNameWords - Repository für Wortliste für den Namensabgleich
  * @property itemCreationLogs - Repository für das Anlegen-Protokoll (Produkte und Materialien)
  * @property unitConversionBasic - Repository für Standard-Einheitenumrechnungen
  * @property unitConversionProducts - Repository für produktspezifische Einheitenumrechnungen
@@ -96,6 +98,7 @@ export class DatabaseService {
   materials: MaterialRepository;
   products: ProductRepository;
   productSynonyms: ProductSynonymRepository;
+  productNameWords: ProductNameWordRepository;
   itemCreationLogs: ItemCreationLogRepository;
   unitConversionBasic: UnitConversionBasicRepository;
   unitConversionProducts: UnitConversionProductRepository;
@@ -138,6 +141,7 @@ export class DatabaseService {
     this.materials = new MaterialRepository();
     this.products = new ProductRepository();
     this.productSynonyms = new ProductSynonymRepository();
+    this.productNameWords = new ProductNameWordRepository();
     this.itemCreationLogs = new ItemCreationLogRepository();
     this.unitConversionBasic = new UnitConversionBasicRepository();
     this.unitConversionProducts = new UnitConversionProductRepository();
