@@ -60,3 +60,21 @@ export enum SynonymProblem {
   /** Das Paar steht schon im Entwurf, auch umgekehrt oder anders geschrieben. */
   DUPLICATE = "duplicate",
 }
+
+/** Grund, warum ein Eintrag beim Speichern gescheitert ist. */
+export enum NameRulesSaveFailureReason {
+  /** Gibt es inzwischen, z.B. von einem zweiten Admin angelegt (`23505`). */
+  ALREADY_EXISTS = "already_exists",
+  /** Keine Berechtigung mehr, z.B. Rolle entzogen oder Sitzung weg (`42501`). */
+  NOT_ALLOWED = "not_allowed",
+  /** Alles andere, auch Netzfehler; geht an Sentry, ausser Netzfehler. */
+  UNEXPECTED = "unexpected",
+}
+
+/** Ein Eintrag, der beim Speichern nicht geschrieben werden konnte. */
+export type NameRulesSaveFailure = {
+  /** Name für die Meldung: das Wort oder «Name A ↔ Name B». */
+  label: string;
+  /** Warum der Eintrag gescheitert ist. */
+  reason: NameRulesSaveFailureReason;
+};
