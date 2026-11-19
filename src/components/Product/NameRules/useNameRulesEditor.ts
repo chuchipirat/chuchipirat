@@ -14,7 +14,7 @@ import {ProductNameWordDomain} from "../../Database/Repository/ProductNameWordRe
 import {ProductSynonymDomain} from "../../Database/Repository/ProductSynonymRepository";
 import {useAuthUser} from "../../Session/authUserContext";
 import {captureUnexpectedError} from "../../../utils/errorUtils";
-import {diffNameRules} from "./diffNameRules";
+import {countEntryChanges, diffNameRules} from "./diffNameRules";
 import {
   NameRulesChanges,
   NameRulesDraft,
@@ -54,8 +54,10 @@ export type UseNameRulesEditorReturn = NameRulesDraftActions & {
   draft: NameRulesDraft;
   /** Schreibaufrufe, die den Entwurf speichern würden. */
   changes: NameRulesChanges;
-  /** Anzahl Schreibaufrufe; ein geändertes Synonym zählt doppelt. */
+  /** Anzahl Schreibaufrufe; ein geändertes Synonym zählt doppelt (für Analytics und Sperren). */
   changeCount: number;
+  /** Anzahl geänderter Einträge, wie sie der Dialog anzeigt; ein geändertes Synonym zählt einmal. */
+  entryChangeCount: number;
   /** `true`, solange geladen wird (auch nach dem Speichern). */
   isLoading: boolean;
   /** `true`, wenn das letzte Laden scheiterte; Speichern ist dann gesperrt. */
@@ -301,6 +303,7 @@ export const useNameRulesEditor = (): UseNameRulesEditorReturn => {
     draft: loading.draft,
     changes,
     changeCount,
+    entryChangeCount: countEntryChanges(changes),
     isLoading: loading.isLoading,
     hasLoadError: loading.hasLoadError,
     isSaving: saving.isSaving,

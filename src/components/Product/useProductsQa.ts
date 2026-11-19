@@ -11,7 +11,6 @@ import * as Sentry from "@sentry/react";
 
 import {Product, Allergen, Diet} from "./product.types";
 import {SimilarProductPair} from "../Database/Repository/ProductRepository";
-import {ProductSynonymDomain} from "../Database/Repository/ProductSynonymRepository";
 import {MergeProductsResult} from "../Database/Repository/AdminOperationsRepository";
 import Department from "../Department/department.class";
 import {Unit} from "../Unit/unit.class";
@@ -67,7 +66,6 @@ export enum ReducerActions {
   BULK_UPDATE,
   DUPLICATES_LOADED,
   DUPLICATES_CLEARED,
-  SYNONYM_PAIRS_LOADED,
   PRODUCTS_MERGED,
   SELECTED_PRODUCTS_CHANGED,
   ISSUE_FLAGS_LOADED,
@@ -103,7 +101,6 @@ export type ReducerAction =
   | {type: ReducerActions.BULK_UPDATE; payload: Product[]}
   | {type: ReducerActions.DUPLICATES_LOADED; payload: SimilarProductPair[]}
   | {type: ReducerActions.DUPLICATES_CLEARED}
-  | {type: ReducerActions.SYNONYM_PAIRS_LOADED; payload: ProductSynonymDomain[]}
   | {
       type: ReducerActions.PRODUCTS_MERGED;
       payload: {sourceProductUid: string; result: MergeProductsResult};
@@ -132,7 +129,6 @@ export type State = {
   snackbar: SnackbarState;
   // Neue QA-Felder
   similarProducts: SimilarProductPair[];
-  synonymPairs: ProductSynonymDomain[];
   selectedProductUids: string[];
   issueFlags: ProductIssue[];
 };
@@ -152,7 +148,6 @@ export const initialState: State = {
   },
   snackbar: {open: false, severity: "success", message: ""},
   similarProducts: [],
-  synonymPairs: [],
   selectedProductUids: [],
   issueFlags: [],
 };
@@ -347,8 +342,6 @@ export const productsReducer = (state: State, action: ReducerAction): State => {
       return {...state, similarProducts: action.payload};
     case ReducerActions.DUPLICATES_CLEARED:
       return {...state, similarProducts: []};
-    case ReducerActions.SYNONYM_PAIRS_LOADED:
-      return {...state, synonymPairs: action.payload};
     case ReducerActions.PRODUCTS_MERGED: {
       // Quellprodukt aus der Liste entfernen nach Merge
       const filteredProducts = state.products.filter(
@@ -441,7 +434,6 @@ export type UseProductsQaReturn = {
     sourceUid: string,
     targetUid: string,
   ) => Promise<MergeProductsResult | null>;
-  onLoadSynonyms: () => void;
   onDismissDuplicate: (productAId: string, productBId: string) => void;
   onDeleteProduct: (product: Product) => void;
   dispatch: React.Dispatch<ReducerAction>;
@@ -772,23 +764,6 @@ export const useProductsQa = (): UseProductsQaReturn => {
   };
 
   /* ------------------------------------------
-  // Synonym-Paare laden
-  // ------------------------------------------ */
-  const onLoadSynonyms = () => {
-    database.productSynonyms
-      .getAllSynonyms()
-      .then((result) => {
-        dispatch({type: ReducerActions.SYNONYM_PAIRS_LOADED, payload: result});
-      })
-      .catch((error) => {
-        Sentry.captureException(error, {
-          extra: {context: "Synonyme laden"},
-        });
-        dispatch({type: ReducerActions.GENERIC_ERROR, payload: error as Error});
-      });
-  };
-
-  /* ------------------------------------------
   // Duplikat-Paar bestätigen (kein echtes Duplikat)
   // ------------------------------------------ */
   const onDismissDuplicate = (productAId: string, productBId: string) => {
@@ -836,7 +811,6 @@ export const useProductsQa = (): UseProductsQaReturn => {
     onFindDuplicates,
     onClearDuplicates,
     onMergeProducts,
-    onLoadSynonyms,
     onDismissDuplicate,
     onDeleteProduct,
     dispatch,

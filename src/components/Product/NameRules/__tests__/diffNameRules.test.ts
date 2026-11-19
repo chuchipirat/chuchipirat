@@ -5,7 +5,7 @@
  * im Entwurf fehlt. Ein Wort wird nur geändert, wenn sich ein Feld wirklich
  * unterscheidet; ein geändertes Synonym ist löschen + einfügen.
  */
-import {diffNameRules} from "../diffNameRules";
+import {countEntryChanges, diffNameRules} from "../diffNameRules";
 import {NameRulesChanges, NameRulesDraft} from "../nameRules.types";
 import {
   COOP_WORD,
@@ -187,5 +187,36 @@ describe("diffNameRules", () => {
 
     expect(saved).toStrictEqual(SAVED_RULES);
     expect(draft).toStrictEqual(draftBefore);
+  });
+});
+
+describe("countEntryChanges", () => {
+  test("ein geändertes Synonym zählt einmal, obwohl es gelöscht und eingefügt wird", () => {
+    const draft = {
+      ...SAVED_RULES,
+      synonyms: SAVED_RULES.synonyms.map((synonym) =>
+        synonym.uid === RUEEBLI_SYNONYM.uid
+          ? {...synonym, nameB: "Möhren"}
+          : synonym,
+      ),
+    };
+
+    const changes = diffNameRules(SAVED_RULES, draft);
+
+    expect(changes.synonymsToDelete).toHaveLength(1);
+    expect(changes.synonymsToInsert).toHaveLength(1);
+    expect(countEntryChanges(changes)).toBe(1);
+  });
+
+  test("zählt neue, geänderte und gelöschte Wörter und Synonyme zusammen", () => {
+    const draft = {
+      nameWords: SAVED_RULES.nameWords.slice(1),
+      synonyms: [
+        ...SAVED_RULES.synonyms,
+        {uid: "neu-apfel", nameA: "Apfel", nameB: "Öpfel"},
+      ],
+    };
+
+    expect(countEntryChanges(diffNameRules(SAVED_RULES, draft))).toBe(2);
   });
 });

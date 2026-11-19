@@ -143,3 +143,28 @@ export const diffNameRules = (
   ...diffNameWords(saved.nameWords, draft.nameWords),
   ...diffSynonyms(saved.synonyms, draft.synonyms),
 });
+
+/**
+ * Zählt die geänderten Einträge, so wie ein Mensch sie sieht.
+ *
+ * Anders als die Zahl der Schreibaufrufe zählt ein geändertes Synonym nur
+ * einmal, obwohl es gelöscht und neu eingefügt wird (gleiche uid in beiden
+ * Listen).
+ *
+ * @param changes Ergebnis von `diffNameRules`.
+ * @returns Anzahl neuer, geänderter und gelöschter Einträge.
+ * @example
+ * countEntryChanges(diffNameRules(saved, draftWithOneEditedSynonym)) // 1
+ */
+export const countEntryChanges = (changes: NameRulesChanges): number => {
+  const changedSynonymUids = new Set([
+    ...changes.synonymsToDelete,
+    ...changes.synonymsToInsert.map((synonym) => synonym.uid),
+  ]);
+  return (
+    changes.nameWordsToDelete.length +
+    changes.nameWordsToUpdate.length +
+    changes.nameWordsToInsert.length +
+    changedSynonymUids.size
+  );
+};

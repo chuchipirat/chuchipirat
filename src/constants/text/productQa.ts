@@ -49,14 +49,6 @@ export const BULK_CHANGE_DIET = "Diät ändern";
 export const BULK_QA_CHECK = "Als geprüft markieren";
 export const CLEAR_SELECTION = "Alle entfernen";
 
-/* =====================================================================
-// Synonyme
-// ===================================================================== */
-export const MANAGE_SYNONYMS = "Synonyme verwalten";
-export const SYNONYM_PAIRS = "Synonym-Paare";
-export const ADD_SYNONYM = "Synonym hinzufügen";
-export const SYNONYM_NAME_A = "Name A";
-export const SYNONYM_NAME_B = "Name B";
 
 /* =====================================================================
 // Auto-Detection Issues

@@ -52,12 +52,14 @@ import {
   QA_CHECKED as TEXT_QA_CHECKED,
   QA_ISSUES as TEXT_QA_ISSUES,
   FIND_DUPLICATES as TEXT_FIND_DUPLICATES,
-  MANAGE_SYNONYMS as TEXT_MANAGE_SYNONYMS,
   DELETE_PRODUCT as TEXT_DELETE_PRODUCT,
   DELETE_PRODUCT_CONFIRM as TEXT_DELETE_PRODUCT_CONFIRM,
   PRODUCT_IN_USE_WARNING as TEXT_PRODUCT_IN_USE_WARNING,
   PRODUCT_NOT_IN_USE as TEXT_PRODUCT_NOT_IN_USE,
-} from "../../constants/text/productQa";
+  NAME_RULES_TITLE as TEXT_NAME_RULES_TITLE,
+  SIMILARITY as TEXT_SIMILARITY,
+  SYNONYM_MATCH as TEXT_SYNONYM_MATCH,
+} from "../../constants/text";
 import {Role as Roles} from "../../constants/roles";
 
 import {PageTitle} from "../Shared/pageTitle";
@@ -114,7 +116,7 @@ import {useProductsQa, QaFilterStatus, ProductIssue} from "./useProductsQa";
 import {ProductsQaFilterBar} from "./productsQaFilterBar";
 import {ProductsQaBulkActions} from "./productsQaBulkActions";
 import {DialogMergeProducts} from "./dialogMergeProducts";
-import {DialogSynonymPairs} from "./dialogSynonymPairs";
+import {DialogNameRules} from "./NameRules/dialogNameRules";
 import {DialogWhereUsedProduct} from "./dialogWhereUsedProduct";
 import {detectProductIssues} from "./productQaUtils";
 import {ReducerActions} from "./useProductsQa";
@@ -166,8 +168,8 @@ const ProductsPage = () => {
   const [mergeSourceUid, setMergeSourceUid] = React.useState("");
   const [mergeTargetUid, setMergeTargetUid] = React.useState("");
 
-  // Synonym-Dialog State
-  const [synonymDialogOpen, setSynonymDialogOpen] = React.useState(false);
+  // Dialog «Wortliste und Synonyme»
+  const [nameRulesDialogOpen, setNameRulesDialogOpen] = React.useState(false);
 
   // Verwendungsnachweis-Dialog State
   const [whereUsedProduct, setWhereUsedProduct] = React.useState<{
@@ -347,9 +349,8 @@ const ProductsPage = () => {
         onCancel={hook.onCancelClick}
         onLoadNewestProducts={hook.loadNewestProducts}
         onFindDuplicates={hook.onFindDuplicates}
-        onManageSynonyms={() => {
-          hook.onLoadSynonyms();
-          setSynonymDialogOpen(true);
+        onManageNameRules={() => {
+          setNameRulesDialogOpen(true);
         }}
         showLoadNewestProducts={state.newestProductUids.length === 0}
         authUser={authUser}
@@ -430,13 +431,11 @@ const ProductsPage = () => {
         />
       )}
 
-      {/* Synonym-Dialog */}
-      {synonymDialogOpen && (
-        <DialogSynonymPairs
-          open={synonymDialogOpen}
-          onClose={() => setSynonymDialogOpen(false)}
-          synonymPairs={state.synonymPairs}
-          onReload={hook.onLoadSynonyms}
+      {/* Dialog «Wortliste und Synonyme» */}
+      {nameRulesDialogOpen && (
+        <DialogNameRules
+          open={nameRulesDialogOpen}
+          onClose={() => setNameRulesDialogOpen(false)}
         />
       )}
 
@@ -466,7 +465,7 @@ interface ProductsButtonRowProps {
   onSave: () => void;
   onLoadNewestProducts: () => void;
   onFindDuplicates: () => void;
-  onManageSynonyms: () => void;
+  onManageNameRules: () => void;
   showLoadNewestProducts: boolean;
   authUser: AuthUser;
 }
@@ -474,7 +473,7 @@ interface ProductsButtonRowProps {
 /**
  * Schaltflächen-Zeile für die Produkt-Seite.
  * Zeigt je nach Modus Edit/Save/Cancel-Buttons, Neueste-Produkte-Toggle,
- * Duplikaterkennung und Synonym-Verwaltung.
+ * Duplikaterkennung und Pflege von Wortliste und Synonymen.
  */
 const ProductsButtonRow = ({
   editMode,
@@ -483,7 +482,7 @@ const ProductsButtonRow = ({
   onSave,
   onLoadNewestProducts,
   onFindDuplicates,
-  onManageSynonyms,
+  onManageNameRules,
   showLoadNewestProducts,
   authUser,
 }: ProductsButtonRowProps) => {
@@ -513,13 +512,13 @@ const ProductsButtonRow = ({
           onClick: onFindDuplicates,
         },
         {
-          id: "manageSynonyms",
+          id: "manageNameRules",
           hero: true,
           visible: isAdminOrCommunityLeader && !editMode,
-          label: TEXT_MANAGE_SYNONYMS,
+          label: TEXT_NAME_RULES_TITLE,
           variant: "outlined",
           color: "primary",
-          onClick: onManageSynonyms,
+          onClick: onManageNameRules,
         },
         {
           id: "newestProducts",
@@ -1409,8 +1408,8 @@ const DuplicatesPanel = ({
                   }}
                 >
                   {pair.match_type === "synonym"
-                    ? "Synonym-Treffer"
-                    : `Ähnlichkeit: ${(pair.similarity * 100).toFixed(0)}%`}
+                    ? TEXT_SYNONYM_MATCH
+                    : `${TEXT_SIMILARITY}: ${(pair.similarity * 100).toFixed(0)}%`}
                 </Typography>
               </Box>
               <Box sx={{display: "flex", gap: 0.5}}>
