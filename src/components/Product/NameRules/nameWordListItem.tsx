@@ -105,13 +105,19 @@ export const NameWordListItem = ({
         onClick={() => onEdit(nameWord.uid)}
         aria-label={TEXT_NAME_RULES_EDIT_ENTRY(spokenLabel)}
         disabled={isDisabled}
-        sx={classes.synonymListItemButton}
+        sx={classes.nameRulesListItemButton}
       >
-        <ListItemText primary={nameWord.word} sx={classes.synonymNameA} />
+        <ListItemText
+          primary={nameWord.word}
+          sx={classes.nameRulesListItemFirst}
+        />
         {secondaryText && (
           <>
-            <ArrowRightAltOutlined sx={classes.synonymListItemArrow} />
-            <ListItemText primary={secondaryText} sx={classes.synonymNameB} />
+            <ArrowRightAltOutlined sx={classes.nameRulesListItemArrow} />
+            <ListItemText
+              primary={secondaryText}
+              sx={classes.nameRulesListItemSecond}
+            />
           </>
         )}
       </ListItemButton>

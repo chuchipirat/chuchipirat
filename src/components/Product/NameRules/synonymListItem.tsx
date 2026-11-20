@@ -85,15 +85,21 @@ export const SynonymListItem = ({
       }
     >
       <ListItemButton
-        sx={classes.synonymListItemButton}
+        sx={classes.nameRulesListItemButton}
         selected={isSelected}
         onClick={() => onEdit(synonym.uid)}
         aria-label={TEXT_NAME_RULES_EDIT_ENTRY(pairLabel)}
         disabled={isDisabled}
       >
-        <ListItemText primary={synonym.nameA} sx={classes.synonymNameA} />
-        <SwapHorizOutlined sx={classes.synonymListItemArrow} />
-        <ListItemText primary={synonym.nameB} sx={classes.synonymNameB} />
+        <ListItemText
+          primary={synonym.nameA}
+          sx={classes.nameRulesListItemFirst}
+        />
+        <SwapHorizOutlined sx={classes.nameRulesListItemArrow} />
+        <ListItemText
+          primary={synonym.nameB}
+          sx={classes.nameRulesListItemSecond}
+        />
       </ListItemButton>
     </ListItem>
   );

@@ -179,7 +179,7 @@ export const NameWordForm = ({
             <ListItemText
               primary={TEXT_NAME_WORD_KIND[kind]}
               secondary={TEXT_NAME_WORD_KIND_HELP[kind]}
-              sx={classes.nameRulesKindOption}
+              sx={classes.nameWordKindOption}
             />
           </MenuItem>
         ))}

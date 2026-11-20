@@ -13,20 +13,20 @@ import {Theme} from "@mui/material/styles";
  */
 export const getNameRulesStyles = (theme: Theme) => {
   const mobile = theme.breakpoints.down("sm");
-  const synonymArrowWidth = theme.spacing(3); // 24px
+  const arrowColumnWidth = theme.spacing(3); // 24px
   // Platz für «Abbrechen» + «Übernehmen» (klein) im Formular; die Liste nutzt dieselbe
   // Spalte für Markierung + Papierkorb, damit Formular und Liste bündig bleiben
-  const synonymActionsWidth = theme.spacing(25); // 200px
-  const synonymFieldHeight = 40; // Höhe eines TextFields mit size="small"
-  const synonymColumnGap = theme.spacing(2);
-  const synonymTextInset = theme.spacing(1.75); // 14px, entspricht dem Innenabstand der TextFields
+  const actionsColumnWidth = theme.spacing(25); // 200px
+  const fieldHeight = 40; // Höhe eines TextFields mit size="small"
+  const columnGap = theme.spacing(2);
+  const textInset = theme.spacing(1.75); // 14px, entspricht dem Innenabstand der TextFields
 
   // Formular, Kopfzeile und Liste teilen sich Spalten und Abstände, damit sie bündig stehen
-  const synonymGridColumns = `minmax(0, 1fr) ${synonymArrowWidth} minmax(0, 1fr) ${synonymActionsWidth}`;
+  const synonymGridColumns = `minmax(0, 1fr) ${arrowColumnWidth} minmax(0, 1fr) ${actionsColumnWidth}`;
 
   // Buttons rechts neben den Feldern; auf dem Handy volle Breite und gross genug für den Finger
   const formActions = {
-    height: synonymFieldHeight,
+    height: fieldHeight,
     display: "flex",
     alignItems: "center",
     justifyContent: "flex-end",
@@ -91,7 +91,7 @@ export const getNameRulesStyles = (theme: Theme) => {
       display: "grid",
       gridTemplateColumns: synonymGridColumns,
       alignItems: "start",
-      columnGap: synonymColumnGap,
+      columnGap,
       rowGap: theme.spacing(1),
       paddingTop: theme.spacing(1), // sonst schneidet der Dialog das Label des fokussierten Felds ab
       [mobile]: {
@@ -100,7 +100,7 @@ export const getNameRulesStyles = (theme: Theme) => {
       },
     },
     synonymFormArrow: {
-      height: synonymFieldHeight, // damit der Pfeil mittig neben den Feldern steht
+      height: fieldHeight, // damit der Pfeil mittig neben den Feldern steht
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
@@ -127,13 +127,13 @@ export const getNameRulesStyles = (theme: Theme) => {
     synonymListHeader: {
       display: "grid",
       gridTemplateColumns: synonymGridColumns,
-      columnGap: synonymColumnGap,
+      columnGap,
       alignItems: "center",
       height: theme.spacing(4),
       borderBottom: `1px solid ${theme.palette.divider}`,
       color: theme.palette.text.secondary,
       "& > :nth-of-type(1), & > :nth-of-type(3)": {
-        paddingLeft: synonymTextInset,
+        paddingLeft: textInset,
       },
       [mobile]: {display: "none"},
     },
@@ -146,32 +146,32 @@ export const getNameRulesStyles = (theme: Theme) => {
       color: theme.palette.text.primary,
       typography: "subtitle2",
       lineHeight: theme.spacing(6),
-      paddingLeft: synonymTextInset,
+      paddingLeft: textInset,
       // Auf dem Handy rücken die Zeilen weiter ein; der Titel bleibt bündig dazu
       [mobile]: {paddingLeft: theme.spacing(2)},
     },
-    nameRulesKindOption: {whiteSpace: "normal"}, // lange Hinweise dürfen umbrechen
+    nameWordKindOption: {whiteSpace: "normal"}, // lange Hinweise dürfen umbrechen
     nameRulesListItem: {
       // MUI setzt bei secondaryAction padding-right: 48px auf den Button: gleich spezifisch überschreiben
       "& > .MuiListItemButton-root": {
         // Breite der rechten Spalte plus Spaltenabstand, wie in Formular und Kopfzeile
-        paddingRight: `calc(${synonymActionsWidth} + ${synonymColumnGap})`,
+        paddingRight: `calc(${actionsColumnWidth} + ${columnGap})`,
       },
     },
-    synonymListItemButton: {
+    nameRulesListItemButton: {
       display: "grid",
-      gridTemplateColumns: `minmax(0, 1fr) ${synonymArrowWidth} minmax(0, 1fr)`,
-      gridTemplateAreas: `"nameA arrow nameB"`,
-      columnGap: synonymColumnGap,
+      gridTemplateColumns: `minmax(0, 1fr) ${arrowColumnWidth} minmax(0, 1fr)`,
+      gridTemplateAreas: `"first arrow second"`,
+      columnGap,
       alignItems: "center",
       minHeight: theme.spacing(6),
       padding: 0,
       borderBottom: `1px solid ${theme.palette.divider}`,
-      "& .MuiListItemText-root": {margin: 0, paddingLeft: synonymTextInset},
+      "& .MuiListItemText-root": {margin: 0, paddingLeft: textInset},
       // Handy: erster Begriff oben, darunter Pfeil und zweiter Begriff
       [mobile]: {
         gridTemplateColumns: `auto minmax(0, 1fr)`,
-        gridTemplateAreas: `"nameA nameA" "arrow nameB"`,
+        gridTemplateAreas: `"first first" "arrow second"`,
         alignContent: "center", // Zeilen nicht strecken, Block mittig in der Zeile
         columnGap: theme.spacing(0.5),
         minHeight: theme.spacing(8),
@@ -179,11 +179,11 @@ export const getNameRulesStyles = (theme: Theme) => {
         "& .MuiListItemText-root": {paddingLeft: 0},
       },
     },
-    synonymNameA: {
-      gridArea: "nameA",
+    nameRulesListItemFirst: {
+      gridArea: "first",
     },
-    synonymNameB: {
-      gridArea: "nameB",
+    nameRulesListItemSecond: {
+      gridArea: "second",
       [mobile]: {
         "& .MuiListItemText-primary": {
           color: theme.palette.text.secondary,
@@ -191,7 +191,7 @@ export const getNameRulesStyles = (theme: Theme) => {
         },
       },
     },
-    synonymListItemArrow: {
+    nameRulesListItemArrow: {
       gridArea: "arrow",
       justifySelf: "center",
       fontSize: theme.typography.pxToRem(20),
@@ -211,9 +211,9 @@ export const getNameRulesStyles = (theme: Theme) => {
     nameWordFormGrid: {
       display: "grid",
       // Wort · Art · Zusatzfeld · Aktionen; die Spalte des Zusatzfelds bleibt leer, wenn die Art keines hat
-      gridTemplateColumns: `repeat(3, minmax(0, 1fr)) ${synonymActionsWidth}`,
+      gridTemplateColumns: `repeat(3, minmax(0, 1fr)) ${actionsColumnWidth}`,
       alignItems: "start",
-      columnGap: synonymColumnGap,
+      columnGap,
       rowGap: theme.spacing(1),
       paddingTop: theme.spacing(1), // sonst schneidet der Dialog das Label des fokussierten Felds ab
       [mobile]: {
