@@ -3,7 +3,7 @@
  * Bearbeiten, darunter die Liste. Reine Anzeige; den Formular-Zustand hält
  * `useSynonymForm` im Dialog.
  */
-import React from "react";
+import React, {useRef} from "react";
 import {Box, List, Typography} from "@mui/material";
 
 import {ProductSynonymDomain} from "../../Database/Repository/ProductSynonymRepository";
@@ -22,6 +22,7 @@ import {
   SYNONYMS_EMPTY as TEXT_SYNONYMS_EMPTY,
 } from "../../../constants/text";
 import {useCustomStyles} from "../../../constants/styles";
+import {scrollToElementAndFocus} from "../../../utils/scrollUtils";
 
 /** Eigenschaften von `SynonymsTab`. */
 type SynonymsTabProps = {
@@ -82,12 +83,21 @@ export const SynonymsTab = ({
 }: SynonymsTabProps) => {
   const classes = useCustomStyles();
 
+  const nameAInputRef = useRef<HTMLInputElement>(null);
+
+  // Auch bei offener Eingabe: Der Hinweis steht am ersten Feld und wäre
+  // weiter unten in der Liste nicht zu sehen
+  const handleEdit = (uid: string) => {
+    form.edit(uid);
+    scrollToElementAndFocus(nameAInputRef.current);
+  };
+
   return (
     <>
       <Typography
         variant="body2"
         color="text.secondary"
-        sx={classes.synonymExplanation}
+        sx={classes.nameRulesExplanation}
       >
         {TEXT_SYNONYM_EXPLANATION}
       </Typography>
@@ -96,11 +106,12 @@ export const SynonymsTab = ({
         helperText={getHelperText(form)}
         canCancel={form.isEditing || form.hasPendingInput}
         isDisabled={isDisabled}
+        nameAInputRef={nameAInputRef}
         onChange={form.updateField}
         onCancel={form.reset}
         onSubmit={form.submit}
       />
-      <Box sx={classes.synonymList}>
+      <Box sx={classes.nameRulesList}>
         {draft.synonyms.length === 0 ? (
           <Typography>{TEXT_SYNONYMS_EMPTY}</Typography>
         ) : (
@@ -123,7 +134,7 @@ export const SynonymsTab = ({
                   entryStatus={getEntryStatus(synonym.uid, changes, saved)}
                   isSelected={synonym.uid === form.values.editingUid}
                   isDisabled={isDisabled}
-                  onEdit={form.edit}
+                  onEdit={handleEdit}
                   onRemove={form.remove}
                 />
               ))}

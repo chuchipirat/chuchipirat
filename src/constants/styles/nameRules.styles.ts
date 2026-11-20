@@ -24,6 +24,19 @@ export const getNameRulesStyles = (theme: Theme) => {
   // Formular, Kopfzeile und Liste teilen sich Spalten und Abstände, damit sie bündig stehen
   const synonymGridColumns = `minmax(0, 1fr) ${synonymArrowWidth} minmax(0, 1fr) ${synonymActionsWidth}`;
 
+  // Buttons rechts neben den Feldern; auf dem Handy volle Breite und gross genug für den Finger
+  const formActions = {
+    height: synonymFieldHeight,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    gap: theme.spacing(1),
+  };
+  const formActionsMobile = {
+    height: "auto",
+    "& > .MuiButton-root": {flex: 1, minHeight: 44},
+  };
+
   return {
     /* ------------------------------------------
     // Dialog: Fusszeile
@@ -70,7 +83,7 @@ export const getNameRulesStyles = (theme: Theme) => {
     /* ------------------------------------------
     // Synonyme: Erklärung und Formular
     // ------------------------------------------ */
-    synonymExplanation: {
+    nameRulesExplanation: {
       marginTop: theme.spacing(1),
       marginBottom: theme.spacing(2),
     },
@@ -97,21 +110,13 @@ export const getNameRulesStyles = (theme: Theme) => {
       },
     },
     synonymFormActions: {
-      height: synonymFieldHeight,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "flex-end",
-      gap: theme.spacing(1),
-      [mobile]: {
-        height: "auto",
-        "& > .MuiButton-root": {flex: 1, minHeight: 44},
-      },
+      ...formActions,
+      [mobile]: formActionsMobile,
     },
-
     /* ------------------------------------------
     // Synonyme: Liste
     // ------------------------------------------ */
-    synonymList: {
+    nameRulesList: {
       marginTop: theme.spacing(2),
     },
     // Auf dem Handy steht ein Titel statt der Spaltenköpfe (die Namen stehen dort untereinander)
@@ -132,7 +137,21 @@ export const getNameRulesStyles = (theme: Theme) => {
       },
       [mobile]: {display: "none"},
     },
-    synonymListItem: {
+    nameRulesListSubheader: {
+      // Deckendes Grau, heller als der Dialog, statt background.paper (fast schwarz)
+      backgroundColor:
+        theme.palette.mode === "dark"
+          ? theme.palette.grey[800]
+          : theme.palette.grey[100],
+      color: theme.palette.text.primary,
+      typography: "subtitle2",
+      lineHeight: theme.spacing(6),
+      paddingLeft: synonymTextInset,
+      // Auf dem Handy rücken die Zeilen weiter ein; der Titel bleibt bündig dazu
+      [mobile]: {paddingLeft: theme.spacing(2)},
+    },
+    nameRulesKindOption: {whiteSpace: "normal"}, // lange Hinweise dürfen umbrechen
+    nameRulesListItem: {
       // MUI setzt bei secondaryAction padding-right: 48px auf den Button: gleich spezifisch überschreiben
       "& > .MuiListItemButton-root": {
         // Breite der rechten Spalte plus Spaltenabstand, wie in Formular und Kopfzeile
@@ -153,6 +172,7 @@ export const getNameRulesStyles = (theme: Theme) => {
       [mobile]: {
         gridTemplateColumns: `auto minmax(0, 1fr)`,
         gridTemplateAreas: `"nameA nameA" "arrow nameB"`,
+        alignContent: "center", // Zeilen nicht strecken, Block mittig in der Zeile
         columnGap: theme.spacing(0.5),
         minHeight: theme.spacing(8),
         paddingLeft: theme.spacing(2),
@@ -180,10 +200,32 @@ export const getNameRulesStyles = (theme: Theme) => {
         fontSize: theme.typography.pxToRem(16),
       },
     },
-    synonymListItemActions: {
+    nameRulesListItemActions: {
       display: "flex",
       alignItems: "center",
       gap: theme.spacing(0.5),
+    },
+    /* ------------------------------------------
+      // Wortliste: Formular
+      // ------------------------------------------ */
+    nameWordFormGrid: {
+      display: "grid",
+      // Wort · Art · Zusatzfeld · Aktionen; die Spalte des Zusatzfelds bleibt leer, wenn die Art keines hat
+      gridTemplateColumns: `repeat(3, minmax(0, 1fr)) ${synonymActionsWidth}`,
+      alignItems: "start",
+      columnGap: synonymColumnGap,
+      rowGap: theme.spacing(1),
+      paddingTop: theme.spacing(1), // sonst schneidet der Dialog das Label des fokussierten Felds ab
+      [mobile]: {
+        gridTemplateColumns: "1fr",
+        rowGap: theme.spacing(2),
+      },
+    },
+    nameWordFormActions: {
+      ...formActions,
+      // Fest in der letzten Spalte: ohne Zusatzfeld rutschten die Buttons sonst in dessen Spalte
+      gridColumn: "-2 / -1",
+      [mobile]: {...formActionsMobile, gridColumn: "auto"},
     },
   };
 };

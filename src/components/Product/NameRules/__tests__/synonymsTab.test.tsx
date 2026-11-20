@@ -28,6 +28,7 @@ import {
   SYNONYM_TERM,
   SYNONYM_PROBLEM,
   SYNONYMS_EMPTY,
+  SYNONYM_SPOKEN_PAIR,
 } from "../../../../constants/text/nameRules";
 import {BUTTON_ADD, BUTTON_CANCEL} from "../../../../constants/text/buttons";
 
@@ -38,7 +39,8 @@ const mockOnAdd = jest.fn();
 const mockOnReplace = jest.fn();
 const mockOnRemove = jest.fn();
 
-const RUEEBLI_LABEL = "Rüebli ↔ Karotten";
+// Screenreader hören «gleichbedeutend mit» statt des Pfeils
+const RUEEBLI_LABEL = SYNONYM_SPOKEN_PAIR("Rüebli", "Karotten");
 
 /** Tab mit echtem Formular-Hook, wie im Dialog verdrahtet. */
 const TabWithForm = ({
@@ -96,6 +98,10 @@ const expectPair = (item: HTMLElement, nameA: string, nameB: string) => {
   expect(within(item).getByText(nameA)).toBeInTheDocument();
   expect(within(item).getByText(nameB)).toBeInTheDocument();
 };
+
+// jsdom kennt kein Scrollen; ohne Ersatz bräche jeder Klick auf eine Zeile ab
+const mockScrollIntoView = jest.fn();
+Element.prototype.scrollIntoView = mockScrollIntoView;
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -241,6 +247,27 @@ describe("SynonymsTab: Bearbeiten", () => {
     expect(screen.queryByRole("button", {name: BUTTON_ADD})).toBeNull();
   });
 
+  test("Klick auf eine Zeile holt das erste Feld ins Bild und setzt den Fokus dorthin", async () => {
+    renderTab();
+
+    await userEvent.click(button(NAME_RULES_EDIT_ENTRY(RUEEBLI_LABEL)));
+
+    expect(nameField()).toHaveFocus();
+    expect(mockScrollIntoView).toHaveBeenCalledTimes(1);
+    expect(mockScrollIntoView.mock.contexts[0]).toBe(nameField());
+  });
+
+  test("auch mit offener Eingabe holt der Klick das Formular ins Bild, damit der Hinweis sichtbar ist", async () => {
+    renderTab();
+    await userEvent.type(nameField(), "Möhren");
+
+    await userEvent.click(button(NAME_RULES_EDIT_ENTRY(RUEEBLI_LABEL)));
+
+    expect(nameField()).toHaveFocus();
+    expect(mockScrollIntoView).toHaveBeenCalledTimes(1);
+    expect(mockScrollIntoView.mock.contexts[0]).toBe(nameField());
+  });
+
   test("Übernehmen ruft onReplace mit derselben uid und leert das Formular", async () => {
     renderTab();
     await userEvent.click(button(NAME_RULES_EDIT_ENTRY(RUEEBLI_LABEL)));
@@ -291,7 +318,11 @@ describe("SynonymsTab: Bearbeiten", () => {
     renderTab();
     await userEvent.click(button(NAME_RULES_EDIT_ENTRY(RUEEBLI_LABEL)));
 
-    await userEvent.click(button(NAME_RULES_DELETE_ENTRY("Zibele ↔ Zwiebeln")));
+    await userEvent.click(
+      button(
+        NAME_RULES_DELETE_ENTRY(SYNONYM_SPOKEN_PAIR("Zibele", "Zwiebeln")),
+      ),
+    );
 
     expect(nameField()).toHaveValue("Rüebli");
     expect(button(NAME_RULES_APPLY)).toBeInTheDocument();
@@ -310,9 +341,9 @@ describe("SynonymsTab: offene Eingabe", () => {
     expect(button(NAME_RULES_EDIT_ENTRY(RUEEBLI_LABEL))).toHaveClass(
       "Mui-selected",
     );
-    expect(button(NAME_RULES_EDIT_ENTRY("Zibele ↔ Zwiebeln"))).not.toHaveClass(
-      "Mui-selected",
-    );
+    expect(
+      button(NAME_RULES_EDIT_ENTRY(SYNONYM_SPOKEN_PAIR("Zibele", "Zwiebeln"))),
+    ).not.toHaveClass("Mui-selected");
   });
 
   test("Klick auf eine Zeile mit offener Eingabe überschreibt sie nicht und zeigt einen Hinweis", async () => {
@@ -330,7 +361,9 @@ describe("SynonymsTab: offene Eingabe", () => {
     renderTab();
     await userEvent.click(button(NAME_RULES_EDIT_ENTRY(RUEEBLI_LABEL)));
 
-    await userEvent.click(button(NAME_RULES_EDIT_ENTRY("Zibele ↔ Zwiebeln")));
+    await userEvent.click(
+      button(NAME_RULES_EDIT_ENTRY(SYNONYM_SPOKEN_PAIR("Zibele", "Zwiebeln"))),
+    );
 
     expect(nameField()).toHaveValue("Zibele");
     expect(

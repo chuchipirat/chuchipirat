@@ -25,6 +25,11 @@ type SynonymFormProps = {
   canCancel: boolean;
   /** Sperrt Felder und Buttons. */
   isDisabled: boolean;
+  /**
+   * Ref auf das erste Eingabefeld; der Tab holt es beim Bearbeiten ins Bild
+   * und setzt den Fokus dorthin.
+   */
+  nameAInputRef: React.Ref<HTMLInputElement>;
   /** Ein Feld wurde geändert. */
   onChange: (field: "nameA" | "nameB", value: string) => void;
   /** Leert das Formular. */
@@ -50,6 +55,7 @@ export const SynonymForm = ({
   helperText,
   canCancel,
   isDisabled,
+  nameAInputRef,
   onChange,
   onCancel,
   onSubmit,
@@ -57,7 +63,7 @@ export const SynonymForm = ({
   const classes = useCustomStyles();
   const isEditing = values.editingUid !== null;
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSubmit();
   };
@@ -69,6 +75,7 @@ export const SynonymForm = ({
         size="small"
         fullWidth
         value={values.nameA}
+        inputRef={nameAInputRef}
         onChange={(event) => onChange("nameA", event.target.value)}
         error={helperText !== null}
         helperText={helperText ?? undefined}

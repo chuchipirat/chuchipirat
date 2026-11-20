@@ -18,6 +18,7 @@ import {
   NAME_RULES_DELETE_ENTRY as TEXT_NAME_RULES_DELETE_ENTRY,
   NAME_RULES_EDIT_ENTRY as TEXT_NAME_RULES_EDIT_ENTRY,
   NAME_RULES_ENTRY_STATUS as TEXT_NAME_RULES_ENTRY_STATUS,
+  SYNONYM_SPOKEN_PAIR as TEXT_SYNONYM_SPOKEN_PAIR,
 } from "../../../constants/text";
 import {useCustomStyles} from "../../../constants/styles";
 
@@ -57,14 +58,14 @@ export const SynonymListItem = ({
   onRemove,
 }: SynonymListItemProps) => {
   const classes = useCustomStyles();
-  const pairLabel = `${synonym.nameA} ↔ ${synonym.nameB}`;
+  const pairLabel = TEXT_SYNONYM_SPOKEN_PAIR(synonym.nameA, synonym.nameB);
 
   return (
     <ListItem
       disablePadding
-      sx={classes.synonymListItem}
+      sx={classes.nameRulesListItem}
       secondaryAction={
-        <Box sx={classes.synonymListItemActions}>
+        <Box sx={classes.nameRulesListItemActions}>
           {entryStatus !== null && (
             <Chip
               component="span"

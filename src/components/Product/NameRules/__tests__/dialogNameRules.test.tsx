@@ -18,14 +18,17 @@ import {
   NAME_RULES_CHANGE_COUNT,
   NAME_RULES_DISCARD_QUESTION,
   NAME_RULES_LOAD_ERROR,
-  NAME_RULES_PENDING_INPUT,
+  NAME_RULES_PENDING_INPUT_IN_TABS,
   NAME_RULES_RELOADED,
   NAME_RULES_SAVE_FAILURE,
   NAME_RULES_SAVE_FAILURE_REASON,
   NAME_RULES_SAVE_SUCCESS,
   NAME_RULES_TAB_LABEL,
   NAME_RULES_TAB_SYNONYMS,
+  NAME_RULES_TAB_WORDS,
   NAME_RULES_TITLE,
+  NAME_WORD_FIELD_WORD,
+  NAME_WORDS_EMPTY,
   SYNONYM_TERM,
   SYNONYMS_EMPTY,
 } from "../../../../constants/text/nameRules";
@@ -95,6 +98,14 @@ const renderDialog = () =>
 
 const button = (name: string) => screen.getByRole("button", {name});
 
+/** Wechselt in den Tab «Synonyme»; der Dialog öffnet mit «Wortliste». */
+const openSynonymsTab = () =>
+  userEvent.click(
+    screen.getByRole("tab", {
+      name: new RegExp(`^${NAME_RULES_TAB_SYNONYMS}`),
+    }),
+  );
+
 /** Drückt Escape im Dialog (wie die Taste, die MUI als Schliessen meldet). */
 const pressEscape = () =>
   fireEvent.keyDown(screen.getByRole("dialog"), {key: "Escape"});
@@ -121,6 +132,30 @@ describe("DialogNameRules: Rahmen", () => {
     ).toBeInTheDocument();
   });
 
+  test("«Wortliste» steht vor «Synonyme» und ist beim Öffnen aktiv", () => {
+    renderDialog();
+
+    const [wordsTab, synonymsTab] = screen.getAllByRole("tab");
+    expect(wordsTab).toHaveAccessibleName(
+      NAME_RULES_TAB_LABEL(NAME_RULES_TAB_WORDS, SAVED_RULES.nameWords.length),
+    );
+    expect(wordsTab).toHaveAttribute("aria-selected", "true");
+    expect(synonymsTab).toHaveAttribute("aria-selected", "false");
+    expect(screen.getByLabelText(NAME_WORD_FIELD_WORD)).toBeInTheDocument();
+    expect(screen.queryByLabelText(SYNONYM_TERM)).not.toBeInTheDocument();
+  });
+
+  test("Klick auf «Synonyme» zeigt den Synonym-Tab", async () => {
+    renderDialog();
+
+    await openSynonymsTab();
+
+    expect(screen.getByLabelText(SYNONYM_TERM)).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(NAME_WORD_FIELD_WORD),
+    ).not.toBeInTheDocument();
+  });
+
   test("zeigt beim Laden einen Fortschritt statt der Liste", () => {
     mockEditor = createEditor(SAVED_RULES, {isLoading: true});
 
@@ -141,11 +176,26 @@ describe("DialogNameRules: Rahmen", () => {
 
   test("Ladefehler zeigt weder Formular noch eine scheinbar leere Liste", () => {
     mockEditor = createEditor(
-      {...SAVED_RULES, synonyms: []},
+      {nameWords: [], synonyms: []},
       {hasLoadError: true},
     );
 
     renderDialog();
+
+    expect(screen.queryByText(NAME_WORDS_EMPTY)).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(NAME_WORD_FIELD_WORD),
+    ).not.toBeInTheDocument();
+  });
+
+  test("Ladefehler zeigt auch im Tab «Synonyme» kein Formular", async () => {
+    mockEditor = createEditor(
+      {nameWords: [], synonyms: []},
+      {hasLoadError: true},
+    );
+    renderDialog();
+
+    await openSynonymsTab();
 
     expect(screen.queryByText(SYNONYMS_EMPTY)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(SYNONYM_TERM)).not.toBeInTheDocument();
@@ -162,7 +212,9 @@ describe("DialogNameRules: Fusszeile", () => {
     renderDialog();
 
     expect(screen.getByText(NAME_RULES_CHANGE_COUNT(1))).toBeInTheDocument();
-    expect(NAME_RULES_CHANGE_COUNT(1)).toBe("1 Änderung");
+    expect(NAME_RULES_CHANGE_COUNT(1)).toBe(
+      "Du hast 1 ungespeicherte Änderung.",
+    );
   });
 
   test("zeigt die Anzahl in der Mehrzahl", () => {
@@ -171,7 +223,9 @@ describe("DialogNameRules: Fusszeile", () => {
     renderDialog();
 
     expect(screen.getByText(NAME_RULES_CHANGE_COUNT(2))).toBeInTheDocument();
-    expect(NAME_RULES_CHANGE_COUNT(2)).toBe("2 Änderungen");
+    expect(NAME_RULES_CHANGE_COUNT(2)).toBe(
+      "Du hast 2 ungespeicherte Änderungen.",
+    );
   });
 
   test("ohne Änderungen keine Anzahl, Speichern und Verwerfen gesperrt", () => {
@@ -364,9 +418,15 @@ describe("DialogNameRules: Ergebnis", () => {
 // Anzahl und offene Eingabe
 // ===================================================================== */
 describe("DialogNameRules: offene Eingabe", () => {
-  /** Tippt in das erste Feld des Synonym-Formulars. */
-  const typeIntoForm = (text: string) =>
-    userEvent.type(screen.getByLabelText(SYNONYM_TERM), text);
+  /** Wechselt zu «Synonyme» und tippt in das erste Feld des Formulars. */
+  const typeIntoForm = async (text: string) => {
+    await openSynonymsTab();
+    await userEvent.type(screen.getByLabelText(SYNONYM_TERM), text);
+  };
+
+  /** Tippt in das Feld «Wort» (Tab «Wortliste» ist beim Öffnen aktiv). */
+  const typeIntoWordForm = (text: string) =>
+    userEvent.type(screen.getByLabelText(NAME_WORD_FIELD_WORD), text);
 
   test("ein geändertes Synonym zählt als «1 Änderung», nicht als zwei", () => {
     mockEditor = createEditor({
@@ -390,7 +450,11 @@ describe("DialogNameRules: offene Eingabe", () => {
     await typeIntoForm("Möhren");
 
     expect(button(BUTTON_SAVE)).toBeDisabled();
-    expect(screen.getByText(NAME_RULES_PENDING_INPUT)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        NAME_RULES_PENDING_INPUT_IN_TABS([NAME_RULES_TAB_SYNONYMS]),
+      ),
+    ).toBeInTheDocument();
     expect(
       screen.queryByText(NAME_RULES_CHANGE_COUNT(1)),
     ).not.toBeInTheDocument();
@@ -414,5 +478,81 @@ describe("DialogNameRules: offene Eingabe", () => {
 
     expect(screen.getByLabelText(SYNONYM_TERM)).toHaveValue("");
     expect(mockEditor.discardChanges).toHaveBeenCalledTimes(1);
+  });
+
+  test("offene Eingabe in der Wortliste sperrt Speichern, auch im Tab «Synonyme»", async () => {
+    mockEditor = createEditor(DRAFT_WITH_ONE_CHANGE);
+    renderDialog();
+    await typeIntoWordForm("gehackt");
+
+    await openSynonymsTab();
+
+    expect(button(BUTTON_SAVE)).toBeDisabled();
+    // Der Hinweis nennt den Tab, sonst sucht man die Eingabe im falschen
+    expect(
+      screen.getByText(
+        NAME_RULES_PENDING_INPUT_IN_TABS([NAME_RULES_TAB_WORDS]),
+      ),
+    ).toBeInTheDocument();
+    expect(NAME_RULES_PENDING_INPUT_IN_TABS([NAME_RULES_TAB_WORDS])).toBe(
+      "Offene Eingabe im Tab «Wortliste»: zuerst übernehmen oder abbrechen.",
+    );
+  });
+
+  test("offene Eingaben in beiden Tabs nennen beide, in der Reihenfolge der Tabs", async () => {
+    renderDialog();
+    await typeIntoForm("Möhren");
+    await userEvent.click(
+      screen.getByRole("tab", {name: new RegExp(`^${NAME_RULES_TAB_WORDS}`)}),
+    );
+    await typeIntoWordForm("gehackt");
+
+    expect(
+      screen.getByText(
+        NAME_RULES_PENDING_INPUT_IN_TABS([
+          NAME_RULES_TAB_WORDS,
+          NAME_RULES_TAB_SYNONYMS,
+        ]),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      NAME_RULES_PENDING_INPUT_IN_TABS([
+        NAME_RULES_TAB_WORDS,
+        NAME_RULES_TAB_SYNONYMS,
+      ]),
+    ).toBe(
+      "Offene Eingaben in den Tabs «Wortliste» und «Synonyme»: zuerst übernehmen oder abbrechen.",
+    );
+  });
+
+  test("die Eingabe in der Wortliste bleibt beim Wechsel der Tabs stehen", async () => {
+    renderDialog();
+    await typeIntoWordForm("gehackt");
+
+    await openSynonymsTab();
+    await userEvent.click(
+      screen.getByRole("tab", {name: new RegExp(`^${NAME_RULES_TAB_WORDS}`)}),
+    );
+
+    expect(screen.getByLabelText(NAME_WORD_FIELD_WORD)).toHaveValue("gehackt");
+  });
+
+  test("Schliessen mit offener Eingabe in der Wortliste fragt nach", async () => {
+    renderDialog();
+    await typeIntoWordForm("gehackt");
+
+    await userEvent.click(button(BUTTON_CLOSE));
+
+    expect(screen.getByText(NAME_RULES_DISCARD_QUESTION)).toBeInTheDocument();
+    expect(mockOnClose).not.toHaveBeenCalled();
+  });
+
+  test("Verwerfen in der Fusszeile leert auch das Wort-Formular", async () => {
+    renderDialog();
+    await typeIntoWordForm("gehackt");
+
+    await userEvent.click(button(BUTTON_DISCARD));
+
+    expect(screen.getByLabelText(NAME_WORD_FIELD_WORD)).toHaveValue("");
   });
 });

@@ -187,6 +187,9 @@ Dateien mit >1'000 LOC, die in kleinere Einheiten aufgeteilt werden sollten. Än
 
 ## Type Safety
 
+- **`React.FormEvent` ist seit `@types/react` 19 veraltet** (gefunden bei Wortliste 3.5c, 2026-11-19) — für `onSubmit` eines Formulars `React.SubmitEvent<HTMLFormElement>` verwenden. Betroffen: `Unit/dialogCreateUnitConversion.tsx`, `Unit/dialogCreateUnit.tsx`, `User/dialogAddUser.tsx`, `User/userPaymentDetailsDialog.tsx`, `AuthServiceHandler/__tests__/passwordReset.test.tsx`. Die Formulare unter `Product/NameRules/` werden im Feature selbst umgestellt.
+  **Priorität:** tief · **Komplexität:** klein
+
 - **`src/index.jsx` ist JavaScript** (gefunden bei Sentry 11, 2026-11-06) — Einstiegspunkt der App, weder von `tsc` geprüft noch von ESLint erfasst. Die Sentry-Optionen liegen seit Sentry 11 deshalb in `src/sentryOptions.ts`; übrig sind ErrorBoundary-Handler, Provider-Baum und `createRoot`. Fix: in `index.tsx` umbenennen, `index.html` anpassen, `handleErrorBoundaryError` typisieren, `document.getElementById("root")` auf `null` prüfen.
   **Priorität:** tief · **Komplexität:** klein
 

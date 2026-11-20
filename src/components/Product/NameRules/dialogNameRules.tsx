@@ -30,7 +30,8 @@ import {
   NAME_RULES_LOAD_ERROR as TEXT_NAME_RULES_LOAD_ERROR,
   NAME_RULES_CHANGE_COUNT as TEXT_NAME_RULES_CHANGE_COUNT,
   NAME_RULES_DISCARD_QUESTION as TEXT_NAME_RULES_DISCARD_QUESTION,
-  NAME_RULES_PENDING_INPUT as TEXT_NAME_RULES_PENDING_INPUT,
+  NAME_RULES_PENDING_INPUT_IN_TABS as TEXT_NAME_RULES_PENDING_INPUT_IN_TABS,
+  NAME_RULES_TAB_WORDS as TEXT_NAME_RULES_TAB_WORDS,
   BUTTON_CLOSE as TEXT_BUTTON_CLOSE,
   BUTTON_SAVE as TEXT_BUTTON_SAVE,
   BUTTON_DISCARD as TEXT_BUTTON_DISCARD,
@@ -39,6 +40,8 @@ import {
 import {SaveResultAlert} from "./saveResultAlert";
 import {SynonymsTab} from "./synonymsTab";
 import {useCustomStyles} from "../../../constants/styles";
+import {useNameWordForm} from "./useNameWordForm";
+import {NameWordsTab} from "./nameWordsTab";
 
 /** Eigenschaften von `DialogNameRules`. */
 type DialogNameRulesProps = {
@@ -50,6 +53,7 @@ type DialogNameRulesProps = {
 
 /** Tabs des Dialogs. */
 enum NameRulesTab {
+  WORDS = "words",
   SYNONYMS = "synonyms",
 }
 
@@ -73,16 +77,24 @@ export const DialogNameRules = ({open, onClose}: DialogNameRulesProps) => {
     onReplace: editor.replaceSynonym,
     onRemove: editor.removeSynonym,
   });
+  const nameWordForm = useNameWordForm({
+    draft: editor.draft,
+    onAdd: editor.addNameWord,
+    onReplace: editor.replaceNameWord,
+    onRemove: editor.removeNameWord,
+  });
 
-  const [activeTab, setActiveTab] = useState<NameRulesTab>(
-    NameRulesTab.SYNONYMS,
-  );
+  const [activeTab, setActiveTab] = useState<NameRulesTab>(NameRulesTab.WORDS);
 
   const [isConfirmingDiscard, setIsConfirmingDiscard] =
     useState<boolean>(false);
   const hasChanges = editor.changeCount > 0;
+  const pendingTabNames = getPendingTabNames(
+    nameWordForm.hasPendingInput,
+    synonymForm.hasPendingInput,
+  );
   // Offene Eingabe würde beim Speichern oder Schliessen still verloren gehen
-  const hasPendingInput = synonymForm.hasPendingInput;
+  const hasPendingInput = pendingTabNames.length > 0;
   const canSave =
     hasChanges &&
     !hasPendingInput &&
@@ -123,6 +135,7 @@ export const DialogNameRules = ({open, onClose}: DialogNameRulesProps) => {
   const discardAll = () => {
     editor.discardChanges();
     synonymForm.reset();
+    nameWordForm.reset();
   };
 
   const handleConfirmDiscard = () => {
@@ -133,6 +146,8 @@ export const DialogNameRules = ({open, onClose}: DialogNameRulesProps) => {
   const handleKeepEditing = () => {
     setIsConfirmingDiscard(false);
   };
+
+  const isContentShown = !editor.isLoading && !editor.hasLoadError;
 
   return (
     <Dialog
@@ -149,6 +164,13 @@ export const DialogNameRules = ({open, onClose}: DialogNameRulesProps) => {
           onChange={handleTabChange}
           sx={classes.nameRulesTabs}
         >
+          <Tab
+            value={NameRulesTab.WORDS}
+            label={TEXT_NAME_RULES_TAB_LABEL(
+              TEXT_NAME_RULES_TAB_WORDS,
+              editor.draft.nameWords.length,
+            )}
+          />
           <Tab
             value={NameRulesTab.SYNONYMS}
             label={TEXT_NAME_RULES_TAB_LABEL(
@@ -168,8 +190,17 @@ export const DialogNameRules = ({open, onClose}: DialogNameRulesProps) => {
             <CircularProgress />
           </Box>
         )}
-        {/* Ohne geladene Daten wäre die leere Liste irreführend («Noch keine Synonyme») */}
-        {!editor.isLoading && !editor.hasLoadError && (
+        {/* Ohne geladene Daten wäre die leere Liste irreführend («Noch keine Wörter») */}
+        {isContentShown && activeTab === NameRulesTab.WORDS && (
+          <NameWordsTab
+            draft={editor.draft}
+            saved={editor.saved}
+            changes={editor.changes}
+            isDisabled={isDisabled}
+            form={nameWordForm}
+          />
+        )}
+        {isContentShown && activeTab === NameRulesTab.SYNONYMS && (
           <SynonymsTab
             draft={editor.draft}
             saved={editor.saved}
@@ -188,7 +219,7 @@ export const DialogNameRules = ({open, onClose}: DialogNameRulesProps) => {
         ) : (
           <FooterButtons
             statusText={getFooterStatus(
-              hasPendingInput,
+              pendingTabNames,
               editor.entryChangeCount,
             )}
             canDiscard={(hasChanges || hasPendingInput) && !editor.isSaving}
@@ -204,17 +235,40 @@ export const DialogNameRules = ({open, onClose}: DialogNameRulesProps) => {
 };
 
 /**
+ * Namen der Tabs, in deren Formular eine Eingabe noch nicht übernommen ist.
+ *
+ * Die Fusszeile nennt sie, weil die Eingabe auch im gerade nicht sichtbaren
+ * Tab stehen kann.
+ *
+ * @param isWordInputPending Offene Eingabe im Tab «Wortliste».
+ * @param isSynonymInputPending Offene Eingabe im Tab «Synonyme».
+ * @returns Tab-Namen in der Reihenfolge der Tabs; leer, wenn nichts offen ist.
+ * @example
+ * getPendingTabNames(true, false) // ["Wortliste"]
+ */
+const getPendingTabNames = (
+  isWordInputPending: boolean,
+  isSynonymInputPending: boolean,
+): string[] => {
+  const pendingTabNames: string[] = [];
+  if (isWordInputPending) pendingTabNames.push(TEXT_NAME_RULES_TAB_WORDS);
+  if (isSynonymInputPending) pendingTabNames.push(TEXT_NAME_RULES_TAB_SYNONYMS);
+  return pendingTabNames;
+};
+
+/**
  * Text links in der Fusszeile: offene Eingabe vor Anzahl Änderungen.
  *
- * @param hasPendingInput `true`, wenn im Formular etwas nicht übernommen ist.
+ * @param pendingTabNames Tabs mit offener Eingabe, aus `getPendingTabNames`.
  * @param entryChangeCount Anzahl geänderter Einträge.
  * @returns Text oder `null`, wenn es nichts zu melden gibt.
  */
 const getFooterStatus = (
-  hasPendingInput: boolean,
+  pendingTabNames: string[],
   entryChangeCount: number,
 ): string | null => {
-  if (hasPendingInput) return TEXT_NAME_RULES_PENDING_INPUT;
+  if (pendingTabNames.length > 0)
+    return TEXT_NAME_RULES_PENDING_INPUT_IN_TABS(pendingTabNames);
   if (entryChangeCount > 0)
     return TEXT_NAME_RULES_CHANGE_COUNT(entryChangeCount);
   return null;
