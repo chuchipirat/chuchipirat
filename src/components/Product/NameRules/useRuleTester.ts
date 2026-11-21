@@ -1,0 +1,280 @@
+/**
+ * Regel-Tester: rechnet dieselbe Frage einmal mit den gespeicherten Regeln und
+ * einmal mit dem Entwurf und vergleicht die Ergebnisse.
+ */
+import {useRef, useState} from "react";
+import {Product} from "../product.types";
+import {
+  compareDuplicatePairs,
+  compareNameHints,
+  HintComparison,
+  PairComparison,
+} from "./compareRuleResults";
+import {NameRulesDraft} from "./nameRules.types";
+import {Material} from "../../Material/material.types";
+import {useDatabase} from "../../Database/DatabaseContext";
+import {captureUnexpectedError} from "../../../utils/errorUtils";
+import {buildVocabulary, NameVocabulary} from "../Matching/nameVocabulary";
+import {ProductMatchIndex} from "../Matching/productMatchIndex.class";
+import {MatchCandidate} from "../Matching/productMatching.types";
+import {toMatchingRules} from "./toMatchingRules";
+import {toMatchCandidates} from "./toMatchCandidates";
+import {buildNameHints} from "../Matching/buildNameHints";
+import {
+  DismissedPair,
+  findDuplicatePairs,
+} from "../Matching/findDuplicatePairs";
+
+// Bestätigte Nicht-Duplikate lassen sich noch nicht lesen; kommt mit der
+// neuen Duplikat-Suche. Ein bestätigtes Paar kann darum als «neu» erscheinen.
+const NO_DISMISSALS: DismissedPair[] = [];
+
+/** Eingaben von `useRuleTester`. */
+export type UseRuleTesterParams = {
+  /** Alle Produkte; eine neue Liste baut den gespeicherten Index neu. */
+  products: Product[];
+  /** Regeln, wie sie in der Datenbank stehen. */
+  saved: NameRulesDraft;
+  /** Regeln, wie sie gerade im Dialog bearbeitet werden. */
+  draft: NameRulesDraft;
+};
+
+/** Ergebnis von «Name testen». */
+export type NameTestResult = {
+  /** Der getestete Name. */
+  name: string;
+  /** Hinweise mit gespeicherten Regeln und mit dem Entwurf, markiert. */
+  comparison: HintComparison;
+  /** `true`, wenn der Entwurf seit dem Test geändert wurde. */
+  isOutdated: boolean;
+};
+
+/** Ergebnis von «Auswirkung auf den Bestand». */
+export type ImpactResult = {
+  /** Duplikat-Paare, die mit dem Entwurf neu sind oder wegfallen. */
+  comparison: PairComparison;
+  /** `true`, wenn der Entwurf seit der Berechnung geändert wurde. */
+  isOutdated: boolean;
+};
+
+/** Rückgabe von `useRuleTester`. */
+export type UseRuleTesterReturn = {
+  /** Letzter Namenstest; `null` vor dem ersten Test. */
+  nameResult: NameTestResult | null;
+  /** Letzte Berechnung der Auswirkung; `null` vor der ersten. */
+  impactResult: ImpactResult | null;
+  /** `true`, solange geladen oder gerechnet wird. */
+  isCalculating: boolean;
+  /** `true`, wenn die Materialien nicht geladen werden konnten. */
+  hasMaterialLoadError: boolean;
+  /** Testet einen Namen mit beiden Regel-Ständen. */
+  testName: (name: string) => Promise<void>;
+  /** Sucht Duplikat-Paare im Bestand mit beiden Regel-Ständen. */
+  calculateImpact: () => Promise<void>;
+};
+
+/** Gerechneter Namenstest samt dem Entwurf, mit dem er entstand. */
+type CalculatedNameTest = {
+  name: string;
+  comparison: HintComparison;
+  testedDraft: NameRulesDraft;
+};
+
+/** Gerechnete Auswirkung samt dem Entwurf, mit dem sie entstand. */
+type CalculatedImpact = {
+  comparison: PairComparison;
+  testedDraft: NameRulesDraft;
+};
+
+/** Wörterbuch und Index eines Regel-Stands, wie die Abgleich-Logik sie braucht. */
+type MatchingContext = {vocabulary: NameVocabulary; index: ProductMatchIndex};
+
+/** Gespeicherter Index samt dem Stand, aus dem er gebaut wurde. */
+type SavedContextCache = {
+  saved: NameRulesDraft;
+  products: Product[];
+  context: MatchingContext;
+};
+
+/** Alles, was ein Klick zum Rechnen braucht. */
+type PreparedContexts = {
+  /** Produkte und Materialien, wie der Index sie erwartet. */
+  candidates: MatchCandidate[];
+  /** Wörterbuch und Index der gespeicherten Regeln. */
+  savedContext: MatchingContext;
+  /** Wörterbuch und Index des Entwurfs. */
+  draftContext: MatchingContext;
+};
+
+/**
+ * Baut Wörterbuch und Index für einen Regel-Stand.
+ *
+ * @param rules Gespeicherte Regeln oder Entwurf.
+ * @param candidates Produkte und Materialien für den Index.
+ * @returns Wörterbuch und Index.
+ */
+const buildMatchingContext = (
+  rules: NameRulesDraft,
+  candidates: MatchCandidate[],
+): MatchingContext => {
+  const vocabulary = buildVocabulary(toMatchingRules(rules));
+  return {vocabulary, index: new ProductMatchIndex(candidates, vocabulary)};
+};
+
+/**
+ * Stellt «Name testen» und «Auswirkung auf den Bestand» für den Dialog bereit.
+ *
+ * Materialien werden beim ersten Klick einmal geladen, der gespeicherte Index
+ * nur neu gebaut, wenn sich Regeln oder Produkte ändern. Der Entwurfs-Index
+ * entsteht bei jedem Klick neu, weil sich der Entwurf ständig ändert. Ob ein
+ * Ergebnis veraltet ist, wird bei jedem Render aus dem Vergleich mit dem
+ * aktuellen Entwurf abgeleitet.
+ *
+ * @param params Produkte, gespeicherte Regeln und Entwurf.
+ * @returns Ergebnisse, Ladezustand und die beiden Aktionen.
+ * @example
+ * const {nameResult, isCalculating, testName} =
+ *   useRuleTester({products, saved, draft});
+ * await testName("Rüebli, gehackt");
+ */
+export const useRuleTester = ({
+  products,
+  saved,
+  draft,
+}: UseRuleTesterParams): UseRuleTesterReturn => {
+  const database = useDatabase();
+
+  const [calculatedNameTest, setCalculatedNameTest] =
+    useState<CalculatedNameTest | null>(null);
+  const [calculatedImpact, setCalculatedImpact] =
+    useState<CalculatedImpact | null>(null);
+  const [isCalculating, setIsCalculating] = useState<boolean>(false);
+  const [hasMaterialLoadError, setHasMaterialLoadError] =
+    useState<boolean>(false);
+  const materialsRef = useRef<Material[] | null>(null);
+  const savedContextRef = useRef<SavedContextCache | null>(null);
+
+  /** Lädt die Materialien beim ersten Aufruf; bei einem Fehler ohne Materialien weiter. */
+  const loadMaterialsOnce = async (): Promise<Material[]> => {
+    if (materialsRef.current !== null) return materialsRef.current;
+
+    try {
+      materialsRef.current = await database.materials.getAllMaterials(false);
+    } catch (error) {
+      captureUnexpectedError(error, {
+        context: "Materialien für den Regel-Tester laden",
+      });
+      setHasMaterialLoadError(true);
+      materialsRef.current = [];
+    }
+
+    return materialsRef.current;
+  };
+
+  /** Liefert den gespeicherten Index, neu gebaut nur bei neuen Regeln oder Produkten. */
+  const getSavedContext = (candidates: MatchCandidate[]): MatchingContext => {
+    const cache = savedContextRef.current;
+    // Gleicher Stand wie beim letzten Aufbau: Index wiederverwenden
+    if (
+      cache !== null &&
+      cache.saved === saved &&
+      cache.products === products
+    ) {
+      return cache.context;
+    }
+
+    const context = buildMatchingContext(saved, candidates);
+    savedContextRef.current = {context, products, saved};
+    return context;
+  };
+
+  /** Startet die Ladeanzeige und baut beide Regel-Stände für einen Klick. */
+  const prepareContexts = async (): Promise<PreparedContexts> => {
+    setIsCalculating(true);
+    const materials = await loadMaterialsOnce();
+
+    // Erst rendern lassen, sonst erscheint die Ladeanzeige nie: der Aufbau blockiert
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const candidates = toMatchCandidates(products, materials);
+    return {
+      candidates,
+      savedContext: getSavedContext(candidates),
+      draftContext: buildMatchingContext(draft, candidates),
+    };
+  };
+
+  const testName = async (name: string): Promise<void> => {
+    try {
+      const {savedContext, draftContext} = await prepareContexts();
+      const savedHints = buildNameHints(name, {
+        ...savedContext,
+        target: "product",
+      });
+      const draftHints = buildNameHints(name, {
+        ...draftContext,
+        target: "product",
+      });
+
+      setCalculatedNameTest({
+        name,
+        comparison: compareNameHints(savedHints, draftHints),
+        testedDraft: draft,
+      });
+    } finally {
+      setIsCalculating(false);
+    }
+  };
+
+  const calculateImpact = async (): Promise<void> => {
+    try {
+      const {candidates, savedContext, draftContext} = await prepareContexts();
+
+      const savedPairs = findDuplicatePairs(
+        candidates,
+        savedContext.index,
+        savedContext.vocabulary,
+        NO_DISMISSALS,
+      );
+      const draftPairs = findDuplicatePairs(
+        candidates,
+        draftContext.index,
+        draftContext.vocabulary,
+        NO_DISMISSALS,
+      );
+
+      setCalculatedImpact({
+        comparison: compareDuplicatePairs(savedPairs, draftPairs),
+        testedDraft: draft,
+      });
+    } finally {
+      setIsCalculating(false);
+    }
+  };
+
+  const nameResult: NameTestResult | null =
+    calculatedNameTest === null
+      ? null
+      : {
+          name: calculatedNameTest.name,
+          comparison: calculatedNameTest.comparison,
+          isOutdated: calculatedNameTest.testedDraft !== draft,
+        };
+
+  const impactResult: ImpactResult | null =
+    calculatedImpact === null
+      ? null
+      : {
+          comparison: calculatedImpact.comparison,
+          isOutdated: calculatedImpact.testedDraft !== draft,
+        };
+
+  return {
+    nameResult,
+    impactResult,
+    isCalculating,
+    hasMaterialLoadError,
+    testName,
+    calculateImpact,
+  };
+};
