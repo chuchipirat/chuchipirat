@@ -97,6 +97,10 @@ Allgemein, jedes Paket:
       Speichern `tsc` laufen lassen, bevor es weitergeht
 - [ ] Keine Importe aus `__mocks__`/Tests in Produktivcode; nach dem Speichern den Import-Block
       ansehen (der Editor importiert beim Tippen eines Namens gern eine gleichnamige Mock-Datei)
+- [ ] `npm run format:changed:check` grün (prüft alle seit `HEAD` geänderten Dateien; der Editor
+      formatiert beim Speichern oft nur die geänderten Zeilen)
+- [ ] Ändert sich der Wortlaut in der Oberfläche, die Bezeichner im Code im selben Schritt
+      mitziehen (Funktionen, Typen, Text-Konstanten)
 
 Domain-Logik/reine Funktionen:
 
@@ -106,6 +110,8 @@ Domain-Logik/reine Funktionen:
       direkt aus Paaren bauen (`new Map(list.map(…))`)
 - [ ] Kein Name überdeckt eine äussere Variable (z.B. Parameter `matches` in einer Funktion, die
       selbst `matches` hat)
+- [ ] `slice(start, end)` mit beiden Grenzen (`slice(3)` heisst «ab Position 3»); erst `filter`,
+      dann zählen (ein `null` im Array zählt mit)
 
 Repositories/Domain-Typen:
 
@@ -133,6 +139,17 @@ UI/Komponenten:
 - [ ] Dialoge auf dem Handy (xs) als Vollbild, Touch-Ziele gross genug
 - [ ] Dialoge mit CREATE/EDIT: modusabhängige Logik dort an den Modus binden, wo sie startet
       (z.B. im Öffnen-Effekt), und den anderen Modus im Test prüfen
+- [ ] Alles, was werfen kann, im `try`, auch das `await` einer Vorbereitung; Ladezustand im
+      `finally` zurücksetzen
+- [ ] Feld mit eigenem Zustand: immer `value` **und** `onChange` (sonst unkontrolliert)
+- [ ] Kinder eines Layout-Containers (Stack, Grid, Flex) sind je ein Element, kein Fragment
+- [ ] Breitere Inhalte als ein Icon (Chip, Text) im Fluss der Zeile, nicht als
+      `secondaryAction` (MUI reserviert dort nur 48 px)
+- [ ] In `sx` Pixel als Text («1px»): Zahlen bis 1 sind Anteile (`width: 1` = 100 %);
+      `gridArea` nur mit `gridTemplateAreas`
+- [ ] Nach rein optischen Änderungen die Tests des Bauteils laufen lassen (Buttons verlieren
+      beim Umbauen gern `type="submit"` oder `disabled`)
+- [ ] Ergebnis- und Vergleichsansichten: vor dem Plan ein Mockup (Desktop und Handy)
 
 Tests:
 
@@ -150,6 +167,8 @@ Tests:
       Name nach der Normalisierung schon gleich?)
 - [ ] Beträge mit Tausender-Apostroph/geschütztem Leerzeichen über die Formatierungsfunktion
       erwarten, nicht hart codiert
+- [ ] Zwischenspeicher: jeden Teil des Schlüssels einzeln ändern und den Neuaufbau erwarten
+- [ ] Browser-APIs, die jsdom fehlen (`scrollIntoView`, `matchMedia`), im Test gezielt mocken
 
 Migrationen:
 
@@ -160,5 +179,6 @@ Migrationen:
       (der `DEFAULT auth.uid()` greift nur, wenn die Spalte fehlt)
 - [ ] Nach `REVOKE ALL … FROM anon, authenticated` nur die nötigen Rechte `GRANT`en, nie `GRANT ALL`
       (sonst bleibt z.B. `TRUNCATE` offen)
+- [ ] Gleiche Längengrenzen für gleichartige Textspalten; die Client-Prüfung spiegelt jeden `CHECK`
 
 UI-Pakete zusätzlich: im Browser auf Desktop und Handy angesehen (`ui-review`).

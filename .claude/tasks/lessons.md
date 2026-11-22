@@ -162,3 +162,19 @@ Der Nutzer antwortete auf meinen Vorschlag `buildReminderGreeting` mit «No» un
 
 - **Fehler:** Ein Prüfskript für eine ganze Migration, die Schritte ✋ aber einzeln. Die Anleitung «Teil 1 auskommentieren» für Schritt 2 war falsch, weil Synonym-Prüfungen in vier Teilen steckten; zudem verdeckte ein Node-EPIPE-Stacktrace das `ERROR:` von psql, der Nutzer meldete «grün», obwohl `CREATE TABLE` scheiterte.
 - **Regel:** Prüfskripte so aufteilen, dass jeder ✋-Schritt eine eigene Datei/einen eigenen Aufruf hat, und jede Anleitung «Schritt X prüfen» vorher selbst gegen eine Referenz nur mit den Schritten bis X laufen lassen. Erzeugende Skripte in einer Pipe übergehen EPIPE. Im Aufruf sagen, woran «grün» zu erkennen ist (letzte Zeile «… BESTANDEN»), und eine Meldung «grün» selbst nachprüfen.
+
+## Text-Tabellen im Plan: eine Konstante pro Zeile (2026-11-22, Product Matching 3.6b)
+
+- **Fehler:** Zwei Texte in einer Zelle mit Klammer-Notiz («… Teste nochmals. (Auswirkung: «… Berechne nochmals.»)»); die Notiz landete wörtlich im Code. Eine Text-Funktion, die die Tests importierten, fehlte ganz in der Tabelle.
+- **Regel:** Jede Konstante eine eigene Zeile mit Namen und exaktem Wortlaut, keine Anmerkungen in der Wortlaut-Spalte. Vor dem Zeigen des Plans die Tabelle gegen die Importe der vorab geschriebenen Tests abgleichen.
+
+## Zwischenspeicher: jeden Teil des Schlüssels testen (2026-11-21, Product Matching 3.6a)
+
+- **Fehler:** Der gespeicherte Index hing an `saved` **und** `products`; getestet war nur `saved`. Die Mutation «Produkte ignorieren» blieb grün.
+- **Regel:** Für jeden Teil eines Cache-Schlüssels einen eigenen Test: nur diesen Teil ändern, Neuaufbau erwarten.
+
+## Layout-Fehler, die nur der Browser zeigt (2026-11-22, Product Matching 3.6b)
+
+- **Fehler:** `sx={{width: 1}}` ist 100 %, nicht 1 px (unsichtbare Beschriftung wurde volle Breite, waagrechter Bildlauf); `gridArea` ohne `gridTemplateAreas` setzte Zellen falsch. Tests in jsdom sahen beides nicht.
+- **Regel:** In `sx` Pixel als Text schreiben; Raster mit benannten Bereichen. Nach jeder Layout-Änderung im Browser `scrollWidth > clientWidth` des Dialogs prüfen.
+
