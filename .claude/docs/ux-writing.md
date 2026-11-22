@@ -1,7 +1,7 @@
 ---
 name: ux-writing
 description: UX-Writing-Styleguide von chuchipirat – Tonalität, Anrede, Terminologie, Gendering, Rechtschreibung. Pflichtlektüre für alle sichtbaren Texte.
-version: 0.4
+version: 0.5
 status: Diskussionsgrundlage
 ---
 
@@ -69,14 +69,14 @@ status: Diskussionsgrundlage
 ### Begriffe aus der Produkterkennung (Issue #249)
 
 > [!note] Vorschlag
-> Neu aus der Arbeit an «Wortliste und Synonyme». Noch nicht abschliessend abgestimmt.
+> Neu aus der Arbeit an «Wortliste und Synonyme». Mit Version 0.4 um die Entscheide aus der UX-Runde zum Tab «Wortliste» ergänzt.
 
 | Begriff | Verwendung | Hinweis |
 |---|---|---|
 | **Wortliste** | Liste von Wörtern mit Art, die bei der Produkterkennung berücksichtigt werden | Tab im Admin-Dialog «Wortliste und Synonyme» |
 | **Synonym** | Zwei Schreibweisen mit gleicher Bedeutung (zum Beispiel Rüebli ↔ Möhren) | Jedes Paar ist ein eigener Eintrag |
-| **Wort** | Eintrag der Wortliste | Label im Formular der Wortliste. «Begriff» würde dort neben «Allgemeiner Begriff» stehen und wäre schwer zu unterscheiden |
-| **Begriff** | Eintrag bei den Synonymen; allgemein für Einträge in beiden Listen. Nicht «Term» verwenden | Label im Formular der Synonyme |
+| **Wort** | Eintrag der Wortliste | Label im Formular der Wortliste. «Begriff» wäre dort neben «Allgemeiner Begriff» schwer zu unterscheiden |
+| **Begriff** | Eintrag bei den Synonymen und allgemein für Einträge beider Listen | Label im Formular der Synonyme. Nicht «Term» verwenden |
 | **Allgemeiner Begriff** | Ziel, auf das ein Wort der Art «Marke» abgebildet wird | Beschreibung in der Art-Auswahl: «allgemeiner Begriff statt Marke, zum Beispiel Haribo» |
 | **gleichbedeutend mit** | Label für die Zielspalte bei Synonymen | Das Symbol ↔ trennt in der Liste die beiden Begriffe |
 
@@ -109,7 +109,7 @@ Die fünf **Arten** der Wortliste (zum Beispiel Zubereitung, Eigenschaft, Marke)
 | Schweizer Rechtschreibung, kein ß | Strasse, dass, muss | Straße, daß, muß |
 | Anführungszeichen für Namen/Titel | «Klassenlager 6b» | "Klassenlager 6b" |
 | Ellipsen: echtes Zeichen, nicht drei/vier Punkte | «Verbindung wird wiederhergestellt …» | «Warte mal kurz....» |
-| Tausendertrennzeichen | 1'400 | 1.400 / 1,400 |
+| Tausendertrennzeichen: gerader Apostroph | 1'400 | 1.400 / 1,400 / 1’400 (typografischer Apostroph) |
 | «zum Beispiel» ausschreiben | zum Beispiel gehackt | z. B. gehackt |
 
 > [!note] Beobachtung
@@ -154,23 +154,39 @@ Wortspiel-Bibliothek (Einsatz gemäss Kapitel 3, nur bei positiven/unkritischen 
 | Geänderten Eintrag im Formular übernehmen | **Übernehmen** | Bearbeiteter Eintrag, noch nicht gespeichert |
 | Alle Änderungen dauerhaft sichern | **Speichern** | Sammelspeichern, Änderungen werden gebündelt gespeichert |
 | Bearbeiten abbrechen, Formular leeren | **Abbrechen** | |
+| Eintrag bearbeiten | Klick auf die Zeile | `aria-label` wie beim Löschen, zum Beispiel «Eintrag Rüebli bearbeiten» |
 | Eintrag entfernen | Papierkorb-Icon mit `aria-label` | Der Text im `aria-label` nennt den Eintrag, zum Beispiel «Eintrag Rüebli löschen» |
-| Eintrag bearbeiten (Klick auf die Zeile) | `aria-label` der Zeile | Gleich aufgebaut wie Löschen, zum Beispiel «Eintrag Rüebli bearbeiten» |
 
 Hinzufügen/Übernehmen beziehen sich auf die Liste im Dialog. Erst «Speichern» schreibt in die Datenbank.
 
+Ein deaktivierter Button nennt den Grund direkt daneben, als Satz mit «sobald»: «Du kannst Duplikate suchen, sobald du etwas geändert hast.»
+
 ### Status und Hinweise
 
-- **Chips** an Listeneinträgen: **«Neu»** und **«Geändert»**. Ein Wort, kein Punkt, keine Farbe als einzige Information.
-- **Fusszeile bei ungespeicherten Änderungen:** «Du hast ungespeicherte Änderungen.» Mit Zähler in einem Satz: «Du hast 2 ungespeicherte Änderungen.» (Singular «Du hast 1 ungespeicherte Änderung.»).
-- **Offene Eingabe im Formular** (noch nicht hinzugefügt oder übernommen): Am Feld «Zuerst die Eingabe übernehmen oder abbrechen.» In der Fusszeile mit Ort, weil die Eingabe in einem anderen Tab stehen kann: «Offene Eingabe im Tab «Wortliste»: zuerst übernehmen oder abbrechen.» Bei mehreren Tabs: «Offene Eingaben in den Tabs «Wortliste» und «Synonyme»: …» (Reihenfolge wie die Tabs).
+- **Chips** an Listeneinträgen: **«Neu»**, **«Geändert»** und **«Entfällt»**. Ein Wort, kein Punkt, keine Farbe als einzige Information.
+- **Fusszeile bei ungespeicherten Änderungen:** Der Zähler steht in einem Satz: «Du hast 2 ungespeicherte Änderungen.» Singular: «Du hast 1 ungespeicherte Änderung.»
+- **Offene Eingabe im Formular** (Eintrag ist weder übernommen noch abgebrochen):
+  - Am Feld: «Zuerst die Eingabe übernehmen oder abbrechen.»
+  - In der Fusszeile mit Ort: «Offene Eingabe im Tab «Wortliste»: zuerst übernehmen oder abbrechen.»
+  - Bei mehreren Tabs: «Offene Eingaben in den Tabs «Wortliste» und «Synonyme»: zuerst übernehmen oder abbrechen.» Die Reihenfolge entspricht den Tabs.
 - **Suchfeld:** «[Liste] durchsuchen», zum Beispiel «Wortliste durchsuchen».
 - **Verwerfen-Dialog:** neutral, nennt die Konsequenz (Kapitel 3, kritische Bestätigungsdialoge).
 
 ### Listen mit Gruppen
 
 - Gruppenüberschriften (zum Beispiel die Arten der Wortliste) in der Einzahl oder als Sammelbegriff, ohne Doppelpunkt.
-- Abbildungen zwischen zwei Begriffen werden mit `↔` (Synonym) beziehungsweise Pfeil `→` (Wort wird zu allgemeinem Begriff oder Eigenschaft) dargestellt, mit sichtbarem Abstand. Das Symbol ist dekorativ; Screenreader hören stattdessen Text: bei `↔` «gleichbedeutend mit» («Rüebli gleichbedeutend mit Karotten»), bei `→` «wird zu» («Haribo wird zu Gummibärli»).
+- Abbildungen zwischen zwei Einträgen werden mit `↔` (Synonym) beziehungsweise `→` (Wort wird zu allgemeinem Begriff oder Eigenschaft) dargestellt, mit sichtbarem Abstand.
+- Ein Symbol hat pro Dialog genau eine Bedeutung. `↔` steht nur für Synonyme, `→` nur für «wird zu». Andere Beziehungen, zum Beispiel mögliche Duplikate, werden mit «und» geschrieben («Karotten und Rüebli»).
+- Das Symbol ist dekorativ. Screenreader hören bei `↔` «gleichbedeutend mit» («Rüebli gleichbedeutend mit Karotten») und bei `→` «wird zu» («Haribo wird zu Gummibärli»).
+
+### Vergleiche und Tests
+
+- Abschnittsüberschriften bestehen aus Verb plus Objekt: «Name testen», «Produkte auf Duplikate prüfen».
+- Vorher-nachher-Spalten heissen «Gespeichert» und «Mit deinen Änderungen». Ein unveränderter Wert steht als «gleich».
+- Status-Chips wie oben («Neu», «Geändert», «Entfällt»).
+- Zusammenfassungen nennen gegenläufige Zahlen getrennt, nie als Differenz: «Mit deinen Änderungen: 3 neue mögliche Duplikate, 1 fällt weg.»
+- Eine gekürzte Liste bekommt darunter einen Satz: «3 weitere Paare werden nicht angezeigt.»
+- Ein veraltetes Ergebnis bleibt sichtbar. Dazu kommt eine Aufforderung im Verb des Buttons: «Teste nochmals.» / «Suche nochmals.»
 
 ---
 
@@ -179,9 +195,9 @@ Hinzufügen/Übernehmen beziehen sich auf die Liste im Dialog. Erst «Speichern�
 - [x] Artikel/Genus «chuchipirat» geklärt (Kapitel 7)
 - [ ] Vollständige Liste aller «Users»/ungegenderten Stellen im gesamten Code (der bisherige Audit zeigt nur `shared.ts` + Donation-Modul)
 - [ ] Weitere Module/Dateien zur Durchsicht (auf Zuruf)
-- [ ] Die fünf Arten der Wortliste: Namen und Beschreibungen final festlegen (zwei davon sind noch Platzhalter)
-- [ ] Kapitel 4 (Begriffe aus der Produkterkennung) und Kapitel 8 (Muster) bestätigen oder anpassen. Version 0.4 hat aus der UX-Runde zur Wortliste übernommen: «Wort» vs. «Begriff», Bearbeiten-`aria-label`, Fusszeile mit Zähler, Hinweis auf offene Eingabe, «wird zu» für `→`
+- [ ] Die fünf Arten der Wortliste: Namen und Beschreibungen final festlegen (offen bleiben die zwei Platzhalter-Arten)
+- [x] Kapitel 4 (Begriffe aus der Produkterkennung) und Kapitel 8 (Muster) bestätigen oder anpassen: Version 0.4 hat die Entscheide aus der UX-Runde zum Tab «Wortliste» übernommen
 
 ---
 
-*Version 0.4 – Diskussionsgrundlage. 0.4: Entscheide aus der UX-Runde zum Tab «Wortliste» eingearbeitet (Kapitel 4 und 8). Basis: Audit von `shared.ts`, Donation-Modul, Welcome-Text, Feedback-Mail und Newsletter, ergänzt um die Entscheide aus dem Admin-Dialog «Wortliste und Synonyme» (Issue #249).*
+*Version 0.5 – Diskussionsgrundlage. Basis: Audit von `shared.ts`, Donation-Modul, Welcome-Text, Feedback-Mail und Newsletter, ergänzt um die Entscheide aus dem Admin-Dialog «Wortliste und Synonyme» (Issue #249) und die UX-Runde zum Tab «Wortliste».*
