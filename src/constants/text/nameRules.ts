@@ -1,3 +1,4 @@
+import {NameHintKind} from "../../components/Product/Matching/nameHint.types";
 import {
   NameProperty,
   NameWordKind,
@@ -6,6 +7,7 @@ import {EntryStatus} from "../../components/Product/NameRules/entryStatus";
 import {
   NameRulesSaveFailureReason,
   NameWordProblem,
+  ResultChange,
   SynonymProblem,
 } from "../../components/Product/NameRules/nameRules.types";
 
@@ -156,3 +158,125 @@ export const NAME_WORD_SPOKEN_MAPPING = (
 
 export const NAME_WORD_GROUP_LABEL = (label: string, count: number) =>
   `${label} (${count})`;
+
+export const NAME_RULES_TAB_TESTER = "Testen";
+export const RULE_TESTER_EXPLANATION =
+  "Prüfe, was deine Änderungen bewirken, bevor du speicherst.";
+
+/* ------------------------------------------
+// Regel-Tester: Name testen
+// ------------------------------------------ */
+export const RULE_TESTER_NAME_TITLE = "Name testen";
+export const RULE_TESTER_NAME_FIELD = "Name";
+export const RULE_TESTER_BUTTON_TEST = "Testen";
+export const RULE_TESTER_COLUMN_SAVED = "Gespeichert";
+export const RULE_TESTER_COLUMN_DRAFT = "Mit deinen Änderungen";
+/** Spaltentitel, wenn es nichts zu vergleichen gibt. */
+export const RULE_TESTER_COLUMN_RESULT = "Ergebnis";
+/** Liste der Zeilen, die sich mit dem Entwurf unterscheiden. */
+export const RULE_TESTER_ROWS_CHANGED = "Abweichend";
+/** Liste der Zeilen, die gleich bleiben; auf dem Handy als Überschrift. */
+export const RULE_TESTER_ROWS_UNCHANGED = "Unverändert";
+/** Rechte Spalte einer Zeile, die sich nicht ändert. */
+export const RULE_TESTER_VALUE_SAME = "gleich";
+/** Wert einer Seite, auf der die Hinweis-Art fehlt. */
+export const RULE_TESTER_VALUE_NONE = "Keine";
+/** Wert eines Hinweises ohne Wort und ohne Vorschläge. */
+export const RULE_TESTER_HINT_FOUND = "erkannt";
+/** Chip an einer Zeile oder einem Paar. */
+export const RULE_TESTER_CHANGE: Record<ResultChange, string> = {
+  [ResultChange.ADDED]: "Neu",
+  [ResultChange.REMOVED]: "Wegfällt",
+  [ResultChange.CHANGED]: "Geändert",
+};
+export const RULE_TESTER_NO_HINTS = "Keine Hinweise.";
+export const RULE_TESTER_NO_CHANGES =
+  "Du hast keine ungespeicherten Änderungen. Das Ergebnis gilt für die gespeicherten Einträge.";
+/**
+ * Zeilenbeschriftung pro Hinweis-Art. Als Nomen, weil die Zeile daneben einen
+ * Wert trägt; wo es passt, dieselben Wörter wie die Arten der Wortliste.
+ */
+export const RULE_TESTER_HINT_KIND: Record<NameHintKind, string> = {
+  [NameHintKind.EXACT_PRODUCT]: "Gleicher Name",
+  [NameHintKind.DEACTIVATED_PRODUCT]: "Gleicher Name, deaktiviert",
+  [NameHintKind.SIMILAR_PRODUCT]: "Ähnliche Produkte",
+  [NameHintKind.CONTAINS_PRODUCT]: "Enthaltene Produkte",
+  [NameHintKind.OTHER_LIST]: "In der anderen Liste",
+  [NameHintKind.DETAIL_WORD]: "Zubereitung",
+  [NameHintKind.PROPERTY]: "Eigenschaft",
+  [NameHintKind.COMBINATION]: "Mehrere Produkte",
+  [NameHintKind.BRAND]: "Marke",
+  [NameHintKind.NOT_A_PRODUCT]: "Kein Produkt",
+};
+export const RULE_TESTER_NAME_OUTDATED =
+  "Du hast seit dem Test etwas geändert. Teste nochmals.";
+
+/* ------------------------------------------
+// Regel-Tester: Duplikate
+// ------------------------------------------ */
+export const RULE_TESTER_IMPACT_TITLE = "Produkte auf Duplikate prüfen";
+export const RULE_TESTER_IMPACT_EXPLANATION =
+  "Du siehst, welche Produkte als mögliche Duplikate gelten, mit und ohne deine Änderungen.";
+export const RULE_TESTER_BUTTON_SEARCH_DUPLICATES = "Duplikate suchen";
+/** Ohne Änderungen wäre das Ergebnis immer «keine Änderung». */
+export const RULE_TESTER_IMPACT_NEEDS_CHANGES =
+  "Du kannst Duplikate suchen, sobald du etwas geändert hast.";
+export const RULE_TESTER_IMPACT_OUTDATED =
+  "Du hast seit der Suche etwas geändert. Suche nochmals.";
+/** Name der Liste mit den geänderten Paaren, für Screenreader. */
+export const RULE_TESTER_PAIRS = "Mögliche Duplikate";
+/**
+ * Zweiter Name eines Paars, auf dem Handy in einer eigenen Zeile. Bewusst
+ * ohne «↔»: das Symbol steht im Dialog für Synonyme.
+ */
+export const RULE_TESTER_PAIR_SECOND = (nameB: string): string =>
+  `und ${nameB}`;
+/** Satz unter einer gekürzten Paar-Liste. @param count Anzahl nicht angezeigter Paare. */
+export const RULE_TESTER_MORE_PAIRS = (count: number): string =>
+  count === 1
+    ? "1 weiteres Paar wird nicht angezeigt."
+    : `${count} weitere Paare werden nicht angezeigt.`;
+
+/** «3 neue mögliche Duplikate» bzw. «1 neues mögliches Duplikat». */
+const addedDuplicates = (count: number): string =>
+  count === 1
+    ? "1 neues mögliches Duplikat"
+    : `${count} neue mögliche Duplikate`;
+
+/**
+ * Zusammenfassung der Duplikat-Suche in einem Satz. Nennt neue und
+ * wegfallende Paare getrennt, damit sich die beiden nicht gegenseitig
+ * aufheben.
+ *
+ * @param added Anzahl neuer Paare.
+ * @param removed Anzahl wegfallender Paare.
+ * @returns Satz mit Punkt.
+ * @example
+ * RULE_TESTER_IMPACT_SUMMARY(3, 1)
+ * // "Mit deinen Änderungen: 3 neue mögliche Duplikate, 1 fällt weg."
+ */
+export const RULE_TESTER_IMPACT_SUMMARY = (
+  added: number,
+  removed: number,
+): string => {
+  if (added === 0 && removed === 0)
+    return "Deine Änderungen verändern die möglichen Duplikate nicht.";
+  if (added === 0)
+    return removed === 1
+      ? "Mit deinen Änderungen fällt 1 mögliches Duplikat weg."
+      : `Mit deinen Änderungen fallen ${removed} mögliche Duplikate weg.`;
+  if (removed === 0) return `Mit deinen Änderungen: ${addedDuplicates(added)}.`;
+
+  const removedPart = removed === 1 ? "1 fällt weg" : `${removed} fallen weg`;
+  return `Mit deinen Änderungen: ${addedDuplicates(added)}, ${removedPart}.`;
+};
+
+/* ------------------------------------------
+// Regel-Tester: Hinweise
+// ------------------------------------------ */
+export const RULE_TESTER_PENDING_INPUT =
+  "Offene Eingaben zählen noch nicht: zuerst übernehmen oder abbrechen.";
+export const RULE_TESTER_MATERIAL_ERROR =
+  "Materialien konnten nicht geladen werden. Der Test läuft ohne Materialien.";
+export const RULE_TESTER_CALCULATION_ERROR =
+  "Die Berechnung ist fehlgeschlagen. Versuche es nochmals.";

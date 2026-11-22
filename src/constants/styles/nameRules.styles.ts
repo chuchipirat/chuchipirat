@@ -32,6 +32,38 @@ export const getNameRulesStyles = (theme: Theme) => {
     justifyContent: "flex-end",
     gap: theme.spacing(1),
   };
+  // Nur für Screenreader: unsichtbar, aber im Text (wie MUIs visuallyHidden)
+  const visuallyHidden = {
+    position: "absolute",
+    // Als Text: Zahlen bis 1 liest `sx` als Anteil (1 = 100%)
+    width: "1px",
+    height: "1px",
+    margin: "-1px",
+    padding: 0,
+    overflow: "hidden",
+    clip: "rect(0 0 0 0)",
+    whiteSpace: "nowrap",
+    border: 0,
+  };
+
+  // Ergebnis von «Name testen»: Art · gespeichert · mit Änderungen · Chip
+  const chipColumnWidth = theme.spacing(11); // 88px, Platz für den Chip «Geändert»
+  const resultGrid = {
+    display: "grid",
+    gridTemplateColumns: `minmax(0, 0.7fr) minmax(0, 1fr) minmax(0, 1fr) ${chipColumnWidth}`,
+    gridTemplateAreas: `"label saved draft chip"`,
+    columnGap,
+    paddingInline: theme.spacing(1),
+  };
+  const resultGridSingle = {
+    display: "grid",
+    gridTemplateColumns: `minmax(0, 0.7fr) minmax(0, 2fr)`,
+    gridTemplateAreas: `"label saved"`,
+    columnGap,
+    paddingInline: theme.spacing(1),
+  };
+  const mobileLabelWidth = theme.spacing(14); // 112px, reicht für «In der anderen Liste» zweizeilig
+
   const formActionsMobile = {
     height: "auto",
     "& > .MuiButton-root": {flex: 1, minHeight: 44},
@@ -226,6 +258,175 @@ export const getNameRulesStyles = (theme: Theme) => {
       // Fest in der letzten Spalte: ohne Zusatzfeld rutschten die Buttons sonst in dessen Spalte
       gridColumn: "-2 / -1",
       [mobile]: {...formActionsMobile, gridColumn: "auto"},
+    },
+    /* ------------------------------------------
+    // Regel testen
+    // ------------------------------------------ */
+    // Abstände über `gap` statt Margins: Hinweise erscheinen und verschwinden,
+    // der Rhythmus bleibt trotzdem gleich
+    ruleTesterTab: {
+      display: "flex",
+      flexDirection: "column",
+      gap: theme.spacing(3),
+      paddingTop: theme.spacing(2),
+    },
+    ruleTesterSection: {
+      display: "flex",
+      flexDirection: "column",
+      gap: theme.spacing(1),
+    },
+    // Feld volle Breite, Button rechts in derselben Spalte wie in den anderen Tabs
+    ruleTesterForm: {
+      display: "grid",
+      gridTemplateColumns: `minmax(0, 1fr) ${actionsColumnWidth}`,
+      alignItems: "start",
+      columnGap,
+      paddingTop: theme.spacing(1), // sonst schneidet der Dialog das Label des fokussierten Felds ab
+      [mobile]: {
+        gridTemplateColumns: "1fr",
+        rowGap: theme.spacing(2),
+      },
+    },
+    ruleTesterFormActions: {
+      ...formActions,
+      [mobile]: formActionsMobile,
+    },
+    // Button und Hinweis nebeneinander; auf dem Handy Button volle Breite, Hinweis darunter
+    ruleTesterImpactActions: {
+      display: "flex",
+      alignItems: "center",
+      flexWrap: "wrap",
+      gap: theme.spacing(2),
+      [mobile]: {
+        flexDirection: "column",
+        alignItems: "stretch",
+        gap: theme.spacing(1),
+        "& > .MuiButton-root": {minHeight: 44},
+      },
+    },
+    ruleTesterResult: {
+      display: "flex",
+      flexDirection: "column",
+      gap: theme.spacing(1),
+      marginTop: theme.spacing(1), // Ergebnis sichtbar vom Formular abgesetzt
+    },
+    ruleTesterNotice: {
+      display: "flex",
+      alignItems: "flex-start",
+      gap: theme.spacing(1),
+      color: theme.palette.text.secondary,
+    },
+    // Ergebnis-Zeilen: Kopfzeile und Zeilen teilen dieselben Spalten, damit sie
+    // auf dem Desktop wie eine Tabelle stehen, obwohl jede Zeile ein eigenes Raster ist
+    ruleTesterHeader: {
+      ...resultGrid,
+      typography: "subtitle2",
+      paddingBlock: theme.spacing(0.5),
+      borderBottom: `1px solid ${theme.palette.divider}`,
+      [mobile]: {display: "none"}, // auf dem Handy beschriftet jede Zeile ihre Werte
+    },
+    ruleTesterHeaderSingle: {
+      ...resultGridSingle,
+      typography: "subtitle2",
+      paddingBlock: theme.spacing(0.5),
+      borderBottom: `1px solid ${theme.palette.divider}`,
+      [mobile]: {display: "none"},
+    },
+    ruleTesterRows: {
+      listStyle: "none",
+      margin: 0,
+      padding: 0,
+      display: "flex",
+      flexDirection: "column",
+      gap: theme.spacing(0.5), // hervorgehobene Zeilen kleben sonst aneinander
+    },
+    ruleTesterRowLabel: {
+      gridArea: "label",
+      color: theme.palette.text.secondary,
+    },
+    ruleTesterChangedRow: {
+      ...resultGrid,
+      alignItems: "center",
+      paddingBlock: theme.spacing(1),
+      borderRadius: theme.shape.borderRadius,
+      // Hervorhebung zusätzlich zum Chip; die Farbe allein trägt keine Information
+      backgroundColor: theme.palette.action.selected,
+      [mobile]: {
+        gridTemplateColumns: "minmax(0, 1fr) auto",
+        gridTemplateAreas: `"label chip" "saved saved" "draft draft"`,
+        rowGap: theme.spacing(0.5),
+      },
+    },
+    ruleTesterUnchangedRow: {
+      ...resultGrid,
+      paddingBlock: theme.spacing(0.75),
+      [mobile]: {
+        gridTemplateColumns: `${mobileLabelWidth} minmax(0, 1fr)`,
+        gridTemplateAreas: `"label saved"`,
+      },
+    },
+    ruleTesterResultRow: {
+      ...resultGridSingle,
+      paddingBlock: theme.spacing(0.75),
+      [mobile]: {
+        gridTemplateColumns: `${mobileLabelWidth} minmax(0, 1fr)`,
+      },
+    },
+    ruleTesterRowChip: {
+      gridArea: "chip",
+      justifySelf: "end",
+    },
+    // Auf dem Desktop nennt die Kopfzeile die Spalte; die Beschriftung bleibt
+    // für Screenreader im Text, wird aber nicht gezeigt
+    ruleTesterCaption: {
+      ...visuallyHidden,
+      [mobile]: {
+        position: "static",
+        width: "auto",
+        height: "auto",
+        margin: 0,
+        overflow: "visible",
+        clip: "auto",
+        whiteSpace: "normal",
+        display: "block",
+        color: theme.palette.text.secondary,
+      },
+    },
+    ruleTesterValueChanged: {
+      fontWeight: theme.typography.fontWeightMedium,
+    },
+    ruleTesterValueNone: {
+      color: theme.palette.text.secondary,
+    },
+    ruleTesterValueSame: {
+      gridArea: "draft",
+      color: theme.palette.text.secondary,
+      [mobile]: {display: "none"}, // auf dem Handy stehen die Zeilen unter «Unverändert»
+    },
+    ruleTesterUnchangedTitle: {
+      display: "none",
+      [mobile]: {display: "block", marginTop: theme.spacing(1)},
+    },
+    // Paar: Desktop eine Zeile «A und B», Handy zweiter Name darunter
+    ruleTesterPairRow: {
+      display: "flex",
+      alignItems: "center",
+      gap: theme.spacing(1),
+      borderBottom: `1px solid ${theme.palette.divider}`,
+      "& .MuiListItemText-root": {
+        minWidth: 0,
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "baseline",
+        columnGap: "0.5ch",
+        [mobile]: {flexDirection: "column", alignItems: "flex-start"},
+      },
+      // Desktop: eine Zeile, beide Namen gleich gross; Handy: zweiter Name kleiner darunter
+      "& .MuiListItemText-secondary": {
+        fontSize: theme.typography.body1.fontSize,
+        [mobile]: {fontSize: theme.typography.body2.fontSize},
+      },
+      "& .MuiChip-root": {flexShrink: 0},
     },
   };
 };

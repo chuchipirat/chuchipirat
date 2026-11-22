@@ -13,6 +13,8 @@ import userEvent from "@testing-library/user-event";
 import {countEntryChanges, diffNameRules} from "../diffNameRules";
 import {NameRulesDraft, NameRulesSaveFailureReason} from "../nameRules.types";
 import {UseNameRulesEditorReturn} from "../useNameRulesEditor";
+import {UseRuleTesterParams, UseRuleTesterReturn} from "../useRuleTester";
+import {createEmptyProduct, Product} from "../../product.types";
 import {RUEEBLI_SYNONYM, SAVED_RULES} from "../__mocks__/nameRules.mock";
 import {
   NAME_RULES_CHANGE_COUNT,
@@ -25,12 +27,15 @@ import {
   NAME_RULES_SAVE_SUCCESS,
   NAME_RULES_TAB_LABEL,
   NAME_RULES_TAB_SYNONYMS,
+  NAME_RULES_TAB_TESTER,
   NAME_RULES_TAB_WORDS,
   NAME_RULES_TITLE,
   NAME_WORD_FIELD_WORD,
   NAME_WORDS_EMPTY,
   SYNONYM_TERM,
   SYNONYMS_EMPTY,
+  RULE_TESTER_BUTTON_SEARCH_DUPLICATES,
+  RULE_TESTER_NAME_FIELD,
 } from "../../../../constants/text/nameRules";
 import {
   BUTTON_CLOSE,
@@ -47,7 +52,28 @@ jest.mock("../useNameRulesEditor", () => ({
   useNameRulesEditor: () => mockEditor,
 }));
 
+// Der Tester rechnet mit echter Abgleich-Logik und lädt Materialien; hier
+// zählt nur, was der Dialog ihm übergibt und dass der Tab erscheint
+const mockUseRuleTester = jest.fn();
+jest.mock("../useRuleTester", () => ({
+  useRuleTester: (params: UseRuleTesterParams) => mockUseRuleTester(params),
+}));
+
 import {DialogNameRules} from "../dialogNameRules";
+
+const PRODUCTS: Product[] = [
+  {...createEmptyProduct(), uid: "p-zimt", name: "Zimt"},
+];
+
+const IDLE_TESTER: UseRuleTesterReturn = {
+  nameResult: null,
+  impactResult: null,
+  isCalculating: false,
+  hasMaterialLoadError: false,
+  hasCalculationError: false,
+  testName: jest.fn().mockResolvedValue(undefined),
+  calculateImpact: jest.fn().mockResolvedValue(undefined),
+};
 
 /** Entwurf mit einem gelöschten Synonym: eine Änderung. */
 const DRAFT_WITH_ONE_CHANGE: NameRulesDraft = {
@@ -94,7 +120,9 @@ const createEditor = (
 const mockOnClose = jest.fn();
 
 const renderDialog = () =>
-  render(<DialogNameRules open={true} onClose={mockOnClose} />);
+  render(
+    <DialogNameRules open={true} onClose={mockOnClose} products={PRODUCTS} />,
+  );
 
 const button = (name: string) => screen.getByRole("button", {name});
 
@@ -113,6 +141,7 @@ const pressEscape = () =>
 beforeEach(() => {
   jest.clearAllMocks();
   mockEditor = createEditor();
+  mockUseRuleTester.mockReturnValue(IDLE_TESTER);
 });
 
 /* =====================================================================
@@ -154,6 +183,47 @@ describe("DialogNameRules: Rahmen", () => {
     expect(
       screen.queryByLabelText(NAME_WORD_FIELD_WORD),
     ).not.toBeInTheDocument();
+  });
+
+  test("«Testen» ist der dritte Tab und zeigt den Tester", async () => {
+    renderDialog();
+
+    const testerTab = screen.getAllByRole("tab")[2];
+    expect(testerTab).toHaveAccessibleName(NAME_RULES_TAB_TESTER);
+    await userEvent.click(testerTab);
+
+    expect(screen.getByLabelText(RULE_TESTER_NAME_FIELD)).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(NAME_WORD_FIELD_WORD),
+    ).not.toBeInTheDocument();
+  });
+
+  test.each([
+    ["ohne Änderungen gesperrt", SAVED_RULES, true],
+    ["mit Änderungen möglich", DRAFT_WITH_ONE_CHANGE, false],
+  ])("«Duplikate suchen» ist %s", async (_description, draft, isDisabled) => {
+    mockEditor = createEditor(draft);
+    renderDialog();
+
+    await userEvent.click(
+      screen.getByRole("tab", {name: NAME_RULES_TAB_TESTER}),
+    );
+
+    const searchButton = button(RULE_TESTER_BUTTON_SEARCH_DUPLICATES);
+    if (isDisabled) expect(searchButton).toBeDisabled();
+    else expect(searchButton).toBeEnabled();
+  });
+
+  test("der Tester rechnet mit den Produkten, dem gespeicherten Stand und dem Entwurf", () => {
+    mockEditor = createEditor(DRAFT_WITH_ONE_CHANGE);
+
+    renderDialog();
+
+    expect(mockUseRuleTester).toHaveBeenCalledWith({
+      products: PRODUCTS,
+      saved: SAVED_RULES,
+      draft: DRAFT_WITH_ONE_CHANGE,
+    });
   });
 
   test("zeigt beim Laden einen Fortschritt statt der Liste", () => {

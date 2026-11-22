@@ -362,3 +362,58 @@ describe("useRuleTester: Materialien laden scheitert", () => {
     expect(result.current.hasMaterialLoadError).toBe(false);
   });
 });
+
+/* =====================================================================
+// Fehler beim Rechnen
+// ===================================================================== */
+describe("useRuleTester: Rechnen scheitert", () => {
+  /** Lässt den nächsten Aufbau eines Index scheitern. */
+  const failNextIndexBuild = () =>
+    mockIndexBuilt.mockImplementationOnce(() => {
+      throw new Error("Index kaputt");
+    });
+
+  test("ein Fehler beim Namenstest wird gemeldet, die Ladeanzeige endet", async () => {
+    failNextIndexBuild();
+    const {result} = renderTester();
+
+    // Der Fehler darf nicht beim Aufrufer (Klick) landen
+    await act(() => result.current.testName("Zimt"));
+
+    expect(result.current.hasCalculationError).toBe(true);
+    expect(result.current.isCalculating).toBe(false);
+    expect(result.current.nameResult).toBeNull();
+    expect(mockCaptureException).toHaveBeenCalledTimes(1);
+  });
+
+  test("ein Fehler bei der Auswirkung wird ebenso gemeldet", async () => {
+    failNextIndexBuild();
+    const {result} = renderTester();
+
+    await act(() => result.current.calculateImpact());
+
+    expect(result.current.hasCalculationError).toBe(true);
+    expect(result.current.isCalculating).toBe(false);
+    expect(result.current.impactResult).toBeNull();
+    expect(mockCaptureException).toHaveBeenCalledTimes(1);
+  });
+
+  test("der nächste erfolgreiche Klick nimmt den Fehler zurück", async () => {
+    failNextIndexBuild();
+    const {result} = renderTester();
+    await act(() => result.current.testName("Zimt"));
+
+    await act(() => result.current.testName("Zimt"));
+
+    expect(result.current.hasCalculationError).toBe(false);
+    expect(result.current.nameResult).not.toBeNull();
+  });
+
+  test("ohne Fehler kein Hinweis", async () => {
+    const {result} = renderTester();
+
+    await act(() => result.current.calculateImpact());
+
+    expect(result.current.hasCalculationError).toBe(false);
+  });
+});

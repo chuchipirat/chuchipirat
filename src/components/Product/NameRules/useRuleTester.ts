@@ -67,6 +67,8 @@ export type UseRuleTesterReturn = {
   isCalculating: boolean;
   /** `true`, wenn die Materialien nicht geladen werden konnten. */
   hasMaterialLoadError: boolean;
+  /** `true`, wenn die Berechnung nicht durchgeführt werden konnte. */
+  hasCalculationError: boolean;
   /** Testet einen Namen mit beiden Regel-Ständen. */
   testName: (name: string) => Promise<void>;
   /** Sucht Duplikat-Paare im Bestand mit beiden Regel-Ständen. */
@@ -151,6 +153,8 @@ export const useRuleTester = ({
   const [isCalculating, setIsCalculating] = useState<boolean>(false);
   const [hasMaterialLoadError, setHasMaterialLoadError] =
     useState<boolean>(false);
+  const [hasCalculationError, setHasCalculationError] =
+    useState<boolean>(false);
   const materialsRef = useRef<Material[] | null>(null);
   const savedContextRef = useRef<SavedContextCache | null>(null);
 
@@ -191,6 +195,7 @@ export const useRuleTester = ({
   /** Startet die Ladeanzeige und baut beide Regel-Stände für einen Klick. */
   const prepareContexts = async (): Promise<PreparedContexts> => {
     setIsCalculating(true);
+    setHasCalculationError(false);
     const materials = await loadMaterialsOnce();
 
     // Erst rendern lassen, sonst erscheint die Ladeanzeige nie: der Aufbau blockiert
@@ -202,6 +207,11 @@ export const useRuleTester = ({
       savedContext: getSavedContext(candidates),
       draftContext: buildMatchingContext(draft, candidates),
     };
+  };
+
+  const reportCalculationError = (error: unknown): void => {
+    captureUnexpectedError(error, {context: "Regel-Tester rechnen"});
+    setHasCalculationError(true);
   };
 
   const testName = async (name: string): Promise<void> => {
@@ -221,6 +231,8 @@ export const useRuleTester = ({
         comparison: compareNameHints(savedHints, draftHints),
         testedDraft: draft,
       });
+    } catch (error) {
+      reportCalculationError(error);
     } finally {
       setIsCalculating(false);
     }
@@ -247,6 +259,8 @@ export const useRuleTester = ({
         comparison: compareDuplicatePairs(savedPairs, draftPairs),
         testedDraft: draft,
       });
+    } catch (error) {
+      reportCalculationError(error);
     } finally {
       setIsCalculating(false);
     }
@@ -274,6 +288,7 @@ export const useRuleTester = ({
     impactResult,
     isCalculating,
     hasMaterialLoadError,
+    hasCalculationError,
     testName,
     calculateImpact,
   };

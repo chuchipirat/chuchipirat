@@ -79,10 +79,12 @@ export type NameRulesSaveFailure = {
   reason: NameRulesSaveFailureReason;
 };
 
-/** Markierung im Regel-Tester: was mit dem Entwurf neu ist oder wegfällt. */
+/** Markierung im Regel-Tester: was mit dem Entwurf neu ist, wegfällt oder sich ändert. */
 export enum ResultChange {
   /** Nur mit dem Entwurf vorhanden. */
   ADDED = "added",
   /** Nur mit den gespeicherten Regeln vorhanden. */
   REMOVED = "removed",
+  /** Auf beiden Seiten vorhanden, aber mit anderem Wert. */
+  CHANGED = "changed",
 }

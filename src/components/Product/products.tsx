@@ -374,7 +374,9 @@ const ProductsPage = () => {
           <ProductsQaBulkActions
             selectedCount={state.selectedProductUids.length}
             selectedProducts={state.products
-              .filter((product) => state.selectedProductUids.includes(product.uid))
+              .filter((product) =>
+                state.selectedProductUids.includes(product.uid),
+              )
               .map((product) => ({uid: product.uid, name: product.name}))}
             departments={state.departments}
             onBulkDepartmentChange={hook.onBulkDepartmentChange}
@@ -384,7 +386,9 @@ const ProductsPage = () => {
             canMerge={state.selectedProductUids.length === 2}
             onRemoveSelected={(uid) =>
               hook.onSelectionChange(
-                state.selectedProductUids.filter((selectedUid) => selectedUid !== uid),
+                state.selectedProductUids.filter(
+                  (selectedUid) => selectedUid !== uid,
+                ),
               )
             }
             onClearSelection={() => hook.onSelectionChange([])}
@@ -435,6 +439,7 @@ const ProductsPage = () => {
       {nameRulesDialogOpen && (
         <DialogNameRules
           open={nameRulesDialogOpen}
+          products={state.products}
           onClose={() => setNameRulesDialogOpen(false)}
         />
       )}
@@ -1313,12 +1318,9 @@ const ProductsTable = ({
         handleOk={onPopUpOk}
         handleClose={onPopUpClose}
         handleChooseExisting={onPopUpChooseExisting}
-        selectedDepartment={
-          departments.find(
-            (department) =>
-              department.uid === productPopUpValues.department.uid,
-          )!
-        }
+        selectedDepartment={departments.find(
+          (department) => department.uid === productPopUpValues.department.uid,
+        )!}
         selectedUnit={productPopUpValues.shoppingUnit}
         usable={productPopUpValues.usable}
         departments={departments}

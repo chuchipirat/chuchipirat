@@ -36,17 +36,23 @@ import {
   BUTTON_SAVE as TEXT_BUTTON_SAVE,
   BUTTON_DISCARD as TEXT_BUTTON_DISCARD,
   BUTTON_KEEP_EDITING as TEXT_BUTTON_KEEP_EDITING,
+  NAME_RULES_TAB_TESTER as TEXT_NAME_RULES_TAB_TESTER,
 } from "../../../constants/text";
 import {SaveResultAlert} from "./saveResultAlert";
 import {SynonymsTab} from "./synonymsTab";
 import {useCustomStyles} from "../../../constants/styles";
 import {useNameWordForm} from "./useNameWordForm";
 import {NameWordsTab} from "./nameWordsTab";
+import {Product} from "../product.types";
+import {useRuleTester} from "./useRuleTester";
+import {RuleTesterTab} from "./ruleTesterTab";
 
 /** Eigenschaften von `DialogNameRules`. */
 type DialogNameRulesProps = {
   /** Dialog sichtbar. */
   open: boolean;
+  /** Alle Produkte, auch deaktivierte; Grundlage für den Regel-Tester. */
+  products: Product[];
   /** Wird aufgerufen, wenn der Dialog wirklich schliesst (nach allfälliger Rückfrage). */
   onClose: () => void;
 };
@@ -55,6 +61,7 @@ type DialogNameRulesProps = {
 enum NameRulesTab {
   WORDS = "words",
   SYNONYMS = "synonyms",
+  TESTER = "tester",
 }
 
 /**
@@ -64,13 +71,24 @@ enum NameRulesTab {
  * lädt der Hook den aktuellen Stand, beim Aushängen fällt der Entwurf weg.
  *
  * @param props.open Dialog sichtbar.
+ * @param props.products Alle Produkte für den Regel-Tester.
  * @param props.onClose Schliesst den Dialog.
  * @returns Dialog.
  * @example
- * {isOpen && <DialogNameRules open={isOpen} onClose={() => setIsOpen(false)} />}
+ * {isOpen && <DialogNameRules open={isOpen} products={products} onClose={() => setIsOpen(false)} />}
  */
-export const DialogNameRules = ({open, onClose}: DialogNameRulesProps) => {
+export const DialogNameRules = ({
+  open,
+  products,
+  onClose,
+}: DialogNameRulesProps) => {
   const editor = useNameRulesEditor();
+  const tester = useRuleTester({
+    products,
+    saved: editor.saved,
+    draft: editor.draft,
+  });
+
   const synonymForm = useSynonymForm({
     draft: editor.draft,
     onAdd: editor.addSynonym,
@@ -178,6 +196,7 @@ export const DialogNameRules = ({open, onClose}: DialogNameRulesProps) => {
               editor.draft.synonyms.length,
             )}
           />
+          <Tab value={NameRulesTab.TESTER} label={TEXT_NAME_RULES_TAB_TESTER} />
         </Tabs>
         {editor.hasLoadError && (
           <Alert severity="error" sx={classes.nameRulesAlert}>
@@ -207,6 +226,14 @@ export const DialogNameRules = ({open, onClose}: DialogNameRulesProps) => {
             changes={editor.changes}
             isDisabled={isDisabled}
             form={synonymForm}
+          />
+        )}
+        {isContentShown && activeTab === NameRulesTab.TESTER && (
+          <RuleTesterTab
+            tester={tester}
+            hasPendingInput={hasPendingInput}
+            isDisabled={isDisabled}
+            hasChanges={hasChanges}
           />
         )}
       </DialogContent>
