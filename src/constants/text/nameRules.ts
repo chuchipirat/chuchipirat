@@ -176,6 +176,7 @@ export const SYNONYMS_ALL = "Alle Synonyme";
 /** Fehlertext unter dem Formular, ein Text pro Problem. */
 export const SYNONYM_PROBLEM: Record<SynonymProblem, string> = {
   [SynonymProblem.EMPTY]: "Bitte beide Begriffe ausfüllen.",
+  [SynonymProblem.TOO_LONG]: "Höchstens 100 Zeichen.",
   [SynonymProblem.SAME_NAME]: "Bitte zwei verschiedene Begriffe eingeben.",
   [SynonymProblem.DUPLICATE]: "Dieses Paar gibt es schon, auch umgekehrt.",
 };

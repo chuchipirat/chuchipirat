@@ -183,6 +183,24 @@ describe("findNameWordProblem", () => {
 // findSynonymProblem
 // ===================================================================== */
 describe("findSynonymProblem", () => {
+  test.each([
+    ["links", "a".repeat(101), "Karotten"],
+    ["rechts", "Karotten", "a".repeat(101)],
+  ])("101 Zeichen %s sind zu lang", (_side, nameA, nameB) => {
+    expect(findSynonymProblem(newSynonym(nameA, nameB), SAVED_RULES)).toBe(
+      SynonymProblem.TOO_LONG,
+    );
+  });
+
+  test("100 Zeichen pro Seite sind erlaubt, Leerzeichen am Rand zählen nicht", () => {
+    expect(
+      findSynonymProblem(
+        newSynonym(` ${"a".repeat(100)} `, "Karotten"),
+        SAVED_RULES,
+      ),
+    ).toBeNull();
+  });
+
   test("ein neues, gültiges Paar hat kein Problem", () => {
     expect(
       findSynonymProblem(newSynonym("Peterli", "Petersilie"), SAVED_RULES),

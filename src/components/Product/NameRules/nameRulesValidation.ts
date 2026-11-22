@@ -16,7 +16,7 @@ import {
   SynonymProblem,
 } from "./nameRules.types";
 
-/** Höchstlänge von Wort und allgemeinem Begriff, wie in der Migration. */
+/** Höchstlänge von Wort, allgemeinem Begriff und Synonym, wie in der Migration. */
 const MAX_WORD_LENGTH = 100;
 
 /**
@@ -141,7 +141,7 @@ const isDuplicateSynonym = (
 };
 
 /**
- * Sucht das erste Problem eines Synonyms: leer, zweimal derselbe Name, doppelt.
+ * Sucht das erste Problem eines Synonyms: leer, zu lang, zweimal derselbe Name, doppelt.
  *
  * @param synonym Neues oder bearbeitetes Synonym.
  * @param draft Entwurf, gegen den Doppelte geprüft werden.
@@ -159,6 +159,12 @@ export const findSynonymProblem = (
 
   if (normalizedNameA === "" || normalizedNameB === "") {
     return SynonymProblem.EMPTY;
+  }
+  if (
+    synonym.nameA.trim().length > MAX_WORD_LENGTH ||
+    synonym.nameB.trim().length > MAX_WORD_LENGTH
+  ) {
+    return SynonymProblem.TOO_LONG;
   }
   if (normalizedNameA === normalizedNameB) {
     return SynonymProblem.SAME_NAME;

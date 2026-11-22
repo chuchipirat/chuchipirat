@@ -55,6 +55,8 @@ export enum NameWordProblem {
 export enum SynonymProblem {
   /** Eine Seite ist nach der Normalisierung leer. */
   EMPTY = "empty",
+  /** Eine Seite ist länger als 100 Zeichen (wie die Grenze in der Datenbank). */
+  TOO_LONG = "too_long",
   /** Beide Seiten sind nach der Normalisierung gleich. */
   SAME_NAME = "same_name",
   /** Das Paar steht schon im Entwurf, auch umgekehrt oder anders geschrieben. */

@@ -124,6 +124,9 @@ ALTER TABLE public.product_synonyms DROP CONSTRAINT product_synonyms_name_a_name
 ALTER TABLE public.product_synonyms ADD CONSTRAINT product_synonyms_names_check CHECK (
     public.normalize_name(name_a) <> ''
     AND public.normalize_name(name_b) <> ''
+    -- Gleiche Grenze wie bei der Wortliste
+    AND char_length(btrim(name_a)) <= 100
+    AND char_length(btrim(name_b)) <= 100
     AND public.normalize_name(name_a) <> public.normalize_name(name_b)
 );
 
