@@ -58,4 +58,65 @@ describe("toMatchCandidates", () => {
       ["name", "source", "uid", "usable"].sort(),
     );
   });
+
+  test("deaktivierte Namen kommen mit usable: false und ihrer Liste dazu", () => {
+    const candidates = toMatchCandidates(
+      [product("p-zimt", "Zimt")],
+      [material("m-alufolie", "Alufolie")],
+      {
+        products: [{uid: "p-zimt-alt", name: "Zimt alt"}],
+        materials: [{uid: "m-folie-alt", name: "Folie alt"}],
+      },
+    );
+
+    expect(candidates).toEqual(
+      expect.arrayContaining([
+        {uid: "p-zimt-alt", name: "Zimt alt", source: "product", usable: false},
+        {
+          uid: "m-folie-alt",
+          name: "Folie alt",
+          source: "material",
+          usable: false,
+        },
+      ]),
+    );
+    expect(candidates).toHaveLength(4);
+  });
+
+  test("steht ein deaktivierter schon in der Seitenliste, zählt er nur einmal", () => {
+    // `/products` lädt Deaktivierte schon mit; doppelt gäbe zwei gleiche Vorschläge
+    const candidates = toMatchCandidates(
+      [product("p-zimt-alt", "Zimt alt", false)],
+      [material("m-folie-alt", "Folie alt", false)],
+      {
+        products: [{uid: "p-zimt-alt", name: "Zimt (alter Name)"}],
+        materials: [{uid: "m-folie-alt", name: "Folie (alter Name)"}],
+      },
+    );
+
+    expect(candidates).toEqual([
+      {uid: "p-zimt-alt", name: "Zimt alt", source: "product", usable: false},
+      {
+        uid: "m-folie-alt",
+        name: "Folie alt",
+        source: "material",
+        usable: false,
+      },
+    ]);
+  });
+
+  test("ohne deaktivierte Namen wie bisher nur die beiden Listen", () => {
+    const withoutDeactivated = toMatchCandidates(
+      [product("p-zimt", "Zimt")],
+      [material("m-alufolie", "Alufolie")],
+    );
+    const withEmptyDeactivated = toMatchCandidates(
+      [product("p-zimt", "Zimt")],
+      [material("m-alufolie", "Alufolie")],
+      {products: [], materials: []},
+    );
+
+    expect(withEmptyDeactivated).toEqual(withoutDeactivated);
+    expect(withoutDeactivated).toHaveLength(2);
+  });
 });

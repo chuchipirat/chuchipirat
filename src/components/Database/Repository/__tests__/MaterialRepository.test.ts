@@ -199,6 +199,74 @@ describe("MaterialRepository", () => {
   });
 
   /* ------------------------------------------
+  // getDeactivatedMaterials()
+  // ------------------------------------------ */
+  describe("getDeactivatedMaterials()", () => {
+    test("lädt nur ID und Name der deaktivierten Materialien, nach Name", async () => {
+      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+        data: [{id: testRow2.id, name: testRow2.name}],
+        error: null,
+      });
+
+      await repo.getDeactivatedMaterials();
+
+      expect(supabaseMock.client.from).toHaveBeenCalledWith("materials");
+      expect(supabaseMock.queryMock.select).toHaveBeenCalledWith("id, name");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("usable", false);
+      expect(supabaseMock.queryMock.order).toHaveBeenCalledWith("name", {
+        ascending: true,
+      });
+      expect(supabaseMock.queryMock.range).toHaveBeenCalledWith(0, 999);
+    });
+
+    test("liefert uid und Name, sonst nichts", async () => {
+      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+        data: [{id: testRow2.id, name: testRow2.name}],
+        error: null,
+      });
+
+      const result = await repo.getDeactivatedMaterials();
+
+      expect(result).toEqual([{uid: "mat-uuid-002", name: "Müllsack"}]);
+    });
+
+    test("lädt eine zweite Seite nach, wenn die erste voll ist", async () => {
+      const fullPage = Array.from({length: 1000}, (_, index) => ({
+        id: `mat-uuid-${index}`,
+        name: `Material ${index}`,
+      }));
+      supabaseMock.queryMock.range = jest
+        .fn()
+        .mockResolvedValueOnce({data: fullPage, error: null})
+        .mockResolvedValueOnce({
+          data: [{id: testRow2.id, name: testRow2.name}],
+          error: null,
+        });
+
+      const result = await repo.getDeactivatedMaterials();
+
+      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(1, 0, 999);
+      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(
+        2,
+        1000,
+        1999,
+      );
+      expect(result).toHaveLength(1001);
+    });
+
+    test("wirft den Fehler der Abfrage weiter", async () => {
+      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+        data: null,
+        error: {message: "Query failed"},
+      });
+
+      await expect(repo.getDeactivatedMaterials()).rejects.toEqual({
+        message: "Query failed",
+      });
+    });
+  });
+
+  /* ------------------------------------------
   // saveAllMaterials()
   // ------------------------------------------ */
   describe("saveAllMaterials()", () => {

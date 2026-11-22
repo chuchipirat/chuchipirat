@@ -21,6 +21,7 @@ import {
   DIET_FROM_DB,
   DIET_TO_DB,
 } from "../../../constants/enumMappings";
+import {DeactivatedItem} from "../../Product/Matching/productMatching.types";
 
 /* =====================================================================
 // DB-Zeilenstruktur (snake_case, entspricht den Postgres-Spalten)
@@ -60,6 +61,17 @@ export interface ProductRow {
   updated_at: string;
   updated_by: string | null;
 }
+
+/**
+ * Schmale Zeile für deaktivierte Produkte: nur die Spalten, die die
+ * Namensprüfung braucht. Ohne Index-Signatur, damit vertippte Felder auffallen.
+ */
+type DeactivatedProductRow = {
+  /** Primärschlüssel. */
+  id: string;
+  /** Name in Originalschreibweise. */
+  name: string;
+};
 
 /**
  * Erweiterte Zeile mit JOIN-Daten von departments.
@@ -256,6 +268,34 @@ export class ProductRepository extends BaseRepository<
   }
 
   /**
+   * Lädt eine Seite deaktivierter Produkte, nur ID und Name.
+   *
+   * Zweite Sortierung nach ID, weil Deaktivierte oft gleich heissen (Dubletten):
+   * Ohne eindeutige Reihenfolge könnte ein Eintrag an der Seitengrenze doppelt
+   * kommen oder fehlen.
+   *
+   * @param from Erste Zeilennummer der Seite (0-basiert).
+   * @returns Zeilen dieser Seite; leer, wenn keine mehr kommen.
+   * @throws {PostgrestError} Wenn die Abfrage fehlschlägt.
+   */
+  private async fetchDeactivatedProductsPage(
+    from: number,
+  ): Promise<DeactivatedProductRow[]> {
+    const query = this.client
+      .from(this.tableName)
+      .select("id, name")
+      .eq("usable", false)
+      .order("name", {ascending: true})
+      .order("id", {ascending: true})
+      .range(from, from + ProductRepository.PAGE_SIZE - 1);
+
+    const {data, error} = await query;
+    if (error) throw error;
+
+    return (data ?? []) as DeactivatedProductRow[];
+  }
+
+  /**
    * Lädt alle Produkte mit optionalem Filter und JOIN.
    * Verwendet eine Custom-Query mit departments-JOIN statt findMany(),
    * da der Abteilungsname nur per JOIN verfügbar ist.
@@ -284,6 +324,37 @@ export class ProductRepository extends BaseRepository<
     } while (page.length === ProductRepository.PAGE_SIZE);
 
     return rows.map((row) => this.toDomain(row));
+  }
+
+  /**
+   * Lädt alle deaktivierten Produkte mit ID und Name, für die Namensprüfung
+   * beim Anlegen: Auch ein deaktivierter Name blockiert.
+   *
+   * Lädt seitenweise wie `getAllProducts`, weil PostgREST pro Anfrage höchstens
+   * `db-max-rows` Zeilen liefert; ohne Seiten würden Einträge stillschweigend
+   * fehlen.
+   *
+   * @returns Deaktivierte Produkte als `{uid, name}`, sortiert nach Name.
+   * @throws {PostgrestError} Wenn eine Seite nicht geladen werden kann.
+   * @example
+   * const deactivated = await database.products.getDeactivatedProducts();
+   * // [{uid: "p-zimt-alt", name: "Zimt alt"}]
+   */
+  async getDeactivatedProducts(): Promise<DeactivatedItem[]> {
+    const rows: DeactivatedProductRow[] = [];
+    let from = 0;
+    let page: DeactivatedProductRow[];
+
+    do {
+      page = await this.fetchDeactivatedProductsPage(from);
+      rows.push(...page);
+      from += ProductRepository.PAGE_SIZE;
+    } while (page.length === ProductRepository.PAGE_SIZE);
+
+    return rows.map((productRow) => ({
+      uid: productRow.id,
+      name: productRow.name,
+    }));
   }
 
   /**

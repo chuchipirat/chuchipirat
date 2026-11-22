@@ -103,6 +103,21 @@ export type MatchCandidate = {
   usable: boolean;
 };
 
+/**
+ * Deaktiviertes Produkt oder Material, nur mit den Feldern für die
+ * Namensprüfung.
+ *
+ * Die Seiten laden meist nur nutzbare Einträge; ein deaktivierter Name soll
+ * beim Anlegen trotzdem blockieren. Darum wird er schmal nachgeladen statt
+ * mit allen Feldern.
+ */
+export type DeactivatedItem = {
+  /** ID des Produkts bzw. Materials. */
+  uid: string;
+  /** Name in Originalschreibweise. */
+  name: string;
+};
+
 /** Alles, was die Logik neben dem Bestand braucht; austauschbar für den Regel-Tester. */
 export type MatchingRules = {
   /** Wortliste mit allen Arten. */

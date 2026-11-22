@@ -15,6 +15,7 @@ import {
 } from "../../Shared/sessionStorageHandler.class";
 import {AuthUser} from "../../Session/authUser.class";
 import {Material, MaterialType} from "../../Material/material.types";
+import {DeactivatedItem} from "../../Product/Matching/productMatching.types";
 
 /* =====================================================================
 // Enum-Mapping: DB-String ↔ numerischer MaterialType
@@ -69,6 +70,17 @@ export interface MaterialRow {
   updated_at: string;
   updated_by: string | null;
 }
+
+/**
+ * Schmale Zeile für deaktivierte Materialien: nur die Spalten, die die
+ * Namensprüfung braucht. Ohne Index-Signatur, damit vertippte Felder auffallen.
+ */
+type DeactivatedMaterialRow = {
+  /** Primärschlüssel. */
+  id: string;
+  /** Name in Originalschreibweise. */
+  name: string;
+};
 
 /* =====================================================================
 // Domain-Modell (camelCase, wird in der App verwendet)
@@ -184,6 +196,34 @@ export class MaterialRepository extends BaseRepository<
   }
 
   /**
+   * Lädt eine Seite deaktivierter Materialien, nur ID und Name.
+   *
+   * Zweite Sortierung nach ID, weil Deaktivierte oft gleich heissen (Dubletten):
+   * Ohne eindeutige Reihenfolge könnte ein Eintrag an der Seitengrenze doppelt
+   * kommen oder fehlen.
+   *
+   * @param from Erste Zeilennummer der Seite (0-basiert).
+   * @returns Zeilen dieser Seite; leer, wenn keine mehr kommen.
+   * @throws {PostgrestError} Wenn die Abfrage fehlschlägt.
+   */
+  private async fetchDeactivatedMaterialsPage(
+    from: number,
+  ): Promise<DeactivatedMaterialRow[]> {
+    const query = this.client
+      .from(this.tableName)
+      .select("id, name")
+      .eq("usable", false)
+      .order("name", {ascending: true})
+      .order("id", {ascending: true})
+      .range(from, from + MaterialRepository.PAGE_SIZE - 1);
+
+    const {data, error} = await query;
+    if (error) throw error;
+
+    return (data ?? []) as DeactivatedMaterialRow[];
+  }
+
+  /**
    * Lädt alle Materialien, optional nur die aktiven.
    *
    * Lädt seitenweise via `.range()`, da PostgREST pro Request maximal
@@ -205,6 +245,37 @@ export class MaterialRepository extends BaseRepository<
     } while (page.length === MaterialRepository.PAGE_SIZE);
 
     return rows.map((row) => this.toDomain(row));
+  }
+
+  /**
+   * Lädt alle deaktivierten Materialien mit ID und Name, für die Namensprüfung
+   * beim Anlegen: Auch ein deaktivierter Name blockiert.
+   *
+   * Lädt seitenweise wie `getAllMaterials`, weil PostgREST pro Anfrage höchstens
+   * `db-max-rows` Zeilen liefert; ohne Seiten würden Einträge stillschweigend
+   * fehlen.
+   *
+   * @returns Deaktivierte Materialien als `{uid, name}`, sortiert nach Name.
+   * @throws {PostgrestError} Wenn eine Seite nicht geladen werden kann.
+   * @example
+   * const deactivated = await database.materials.getDeactivatedMaterials();
+   * // [{uid: "m-folie-alt", name: "Folie alt"}]
+   */
+  async getDeactivatedMaterials(): Promise<DeactivatedItem[]> {
+    const rows: DeactivatedMaterialRow[] = [];
+    let from = 0;
+    let page: DeactivatedMaterialRow[];
+
+    do {
+      page = await this.fetchDeactivatedMaterialsPage(from);
+      rows.push(...page);
+      from += MaterialRepository.PAGE_SIZE;
+    } while (page.length === MaterialRepository.PAGE_SIZE);
+
+    return rows.map((materialRow) => ({
+      uid: materialRow.id,
+      name: materialRow.name,
+    }));
   }
 
   /**
@@ -235,7 +306,7 @@ export class MaterialRepository extends BaseRepository<
    */
   async updateMaterial(
     material: MaterialDomain,
-    authUser: AuthUser
+    authUser: AuthUser,
   ): Promise<MaterialDomain> {
     return this.update({id: material.uid, value: material, authUser});
   }
@@ -257,7 +328,7 @@ export class MaterialRepository extends BaseRepository<
    */
   async saveAllMaterials(
     materials: MaterialDomain[],
-    _authUser: AuthUser
+    _authUser: AuthUser,
   ): Promise<void> {
     await this.batchUpsert(materials, (m) => m.uid);
   }
