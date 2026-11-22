@@ -26,8 +26,8 @@ import {
   RULE_TESTER_COLUMN_RESULT,
   RULE_TESTER_COLUMN_SAVED,
   RULE_TESTER_HINT_KIND,
-  RULE_TESTER_IMPACT_NEEDS_CHANGES,
-  RULE_TESTER_IMPACT_OUTDATED,
+  RULE_TESTER_DUPLICATES_NEEDS_CHANGES,
+  RULE_TESTER_DUPLICATES_OUTDATED,
   RULE_TESTER_MATERIAL_ERROR,
   RULE_TESTER_NAME_FIELD,
   RULE_TESTER_NAME_OUTDATED,
@@ -87,12 +87,12 @@ const createTester = (
   overrides: Partial<UseRuleTesterReturn> = {},
 ): UseRuleTesterReturn => ({
   nameResult: null,
-  impactResult: null,
+  duplicateResult: null,
   isCalculating: false,
   hasMaterialLoadError: false,
   hasCalculationError: false,
   testName: jest.fn().mockResolvedValue(undefined),
-  calculateImpact: jest.fn().mockResolvedValue(undefined),
+  searchDuplicates: jest.fn().mockResolvedValue(undefined),
   ...overrides,
 });
 
@@ -115,11 +115,12 @@ const testerWithChangedRow = () =>
   testerWithHints([DETAIL_GEHACKT, BRAND_COOP], [DETAIL_GEHACKT]);
 
 /** Tester nach einer Duplikat-Suche mit den angegebenen Paaren. */
-const testerWithImpact = (
+const testerWithDuplicates = (
   added: DuplicatePair[],
   removed: DuplicatePair[] = [],
   isOutdated = false,
-) => createTester({impactResult: {comparison: {added, removed}, isOutdated}});
+) =>
+  createTester({duplicateResult: {comparison: {added, removed}, isOutdated}});
 
 const renderTab = (
   tester: UseRuleTesterReturn = createTester(),
@@ -312,7 +313,7 @@ describe("RuleTesterTab: Duplikate", () => {
 
     await userEvent.click(button(RULE_TESTER_BUTTON_SEARCH_DUPLICATES));
 
-    expect(tester.calculateImpact).toHaveBeenCalledTimes(1);
+    expect(tester.searchDuplicates).toHaveBeenCalledTimes(1);
   });
 
   test("ohne Änderungen gesperrt, mit Hinweis", () => {
@@ -320,7 +321,7 @@ describe("RuleTesterTab: Duplikate", () => {
 
     expect(button(RULE_TESTER_BUTTON_SEARCH_DUPLICATES)).toBeDisabled();
     expect(
-      screen.getByText(RULE_TESTER_IMPACT_NEEDS_CHANGES),
+      screen.getByText(RULE_TESTER_DUPLICATES_NEEDS_CHANGES),
     ).toBeInTheDocument();
   });
 
@@ -328,13 +329,13 @@ describe("RuleTesterTab: Duplikate", () => {
     renderTab();
 
     expect(
-      screen.queryByText(RULE_TESTER_IMPACT_NEEDS_CHANGES),
+      screen.queryByText(RULE_TESTER_DUPLICATES_NEEDS_CHANGES),
     ).not.toBeInTheDocument();
   });
 
   test("neue Paare zuerst, dann wegfallende, je mit Chip", () => {
     renderTab(
-      testerWithImpact(
+      testerWithDuplicates(
         [pair("Bergkäse", "Bergkäse, gerieben")],
         [pair("Karotten", "Rüebli")],
       ),
@@ -354,7 +355,7 @@ describe("RuleTesterTab: Duplikate", () => {
   });
 
   test("ohne geänderte Paare keine Liste", () => {
-    renderTab(testerWithImpact([], []));
+    renderTab(testerWithDuplicates([], []));
 
     expect(
       screen.queryByRole("list", {name: RULE_TESTER_PAIRS}),
@@ -373,14 +374,28 @@ describe("RuleTesterTab: Duplikate", () => {
     [[0, 0], "Deine Änderungen verändern die möglichen Duplikate nicht."],
   ])("Zusammenfassung %j: %s", ([addedCount, removedCount], summary) => {
     renderTab(
-      testerWithImpact(pairs(addedCount, "Neu"), pairs(removedCount, "Alt")),
+      testerWithDuplicates(
+        pairs(addedCount, "Neu"),
+        pairs(removedCount, "Alt"),
+      ),
     );
 
     expect(screen.getByText(summary)).toBeInTheDocument();
   });
 
+  test("grosse Anzahlen mit Tausendertrenner", () => {
+    renderTab(testerWithDuplicates(pairs(1200, "Neu")));
+
+    expect(
+      screen.getByText("Mit deinen Änderungen: 1'200 neue mögliche Duplikate."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("1'150 weitere Paare werden nicht angezeigt."),
+    ).toBeInTheDocument();
+  });
+
   test("höchstens 50 Paare, auch über neue und wegfallende zusammen", () => {
-    renderTab(testerWithImpact(pairs(40, "Neu"), pairs(11, "Alt")));
+    renderTab(testerWithDuplicates(pairs(40, "Neu"), pairs(11, "Alt")));
 
     expect(rowsOf(RULE_TESTER_PAIRS)).toHaveLength(50);
     expect(
@@ -389,7 +404,7 @@ describe("RuleTesterTab: Duplikate", () => {
   });
 
   test("mehrere weitere Paare in der Mehrzahl", () => {
-    renderTab(testerWithImpact(pairs(53, "Neu")));
+    renderTab(testerWithDuplicates(pairs(53, "Neu")));
 
     expect(
       screen.getByText("3 weitere Paare werden nicht angezeigt."),
@@ -397,22 +412,24 @@ describe("RuleTesterTab: Duplikate", () => {
   });
 
   test("genau 50 Paare ohne Satz", () => {
-    renderTab(testerWithImpact(pairs(50, "Neu")));
+    renderTab(testerWithDuplicates(pairs(50, "Neu")));
 
     expect(screen.queryByText(/nicht angezeigt/)).not.toBeInTheDocument();
   });
 
   test("veraltete Suche mit eigenem Hinweis", () => {
-    renderTab(testerWithImpact([pair("Karotten", "Rüebli")], [], true));
+    renderTab(testerWithDuplicates([pair("Karotten", "Rüebli")], [], true));
 
-    expect(screen.getByText(RULE_TESTER_IMPACT_OUTDATED)).toBeInTheDocument();
+    expect(
+      screen.getByText(RULE_TESTER_DUPLICATES_OUTDATED),
+    ).toBeInTheDocument();
     expect(
       screen.queryByText(RULE_TESTER_NAME_OUTDATED),
     ).not.toBeInTheDocument();
   });
 
   test("das Ergebnis wird Screenreadern angesagt", () => {
-    renderTab(testerWithImpact([pair("Karotten", "Rüebli")]));
+    renderTab(testerWithDuplicates([pair("Karotten", "Rüebli")]));
 
     expect(list(RULE_TESTER_PAIRS).closest("[aria-live]")).toHaveAttribute(
       "aria-live",

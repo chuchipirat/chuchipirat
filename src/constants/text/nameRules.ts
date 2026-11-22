@@ -1,3 +1,8 @@
+/**
+ * Texte des Dialogs «Wortliste und Synonyme», geordnet wie der Dialog:
+ * Rahmen, Speichern, geteilte Listen-Texte, dann je Tab.
+ * Wortlaut nach `.claude/docs/ux-writing.md` (Admin-Bereich: neutral, knapp).
+ */
 import {NameHintKind} from "../../components/Product/Matching/nameHint.types";
 import {
   NameProperty,
@@ -10,76 +15,35 @@ import {
   ResultChange,
   SynonymProblem,
 } from "../../components/Product/NameRules/nameRules.types";
+import {formatCount} from "../../utils/numberUtils";
 
+/* =====================================================================
+// Dialog: Rahmen und Fusszeile
+// ===================================================================== */
 export const NAME_RULES_TITLE = "Wortliste und Synonyme";
-
+export const NAME_RULES_TAB_WORDS = "Wortliste";
 export const NAME_RULES_TAB_SYNONYMS = "Synonyme";
+export const NAME_RULES_TAB_TESTER = "Testen";
 
-export const NAME_RULES_TAB_LABEL = (label: string, count: number): string =>
-  `${label} (${count})`;
+/**
+ * Beschriftung mit Anzahl, für Tabs und Gruppen der Wortliste.
+ *
+ * @example
+ * NAME_RULES_LABEL_WITH_COUNT("Wortliste", 54) // "Wortliste (54)"
+ */
+export const NAME_RULES_LABEL_WITH_COUNT = (
+  label: string,
+  count: number,
+): string => `${label} (${formatCount(count)})`;
 
-export const NAME_RULES_APPLY = "Übernehmen";
-
+/** Fusszeile: Anzahl ungespeicherter Änderungen, Einzahl oder Mehrzahl. */
 export const NAME_RULES_CHANGE_COUNT = (count: number): string =>
-  `Du hast ${count} ${count === 1 ? "ungespeicherte Änderung" : "ungespeicherte Änderungen"}.`;
+  `Du hast ${formatCount(count)} ${count === 1 ? "ungespeicherte Änderung" : "ungespeicherte Änderungen"}.`;
 
 export const NAME_RULES_DISCARD_QUESTION =
   "Ungespeicherte Änderungen verwerfen? Sie gehen dabei verloren.";
 
-export const NAME_RULES_LOAD_ERROR =
-  "Wortliste und Synonyme konnten nicht geladen werden.";
-
-export const NAME_RULES_SAVE_SUCCESS = "Gespeichert.";
-
-export const NAME_RULES_SAVE_FAILED = "Nicht gespeichert:";
-
-export const NAME_RULES_RELOADED = "Die Liste ist neu geladen.";
-
-/** Ein gescheiterter Eintrag in der Meldung, z.B. «gehackt: gibt es inzwischen». */
-export const NAME_RULES_SAVE_FAILURE = (
-  label: string,
-  reason: string,
-): string => `${label}: ${reason}`;
-/** Grund, warum ein Eintrag nicht gespeichert wurde; ein Text pro Enum-Wert. */
-export const NAME_RULES_SAVE_FAILURE_REASON: Record<
-  NameRulesSaveFailureReason,
-  string
-> = {
-  [NameRulesSaveFailureReason.ALREADY_EXISTS]: "gibt es inzwischen",
-  [NameRulesSaveFailureReason.NOT_ALLOWED]: "keine Berechtigung",
-  [NameRulesSaveFailureReason.UNEXPECTED]: "unerwarteter Fehler",
-};
-
-/** Markierung eines Eintrags in der Liste. */
-export const NAME_RULES_ENTRY_STATUS: Record<EntryStatus, string> = {
-  [EntryStatus.NEW]: "Neu",
-  [EntryStatus.CHANGED]: "Geändert",
-};
-
-export const NAME_RULES_EDIT_ENTRY = (name: string): string =>
-  `Eintrag ${name} bearbeiten`;
-
-export const NAME_RULES_DELETE_ENTRY = (name: string): string =>
-  `Eintrag ${name} löschen`;
-
-export const SYNONYM_TERM = "Begriff";
-
-export const SYNONYM_EQUIVALENT = "gleichbedeutend mit";
-
-export const SYNONYMS_EMPTY = "Noch keine Synonyme.";
-
-/** Fehlertext unter dem Formular, ein Text pro Problem. */
-export const SYNONYM_PROBLEM: Record<SynonymProblem, string> = {
-  [SynonymProblem.EMPTY]: "Bitte beide Begriffe ausfüllen.",
-  [SynonymProblem.SAME_NAME]: "Bitte zwei verschiedene Begriffe eingeben.",
-  [SynonymProblem.DUPLICATE]: "Dieses Paar gibt es schon, auch umgekehrt.",
-};
-
-/** Erklärung oben im Tab: was ein Synonym ist und wofür es zählt. */
-export const SYNONYM_EXPLANATION =
-  "Zwei Begriffe für dasselbe Produkt, zum Beispiel Rüebli und Karotten. Bei der Duplikatsuche gelten sie als gleich.";
-
-/** Hinweis bei offener Eingabe im Formular: beim Wechsel der Zeile und in der Fusszeile. */
+/** Hinweis bei offener Eingabe im Formular: beim Wechsel der Zeile und am Feld. */
 export const NAME_RULES_PENDING_INPUT =
   "Zuerst die Eingabe übernehmen oder abbrechen.";
 
@@ -92,24 +56,64 @@ export const NAME_RULES_PENDING_INPUT_IN_TABS = (tabNames: string[]): string =>
     ? `Offene Eingabe im Tab «${tabNames[0]}»: zuerst übernehmen oder abbrechen.`
     : `Offene Eingaben in den Tabs ${tabNames.map((tabName) => `«${tabName}»`).join(" und ")}: zuerst übernehmen oder abbrechen.`;
 
-/**
- * Gesprochener Text für ein Synonympaar; der Pfeil ↔ ist nur ein Symbol und
- * wird von Screenreadern sonst nicht oder als «Pfeil» vorgelesen.
- */
-export const SYNONYM_SPOKEN_PAIR = (nameA: string, nameB: string): string =>
-  `${nameA} gleichbedeutend mit ${nameB}`;
+export const NAME_RULES_LOAD_ERROR =
+  "Wortliste und Synonyme konnten nicht geladen werden.";
 
-export const SYNONYMS_ALL = "Alle Synonyme";
+/* =====================================================================
+// Dialog: Ergebnis des Speicherns
+// ===================================================================== */
+export const NAME_RULES_SAVE_SUCCESS = "Gespeichert.";
+export const NAME_RULES_SAVE_FAILED = "Nicht gespeichert:";
+export const NAME_RULES_RELOADED = "Die Liste ist neu geladen.";
 
-export const NAME_RULES_TAB_WORDS = "Wortliste";
+/** Ein gescheiterter Eintrag in der Meldung, zum Beispiel «gehackt: gibt es inzwischen». */
+export const NAME_RULES_SAVE_FAILURE = (
+  label: string,
+  reason: string,
+): string => `${label}: ${reason}`;
 
+/** Grund, warum ein Eintrag nicht gespeichert wurde; ein Text pro Enum-Wert. */
+export const NAME_RULES_SAVE_FAILURE_REASON: Record<
+  NameRulesSaveFailureReason,
+  string
+> = {
+  [NameRulesSaveFailureReason.ALREADY_EXISTS]: "gibt es inzwischen",
+  [NameRulesSaveFailureReason.NOT_ALLOWED]: "keine Berechtigung",
+  [NameRulesSaveFailureReason.UNEXPECTED]: "unerwarteter Fehler",
+};
+
+/* =====================================================================
+// Formulare und Listen (Wortliste und Synonyme)
+// ===================================================================== */
+/** Button eines bearbeiteten Eintrags; neu heisst er «Hinzufügen». */
+export const NAME_RULES_APPLY = "Übernehmen";
+
+/** Markierung eines Eintrags in der Liste. */
+export const NAME_RULES_ENTRY_STATUS: Record<EntryStatus, string> = {
+  [EntryStatus.NEW]: "Neu",
+  [EntryStatus.CHANGED]: "Geändert",
+};
+
+/** `aria-label` einer Zeile; nennt den Eintrag. */
+export const NAME_RULES_EDIT_ENTRY = (name: string): string =>
+  `Eintrag ${name} bearbeiten`;
+
+/** `aria-label` des Papierkorbs; nennt den Eintrag. */
+export const NAME_RULES_DELETE_ENTRY = (name: string): string =>
+  `Eintrag ${name} löschen`;
+
+/* =====================================================================
+// Tab «Wortliste»
+// ===================================================================== */
 export const NAME_WORD_EXPLANATION =
   "Wörter, die bei der Duplikatsuche anders zählen. Zum Beispiel gehört «gehackt» ins Rezept, nicht ins Produkt.";
 export const NAME_WORD_FIELD_WORD = "Wort";
 export const NAME_WORD_FIELD_KIND = "Art";
 export const NAME_WORD_FIELD_PROPERTY = "Eigenschaft";
 export const NAME_WORD_FIELD_GENERIC_TERM = "Allgemeiner Begriff";
+export const NAME_WORDS_EMPTY = "Noch keine Wörter.";
 
+/** Name pro Art, in der Auswahl und als Gruppenüberschrift. */
 export const NAME_WORD_KIND: Record<NameWordKind, string> = {
   [NameWordKind.BRAND]: "Marke",
   [NameWordKind.DETAIL]: "Zubereitung",
@@ -118,6 +122,7 @@ export const NAME_WORD_KIND: Record<NameWordKind, string> = {
   [NameWordKind.PROPERTY]: "Eigenschaft",
 };
 
+/** Beschreibung pro Art, nur im geöffneten Dropdown: Halbsatz ohne Punkt. */
 export const NAME_WORD_KIND_HELP: Record<NameWordKind, string> = {
   [NameWordKind.BRAND]: "allgemeiner Begriff statt Marke, zum Beispiel Haribo",
   [NameWordKind.DETAIL]: "gehört ins Rezept, zum Beispiel gehackt",
@@ -134,6 +139,7 @@ export const NAME_PROPERTY: Record<NameProperty, string> = {
   [NameProperty.VEGETARIAN]: "vegetarisch",
 };
 
+/** Fehlertext am Feld, ein Text pro Problem. */
 export const NAME_WORD_PROBLEM: Record<NameWordProblem, string> = {
   [NameWordProblem.DUPLICATE]:
     "Dieses Wort gibt es schon, auch in anderer Schreibweise oder Art.",
@@ -145,7 +151,6 @@ export const NAME_WORD_PROBLEM: Record<NameWordProblem, string> = {
   [NameWordProblem.PROPERTY_MISSING]: "Bitte eine Eigenschaft wählen.",
   [NameWordProblem.TOO_LONG]: "Höchstens 100 Zeichen.",
 };
-export const NAME_WORDS_EMPTY = "Noch keine Wörter.";
 
 /**
  * Gesprochener Text für ein Wort mit Eigenschaft oder allgemeinem Begriff;
@@ -156,15 +161,50 @@ export const NAME_WORD_SPOKEN_MAPPING = (
   target: string,
 ): string => `${word} wird zu ${target}`;
 
-export const NAME_WORD_GROUP_LABEL = (label: string, count: number) =>
-  `${label} (${count})`;
+/* =====================================================================
+// Tab «Synonyme»
+// ===================================================================== */
+/** Erklärung oben im Tab: was ein Synonym ist und wofür es zählt. */
+export const SYNONYM_EXPLANATION =
+  "Zwei Begriffe für dasselbe Produkt, zum Beispiel Rüebli und Karotten. Bei der Duplikatsuche gelten sie als gleich.";
+export const SYNONYM_TERM = "Begriff";
+export const SYNONYM_EQUIVALENT = "gleichbedeutend mit";
+export const SYNONYMS_EMPTY = "Noch keine Synonyme.";
+/** Titel der Liste auf dem Handy, wo die Spaltenköpfe fehlen. */
+export const SYNONYMS_ALL = "Alle Synonyme";
 
-export const NAME_RULES_TAB_TESTER = "Testen";
+/** Fehlertext unter dem Formular, ein Text pro Problem. */
+export const SYNONYM_PROBLEM: Record<SynonymProblem, string> = {
+  [SynonymProblem.EMPTY]: "Bitte beide Begriffe ausfüllen.",
+  [SynonymProblem.SAME_NAME]: "Bitte zwei verschiedene Begriffe eingeben.",
+  [SynonymProblem.DUPLICATE]: "Dieses Paar gibt es schon, auch umgekehrt.",
+};
+
+/**
+ * Gesprochener Text für ein Synonympaar; der Pfeil ↔ ist nur ein Symbol und
+ * wird von Screenreadern sonst nicht oder als «Pfeil» vorgelesen.
+ */
+export const SYNONYM_SPOKEN_PAIR = (nameA: string, nameB: string): string =>
+  `${nameA} gleichbedeutend mit ${nameB}`;
+
+/* =====================================================================
+// Tab «Testen»
+// ===================================================================== */
 export const RULE_TESTER_EXPLANATION =
   "Prüfe, was deine Änderungen bewirken, bevor du speicherst.";
 
 /* ------------------------------------------
-// Regel-Tester: Name testen
+// Testen: Hinweise oben im Tab
+// ------------------------------------------ */
+export const RULE_TESTER_PENDING_INPUT =
+  "Offene Eingaben zählen noch nicht: zuerst übernehmen oder abbrechen.";
+export const RULE_TESTER_MATERIAL_ERROR =
+  "Materialien konnten nicht geladen werden. Der Test läuft ohne Materialien.";
+export const RULE_TESTER_CALCULATION_ERROR =
+  "Die Berechnung ist fehlgeschlagen. Versuche es nochmals.";
+
+/* ------------------------------------------
+// Testen: Name testen
 // ------------------------------------------ */
 export const RULE_TESTER_NAME_TITLE = "Name testen";
 export const RULE_TESTER_NAME_FIELD = "Name";
@@ -183,15 +223,19 @@ export const RULE_TESTER_VALUE_SAME = "gleich";
 export const RULE_TESTER_VALUE_NONE = "Keine";
 /** Wert eines Hinweises ohne Wort und ohne Vorschläge. */
 export const RULE_TESTER_HINT_FOUND = "erkannt";
+export const RULE_TESTER_NO_HINTS = "Keine Hinweise.";
+export const RULE_TESTER_NO_CHANGES =
+  "Du hast keine ungespeicherten Änderungen. Das Ergebnis gilt für die gespeicherten Einträge.";
+export const RULE_TESTER_NAME_OUTDATED =
+  "Du hast seit dem Test etwas geändert. Teste nochmals.";
+
 /** Chip an einer Zeile oder einem Paar. */
 export const RULE_TESTER_CHANGE: Record<ResultChange, string> = {
   [ResultChange.ADDED]: "Neu",
   [ResultChange.REMOVED]: "Wegfällt",
   [ResultChange.CHANGED]: "Geändert",
 };
-export const RULE_TESTER_NO_HINTS = "Keine Hinweise.";
-export const RULE_TESTER_NO_CHANGES =
-  "Du hast keine ungespeicherten Änderungen. Das Ergebnis gilt für die gespeicherten Einträge.";
+
 /**
  * Zeilenbeschriftung pro Hinweis-Art. Als Nomen, weil die Zeile daneben einen
  * Wert trägt; wo es passt, dieselben Wörter wie die Arten der Wortliste.
@@ -208,40 +252,40 @@ export const RULE_TESTER_HINT_KIND: Record<NameHintKind, string> = {
   [NameHintKind.BRAND]: "Marke",
   [NameHintKind.NOT_A_PRODUCT]: "Kein Produkt",
 };
-export const RULE_TESTER_NAME_OUTDATED =
-  "Du hast seit dem Test etwas geändert. Teste nochmals.";
 
 /* ------------------------------------------
-// Regel-Tester: Duplikate
+// Testen: Produkte auf Duplikate prüfen
 // ------------------------------------------ */
-export const RULE_TESTER_IMPACT_TITLE = "Produkte auf Duplikate prüfen";
-export const RULE_TESTER_IMPACT_EXPLANATION =
+export const RULE_TESTER_DUPLICATES_TITLE = "Produkte auf Duplikate prüfen";
+export const RULE_TESTER_DUPLICATES_EXPLANATION =
   "Du siehst, welche Produkte als mögliche Duplikate gelten, mit und ohne deine Änderungen.";
 export const RULE_TESTER_BUTTON_SEARCH_DUPLICATES = "Duplikate suchen";
 /** Ohne Änderungen wäre das Ergebnis immer «keine Änderung». */
-export const RULE_TESTER_IMPACT_NEEDS_CHANGES =
+export const RULE_TESTER_DUPLICATES_NEEDS_CHANGES =
   "Du kannst Duplikate suchen, sobald du etwas geändert hast.";
-export const RULE_TESTER_IMPACT_OUTDATED =
+export const RULE_TESTER_DUPLICATES_OUTDATED =
   "Du hast seit der Suche etwas geändert. Suche nochmals.";
 /** Name der Liste mit den geänderten Paaren, für Screenreader. */
 export const RULE_TESTER_PAIRS = "Mögliche Duplikate";
+
 /**
  * Zweiter Name eines Paars, auf dem Handy in einer eigenen Zeile. Bewusst
  * ohne «↔»: das Symbol steht im Dialog für Synonyme.
  */
 export const RULE_TESTER_PAIR_SECOND = (nameB: string): string =>
   `und ${nameB}`;
+
 /** Satz unter einer gekürzten Paar-Liste. @param count Anzahl nicht angezeigter Paare. */
 export const RULE_TESTER_MORE_PAIRS = (count: number): string =>
   count === 1
     ? "1 weiteres Paar wird nicht angezeigt."
-    : `${count} weitere Paare werden nicht angezeigt.`;
+    : `${formatCount(count)} weitere Paare werden nicht angezeigt.`;
 
 /** «3 neue mögliche Duplikate» bzw. «1 neues mögliches Duplikat». */
 const addedDuplicates = (count: number): string =>
   count === 1
     ? "1 neues mögliches Duplikat"
-    : `${count} neue mögliche Duplikate`;
+    : `${formatCount(count)} neue mögliche Duplikate`;
 
 /**
  * Zusammenfassung der Duplikat-Suche in einem Satz. Nennt neue und
@@ -252,10 +296,10 @@ const addedDuplicates = (count: number): string =>
  * @param removed Anzahl wegfallender Paare.
  * @returns Satz mit Punkt.
  * @example
- * RULE_TESTER_IMPACT_SUMMARY(3, 1)
+ * RULE_TESTER_DUPLICATES_SUMMARY(3, 1)
  * // "Mit deinen Änderungen: 3 neue mögliche Duplikate, 1 fällt weg."
  */
-export const RULE_TESTER_IMPACT_SUMMARY = (
+export const RULE_TESTER_DUPLICATES_SUMMARY = (
   added: number,
   removed: number,
 ): string => {
@@ -264,19 +308,10 @@ export const RULE_TESTER_IMPACT_SUMMARY = (
   if (added === 0)
     return removed === 1
       ? "Mit deinen Änderungen fällt 1 mögliches Duplikat weg."
-      : `Mit deinen Änderungen fallen ${removed} mögliche Duplikate weg.`;
+      : `Mit deinen Änderungen fallen ${formatCount(removed)} mögliche Duplikate weg.`;
   if (removed === 0) return `Mit deinen Änderungen: ${addedDuplicates(added)}.`;
 
-  const removedPart = removed === 1 ? "1 fällt weg" : `${removed} fallen weg`;
+  const removedPart =
+    removed === 1 ? "1 fällt weg" : `${formatCount(removed)} fallen weg`;
   return `Mit deinen Änderungen: ${addedDuplicates(added)}, ${removedPart}.`;
 };
-
-/* ------------------------------------------
-// Regel-Tester: Hinweise
-// ------------------------------------------ */
-export const RULE_TESTER_PENDING_INPUT =
-  "Offene Eingaben zählen noch nicht: zuerst übernehmen oder abbrechen.";
-export const RULE_TESTER_MATERIAL_ERROR =
-  "Materialien konnten nicht geladen werden. Der Test läuft ohne Materialien.";
-export const RULE_TESTER_CALCULATION_ERROR =
-  "Die Berechnung ist fehlgeschlagen. Versuche es nochmals.";

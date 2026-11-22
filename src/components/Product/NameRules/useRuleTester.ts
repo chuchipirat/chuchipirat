@@ -49,11 +49,11 @@ export type NameTestResult = {
   isOutdated: boolean;
 };
 
-/** Ergebnis von «Auswirkung auf den Bestand». */
-export type ImpactResult = {
+/** Ergebnis von «Produkte auf Duplikate prüfen». */
+export type DuplicateResult = {
   /** Duplikat-Paare, die mit dem Entwurf neu sind oder wegfallen. */
   comparison: PairComparison;
-  /** `true`, wenn der Entwurf seit der Berechnung geändert wurde. */
+  /** `true`, wenn der Entwurf seit der Suche geändert wurde. */
   isOutdated: boolean;
 };
 
@@ -61,8 +61,8 @@ export type ImpactResult = {
 export type UseRuleTesterReturn = {
   /** Letzter Namenstest; `null` vor dem ersten Test. */
   nameResult: NameTestResult | null;
-  /** Letzte Berechnung der Auswirkung; `null` vor der ersten. */
-  impactResult: ImpactResult | null;
+  /** Letzte Duplikat-Suche; `null` vor der ersten. */
+  duplicateResult: DuplicateResult | null;
   /** `true`, solange geladen oder gerechnet wird. */
   isCalculating: boolean;
   /** `true`, wenn die Materialien nicht geladen werden konnten. */
@@ -72,7 +72,7 @@ export type UseRuleTesterReturn = {
   /** Testet einen Namen mit beiden Regel-Ständen. */
   testName: (name: string) => Promise<void>;
   /** Sucht Duplikat-Paare im Bestand mit beiden Regel-Ständen. */
-  calculateImpact: () => Promise<void>;
+  searchDuplicates: () => Promise<void>;
 };
 
 /** Gerechneter Namenstest samt dem Entwurf, mit dem er entstand. */
@@ -82,8 +82,8 @@ type CalculatedNameTest = {
   testedDraft: NameRulesDraft;
 };
 
-/** Gerechnete Auswirkung samt dem Entwurf, mit dem sie entstand. */
-type CalculatedImpact = {
+/** Duplikat-Suche samt dem Entwurf, mit dem sie gerechnet wurde. */
+type CalculatedDuplicates = {
   comparison: PairComparison;
   testedDraft: NameRulesDraft;
 };
@@ -124,7 +124,7 @@ const buildMatchingContext = (
 };
 
 /**
- * Stellt «Name testen» und «Auswirkung auf den Bestand» für den Dialog bereit.
+ * Stellt «Name testen» und «Produkte auf Duplikate prüfen» für den Dialog bereit.
  *
  * Materialien werden beim ersten Klick einmal geladen, der gespeicherte Index
  * nur neu gebaut, wenn sich Regeln oder Produkte ändern. Der Entwurfs-Index
@@ -148,8 +148,8 @@ export const useRuleTester = ({
 
   const [calculatedNameTest, setCalculatedNameTest] =
     useState<CalculatedNameTest | null>(null);
-  const [calculatedImpact, setCalculatedImpact] =
-    useState<CalculatedImpact | null>(null);
+  const [calculatedDuplicates, setCalculatedDuplicates] =
+    useState<CalculatedDuplicates | null>(null);
   const [isCalculating, setIsCalculating] = useState<boolean>(false);
   const [hasMaterialLoadError, setHasMaterialLoadError] =
     useState<boolean>(false);
@@ -238,7 +238,7 @@ export const useRuleTester = ({
     }
   };
 
-  const calculateImpact = async (): Promise<void> => {
+  const searchDuplicates = async (): Promise<void> => {
     try {
       const {candidates, savedContext, draftContext} = await prepareContexts();
 
@@ -255,7 +255,7 @@ export const useRuleTester = ({
         NO_DISMISSALS,
       );
 
-      setCalculatedImpact({
+      setCalculatedDuplicates({
         comparison: compareDuplicatePairs(savedPairs, draftPairs),
         testedDraft: draft,
       });
@@ -275,21 +275,21 @@ export const useRuleTester = ({
           isOutdated: calculatedNameTest.testedDraft !== draft,
         };
 
-  const impactResult: ImpactResult | null =
-    calculatedImpact === null
+  const duplicateResult: DuplicateResult | null =
+    calculatedDuplicates === null
       ? null
       : {
-          comparison: calculatedImpact.comparison,
-          isOutdated: calculatedImpact.testedDraft !== draft,
+          comparison: calculatedDuplicates.comparison,
+          isOutdated: calculatedDuplicates.testedDraft !== draft,
         };
 
   return {
     nameResult,
-    impactResult,
+    duplicateResult,
     isCalculating,
     hasMaterialLoadError,
     hasCalculationError,
     testName,
-    calculateImpact,
+    searchDuplicates,
   };
 };

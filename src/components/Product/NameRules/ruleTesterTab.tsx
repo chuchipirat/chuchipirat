@@ -19,7 +19,7 @@ import {
 import {InfoOutlined} from "@mui/icons-material";
 
 import {
-  ImpactResult,
+  DuplicateResult,
   NameTestResult,
   UseRuleTesterReturn,
 } from "./useRuleTester";
@@ -37,11 +37,11 @@ import {
   RULE_TESTER_COLUMN_SAVED as TEXT_RULE_TESTER_COLUMN_SAVED,
   RULE_TESTER_EXPLANATION as TEXT_RULE_TESTER_EXPLANATION,
   RULE_TESTER_HINT_KIND as TEXT_RULE_TESTER_HINT_KIND,
-  RULE_TESTER_IMPACT_EXPLANATION as TEXT_RULE_TESTER_IMPACT_EXPLANATION,
-  RULE_TESTER_IMPACT_NEEDS_CHANGES as TEXT_RULE_TESTER_IMPACT_NEEDS_CHANGES,
-  RULE_TESTER_IMPACT_OUTDATED as TEXT_RULE_TESTER_IMPACT_OUTDATED,
-  RULE_TESTER_IMPACT_SUMMARY as TEXT_RULE_TESTER_IMPACT_SUMMARY,
-  RULE_TESTER_IMPACT_TITLE as TEXT_RULE_TESTER_IMPACT_TITLE,
+  RULE_TESTER_DUPLICATES_EXPLANATION as TEXT_RULE_TESTER_DUPLICATES_EXPLANATION,
+  RULE_TESTER_DUPLICATES_NEEDS_CHANGES as TEXT_RULE_TESTER_DUPLICATES_NEEDS_CHANGES,
+  RULE_TESTER_DUPLICATES_OUTDATED as TEXT_RULE_TESTER_DUPLICATES_OUTDATED,
+  RULE_TESTER_DUPLICATES_SUMMARY as TEXT_RULE_TESTER_DUPLICATES_SUMMARY,
+  RULE_TESTER_DUPLICATES_TITLE as TEXT_RULE_TESTER_DUPLICATES_TITLE,
   RULE_TESTER_MATERIAL_ERROR as TEXT_RULE_TESTER_MATERIAL_ERROR,
   RULE_TESTER_MORE_PAIRS as TEXT_RULE_TESTER_MORE_PAIRS,
   RULE_TESTER_NAME_FIELD as TEXT_RULE_TESTER_NAME_FIELD,
@@ -62,7 +62,7 @@ import {useCustomStyles} from "../../../constants/styles";
 /** Aktion, deren Rechnung zuletzt gestartet wurde; dort steht die Ladeanzeige. */
 enum TesterAction {
   NAME_TEST = "nameTest",
-  IMPACT = "impact",
+  DUPLICATE_SEARCH = "duplicateSearch",
 }
 
 // Höchstens 50 Paare: Bei rund 10'000 Paaren im Bestand bliebe die Liste sonst unlesbar
@@ -113,8 +113,8 @@ export const RuleTesterTab = ({
     tester.testName(name);
   };
   const handleSearchDuplicates = () => {
-    setLastAction(TesterAction.IMPACT);
-    tester.calculateImpact();
+    setLastAction(TesterAction.DUPLICATE_SEARCH);
+    tester.searchDuplicates();
   };
   const isCalculatingFor = (action: TesterAction) =>
     tester.isCalculating && lastAction === action;
@@ -140,11 +140,11 @@ export const RuleTesterTab = ({
         isCalculating={isCalculatingFor(TesterAction.NAME_TEST)}
         onTestName={handleTestName}
       />
-      <ImpactSection
-        impactResult={tester.impactResult}
+      <DuplicateSection
+        duplicateResult={tester.duplicateResult}
         hasChanges={hasChanges}
         isBlocked={isBlocked}
-        isCalculating={isCalculatingFor(TesterAction.IMPACT)}
+        isCalculating={isCalculatingFor(TesterAction.DUPLICATE_SEARCH)}
         onSearch={handleSearchDuplicates}
       />
     </Box>
@@ -406,7 +406,7 @@ const RowValue = ({caption, value, area}: RowValueProps) => {
   const classes = useCustomStyles();
 
   return (
-    <Box sx={{gridArea: area, minWidth: 0}}>
+    <Box sx={{...classes.ruleTesterRowValue, gridArea: area}}>
       <Typography
         variant="caption"
         component="span"
@@ -441,7 +441,7 @@ const UnchangedRow = ({row}: {row: HintRow}) => {
       <Typography variant="body2" sx={classes.ruleTesterRowLabel}>
         {TEXT_RULE_TESTER_HINT_KIND[row.kind]}
       </Typography>
-      <Typography variant="body2" sx={{gridArea: "saved", minWidth: 0}}>
+      <Typography variant="body2" sx={classes.ruleTesterRowValue}>
         {row.savedValue}
       </Typography>
       <Typography variant="body2" sx={classes.ruleTesterValueSame}>
@@ -475,7 +475,7 @@ const ResultRows = ({rows}: {rows: HintRow[]}) => {
             <Typography variant="body2" sx={classes.ruleTesterRowLabel}>
               {TEXT_RULE_TESTER_HINT_KIND[row.kind]}
             </Typography>
-            <Typography variant="body2" sx={{gridArea: "saved", minWidth: 0}}>
+            <Typography variant="body2" sx={classes.ruleTesterRowValue}>
               {row.draftValue}
             </Typography>
           </Box>
@@ -489,10 +489,10 @@ const ResultRows = ({rows}: {rows: HintRow[]}) => {
 // Produkte auf Duplikate prüfen
 // ===================================================================== */
 
-/** Eigenschaften von `ImpactSection`. */
-type ImpactSectionProps = {
+/** Eigenschaften von `DuplicateSection`. */
+type DuplicateSectionProps = {
   /** Letzte Suche; `null` vor der ersten. */
-  impactResult: ImpactResult | null;
+  duplicateResult: DuplicateResult | null;
   /** Ohne Änderungen ist die Suche gesperrt. */
   hasChanges: boolean;
   /** Sperrt «Duplikate suchen». */
@@ -511,24 +511,24 @@ type ImpactSectionProps = {
  *
  * @returns Abschnitt «Produkte auf Duplikate prüfen».
  */
-const ImpactSection = ({
-  impactResult,
+const DuplicateSection = ({
+  duplicateResult,
   hasChanges,
   isBlocked,
   isCalculating,
   onSearch,
-}: ImpactSectionProps) => {
+}: DuplicateSectionProps) => {
   const classes = useCustomStyles();
 
   return (
     <Box component="section" sx={classes.ruleTesterSection}>
       <Typography variant="subtitle1" component="h3">
-        {TEXT_RULE_TESTER_IMPACT_TITLE}
+        {TEXT_RULE_TESTER_DUPLICATES_TITLE}
       </Typography>
       <Typography variant="body2" color="text.secondary">
-        {TEXT_RULE_TESTER_IMPACT_EXPLANATION}
+        {TEXT_RULE_TESTER_DUPLICATES_EXPLANATION}
       </Typography>
-      <Box sx={classes.ruleTesterImpactActions}>
+      <Box sx={classes.ruleTesterDuplicateActions}>
         <BusyButton
           variant="outlined"
           isBusy={isCalculating}
@@ -539,13 +539,13 @@ const ImpactSection = ({
         </BusyButton>
         {!hasChanges && (
           <Typography variant="body2" color="text.secondary">
-            {TEXT_RULE_TESTER_IMPACT_NEEDS_CHANGES}
+            {TEXT_RULE_TESTER_DUPLICATES_NEEDS_CHANGES}
           </Typography>
         )}
       </Box>
       <Box aria-live="polite">
-        {impactResult !== null && (
-          <ImpactResultView impactResult={impactResult} />
+        {duplicateResult !== null && (
+          <DuplicateResultView duplicateResult={duplicateResult} />
         )}
       </Box>
     </Box>
@@ -557,19 +557,23 @@ const ImpactSection = ({
  *
  * @returns Ergebnis.
  */
-const ImpactResultView = ({impactResult}: {impactResult: ImpactResult}) => {
+const DuplicateResultView = ({
+  duplicateResult,
+}: {
+  duplicateResult: DuplicateResult;
+}) => {
   const classes = useCustomStyles();
-  const {added, removed} = impactResult.comparison;
+  const {added, removed} = duplicateResult.comparison;
 
   return (
     <Box sx={classes.ruleTesterResult}>
-      {impactResult.isOutdated && (
-        <Alert severity="info">{TEXT_RULE_TESTER_IMPACT_OUTDATED}</Alert>
+      {duplicateResult.isOutdated && (
+        <Alert severity="info">{TEXT_RULE_TESTER_DUPLICATES_OUTDATED}</Alert>
       )}
       <Typography>
-        {TEXT_RULE_TESTER_IMPACT_SUMMARY(added.length, removed.length)}
+        {TEXT_RULE_TESTER_DUPLICATES_SUMMARY(added.length, removed.length)}
       </Typography>
-      <PairList comparison={impactResult.comparison} />
+      <PairList comparison={duplicateResult.comparison} />
     </Box>
   );
 };

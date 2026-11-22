@@ -9,7 +9,7 @@ import {NameRulesChanges, NameRulesDraft} from "./nameRules.types";
 import {
   NAME_WORD_EXPLANATION as TEXT_NAME_WORD_EXPLANATION,
   NAME_WORD_KIND as TEXT_NAME_WORD_KIND,
-  NAME_WORD_GROUP_LABEL as TEXT_NAME_WORD_GROUP_LABEL,
+  NAME_RULES_LABEL_WITH_COUNT as TEXT_NAME_RULES_LABEL_WITH_COUNT,
   NAME_WORDS_EMPTY as TEXT_NAME_WORDS_EMPTY,
 } from "../../../constants/text";
 import {Box, List, ListSubheader, Typography} from "@mui/material";
@@ -126,7 +126,7 @@ export const NameWordsTab = ({
                   sx={classes.nameRulesListSubheader}
                   disableSticky
                 >
-                  {TEXT_NAME_WORD_GROUP_LABEL(
+                  {TEXT_NAME_RULES_LABEL_WITH_COUNT(
                     TEXT_NAME_WORD_KIND[group.kind],
                     group.nameWords.length,
                   )}

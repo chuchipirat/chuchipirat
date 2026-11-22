@@ -25,7 +25,7 @@ import {
   NAME_RULES_SAVE_FAILURE,
   NAME_RULES_SAVE_FAILURE_REASON,
   NAME_RULES_SAVE_SUCCESS,
-  NAME_RULES_TAB_LABEL,
+  NAME_RULES_LABEL_WITH_COUNT,
   NAME_RULES_TAB_SYNONYMS,
   NAME_RULES_TAB_TESTER,
   NAME_RULES_TAB_WORDS,
@@ -67,12 +67,12 @@ const PRODUCTS: Product[] = [
 
 const IDLE_TESTER: UseRuleTesterReturn = {
   nameResult: null,
-  impactResult: null,
+  duplicateResult: null,
   isCalculating: false,
   hasMaterialLoadError: false,
   hasCalculationError: false,
   testName: jest.fn().mockResolvedValue(undefined),
-  calculateImpact: jest.fn().mockResolvedValue(undefined),
+  searchDuplicates: jest.fn().mockResolvedValue(undefined),
 };
 
 /** Entwurf mit einem gelöschten Synonym: eine Änderung. */
@@ -156,7 +156,7 @@ describe("DialogNameRules: Rahmen", () => {
     expect(screen.getByText(NAME_RULES_TITLE)).toBeInTheDocument();
     expect(
       screen.getByRole("tab", {
-        name: NAME_RULES_TAB_LABEL(NAME_RULES_TAB_SYNONYMS, 1),
+        name: NAME_RULES_LABEL_WITH_COUNT(NAME_RULES_TAB_SYNONYMS, 1),
       }),
     ).toBeInTheDocument();
   });
@@ -166,7 +166,10 @@ describe("DialogNameRules: Rahmen", () => {
 
     const [wordsTab, synonymsTab] = screen.getAllByRole("tab");
     expect(wordsTab).toHaveAccessibleName(
-      NAME_RULES_TAB_LABEL(NAME_RULES_TAB_WORDS, SAVED_RULES.nameWords.length),
+      NAME_RULES_LABEL_WITH_COUNT(
+        NAME_RULES_TAB_WORDS,
+        SAVED_RULES.nameWords.length,
+      ),
     );
     expect(wordsTab).toHaveAttribute("aria-selected", "true");
     expect(synonymsTab).toHaveAttribute("aria-selected", "false");

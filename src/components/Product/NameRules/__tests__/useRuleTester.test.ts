@@ -121,7 +121,7 @@ describe("useRuleTester: Name testen", () => {
     const {result} = renderTester();
 
     expect(result.current.nameResult).toBeNull();
-    expect(result.current.impactResult).toBeNull();
+    expect(result.current.duplicateResult).toBeNull();
     expect(result.current.isCalculating).toBe(false);
     expect(mockIndexBuilt).not.toHaveBeenCalled();
     expect(mockGetAllMaterials).not.toHaveBeenCalled();
@@ -193,15 +193,15 @@ describe("useRuleTester: Name testen", () => {
 });
 
 /* =====================================================================
-// Auswirkung auf den Bestand
+// Duplikate suchen
 // ===================================================================== */
-describe("useRuleTester: Auswirkung auf den Bestand", () => {
+describe("useRuleTester: Duplikate suchen", () => {
   test("ein gelöschtes Synonym lässt sein Paar wegfallen, gleiche Paare erscheinen nicht", async () => {
     const {result} = renderTester();
 
-    await act(() => result.current.calculateImpact());
+    await act(() => result.current.searchDuplicates());
 
-    const comparison = result.current.impactResult?.comparison;
+    const comparison = result.current.duplicateResult?.comparison;
     expect(comparison?.removed.map(pairNames)).toEqual([
       ["Karotten", "Rüebli"],
     ]);
@@ -214,20 +214,20 @@ describe("useRuleTester: Auswirkung auf den Bestand", () => {
       draft: SAVED_RULES,
     });
 
-    await act(() => result.current.calculateImpact());
+    await act(() => result.current.searchDuplicates());
 
     expect(
-      result.current.impactResult?.comparison.added.map(pairNames),
+      result.current.duplicateResult?.comparison.added.map(pairNames),
     ).toEqual([["Karotten", "Rüebli"]]);
-    expect(result.current.impactResult?.comparison.removed).toEqual([]);
+    expect(result.current.duplicateResult?.comparison.removed).toEqual([]);
   });
 
   test("gleiche Regeln ergeben keinen Unterschied", async () => {
     const {result} = renderTester({draft: SAVED_RULES});
 
-    await act(() => result.current.calculateImpact());
+    await act(() => result.current.searchDuplicates());
 
-    expect(result.current.impactResult?.comparison).toEqual({
+    expect(result.current.duplicateResult?.comparison).toEqual({
       added: [],
       removed: [],
     });
@@ -244,7 +244,7 @@ describe("useRuleTester: Indizes", () => {
     await act(() => result.current.testName("Zimt"));
     expect(mockIndexBuilt).toHaveBeenCalledTimes(2);
 
-    await act(() => result.current.calculateImpact());
+    await act(() => result.current.searchDuplicates());
     await act(() => result.current.testName("Karotten"));
     expect(mockIndexBuilt).toHaveBeenCalledTimes(4);
   });
@@ -301,9 +301,9 @@ describe("useRuleTester: Ergebnis veraltet", () => {
   test("nach einer Änderung am Entwurf sind beide Ergebnisse veraltet, bis neu gerechnet wird", async () => {
     const {result, rerender} = renderTester();
     await act(() => result.current.testName("Zimt"));
-    await act(() => result.current.calculateImpact());
+    await act(() => result.current.searchDuplicates());
     expect(result.current.nameResult?.isOutdated).toBe(false);
-    expect(result.current.impactResult?.isOutdated).toBe(false);
+    expect(result.current.duplicateResult?.isOutdated).toBe(false);
 
     rerender({
       products: PRODUCTS,
@@ -311,11 +311,11 @@ describe("useRuleTester: Ergebnis veraltet", () => {
       draft: {...DRAFT, synonyms: [ZIBELE_SYNONYM, RUEEBLI_SYNONYM]},
     });
     expect(result.current.nameResult?.isOutdated).toBe(true);
-    expect(result.current.impactResult?.isOutdated).toBe(true);
+    expect(result.current.duplicateResult?.isOutdated).toBe(true);
 
     await act(() => result.current.testName("Zimt"));
     expect(result.current.nameResult?.isOutdated).toBe(false);
-    expect(result.current.impactResult?.isOutdated).toBe(true);
+    expect(result.current.duplicateResult?.isOutdated).toBe(true);
   });
 
   test("ohne Änderung am Entwurf bleibt das Ergebnis aktuell, auch nach einem neuen Render", async () => {
@@ -386,15 +386,15 @@ describe("useRuleTester: Rechnen scheitert", () => {
     expect(mockCaptureException).toHaveBeenCalledTimes(1);
   });
 
-  test("ein Fehler bei der Auswirkung wird ebenso gemeldet", async () => {
+  test("ein Fehler bei der Duplikat-Suche wird ebenso gemeldet", async () => {
     failNextIndexBuild();
     const {result} = renderTester();
 
-    await act(() => result.current.calculateImpact());
+    await act(() => result.current.searchDuplicates());
 
     expect(result.current.hasCalculationError).toBe(true);
     expect(result.current.isCalculating).toBe(false);
-    expect(result.current.impactResult).toBeNull();
+    expect(result.current.duplicateResult).toBeNull();
     expect(mockCaptureException).toHaveBeenCalledTimes(1);
   });
 
@@ -412,7 +412,7 @@ describe("useRuleTester: Rechnen scheitert", () => {
   test("ohne Fehler kein Hinweis", async () => {
     const {result} = renderTester();
 
-    await act(() => result.current.calculateImpact());
+    await act(() => result.current.searchDuplicates());
 
     expect(result.current.hasCalculationError).toBe(false);
   });

@@ -33,7 +33,7 @@ import {
   NAME_WORD_FIELD_KIND,
   NAME_WORD_FIELD_PROPERTY,
   NAME_WORD_FIELD_WORD,
-  NAME_WORD_GROUP_LABEL,
+  NAME_RULES_LABEL_WITH_COUNT,
   NAME_WORD_KIND,
   NAME_WORD_KIND_HELP,
   NAME_WORD_PROBLEM,
@@ -196,19 +196,22 @@ describe("NameWordsTab: Liste", () => {
 
     expectInOrder([
       screen.getByText(
-        NAME_WORD_GROUP_LABEL(NAME_WORD_KIND[NameWordKind.DETAIL], 1),
+        NAME_RULES_LABEL_WITH_COUNT(NAME_WORD_KIND[NameWordKind.DETAIL], 1),
       ),
       screen.getByText(
-        NAME_WORD_GROUP_LABEL(NAME_WORD_KIND[NameWordKind.PROPERTY], 1),
+        NAME_RULES_LABEL_WITH_COUNT(NAME_WORD_KIND[NameWordKind.PROPERTY], 1),
       ),
       screen.getByText(
-        NAME_WORD_GROUP_LABEL(NAME_WORD_KIND[NameWordKind.BRAND], 2),
+        NAME_RULES_LABEL_WITH_COUNT(NAME_WORD_KIND[NameWordKind.BRAND], 2),
       ),
       screen.getByText(
-        NAME_WORD_GROUP_LABEL(NAME_WORD_KIND[NameWordKind.NOT_A_PRODUCT], 1),
+        NAME_RULES_LABEL_WITH_COUNT(
+          NAME_WORD_KIND[NameWordKind.NOT_A_PRODUCT],
+          1,
+        ),
       ),
       screen.getByText(
-        NAME_WORD_GROUP_LABEL(NAME_WORD_KIND[NameWordKind.FILLER], 1),
+        NAME_RULES_LABEL_WITH_COUNT(NAME_WORD_KIND[NameWordKind.FILLER], 1),
       ),
     ]);
   });
@@ -222,16 +225,16 @@ describe("NameWordsTab: Liste", () => {
 
     expectInOrder([
       screen.getByText(
-        NAME_WORD_GROUP_LABEL(NAME_WORD_KIND[NameWordKind.DETAIL], 2),
+        NAME_RULES_LABEL_WITH_COUNT(NAME_WORD_KIND[NameWordKind.DETAIL], 2),
       ),
       editButton("gehackt"),
       editButton("gemahlen"),
       screen.getByText(
-        NAME_WORD_GROUP_LABEL(NAME_WORD_KIND[NameWordKind.PROPERTY], 1),
+        NAME_RULES_LABEL_WITH_COUNT(NAME_WORD_KIND[NameWordKind.PROPERTY], 1),
       ),
       editButton("vegan"),
       screen.getByText(
-        NAME_WORD_GROUP_LABEL(NAME_WORD_KIND[NameWordKind.BRAND], 2),
+        NAME_RULES_LABEL_WITH_COUNT(NAME_WORD_KIND[NameWordKind.BRAND], 2),
       ),
       editButton("Coop"),
       editButton("Philadelphia"),

@@ -25,7 +25,7 @@ import {useSynonymForm} from "./useSynonymForm";
 
 import {
   NAME_RULES_TITLE as TEXT_NAME_RULES_TITLE,
-  NAME_RULES_TAB_LABEL as TEXT_NAME_RULES_TAB_LABEL,
+  NAME_RULES_LABEL_WITH_COUNT as TEXT_NAME_RULES_LABEL_WITH_COUNT,
   NAME_RULES_TAB_SYNONYMS as TEXT_NAME_RULES_TAB_SYNONYMS,
   NAME_RULES_LOAD_ERROR as TEXT_NAME_RULES_LOAD_ERROR,
   NAME_RULES_CHANGE_COUNT as TEXT_NAME_RULES_CHANGE_COUNT,
@@ -184,14 +184,14 @@ export const DialogNameRules = ({
         >
           <Tab
             value={NameRulesTab.WORDS}
-            label={TEXT_NAME_RULES_TAB_LABEL(
+            label={TEXT_NAME_RULES_LABEL_WITH_COUNT(
               TEXT_NAME_RULES_TAB_WORDS,
               editor.draft.nameWords.length,
             )}
           />
           <Tab
             value={NameRulesTab.SYNONYMS}
-            label={TEXT_NAME_RULES_TAB_LABEL(
+            label={TEXT_NAME_RULES_LABEL_WITH_COUNT(
               TEXT_NAME_RULES_TAB_SYNONYMS,
               editor.draft.synonyms.length,
             )}
