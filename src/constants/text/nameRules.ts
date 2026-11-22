@@ -118,7 +118,7 @@ export const NAME_WORD_KIND: Record<NameWordKind, string> = {
   [NameWordKind.BRAND]: "Marke",
   [NameWordKind.DETAIL]: "Zubereitung",
   [NameWordKind.FILLER]: "Füllwort",
-  [NameWordKind.NOT_A_PRODUCT]: "Kein Produkt",
+  [NameWordKind.NOT_A_PRODUCT]: "Notizwort",
   [NameWordKind.PROPERTY]: "Eigenschaft",
 };
 
@@ -251,7 +251,7 @@ export const RULE_TESTER_HINT_KIND: Record<NameHintKind, string> = {
   [NameHintKind.PROPERTY]: "Eigenschaft",
   [NameHintKind.COMBINATION]: "Mehrere Produkte",
   [NameHintKind.BRAND]: "Marke",
-  [NameHintKind.NOT_A_PRODUCT]: "Kein Produkt",
+  [NameHintKind.NOT_A_PRODUCT]: "Notizwort",
 };
 
 /* ------------------------------------------

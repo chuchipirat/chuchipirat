@@ -80,7 +80,7 @@ status: Diskussionsgrundlage
 | **Allgemeiner Begriff** | Ziel, auf das ein Wort der Art «Marke» abgebildet wird | Beschreibung in der Art-Auswahl: «allgemeiner Begriff statt Marke, zum Beispiel Haribo» |
 | **gleichbedeutend mit** | Label für die Zielspalte bei Synonymen | Das Symbol ↔ trennt in der Liste die beiden Begriffe |
 
-Die fünf **Arten** der Wortliste (zum Beispiel Zubereitung, Eigenschaft, Marke) werden in `constants/text` definiert und mit je einer kurzen Beschreibung in der Auswahl angezeigt (nur im geöffneten Dropdown, nicht im geschlossenen Feld). Beschreibung: ein Halbsatz, Kleinschreibung, endet ohne Punkt, Beispiel mit «zum Beispiel». Beispiele: «gehört ins Rezept, zum Beispiel gehackt», «wird getrennt vom Namen geprüft, zum Beispiel vegan».
+Die fünf **Arten** der Wortliste (Zubereitung, Eigenschaft, Marke, Füllwort, Notizwort) werden in `constants/text` definiert und mit je einer kurzen Beschreibung in der Auswahl angezeigt (nur im geöffneten Dropdown, nicht im geschlossenen Feld). Beschreibung: ein Halbsatz, Kleinschreibung, endet ohne Punkt, Beispiel mit «zum Beispiel». Beispiele: «gehört ins Rezept, zum Beispiel gehackt», «wird getrennt vom Namen geprüft, zum Beispiel vegan».
 
 ### Beobachtungen zur Terminologie
 
@@ -195,7 +195,7 @@ Ein deaktivierter Button nennt den Grund direkt daneben, als Satz mit «sobald»
 - [x] Artikel/Genus «chuchipirat» geklärt (Kapitel 7)
 - [ ] Vollständige Liste aller «Users»/ungegenderten Stellen im gesamten Code (der bisherige Audit zeigt nur `shared.ts` + Donation-Modul)
 - [ ] Weitere Module/Dateien zur Durchsicht (auf Zuruf)
-- [ ] Die fünf Arten der Wortliste: Namen und Beschreibungen final festlegen (offen bleiben die zwei Platzhalter-Arten)
+- [x] Die fünf Arten der Wortliste festgelegt: Zubereitung, Eigenschaft, Marke, Füllwort, Notizwort (vorher «Kein Produkt»)
 - [x] Kapitel 4 (Begriffe aus der Produkterkennung) und Kapitel 8 (Muster) bestätigen oder anpassen: Version 0.4 hat die Entscheide aus der UX-Runde zum Tab «Wortliste» übernommen
 
 ---
