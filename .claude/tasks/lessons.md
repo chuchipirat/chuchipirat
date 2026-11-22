@@ -178,3 +178,8 @@ Der Nutzer antwortete auf meinen Vorschlag `buildReminderGreeting` mit «No» un
 - **Fehler:** `sx={{width: 1}}` ist 100 %, nicht 1 px (unsichtbare Beschriftung wurde volle Breite, waagrechter Bildlauf); `gridArea` ohne `gridTemplateAreas` setzte Zellen falsch. Tests in jsdom sahen beides nicht.
 - **Regel:** In `sx` Pixel als Text schreiben; Raster mit benannten Bereichen. Nach jeder Layout-Änderung im Browser `scrollWidth > clientWidth` des Dialogs prüfen.
 
+
+## Umsetzungsschritte in Teilschritten erklären (2026-11-22, Product Matching 4.1)
+
+- **Fehler:** Die «Deep Dive»-Erklärung zu Schritt 2 (`toMatchCandidates`) packte vier Änderungen, zwei Designfragen, Testtabelle und Stolperfallen in eine Nachricht. Nutzer: «i dont get it. lets do step by step».
+- **Regel:** Ein Schritt mit mehreren Änderungen wird in Teilschritte zerlegt (2a, 2b, …), jeder mit einem Ziel in einem Satz, «Was du tust» als nummerierte Liste und einer Prüfung mit erwartetem Testbild (welcher Test grün/rot und warum). Erst den nächsten Teilschritt zeigen, wenn der Nutzer den vorherigen meldet. Vorher ein konkretes Ein-/Ausgabe-Beispiel des Ziels.
