@@ -312,6 +312,9 @@ const wordHints = (
             ? brandSuggestions(name, listWord, context)
             : [],
         blocking: false,
+        ...(kind === NameHintKind.DETAIL_WORD
+          ? {replacementName: analysis.nameWithoutDetails}
+          : {}),
       },
     ];
   });

@@ -337,6 +337,37 @@ describe("buildNameHints: Wörter", () => {
       .forEach((hint) => expect(hint.suggestions).toEqual([]));
   });
 
+  test("Zubereitung nennt den Namen ohne Zubereitung, für «Name ändern»", () => {
+    const detail = hintOfKind(
+      hintsFor("Zimt, gemahlen"),
+      NameHintKind.DETAIL_WORD,
+    );
+
+    expect(detail?.replacementName).toBe("Zimt");
+  });
+
+  test("bei mehreren Zubereitungen fallen im Ersatznamen alle weg", () => {
+    const details = hintsFor("Zimt, gemahlen, gerieben").filter(
+      (hint) => hint.kind === NameHintKind.DETAIL_WORD,
+    );
+
+    expect(details.map((hint) => hint.replacementName)).toEqual([
+      "Zimt",
+      "Zimt",
+    ]);
+  });
+
+  test("nur die Zubereitung hat einen Ersatznamen", () => {
+    const hints = hintsFor("vegane Wienerli, gemahlen (Salz und Pfeffer)");
+    const others = hints.filter(
+      (hint) => hint.kind !== NameHintKind.DETAIL_WORD,
+    );
+
+    // Sonst prüfte der Test nichts: der Name muss mehrere Arten auslösen
+    expect(others.length).toBeGreaterThan(1);
+    others.forEach((hint) => expect(hint.replacementName).toBeUndefined());
+  });
+
   test("Kombination ergibt einen Hinweis ohne Wort", () => {
     const combinations = hintsFor("Salz und Pfeffer").filter(
       (hint) => hint.kind === NameHintKind.COMBINATION,

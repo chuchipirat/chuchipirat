@@ -1,0 +1,206 @@
+/**
+ * Texte der Hinweise beim Erstellen eines Produkts oder Materials, geordnet
+ * wie die Hinweise im Dialog: blockierend, Treffer, Wörter, dann Aktionen und
+ * Fusszeile. Wortlaut nach `.claude/docs/ux-writing.md` (Du, «», «zum Beispiel»).
+ *
+ * Texte, die je nach Liste anders lauten, nehmen `target` und schreiben beide
+ * Sätze aus: «Diese Produkte» (Nominativ) und «zu den Produkten» (Dativ)
+ * brauchen verschiedene Formen, eine gemeinsame Tabelle der Mehrzahl ginge
+ * darum nicht.
+ */
+import {MatchSource} from "../../components/Product/Matching/productMatching.types";
+import {formatCount} from "../../utils/numberUtils";
+
+/* =====================================================================
+// Zustand
+// ===================================================================== */
+export const NAME_CHECK_PREPARING = "Prüfung wird vorbereitet …";
+
+/* =====================================================================
+// Gleicher Name (blockiert)
+// ===================================================================== */
+/** Titel: Name gibt es in der Liste des Dialogs schon. */
+export const NAME_CHECK_EXACT_TITLE = (target: MatchSource): string =>
+  target === "product"
+    ? "Dieses Produkt gibt es schon"
+    : "Dieses Material gibt es schon";
+
+/**
+ * Satz zum gleichen Namen, mit dem Namen des bestehenden Eintrags.
+ *
+ * @example
+ * NAME_CHECK_EXACT_TEXT("product", "Zimt")
+ * // "«Zimt» ist bereits als Produkt erfasst."
+ */
+export const NAME_CHECK_EXACT_TEXT = (
+  target: MatchSource,
+  name: string,
+): string =>
+  target === "product"
+    ? `«${name}» ist bereits als Produkt erfasst.`
+    : `«${name}» ist bereits als Material erfasst.`;
+
+/** Titel: gleicher Name, aber deaktiviert. */
+export const NAME_CHECK_DEACTIVATED_TITLE = (target: MatchSource): string =>
+  target === "product"
+    ? "Dieses Produkt ist deaktiviert"
+    : "Dieses Material ist deaktiviert";
+
+/** Satz zum deaktivierten Namen; gleich für beide Listen. */
+export const NAME_CHECK_DEACTIVATED_TEXT = (name: string): string =>
+  `«${name}» gibt es, es ist aber deaktiviert und kann nicht ausgewählt werden. Wähle einen anderen Namen.`;
+
+/* =====================================================================
+// Treffer: andere Liste, ähnlich, enthalten
+// ===================================================================== */
+/** Titel: Name gibt es in der jeweils anderen Liste. */
+export const NAME_CHECK_OTHER_LIST_TITLE = (target: MatchSource): string =>
+  target === "product" ? "Das gibt es als Material" : "Das gibt es als Produkt";
+
+/**
+ * Satz zur anderen Liste, mit dem Namen des bestehenden Eintrags.
+ *
+ * @example
+ * NAME_CHECK_OTHER_LIST_TEXT("product", "Alufolie")
+ * // "«Alufolie» gehört zu den Materialien, nicht zu den Produkten. Erfasse es dort."
+ */
+export const NAME_CHECK_OTHER_LIST_TEXT = (
+  target: MatchSource,
+  name: string,
+): string =>
+  target === "product"
+    ? `«${name}» gehört zu den Materialien, nicht zu den Produkten. Erfasse es dort.`
+    : `«${name}» gehört zu den Produkten, nicht zu den Materialien. Erfasse es dort.`;
+
+/** Titel: ähnliche Einträge (Tippfehler, Ein-/Mehrzahl, Synonym). */
+export const NAME_CHECK_SIMILAR_TITLE = (target: MatchSource): string =>
+  target === "product"
+    ? "Meinst du ein bestehendes Produkt?"
+    : "Meinst du ein bestehendes Material?";
+
+/** Satz über der Vorschlagsliste ähnlicher Einträge. */
+export const NAME_CHECK_SIMILAR_TEXT = (target: MatchSource): string =>
+  target === "product"
+    ? "Diese Produkte gibt es schon. Wähle eines, um es zu verwenden."
+    : "Diese Materialien gibt es schon. Wähle eines, um es zu verwenden.";
+
+/** Titel: im Namen steckt ein bestehender Eintrag. */
+export const NAME_CHECK_CONTAINS_TITLE = (target: MatchSource): string =>
+  target === "product"
+    ? "Im Namen steckt ein bestehendes Produkt"
+    : "Im Namen steckt ein bestehendes Material";
+
+/**
+ * Satz bei genau einem enthaltenen Eintrag.
+ *
+ * @example
+ * NAME_CHECK_CONTAINS_TEXT_SINGLE("product", "Früchte für Fruchtsalat", "Früchte")
+ * // "«Früchte für Fruchtsalat» enthält «Früchte». Meinst du dieses Produkt?"
+ */
+export const NAME_CHECK_CONTAINS_TEXT_SINGLE = (
+  target: MatchSource,
+  name: string,
+  suggestion: string,
+): string =>
+  target === "product"
+    ? `«${name}» enthält «${suggestion}». Meinst du dieses Produkt?`
+    : `«${name}» enthält «${suggestion}». Meinst du dieses Material?`;
+
+/** Satz bei mehreren enthaltenen Einträgen; darunter steht die Liste. */
+export const NAME_CHECK_CONTAINS_TEXT_MANY = (
+  target: MatchSource,
+  name: string,
+): string =>
+  target === "product"
+    ? `«${name}» enthält bestehende Produkte. Wähle eines, um es zu verwenden.`
+    : `«${name}» enthält bestehende Materialien. Wähle eines, um es zu verwenden.`;
+
+/* =====================================================================
+// Wörter aus der Wortliste
+// ===================================================================== */
+export const NAME_CHECK_BRAND_TITLE = "Das ist eine Marke";
+export const NAME_CHECK_BRAND_TEXT_WITH_SUGGESTIONS =
+  "Marken gehören nicht in den Namen. Wähle einen allgemeinen Begriff, um ihn zu verwenden.";
+export const NAME_CHECK_BRAND_TEXT =
+  "Marken gehören nicht in den Namen. Verwende einen allgemeinen Begriff.";
+
+export const NAME_CHECK_PROPERTY_TITLE = "Eigenschaft im Namen";
+
+/** Satz zur Eigenschaft, nur im Produkt-Dialog (verweist auf die Produkteigenschaft). */
+export const NAME_CHECK_PROPERTY_TEXT = (word: string): string =>
+  `«${word}» ist eine Eigenschaft. Prüfe, ob die Produkteigenschaft unten passt.`;
+
+export const NAME_CHECK_DETAIL_TITLE = "Zubereitung im Namen";
+
+/** Satz zur Zubereitung; «Namen» statt «Produktnamen», damit er für beide Listen passt. */
+export const NAME_CHECK_DETAIL_TEXT = (word: string): string =>
+  `«${word}» gehört ins Rezept, nicht in den Namen.`;
+
+export const NAME_CHECK_NOTE_TITLE = "Eher eine Notiz";
+
+/** Satz zum Notizwort, nur im Produkt-Dialog. */
+export const NAME_CHECK_NOTE_TEXT = (word: string): string =>
+  `«${word}» deutet darauf hin, dass es kein eigenes Produkt ist. Schreib es besser als Notiz zur Zutat.`;
+
+/** Titel: der Name fasst mehrere Einträge zusammen. */
+export const NAME_CHECK_COMBINATION_TITLE = (target: MatchSource): string =>
+  target === "product"
+    ? "Mehrere Produkte in einem Namen"
+    : "Mehrere Materialien in einem Namen";
+
+/**
+ * Satz zur Kombination, ohne Beispiel: Die erkannten Teile enthalten bei
+ * Klammern den Oberbegriff («Gewürze (Zimt, Nelken)»), ein Beispiel daraus
+ * wäre irreführend.
+ */
+export const NAME_CHECK_COMBINATION_TEXT = (target: MatchSource): string =>
+  target === "product"
+    ? "Erstelle jedes Produkt einzeln."
+    : "Erstelle jedes Material einzeln.";
+
+/* =====================================================================
+// Aktionen
+// ===================================================================== */
+export const NAME_CHECK_USE = "Verwenden";
+
+/**
+ * Button bei einem einzelnen Vorschlag, auch als `aria-label` für «Verwenden»
+ * in der Liste.
+ *
+ * @example
+ * NAME_CHECK_USE_NAMED("Zimt") // "Zimt verwenden"
+ */
+export const NAME_CHECK_USE_NAMED = (name: string): string =>
+  `${name} verwenden`;
+
+/**
+ * Button, der weitere Vorschläge aufklappt, Einzahl oder Mehrzahl.
+ *
+ * @example
+ * NAME_CHECK_SHOW_MORE(1) // "1 weiteres anzeigen"
+ * NAME_CHECK_SHOW_MORE(2) // "2 weitere anzeigen"
+ */
+export const NAME_CHECK_SHOW_MORE = (count: number): string =>
+  `${formatCount(count)} ${count === 1 ? "weiteres" : "weitere"} anzeigen`;
+
+export const NAME_CHECK_SHOW_LESS = "Weniger anzeigen";
+
+/**
+ * Button der Zubereitung: Name ohne Zubereitungswörter übernehmen.
+ *
+ * @example
+ * NAME_CHECK_DETAIL_REPLACE("Zimt") // "Name auf «Zimt» ändern"
+ */
+export const NAME_CHECK_DETAIL_REPLACE = (name: string): string =>
+  `Name auf «${name}» ändern`;
+
+/* =====================================================================
+// Fusszeile
+// ===================================================================== */
+export const NAME_CHECK_CREATE_ANYWAY = "Trotzdem erstellen";
+
+/** Grund neben dem gesperrten «Erstellen» (Muster «sobald»). */
+export const NAME_CHECK_BLOCKED_REASON = (target: MatchSource): string =>
+  target === "product"
+    ? "Du kannst das Produkt erstellen, sobald du einen anderen Namen eingibst."
+    : "Du kannst das Material erstellen, sobald du einen anderen Namen eingibst.";

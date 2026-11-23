@@ -28,3 +28,4 @@ export * from "./expenseTracking";
 export * from "./expenseTrackingReport";
 export * from "./nameRules";
 export * from "./productQa";
+export * from "./nameCheck";

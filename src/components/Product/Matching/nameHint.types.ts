@@ -81,6 +81,11 @@ export type NameHint = {
   suggestions: ProductMatch[];
   /** Wort im Namen, das den Hinweis ausgelöst hat, z.B. «gemahlen». */
   word?: string;
+  /**
+   * Eingabe ohne Zubereitungswörter, z.B. «Zimt» aus «Zimt, gemahlen»; nur
+   * bei Zubereitung, für den Button «Name auf «Zimt» ändern».
+   */
+  replacementName?: string;
   /** Ob der Hinweis das Anlegen verhindert (nur gleicher Name, aktiv oder deaktiviert). */
   blocking: boolean;
 };
