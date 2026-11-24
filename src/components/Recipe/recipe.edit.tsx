@@ -1858,6 +1858,7 @@ const RecipeEdit = ({
         handleClose={onCloseProductToAdd}
         handleChooseExisting={onChooseExistingProductToAdd}
         products={state.products}
+        materials={state.materials}
         units={state.units}
         departments={state.departments}
         origin={CreationOrigin.RECIPE}

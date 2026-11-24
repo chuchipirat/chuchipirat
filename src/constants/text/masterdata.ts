@@ -10,18 +10,6 @@ export const PRODUCT_CREATED = (product: string) =>
   `Produkt «${product}» wurde angelegt.`;
 export const PRODUCT_ADD = "Neue Zutat erstellen";
 export const PRODUCT_EDIT = "Produkt anpassen";
-export const GUIDELINES_NEW_PRODUCT = {
-  line1: `Bitte prüfe folgende Punkte, bevor du ein neues Produkt anlegst:`,
-  line2: `Das Produkt existiert im chuchipirat bislang nicht.`,
-  line3: `Das Produkt kann im Laden gekauft werden.`,
-  line4: `Der Produktnamen beinhaltet keine Marken, Mengen, Einheiten oder Zubereitungsformen.`,
-  line5: `Falls bei einer nachträglichen Kontrolle auffallen würde, dass das von dir angelegte Produkt nicht den Richtlinien entspricht, wird es ohne    Voranmeldung geändert/gelöscht, was zu unvollständigen/falschen privaten Rezepten führen kann.`,
-};
-export const SIMILAR_PRODUCTS = "Ähnliche Produkte";
-export const EXISTING_PRODUCTS = "Bestehende Produkte";
-export const THERE_ARE_SIMILAR_PRODUCTS =
-  "Es gibt bereits Produkte, die ähnliche Namen haben. Bitte überprüfe die angezeigte Liste und prüfe, ob das von dir gewünschte Produkt nicht bereits vorhanden ist. Falls du dein Produkt findest, kannst du dieses wählen. Ansonsten klicke auf den Button «Produkt erstellen», um ein neues Produkt zu erstellen.";
-export const NEW_PRODUCT = "Neues Produkt";
 export const WARNING_PRODUCT_1 =
   "Die Änderungen sind global und gelten für alle! ";
 export const WARNING_PRODUCT_2 =

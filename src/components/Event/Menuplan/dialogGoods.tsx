@@ -580,6 +580,7 @@ export const DialogGoods = ({
         handleClose={onCloseDialogProduct}
         handleChooseExisting={onProductChooseExisting}
         products={products}
+        materials={materials}
         units={units}
         departments={departments}
         origin={CreationOrigin.MENUPLAN}

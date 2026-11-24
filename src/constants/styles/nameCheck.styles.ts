@@ -2,7 +2,8 @@ import {Theme} from "@mui/material";
 
 /**
  * Styles der Hinweise beim Erstellen eines Produkts oder Materials, geordnet
- * wie das Bauteil: Bereich, Ladezeile, Karte, Titel, Vorschlagsliste.
+ * wie das Bauteil: Bereich, Ladezeile, Karte, Titel, Vorschlagsliste, dann die
+ * Fusszeile des Dialogs.
  * Ausgelagert aus `styles.ts` und dort in `useCustomStyles()` eingehängt.
  *
  * Lange Namen werden mit «…» gekürzt statt die Karte zu verbreitern, damit auf
@@ -47,5 +48,18 @@ export const getNameCheckStyles = (theme: Theme) => {
     },
     // Der Name weicht, nicht der Button: «…» steht direkt vor «Verwenden»
     nameCheckUseButton: {flexShrink: 0},
+    // Einzelne Aktion unter dem Satz; `ml: -1` gleicht den Innenabstand des
+    // Text-Buttons aus, damit seine Schrift bündig mit dem Satz beginnt
+    nameCheckAction: {mt: 0.5, ml: -1},
+    /**
+     * Sperrgrund: eigene Zeile über den Buttons. Im Dialog (`maxWidth="sm"`)
+     * passen Satz und Buttons auch auf dem Desktop nicht nebeneinander.
+     */
+    nameCheckBlockedReason: {
+      flexBasis: "100%",
+    },
+    // Fusszeile darf umbrechen; Innenabstand wie der Inhalt (24 px statt 8 px),
+    // damit Grund und Buttons bündig mit den Feldern sind
+    nameCheckDialogActions: {flexWrap: "wrap", px: 3},
   };
 };

@@ -182,7 +182,9 @@ const NameHintCard = ({
       )}
       {isOpen && (
         <>
-          {hintText(hint, target, enteredName)}
+          <Typography variant="body2">
+            {hintText(hint, target, enteredName)}
+          </Typography>
           <HintActions
             hint={hint}
             onUseSuggestion={onUseSuggestion}
@@ -213,11 +215,15 @@ const HintActions = ({
   onUseSuggestion,
   onReplaceName,
 }: HintActionsProps) => {
+  const classes = useCustomStyles();
   const replacementName = hint.replacementName;
   // Zubereitung: Name ohne Zubereitungswörter übernehmen
   if (hint.kind === NameHintKind.DETAIL_WORD && replacementName) {
     return (
-      <Button onClick={() => onReplaceName(replacementName)}>
+      <Button
+        onClick={() => onReplaceName(replacementName)}
+        sx={classes.nameCheckAction}
+      >
         {TEXT_NAME_CHECK_DETAIL_REPLACE(replacementName)}
       </Button>
     );
@@ -230,7 +236,10 @@ const HintActions = ({
     hint.suggestions.length === 1
   ) {
     return (
-      <Button onClick={() => onUseSuggestion(onlySuggestion.candidate)}>
+      <Button
+        onClick={() => onUseSuggestion(onlySuggestion.candidate)}
+        sx={classes.nameCheckAction}
+      >
         {TEXT_NAME_CHECK_USE_NAMED(onlySuggestion.candidate.name)}
       </Button>
     );

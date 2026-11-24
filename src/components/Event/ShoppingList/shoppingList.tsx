@@ -1348,6 +1348,7 @@ const DialogHandleItem = ({
         handleClose={onCloseDialogProduct}
         handleChooseExisting={onProductChooseExisting}
         products={products}
+        materials={materials}
         units={units}
         departments={departments}
         origin={CreationOrigin.SHOPPING_LIST}

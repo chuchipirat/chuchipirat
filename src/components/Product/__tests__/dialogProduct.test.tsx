@@ -3,7 +3,9 @@
  *
  * Das CREATE-Verfahren nutzt Supabase (database.products.insertProduct).
  * Die Tests pruefen: Vorausfuellen des Formulars, Validierung,
- * Callback-Verhalten, Checkbox-/Radio-Logik und aehnliche-Produkte-Dialog.
+ * Callback-Verhalten, Checkbox-/Radio-Logik, die Hinweise zum Namen und das
+ * Anlegen-Protokoll. Die Abgleich-Logik läuft echt; gemockt sind nur die
+ * Lade-Methoden für Wortliste, Synonyme und deaktivierte Einträge.
  */
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
@@ -25,7 +27,14 @@ import {
   CreationOrigin,
 } from "../CreationLog/creationLog.types";
 import {NameHintKind} from "../Matching/nameHint.types";
+import {MatchRule} from "../Matching/productMatching.types";
 import {ERROR_PRODUCT_WITH_THIS_NAME_ALREADY_EXISTS} from "../../../constants/text/masterdata";
+import {
+  NAME_CHECK_BLOCKED_REASON,
+  NAME_CHECK_PREPARING,
+} from "../../../constants/text";
+import {SAVED_RULES} from "../NameRules/__mocks__/nameRules.mock";
+import {createEmptyMaterial, Material} from "../../Material/material.types";
 
 /* ===================================================================
 // ======================== Mocks =====================================
@@ -36,14 +45,29 @@ jest.mock("@sentry/react", () => ({
   captureException: jest.fn(),
 }));
 
-/** Mock-DatabaseService mit insertProduct-, insertFeed- und logCreation-Stub */
+/**
+ * Mock-DatabaseService mit insertProduct-, insertFeed- und logCreation-Stub
+ * sowie den Lade-Methoden der Namensprüfung.
+ */
 const mockInsertProduct = jest.fn();
 const mockInsertFeed = jest.fn().mockResolvedValue({});
 const mockLogCreation = jest.fn().mockResolvedValue(undefined);
+const mockGetAllNameWords = jest.fn();
+const mockGetAllSynonyms = jest.fn();
+const mockGetDeactivatedProducts = jest.fn();
+const mockGetDeactivatedMaterials = jest.fn();
+const mockGetAllMaterials = jest.fn();
 const mockDatabase = {
   products: {
     insertProduct: mockInsertProduct,
+    getDeactivatedProducts: mockGetDeactivatedProducts,
   },
+  materials: {
+    getDeactivatedMaterials: mockGetDeactivatedMaterials,
+    getAllMaterials: mockGetAllMaterials,
+  },
+  productNameWords: {getAllNameWords: mockGetAllNameWords},
+  productSynonyms: {getAllSynonyms: mockGetAllSynonyms},
   feeds: {
     insertFeed: mockInsertFeed,
   },
@@ -66,11 +90,7 @@ jest.mock("../../Department/departmentAutocomplete", () => ({
 /** UnitAutocomplete wird durch ein einfaches Input ersetzt */
 jest.mock("../../Unit/unitAutocomplete", () => ({
   UnitAutocomplete: ({unitKey}: any) => (
-    <input
-      data-testid="unit-autocomplete"
-      readOnly
-      value={unitKey || ""}
-    />
+    <input data-testid="unit-autocomplete" readOnly value={unitKey || ""} />
   ),
 }));
 
@@ -107,7 +127,44 @@ const mockProducts = [
     dietProperties: {allergens: [], diet: Diet.Vegan},
     usable: true,
   },
+  {
+    uid: "prod-2",
+    name: "Zimt",
+    department: {uid: "dept-2", name: "Gewürze"},
+    shoppingUnit: "g",
+    dietProperties: {allergens: [], diet: Diet.Vegan},
+    usable: true,
+  },
 ];
+
+const mockAlufolie: Material = {
+  ...createEmptyMaterial(),
+  uid: "mat-1",
+  name: "Alufolie",
+  usable: true,
+};
+
+/**
+ * Lade-Methoden der Namensprüfung: Wortliste mit «vegan» (Eigenschaft) und
+ * «gemahlen» (Zubereitung), keine deaktivierten Einträge, keine Materialien.
+ */
+const mockNameCheckSources = () => {
+  mockGetAllNameWords.mockResolvedValue(SAVED_RULES.nameWords);
+  mockGetAllSynonyms.mockResolvedValue(SAVED_RULES.synonyms);
+  mockGetDeactivatedProducts.mockResolvedValue([]);
+  mockGetDeactivatedMaterials.mockResolvedValue([]);
+  mockGetAllMaterials.mockResolvedValue([]);
+};
+
+/** Lade-Methoden, die nie antworten: Die Prüfung bleibt in Vorbereitung. */
+const mockNameCheckSourcesPending = () => {
+  const neverResolves = () => new Promise(() => undefined);
+  mockGetAllNameWords.mockImplementation(neverResolves);
+  mockGetAllSynonyms.mockImplementation(neverResolves);
+  mockGetDeactivatedProducts.mockImplementation(neverResolves);
+  mockGetDeactivatedMaterials.mockImplementation(neverResolves);
+  mockGetAllMaterials.mockImplementation(neverResolves);
+};
 
 /* ===================================================================
 // ======================== Render-Helper =============================
@@ -123,6 +180,7 @@ interface RenderDialogOptions {
   selectedDepartment?: Department;
   handleOk?: jest.Mock;
   handleClose?: jest.Mock;
+  materials?: Material[];
 }
 
 /**
@@ -239,9 +297,7 @@ describe("DialogProduct — EDIT", () => {
 
     await waitFor(() => screen.getByDisplayValue("Tomaten"));
 
-    await userEvent.click(
-      screen.getByRole("button", {name: /abbrechen/i}),
-    );
+    await userEvent.click(screen.getByRole("button", {name: /abbrechen/i}));
 
     expect(handleClose).toHaveBeenCalledTimes(1);
     expect(handleOk).not.toHaveBeenCalled();
@@ -277,6 +333,19 @@ describe("DialogProduct — EDIT", () => {
 
     expect(veganRadio).toBeChecked();
   });
+
+  test("prüft den Namen nicht und lädt nichts für die Prüfung", async () => {
+    // «Tomaten» gibt es schon; beim Bearbeiten ist das das Produkt selbst
+    jest.clearAllMocks();
+    renderEditDialog();
+    await waitFor(() => screen.getByDisplayValue("Tomaten"));
+
+    expect(mockGetAllNameWords).not.toHaveBeenCalled();
+    expect(
+      screen.queryByText("Dieses Produkt gibt es schon"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", {name: /^ok$/i})).toBeEnabled();
+  });
 });
 
 /* ===================================================================
@@ -292,6 +361,7 @@ const renderCreateDialog = (options: Partial<RenderDialogOptions> = {}) => {
     productName = "Avocado",
     handleOk = jest.fn(),
     handleClose = jest.fn(),
+    materials,
   } = options;
 
   const handleChooseExisting = jest.fn();
@@ -305,6 +375,7 @@ const renderCreateDialog = (options: Partial<RenderDialogOptions> = {}) => {
         productUid=""
         productDietProperties={{allergens: [], diet: Diet.Meat}}
         products={mockProducts as any}
+        materials={materials}
         dialogOpen={dialogOpen}
         handleOk={handleOk}
         handleClose={handleClose}
@@ -322,9 +393,29 @@ const renderCreateDialog = (options: Partial<RenderDialogOptions> = {}) => {
   return {handleOk, handleClose, handleChooseExisting};
 };
 
+/** Das Namensfeld im Dialog. */
+const nameField = () => screen.getByRole("textbox", {name: /produkt/i});
+
+/** Ersetzt den Namen im Feld, Zeichen für Zeichen wie beim Tippen. */
+const typeName = async (name: string) => {
+  await userEvent.clear(nameField());
+  await userEvent.type(nameField(), name);
+};
+
+/** Wartet, bis die Prüfung bereit ist (Ladetext weg). */
+const waitForCheck = () =>
+  waitFor(() =>
+    expect(screen.queryByText(NAME_CHECK_PREPARING)).not.toBeInTheDocument(),
+  );
+
+const EXACT_TITLE = "Dieses Produkt gibt es schon";
+const SIMILAR_TITLE = "Meinst du ein bestehendes Produkt?";
+const BLOCKED_REASON = NAME_CHECK_BLOCKED_REASON("product");
+
 describe("DialogProduct — CREATE", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockNameCheckSources();
   });
 
   test("insertProduct wird mit korrekten Argumenten aufgerufen", async () => {
@@ -341,13 +432,9 @@ describe("DialogProduct — CREATE", () => {
 
     const handleOk = jest.fn();
     renderCreateDialog({handleOk});
+    await waitForCheck();
 
-    await waitFor(() => screen.getByDisplayValue("Avocado"));
-
-    // Erstellen-Button klicken
-    await userEvent.click(
-      screen.getByRole("button", {name: /erstellen/i}),
-    );
+    await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
 
     expect(mockInsertProduct).toHaveBeenCalledTimes(1);
     const callArgs = mockInsertProduct.mock.calls[0][0];
@@ -362,33 +449,125 @@ describe("DialogProduct — CREATE", () => {
     expect(handleOk.mock.calls[0][0].name).toBe("Avocado");
   });
 
-  test("Aehnliche-Produkte-Dialog erscheint bei aehnlichem Namen", async () => {
-    // "Tomaten" ist identisch zum bestehenden Produkt in mockProducts
+  test("zeigt beim Öffnen den Ladetext, danach die Hinweise", async () => {
     renderCreateDialog({productName: "Tomaten"});
 
-    // Der Dialog fuer aehnliche Produkte sollte sichtbar werden (Titel)
-    await waitFor(() => {
-      expect(screen.getByRole("heading", {name: /ähnliche produkte/i})).toBeInTheDocument();
-    });
+    expect(screen.getByText(NAME_CHECK_PREPARING)).toBeInTheDocument();
+    expect(await screen.findByText(EXACT_TITLE)).toBeInTheDocument();
+    expect(screen.queryByText(NAME_CHECK_PREPARING)).not.toBeInTheDocument();
   });
 
-  test("Bestehendes Produkt waehlen ruft handleChooseExisting auf", async () => {
-    // "Tomaten" ist identisch zum bestehenden Produkt
-    const {handleChooseExisting} = renderCreateDialog({productName: "Tomaten"});
+  test("kein Warn-Hinweis «Neues Produkt?» und kein zweiter Dialog", async () => {
+    renderCreateDialog({productName: "Tomatem"});
+    await screen.findByText(SIMILAR_TITLE);
 
-    // Warten auf den aehnliche-Produkte-Dialog
-    await waitFor(() => {
-      expect(screen.getByRole("heading", {name: /ähnliche produkte/i})).toBeInTheDocument();
-    });
+    expect(screen.queryByText(/Neues Produkt\?/)).not.toBeInTheDocument();
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+  });
 
-    // Auf das bestehende Produkt "Tomaten" in der Liste klicken
-    const listItems = screen.getAllByRole("button", {name: "Tomaten"});
-    // Der letzte Button mit diesem Text ist der ListItemButton im aehnliche-Produkte-Dialog
-    const similarProductButton = listItems[listItems.length - 1];
-    await userEvent.click(similarProductButton);
+  test("gleicher Name: Erstellen gesperrt, Grund daneben", async () => {
+    renderCreateDialog({productName: "Tomaten"});
+    await screen.findByText(EXACT_TITLE);
+
+    const createButton = screen.getByRole("button", {name: /^erstellen$/i});
+    expect(createButton).toBeDisabled();
+    expect(screen.getByText(BLOCKED_REASON)).toBeInTheDocument();
+    expect(createButton).toHaveAccessibleDescription(BLOCKED_REASON);
+  });
+
+  test("ähnlicher Name: Trotzdem erstellen, kein Grund", async () => {
+    renderCreateDialog({productName: "Tomatem"});
+    await screen.findByText(SIMILAR_TITLE);
+
+    expect(
+      screen.getByRole("button", {name: "Trotzdem erstellen"}),
+    ).toBeEnabled();
+    expect(screen.queryByText(BLOCKED_REASON)).not.toBeInTheDocument();
+  });
+
+  test("nur eine Eigenschaft: Erstellen bleibt", async () => {
+    renderCreateDialog({productName: "Tofu, vegan"});
+    await screen.findByText("Eigenschaft im Namen");
+
+    expect(screen.getByRole("button", {name: /^erstellen$/i})).toBeEnabled();
+  });
+
+  test("ohne Hinweise: Erstellen", async () => {
+    renderCreateDialog({productName: "Avocado"});
+    await waitForCheck();
+
+    expect(screen.getByRole("button", {name: /^erstellen$/i})).toBeEnabled();
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+  });
+
+  test("Hinweise ändern sich beim Tippen", async () => {
+    renderCreateDialog({productName: "Avocado"});
+    await waitForCheck();
+
+    await typeName("Zimt, gemahlen");
+
+    expect(screen.getByText("Zubereitung im Namen")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {name: "Trotzdem erstellen"}),
+    ).toBeInTheDocument();
+  });
+
+  test("Name auf «Zimt» ändern setzt das Feld, danach gesperrt", async () => {
+    renderCreateDialog({productName: "Zimt, gemahlen"});
+    await screen.findByText("Zubereitung im Namen");
+
+    await userEvent.click(
+      screen.getByRole("button", {name: "Name auf «Zimt» ändern"}),
+    );
+
+    expect(nameField()).toHaveValue("Zimt");
+    expect(await screen.findByText(EXACT_TITLE)).toBeInTheDocument();
+    expect(screen.getByRole("button", {name: /^erstellen$/i})).toBeDisabled();
+  });
+
+  test("«Tomaten verwenden» übernimmt das bestehende Produkt", async () => {
+    const {handleChooseExisting} = renderCreateDialog({productName: "tomaten"});
+    await screen.findByText(EXACT_TITLE);
+
+    await userEvent.click(
+      screen.getByRole("button", {name: "Tomaten verwenden"}),
+    );
 
     expect(handleChooseExisting).toHaveBeenCalledTimes(1);
-    expect(handleChooseExisting.mock.calls[0][0].name).toBe("Tomaten");
+    expect(handleChooseExisting.mock.calls[0][0]).toBe(mockProducts[0]);
+    expect(mockInsertProduct).not.toHaveBeenCalled();
+  });
+
+  test("Vorschlag aus der Liste übernimmt das bestehende Produkt", async () => {
+    const {handleChooseExisting} = renderCreateDialog({productName: "Tomatem"});
+    await screen.findByText(SIMILAR_TITLE);
+
+    await userEvent.click(
+      screen.getByRole("button", {name: "Tomaten verwenden"}),
+    );
+
+    expect(handleChooseExisting).toHaveBeenCalledWith(mockProducts[0]);
+  });
+
+  test("übergebene Materialien werden geprüft, nicht nachgeladen", async () => {
+    renderCreateDialog({productName: "Alufolie", materials: [mockAlufolie]});
+
+    expect(
+      await screen.findByText("Das gibt es als Material"),
+    ).toBeInTheDocument();
+    expect(mockGetAllMaterials).not.toHaveBeenCalled();
+  });
+
+  test("während der Vorbereitung verhindert die alte Prüfung den gleichen Namen", async () => {
+    mockNameCheckSourcesPending();
+    renderCreateDialog({productName: "Tomaten"});
+
+    await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
+
+    expect(
+      screen.getByText(ERROR_PRODUCT_WITH_THIS_NAME_ALREADY_EXISTS),
+    ).toBeInTheDocument();
+    expect(mockInsertProduct).not.toHaveBeenCalled();
   });
 });
 
@@ -407,50 +586,26 @@ const insertedTomatoes = {
   usable: true,
 };
 
-/** Hinweis «ähnliches Produkt» mit dem bestehenden Produkt Tomaten. */
-const similarTomatoesHint = {
-  kind: NameHintKind.SIMILAR_PRODUCT,
-  rule: null,
-  score: null,
-  word: null,
-  suggestions: [{id: "prod-1", name: "Tomaten", source: "product"}],
-};
-
-/** Wartet, bis das Pop-up «Ähnliche Produkte» offen ist. */
-const waitForSimilarPopup = () =>
-  waitFor(() =>
-    expect(
-      screen.getByRole("heading", {name: /ähnliche produkte/i}),
-    ).toBeInTheDocument(),
-  );
-
-/** Schliesst das Pop-up über «Produkt erstellen» (kein Ausgang). */
-const closeSimilarPopup = async () => {
-  await userEvent.click(
-    screen.getByRole("button", {name: /^produkt erstellen$/i}),
-  );
-  await waitFor(() =>
-    expect(
-      screen.queryByRole("heading", {name: /ähnliche produkte/i}),
-    ).not.toBeInTheDocument(),
-  );
-};
-
 /** Wartet einen Makrotask ab, damit nicht abgewartete Promises fertig sind. */
 const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** Der Eintrag, der beim ersten Aufruf an logCreation ging. */
 const loggedEntry = () => mockLogCreation.mock.calls[0][0];
 
+/** Arten der protokollierten Hinweise. */
+const loggedKinds = (): NameHintKind[] =>
+  loggedEntry().hints.map((hint: {kind: NameHintKind}) => hint.kind);
+
 describe("DialogProduct — Anlegen-Protokoll", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockLogCreation.mockResolvedValue(undefined);
+    mockNameCheckSources();
   });
 
-  test("Abbrechen ohne Hinweise schreibt einen Abbruch mit Herkunft", async () => {
+  test("Abbrechen ohne Hinweise schreibt einen Abbruch mit Herkunft und Version 1", async () => {
     renderCreateDialog({productName: "Avocado"});
-    await waitFor(() => screen.getByDisplayValue("Avocado"));
+    await waitForCheck();
 
     await userEvent.click(screen.getByRole("button", {name: /abbrechen/i}));
 
@@ -462,90 +617,145 @@ describe("DialogProduct — Anlegen-Protokoll", () => {
       finalName: null,
       decision: CreationDecision.CANCELLED,
       hints: [],
-      rulesVersion: 0,
+      rulesVersion: 1,
       resultProductId: null,
       resultMaterialId: null,
       resultName: null,
     });
   });
 
-  test("Vorschlag wählen schreibt suggestion_taken mit dem gezeigten Hinweis", async () => {
-    renderCreateDialog({productName: "Tomatem"});
-    await waitForSimilarPopup();
+  test("Vorschlag übernommen: suggestion_taken mit dem Hinweis samt Regel", async () => {
+    // Erst nach dem Öffnen getippt: Der Hinweis stammt vom Abschluss
+    renderCreateDialog({productName: "Avocado"});
+    await waitForCheck();
+    await typeName("Tomatem");
 
-    const listItems = screen.getAllByRole("button", {name: "Tomaten"});
-    await userEvent.click(listItems[listItems.length - 1]);
+    await userEvent.click(
+      screen.getByRole("button", {name: "Tomaten verwenden"}),
+    );
 
     expect(mockLogCreation).toHaveBeenCalledTimes(1);
     expect(loggedEntry()).toMatchObject({
-      enteredName: "Tomatem",
+      enteredName: "Avocado",
       finalName: null,
       decision: CreationDecision.SUGGESTION_TAKEN,
-      hints: [similarTomatoesHint],
       resultProductId: "prod-1",
       resultMaterialId: null,
       resultName: "Tomaten",
     });
+    expect(loggedEntry().hints).toEqual([
+      {
+        kind: NameHintKind.SIMILAR_PRODUCT,
+        rule: MatchRule.TYPO,
+        score: expect.any(Number),
+        word: null,
+        suggestions: [{id: "prod-1", name: "Tomaten", source: "product"}],
+      },
+    ]);
   });
 
-  test("trotz Hinweis anlegen schreibt created mit dem neuen Produkt", async () => {
+  test("Trotzdem erstellen schreibt created mit den Hinweisen", async () => {
     mockInsertProduct.mockResolvedValue(insertedTomatoes);
-    const {handleOk} = renderCreateDialog({productName: "Tomatem"});
-    await waitForSimilarPopup();
-    await closeSimilarPopup();
+    const {handleOk} = renderCreateDialog({productName: "Avocado"});
+    await waitForCheck();
+    await typeName("Tomatem");
 
-    // Pop-up schliessen ist kein Ausgang
-    expect(mockLogCreation).not.toHaveBeenCalled();
-
-    await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
+    await userEvent.click(
+      screen.getByRole("button", {name: "Trotzdem erstellen"}),
+    );
     await waitFor(() => expect(handleOk).toHaveBeenCalledTimes(1));
 
     expect(mockLogCreation).toHaveBeenCalledTimes(1);
     expect(loggedEntry()).toMatchObject({
-      enteredName: "Tomatem",
+      enteredName: "Avocado",
       finalName: "Tomatem",
       decision: CreationDecision.CREATED,
-      hints: [similarTomatoesHint],
       resultProductId: "new-uid-2",
-      resultMaterialId: null,
       resultName: "Tomatem",
+      rulesVersion: 1,
     });
+    expect(loggedKinds()).toEqual([NameHintKind.SIMILAR_PRODUCT]);
   });
 
-  test("OK mit bestehendem Namen merkt sich den Hinweis exact_product", async () => {
+  test("Hinweise beim Öffnen werden gemerkt, auch wenn der Name danach ändert", async () => {
     renderCreateDialog({productName: "Tomaten"});
-    await waitForSimilarPopup();
-    await closeSimilarPopup();
+    await screen.findByText(EXACT_TITLE);
 
-    await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
-    expect(
-      screen.getByText(ERROR_PRODUCT_WITH_THIS_NAME_ALREADY_EXISTS),
-    ).toBeInTheDocument();
-    expect(mockInsertProduct).not.toHaveBeenCalled();
-
+    await typeName("Avocado");
     await userEvent.click(screen.getByRole("button", {name: /abbrechen/i}));
 
-    expect(mockLogCreation).toHaveBeenCalledTimes(1);
-    expect(loggedEntry().decision).toBe(CreationDecision.CANCELLED);
-    expect(loggedEntry().hints).toContainEqual({
-      ...similarTomatoesHint,
-      kind: NameHintKind.EXACT_PRODUCT,
-    });
+    expect(loggedKinds()).toEqual([NameHintKind.EXACT_PRODUCT]);
+    expect(loggedEntry().hints[0].rule).toBe(MatchRule.EXACT);
   });
 
-  test("ESC schreibt einen Abbruch", async () => {
+  test("beim zweiten Öffnen werden die Öffnen-Hinweise wieder gemerkt", async () => {
+    // Die Aufrufer lassen den Dialog gemountet und wechseln nur `dialogOpen`
+    const dialogWith = (dialogOpen: boolean, productName: string) => (
+      <DatabaseContext.Provider value={mockDatabase}>
+        <DialogProduct
+          dialogType={ProductDialog.CREATE}
+          origin={CreationOrigin.RECIPE}
+          productName={productName}
+          productUid=""
+          productDietProperties={{allergens: [], diet: Diet.Meat}}
+          products={mockProducts as any}
+          dialogOpen={dialogOpen}
+          handleOk={jest.fn()}
+          handleClose={jest.fn()}
+          handleChooseExisting={jest.fn()}
+          selectedDepartment={mockDepartment}
+          selectedUnit={mockUnit}
+          departments={[mockDepartment]}
+          units={[mockUnit]}
+          authUser={mockAuthUser}
+        />
+      </DatabaseContext.Provider>
+    );
+    const {rerender} = render(dialogWith(true, "Tomatem"));
+    await screen.findByText(SIMILAR_TITLE);
+    await userEvent.click(screen.getByRole("button", {name: /abbrechen/i}));
+
+    rerender(dialogWith(false, "Tomatem"));
+    rerender(dialogWith(true, "Tomaten"));
+    await screen.findByText(EXACT_TITLE);
+    await typeName("Avocado");
+    await userEvent.click(screen.getByRole("button", {name: /abbrechen/i}));
+
+    expect(mockLogCreation).toHaveBeenCalledTimes(2);
+    const secondEntry = mockLogCreation.mock.calls[1][0];
+    expect(secondEntry.enteredName).toBe("Tomaten");
+    expect(
+      secondEntry.hints.map((hint: {kind: NameHintKind}) => hint.kind),
+    ).toEqual([NameHintKind.EXACT_PRODUCT]);
+  });
+
+  test("Zwischenstände beim Tippen landen nicht im Protokoll", async () => {
+    // Auf dem Weg zu «Zimt, gemahlen» steht kurz «Zimt» im Feld (gleicher Name)
     renderCreateDialog({productName: "Avocado"});
-    await waitFor(() => screen.getByDisplayValue("Avocado"));
+    await waitForCheck();
+
+    await typeName("Zimt, gemahlen");
+    await userEvent.click(screen.getByRole("button", {name: /abbrechen/i}));
+
+    expect(loggedKinds()).not.toContain(NameHintKind.EXACT_PRODUCT);
+    expect(loggedKinds()).toContain(NameHintKind.DETAIL_WORD);
+  });
+
+  test("ESC schreibt einen Abbruch mit den sichtbaren Hinweisen", async () => {
+    renderCreateDialog({productName: "Avocado"});
+    await waitForCheck();
+    await typeName("Tomatem");
 
     await userEvent.keyboard("{Escape}");
 
     expect(mockLogCreation).toHaveBeenCalledTimes(1);
     expect(loggedEntry().decision).toBe(CreationDecision.CANCELLED);
+    expect(loggedKinds()).toEqual([NameHintKind.SIMILAR_PRODUCT]);
   });
 
   test("Klick auf den Hintergrund schreibt nichts (Dialog bleibt offen)", async () => {
     const {handleClose} = renderCreateDialog({productName: "Avocado"});
-    await waitFor(() => screen.getByDisplayValue("Avocado"));
+    await waitForCheck();
 
     const dialogContainer = document.querySelector(".MuiDialog-container");
     expect(dialogContainer).not.toBeNull();
@@ -558,7 +768,7 @@ describe("DialogProduct — Anlegen-Protokoll", () => {
   test("Anlegen schlägt fehl: kein Eintrag, der Vorgang läuft weiter", async () => {
     mockInsertProduct.mockRejectedValue(new Error("insert failed"));
     renderCreateDialog({productName: "Avocado"});
-    await waitFor(() => screen.getByDisplayValue("Avocado"));
+    await waitForCheck();
 
     await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
     await flushPromises();
@@ -572,6 +782,17 @@ describe("DialogProduct — Anlegen-Protokoll", () => {
       enteredName: "Avocado",
       decision: CreationDecision.CANCELLED,
     });
+  });
+
+  test("während der Vorbereitung: der Rückfall merkt sich den gleichen Namen", async () => {
+    mockNameCheckSourcesPending();
+    renderCreateDialog({productName: "Tomaten"});
+
+    await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
+    await userEvent.click(screen.getByRole("button", {name: /abbrechen/i}));
+
+    expect(loggedEntry().decision).toBe(CreationDecision.CANCELLED);
+    expect(loggedKinds()).toEqual([NameHintKind.EXACT_PRODUCT]);
   });
 
   test("EDIT-Modus schreibt weder bei OK noch bei Abbrechen", async () => {

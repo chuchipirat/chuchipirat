@@ -1,4 +1,4 @@
-import React from "react";
+import React, {useEffect, useState} from "react";
 import {trackEvent, getAnalyticsRole} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
 
@@ -12,8 +12,6 @@ import {
   DialogContent,
   DialogContentText,
   DialogActions,
-  Alert,
-  AlertTitle,
   FormControl,
   FormHelperText,
   FormControlLabel,
@@ -21,15 +19,12 @@ import {
   FormGroup,
   RadioGroup,
   Radio,
-  ListItemButton,
-  List,
   Typography,
 } from "@mui/material";
 
 import * as Sentry from "@sentry/react";
 
 import {Product, Allergen, Diet} from "./product.types";
-import {findSimilarProducts} from "./productUtils";
 import {AlertMessage} from "../Shared/AlertMessage";
 import {
   GIVE_PRODUCT as TEXT_GIVE_PRODUCT,
@@ -55,11 +50,8 @@ import {
   CANCEL as TEXT_CANCEL,
   OK as TEXT_OK,
   CREATE as TEXT_CREATE,
-  GUIDELINES_NEW_PRODUCT as TEXT_GUIDELINES_NEW_PRODUCT,
-  NEW_PRODUCT as TEXT_NEW_PRODUCT,
-  SIMILAR_PRODUCTS as TEXT_SIMILAR_PRODUCTS,
-  EXISTING_PRODUCTS as TEXT_EXISTING_PRODUCTS,
-  THERE_ARE_SIMILAR_PRODUCTS as TEXT_THERE_ARE_SIMILAR_PRODUCTS,
+  NAME_CHECK_CREATE_ANYWAY as TEXT_NAME_CHECK_CREATE_ANYWAY,
+  NAME_CHECK_BLOCKED_REASON as TEXT_NAME_CHECK_BLOCKED_REASON,
 } from "../../constants/text";
 import Department from "../Department/department.class";
 import {Unit, UnitDimension} from "../Unit/unit.class";
@@ -74,8 +66,19 @@ import {
   CreationOrigin,
 } from "./CreationLog/creationLog.types";
 import {useItemCreationLog} from "./CreationLog/useItemCreationLog";
-import {toLoggedHint} from "./CreationLog/toLoggedHint";
+import {toLoggedHint, toLoggedNameHint} from "./CreationLog/toLoggedHint";
 import {NameHintKind} from "./Matching/nameHint.types";
+import {Material} from "../Material/material.types";
+import {
+  MatchCandidate,
+  MATCHING_RULES_VERSION,
+} from "./Matching/productMatching.types";
+import {useNameCheckContext} from "./NameCheck/useNameCheckContext";
+import {useNameHints} from "./NameCheck/useNameHints";
+import {NameHints} from "./NameCheck/nameHints";
+import {CreateButtonState} from "./NameCheck/nameHintDisplay";
+import {useCustomStyles} from "../../constants/styles";
+import {LockOutlined} from "@mui/icons-material";
 
 /* ===================================================================
 // ======================== globale Funktionen =======================
@@ -97,14 +100,6 @@ export const PRODUCT_POP_UP_VALUES_INITIAL_STATE = {
 };
 
 /**
- * Initialzustand für den Dialog mit ähnlichen Produkten.
- */
-export const SIMILAR_PRODUCTS_POPUP_INITIAL_STATE = {
-  similarProducts: [] as Product[],
-  popUpOpen: false,
-};
-
-/**
  * Typ des Produkt-Dialogs.
  */
 export enum ProductDialog {
@@ -112,6 +107,8 @@ export enum ProductDialog {
   EDIT = "edit",
 }
 
+/** ID des Sperrgrunds; der gesperrte Button verweist per `aria-describedby` darauf. */
+const BLOCKED_REASON_ID = "dialogProductBlockedReason";
 
 /* ===================================================================
 // ===================== Pop Up Produkt hinzufügen ===================
@@ -125,7 +122,8 @@ export enum ProductDialog {
  * @param productUid - UID des zu bearbeitenden Produkts (nur EDIT)
  * @param productDietProperties - Vorausgefüllte Diät-Eigenschaften
  * @param productUsable - Vorausgefüllter Usable-Status
- * @param products - Alle bekannten Produkte (für Duplikat-Prüfung)
+ * @param products - Alle bekannten Produkte (für die Namensprüfung)
+ * @param materials - Materialien: für die Prüfung «gibt es als Material»; ohne Angabe lädt die Prüfung sie selbst
  * @param origin - Von wo aus der Dialog geöffnet wurde (für das Anlegen-Protokoll)
  * @param dialogOpen - Gibt an, ob der Dialog geöffnet ist
  * @param handleOk - Callback bei Bestätigung
@@ -145,6 +143,7 @@ interface DialogProductProps {
   productDietProperties: Product["dietProperties"];
   productUsable?: Product["usable"];
   products: Product[];
+  materials?: Material[];
   origin: CreationOrigin;
   dialogOpen: boolean;
   handleOk: (product: Product) => void;
@@ -163,6 +162,11 @@ interface DialogProductProps {
  * Im CREATE-Modus wird das Produkt per Supabase eingefügt und das
  * resultierende Domain-Objekt über handleOk zurückgegeben.
  * Im EDIT-Modus werden die Änderungen an den Aufrufer zurückgegeben.
+ *
+ * Beim Erstellen prüft der Dialog den Namen bei jeder Eingabe und zeigt die
+ * Hinweise unter dem Feld; bei gleichem Namen ist «Erstellen» gesperrt. Das
+ * Protokoll erhält die Hinweise beim Öffnen und beim Abschluss. Beim
+ * Bearbeiten wird nicht geprüft.
  */
 const DialogProduct = ({
   dialogType,
@@ -170,6 +174,7 @@ const DialogProduct = ({
   productUid = "",
   productDietProperties,
   products = [],
+  materials,
   origin,
   dialogOpen,
   handleOk,
@@ -183,26 +188,49 @@ const DialogProduct = ({
   authUser,
 }: DialogProductProps) => {
   const database = useDatabase();
+  const classes = useCustomStyles();
   const {startAttempt, recordHint, finishAttempt} = useItemCreationLog({
     itemType: CreationItemType.PRODUCT,
     origin,
+    rulesVersion: MATCHING_RULES_VERSION,
   });
 
-  const [productPopUpValues, setProductPopUpValues] = React.useState(
+  const [productPopUpValues, setProductPopUpValues] = useState(
     PRODUCT_POP_UP_VALUES_INITIAL_STATE,
   );
-  const [similarProductPopupValues, setSimilarProductPopupValues] =
-    React.useState(SIMILAR_PRODUCTS_POPUP_INITIAL_STATE);
 
-  const [validation, setValidation] = React.useState({
+  const [validation, setValidation] = useState({
     name: {hasError: false, errorText: ""},
     department: {hasError: false, errorText: ""},
   });
 
+  const isCreating = dialogType === ProductDialog.CREATE;
+  const {checkBase, isPreparing} = useNameCheckContext({
+    products,
+    materials,
+    isActive: dialogOpen && isCreating,
+  });
+  const {hints, buttonState} = useNameHints({
+    checkBase,
+    name: productPopUpValues.name,
+    target: "product",
+  });
+
+  // Hinweise zum Namen beim Öffnen, aus der Prop statt aus dem Formular: Das
+  // Formular hat den neuen Namen erst beim nächsten Render, beim zweiten
+  // Öffnen läsen wir sonst die Hinweise zum alten (leeren) Namen
+  const {hints: openingHints} = useNameHints({
+    checkBase,
+    name: isCreating ? productName : "",
+    target: "product",
+  });
+
+  const isBlocked = buttonState === CreateButtonState.BLOCKED;
+
   /* ------------------------------------------
   // Formular bei Dialog-Öffnung initialisieren
   // ------------------------------------------ */
-  React.useEffect(() => {
+  useEffect(() => {
     if (!dialogOpen) {
       return;
     }
@@ -212,23 +240,6 @@ const DialogProduct = ({
       startAttempt(productName);
     }
 
-    // Im CREATE-Modus auf ähnliche Produkte prüfen
-    if (dialogType === ProductDialog.CREATE && productName) {
-      const similar = findSimilarProducts({
-        productName,
-        existingProducts: products,
-      });
-      if (similar.length > 0) {
-        recordHint(
-          toLoggedHint(NameHintKind.SIMILAR_PRODUCT, similar, "product"),
-        );
-
-        setSimilarProductPopupValues({
-          similarProducts: similar,
-          popUpOpen: true,
-        });
-      }
-    }
     setProductPopUpValues({
       ...PRODUCT_POP_UP_VALUES_INITIAL_STATE,
       uid: productUid,
@@ -244,6 +255,40 @@ const DialogProduct = ({
     // Abhängigkeiten bewusst auf dialogOpen beschränkt: das Formular wird nur
     // beim Öffnen/Schliessen des Dialogs neu initialisiert, nicht bei Prop-Änderungen.
   }, [dialogOpen]);
+
+  // Läuft beim Öffnen und sobald die Prüfung bereit ist; Doppelte verwirft
+  // `recordHint`, ein Neuaufbau des Index schreibt also nichts doppelt
+  useEffect(() => {
+    if (!dialogOpen) return;
+
+    openingHints.forEach((hint) => recordHint(toLoggedNameHint(hint)));
+  }, [openingHints, dialogOpen, recordHint]);
+
+  /* ------------------------------------------
+  // Helfer Überprüfung
+  // ------------------------------------------ */
+  /**
+   * Beschriftung des Hauptbuttons. Gesperrt bleibt es «Erstellen», damit der
+   * Button nicht nach einer Alternative klingt, die es nicht gibt.
+   *
+   * @returns «OK» beim Bearbeiten, sonst «Trotzdem erstellen» oder «Erstellen».
+   */
+  const createButtonLabel = () => {
+    if (dialogType === ProductDialog.EDIT) return TEXT_OK;
+
+    return buttonState === CreateButtonState.CREATE_ANYWAY
+      ? TEXT_NAME_CHECK_CREATE_ANYWAY
+      : TEXT_CREATE;
+  };
+
+  /**
+   * Merkt die sichtbaren Hinweise fürs Protokoll; vor jedem `finishAttempt`
+   * aufrufen, danach ist der Vorgang geschlossen. Zwischenstände beim Tippen
+   * landen so nie im Protokoll.
+   */
+  const recordVisibleHints = () => {
+    hints.forEach((hint) => recordHint(toLoggedNameHint(hint)));
+  };
 
   /* ------------------------------------------
   // Change Ereignis Felder
@@ -343,6 +388,8 @@ const DialogProduct = ({
     setProductPopUpValues({
       ...PRODUCT_POP_UP_VALUES_INITIAL_STATE,
     });
+
+    recordVisibleHints();
     finishAttempt({decision: CreationDecision.CANCELLED});
     handleClose();
   };
@@ -444,6 +491,7 @@ const DialogProduct = ({
               role: getAnalyticsRole(authUser),
             });
 
+            recordVisibleHints();
             finishAttempt({
               decision: CreationDecision.CREATED,
               finalName: productPopUpValues.name,
@@ -493,23 +541,29 @@ const DialogProduct = ({
     if (reason === "backdropClick") {
       return;
     }
+    recordVisibleHints();
     finishAttempt({decision: CreationDecision.CANCELLED});
     handleClose();
   };
 
   /* ------------------------------------------
-  // Similar Product PopUp - Handling
+  // Umgang mit Empfehlungen (NameHints)
   // ------------------------------------------ */
-  const onSimilarProductPopUpChooseProduct = (
-    event: React.MouseEvent<HTMLElement, MouseEvent>,
-  ) => {
-    const productUid = event.currentTarget.id.split("_")[1];
-    const product = products.find((candidate) => candidate.uid === productUid);
+  /**
+   * Übernimmt ein bestehendes Produkt statt ein neues anzulegen.
+   *
+   * Sucht das Produkt in `products`, weil der Aufrufer das ganze Produkt
+   * (Abteilung, Einheit) braucht, der Vorschlag aber nur ID und Name hat.
+   *
+   * @param candidate Vorschlag aus den Hinweisen.
+   */
+  const onUseSuggestion = (candidate: MatchCandidate) => {
+    const product = products.find(
+      (existingProduct) => existingProduct.uid === candidate.uid,
+    );
+    if (!product) return;
 
-    if (!product) {
-      return;
-    }
-
+    recordVisibleHints();
     finishAttempt({
       decision: CreationDecision.SUGGESTION_TAKEN,
       resultProductId: product.uid,
@@ -517,232 +571,212 @@ const DialogProduct = ({
     });
 
     handleChooseExisting(product);
-    setSimilarProductPopupValues(SIMILAR_PRODUCTS_POPUP_INITIAL_STATE);
     setProductPopUpValues({...PRODUCT_POP_UP_VALUES_INITIAL_STATE});
   };
 
-  const onSimilarProductPopUpClose = () => {
-    setSimilarProductPopupValues(SIMILAR_PRODUCTS_POPUP_INITIAL_STATE);
+  /**
+   * Setzt das Namensfeld, z.B. auf den Namen ohne Zubereitung.
+   *
+   * @param name Neuer Name.
+   */
+  const onReplaceName = (name: string) => {
+    setProductPopUpValues({
+      ...productPopUpValues,
+      name,
+    });
   };
 
   return (
-    <React.Fragment>
-      <Dialog
-        open={dialogOpen}
-        onClose={onClose}
-        aria-labelledby="dialogAddProduct"
-        maxWidth="sm"
-      >
-        <DialogTitle id="dialogAddProduct">
-          {dialogType === ProductDialog.CREATE
-            ? TEXT_PRODUCT_ADD
-            : TEXT_PRODUCT_EDIT}
-        </DialogTitle>
+    <Dialog
+      open={dialogOpen}
+      onClose={onClose}
+      aria-labelledby="dialogAddProduct"
+      maxWidth="sm"
+    >
+      <DialogTitle id="dialogAddProduct">
+        {dialogType === ProductDialog.CREATE
+          ? TEXT_PRODUCT_ADD
+          : TEXT_PRODUCT_EDIT}
+      </DialogTitle>
 
-        <DialogContent>
-          {dialogType === ProductDialog.CREATE && (
-            <Alert severity="warning">
-              <AlertTitle>{`${TEXT_NEW_PRODUCT}?`}</AlertTitle>
-              <div>
-                {TEXT_GUIDELINES_NEW_PRODUCT.line1}
-                <ul>
-                  <li>{TEXT_GUIDELINES_NEW_PRODUCT.line2}</li>
-                  <li>{TEXT_GUIDELINES_NEW_PRODUCT.line3}</li>
-                  <li>{TEXT_GUIDELINES_NEW_PRODUCT.line4}</li>
-                </ul>
-                {TEXT_GUIDELINES_NEW_PRODUCT.line5}
-              </div>
-            </Alert>
+      <DialogContent dividers>
+        <DialogContentText>
+          {dialogType === ProductDialog.CREATE && TEXT_PRODUCT}
+        </DialogContentText>
+        {dialogType === ProductDialog.EDIT &&
+          productPopUpValues.showNameWarning && (
+            <AlertMessage
+              severity="warning"
+              messageTitle={TEXT_ATTENTION}
+              body={
+                <React.Fragment>
+                  {TEXT_WARNING_PRODUCT_1}
+                  <strong>{TEXT_WARNING_PRODUCT_2}</strong>
+                  {TEXT_WARNING_PRODUCT_3}
+                </React.Fragment>
+              }
+            />
           )}
-          <DialogContentText>
-            {dialogType === ProductDialog.CREATE && TEXT_PRODUCT}
-          </DialogContentText>
-          {dialogType === ProductDialog.EDIT &&
-            productPopUpValues.showNameWarning && (
-              <AlertMessage
-                severity="warning"
-                messageTitle={TEXT_ATTENTION}
-                body={
-                  <React.Fragment>
-                    {TEXT_WARNING_PRODUCT_1}
-                    <strong>{TEXT_WARNING_PRODUCT_2}</strong>
-                    {TEXT_WARNING_PRODUCT_3}
-                  </React.Fragment>
-                }
+        <Grid container spacing={2}>
+          <Grid size={12}>
+            <TextField
+              error={validation.name.hasError}
+              margin="dense"
+              id="name"
+              name="name"
+              value={productPopUpValues.name}
+              required
+              fullWidth
+              onChange={onChangeField}
+              label={TEXT_PRODUCT}
+              type="text"
+              helperText={validation.name.errorText}
+              autoFocus
+            />
+            {isCreating && (
+              <NameHints
+                hints={hints}
+                target="product"
+                enteredName={productPopUpValues.name}
+                isPreparing={isPreparing}
+                onUseSuggestion={onUseSuggestion}
+                onReplaceName={onReplaceName}
               />
             )}
-          <Grid container spacing={2}>
-            <Grid size={12}>
-              <TextField
-                error={validation.name.hasError}
-                margin="dense"
-                id="name"
-                name="name"
-                value={productPopUpValues.name}
-                required
-                fullWidth
+          </Grid>
+          <Grid size={12}>
+            <FormControl fullWidth>
+              <DepartmentAutocomplete
+                department={productPopUpValues.department}
+                departments={departments}
+                disabled={false}
                 onChange={onChangeField}
-                label={TEXT_PRODUCT}
-                type="text"
-                helperText={validation.name.errorText}
-                autoFocus
+              />
+            </FormControl>
+          </Grid>
+          <Grid size={dialogType === ProductDialog.EDIT ? 6 : 12}>
+            <FormControl fullWidth>
+              <UnitAutocomplete
+                componentKey={"shoppingUnit"}
+                unitKey={productPopUpValues.shoppingUnit.key}
+                units={units}
+                onChange={onChangeField}
+              />
+              <FormHelperText>{TEXT_SHOPPING_UNIT_INFO}</FormHelperText>
+            </FormControl>
+          </Grid>
+          {dialogType === ProductDialog.EDIT && (
+            <Grid size={6}>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    id="usable"
+                    checked={productPopUpValues.usable}
+                    onChange={onChangeField}
+                    name="usable"
+                  />
+                }
+                label={TEXT_USABLE}
               />
             </Grid>
-            <Grid size={12}>
-              <FormControl fullWidth>
-                <DepartmentAutocomplete
-                  department={productPopUpValues.department}
-                  departments={departments}
-                  disabled={false}
-                  onChange={onChangeField}
-                />
-              </FormControl>
-            </Grid>
-            <Grid size={dialogType === ProductDialog.EDIT ? 6 : 12}>
-              <FormControl fullWidth>
-                <UnitAutocomplete
-                  componentKey={"shoppingUnit"}
-                  unitKey={productPopUpValues.shoppingUnit.key}
-                  units={units}
-                  onChange={onChangeField}
-                />
-                <FormHelperText>{TEXT_SHOPPING_UNIT_INFO}</FormHelperText>
-              </FormControl>
-            </Grid>
-            {dialogType === ProductDialog.EDIT && (
-              <Grid size={6}>
+          )}
+          <Grid size={{xs: 12, sm: 6}}>
+            <FormControl fullWidth>
+              <FormLabel component="legend">{TEXT_INTOLERANCES}</FormLabel>
+              <FormGroup>
                 <FormControlLabel
                   control={
                     <Checkbox
-                      id="usable"
-                      checked={productPopUpValues.usable}
-                      onChange={onChangeField}
-                      name="usable"
+                      checked={productPopUpValues.dietProperties?.allergens?.includes(
+                        Allergen.Lactose,
+                      )}
+                      onChange={onChangeDietCheckbox}
+                      name="dietProperties.allergens.containsLactose"
+                      id="dietProperties.allergens.containsLactose"
                     />
                   }
-                  label={TEXT_USABLE}
+                  label={TEXT_HAS_LACTOSE}
                 />
-              </Grid>
-            )}
-            <Grid size={{xs: 12, sm: 6}}>
-              <FormControl fullWidth>
-                <FormLabel component="legend">{TEXT_INTOLERANCES}</FormLabel>
-                <FormGroup>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={productPopUpValues.dietProperties?.allergens?.includes(
-                          Allergen.Lactose,
-                        )}
-                        onChange={onChangeDietCheckbox}
-                        name="dietProperties.allergens.containsLactose"
-                        id="dietProperties.allergens.containsLactose"
-                      />
-                    }
-                    label={TEXT_HAS_LACTOSE}
-                  />
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={productPopUpValues.dietProperties?.allergens?.includes(
-                          Allergen.Gluten,
-                        )}
-                        onChange={onChangeDietCheckbox}
-                        name="dietProperties.allergens.containsGluten"
-                        id="dietProperties.allergens.containsGluten"
-                      />
-                    }
-                    label={TEXT_HAS_GLUTEN}
-                  />
-                </FormGroup>
-              </FormControl>
-            </Grid>
-            <Grid size={{xs: 12, sm: 6}}>
-              <FormControl fullWidth>
-                <FormGroup>
-                  <FormLabel component="legend">
-                    {TEXT_PRODUCT_PROPERTY}
-                  </FormLabel>
-                  <RadioGroup
-                    aria-label="Diät"
-                    name={"radioGroup_Diet"}
-                    key={"radioGroup_Diet"}
-                    value={productPopUpValues.dietProperties.diet}
-                    onChange={onChangeDietRadioButton}
-                  >
-                    <FormControlLabel
-                      value={Diet.Meat}
-                      control={<Radio size="small" />}
-                      label={TEXT_IS_MEAT}
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={productPopUpValues.dietProperties?.allergens?.includes(
+                        Allergen.Gluten,
+                      )}
+                      onChange={onChangeDietCheckbox}
+                      name="dietProperties.allergens.containsGluten"
+                      id="dietProperties.allergens.containsGluten"
                     />
-                    <FormControlLabel
-                      value={Diet.Vegetarian}
-                      control={<Radio size="small" />}
-                      label={TEXT_IS_VEGETARIAN}
-                    />
-                    <FormControlLabel
-                      value={Diet.Vegan}
-                      control={<Radio size="small" />}
-                      label={TEXT_IS_VEGAN}
-                    />
-                  </RadioGroup>
-                </FormGroup>
-              </FormControl>
-            </Grid>
-            {dialogType === ProductDialog.CREATE && (
-              <Grid size={12}>
-                <FormHelperText>{TEXT_INFO_DIET_PROPERTIES}</FormHelperText>
-              </Grid>
-            )}
+                  }
+                  label={TEXT_HAS_GLUTEN}
+                />
+              </FormGroup>
+            </FormControl>
           </Grid>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={onCancelClick} color="primary" variant="outlined">
-            {TEXT_CANCEL}
-          </Button>
-          <Button onClick={onOkClick} color="primary" variant="contained">
-            {dialogType === ProductDialog.CREATE ? TEXT_CREATE : TEXT_OK}
-          </Button>
-        </DialogActions>
-      </Dialog>
-      <Dialog
-        open={similarProductPopupValues.popUpOpen}
-        aria-labelledby="similarProducts"
-        maxWidth="sm"
-        fullWidth
-      >
-        <DialogTitle id="dialogSimilarProducts">
-          {TEXT_SIMILAR_PRODUCTS}
-        </DialogTitle>
-        <DialogContent>
-          <Typography variant="body1">
-            {TEXT_THERE_ARE_SIMILAR_PRODUCTS}
-          </Typography>
-          <br />
-          <Typography variant="h6">{TEXT_EXISTING_PRODUCTS}</Typography>
-          <List dense>
-            {similarProductPopupValues.similarProducts.map((product) => (
-              <ListItemButton
-                key={"similarProduct_" + product.uid}
-                id={"similarProduct_" + product.uid}
-                onClick={onSimilarProductPopUpChooseProduct}
-              >
-                {product.name}
-              </ListItemButton>
-            ))}
-          </List>
-        </DialogContent>
-        <DialogActions>
-          <Button
-            onClick={onSimilarProductPopUpClose}
-            color="primary"
-            variant="contained"
+          <Grid size={{xs: 12, sm: 6}}>
+            <FormControl fullWidth>
+              <FormGroup>
+                <FormLabel component="legend">
+                  {TEXT_PRODUCT_PROPERTY}
+                </FormLabel>
+                <RadioGroup
+                  aria-label="Diät"
+                  name={"radioGroup_Diet"}
+                  key={"radioGroup_Diet"}
+                  value={productPopUpValues.dietProperties.diet}
+                  onChange={onChangeDietRadioButton}
+                >
+                  <FormControlLabel
+                    value={Diet.Meat}
+                    control={<Radio size="small" />}
+                    label={TEXT_IS_MEAT}
+                  />
+                  <FormControlLabel
+                    value={Diet.Vegetarian}
+                    control={<Radio size="small" />}
+                    label={TEXT_IS_VEGETARIAN}
+                  />
+                  <FormControlLabel
+                    value={Diet.Vegan}
+                    control={<Radio size="small" />}
+                    label={TEXT_IS_VEGAN}
+                  />
+                </RadioGroup>
+              </FormGroup>
+            </FormControl>
+          </Grid>
+          {dialogType === ProductDialog.CREATE && (
+            <Grid size={12}>
+              <FormHelperText>{TEXT_INFO_DIET_PROPERTIES}</FormHelperText>
+            </Grid>
+          )}
+        </Grid>
+      </DialogContent>
+      <DialogActions sx={classes.nameCheckDialogActions}>
+        {isBlocked && (
+          <Typography
+            id={BLOCKED_REASON_ID}
+            variant="body2"
+            sx={classes.nameCheckBlockedReason}
           >
-            {`${TEXT_PRODUCT} ${TEXT_CREATE}`}
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </React.Fragment>
+            {TEXT_NAME_CHECK_BLOCKED_REASON("product")}
+          </Typography>
+        )}
+        <Button onClick={onCancelClick} color="primary" variant="outlined">
+          {TEXT_CANCEL}
+        </Button>
+        <Button
+          onClick={onOkClick}
+          color="primary"
+          variant="contained"
+          disabled={isBlocked}
+          aria-describedby={isBlocked ? BLOCKED_REASON_ID : undefined}
+          startIcon={isBlocked ? <LockOutlined /> : null}
+        >
+          {createButtonLabel()}
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 };
 
