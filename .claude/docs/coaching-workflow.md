@@ -169,6 +169,10 @@ Tests:
       erwarten, nicht hart codiert
 - [ ] Zwischenspeicher: jeden Teil des Schlüssels einzeln ändern und den Neuaufbau erwarten
 - [ ] Browser-APIs, die jsdom fehlen (`scrollIntoView`, `matchMedia`), im Test gezielt mocken
+- [ ] Vor dem Löschen einer Testdatei jedes `describe` lesen: Eine Datei mit dem Namen einer
+      Funktion kann auch andere testen; deren Tests sonst verschieben, nicht mitlöschen
+- [ ] Bauteile, die gemountet bleiben und nur `open` wechseln: zweimal öffnen testen; Effekte
+      beim Öffnen lesen sonst Zustand, den ein `setState` im selben Durchlauf erst setzt
 
 Migrationen:
 
