@@ -65,20 +65,15 @@ import {
   CreationItemType,
   CreationOrigin,
 } from "./CreationLog/creationLog.types";
-import {useItemCreationLog} from "./CreationLog/useItemCreationLog";
-import {toLoggedHint, toLoggedNameHint} from "./CreationLog/toLoggedHint";
+import {toLoggedHint} from "./CreationLog/toLoggedHint";
 import {NameHintKind} from "./Matching/nameHint.types";
 import {Material} from "../Material/material.types";
-import {
-  MatchCandidate,
-  MATCHING_RULES_VERSION,
-} from "./Matching/productMatching.types";
-import {useNameCheckContext} from "./NameCheck/useNameCheckContext";
-import {useNameHints} from "./NameCheck/useNameHints";
+import {MatchCandidate} from "./Matching/productMatching.types";
 import {NameHints} from "./NameCheck/nameHints";
 import {CreateButtonState} from "./NameCheck/nameHintDisplay";
 import {useCustomStyles} from "../../constants/styles";
 import {LockOutlined} from "@mui/icons-material";
+import {useCreationNameCheck} from "./NameCheck/useCreationNameCheck";
 
 /* ===================================================================
 // ======================== globale Funktionen =======================
@@ -189,11 +184,6 @@ const DialogProduct = ({
 }: DialogProductProps) => {
   const database = useDatabase();
   const classes = useCustomStyles();
-  const {startAttempt, recordHint, finishAttempt} = useItemCreationLog({
-    itemType: CreationItemType.PRODUCT,
-    origin,
-    rulesVersion: MATCHING_RULES_VERSION,
-  });
 
   const [productPopUpValues, setProductPopUpValues] = useState(
     PRODUCT_POP_UP_VALUES_INITIAL_STATE,
@@ -205,27 +195,25 @@ const DialogProduct = ({
   });
 
   const isCreating = dialogType === ProductDialog.CREATE;
-  const {checkBase, isPreparing} = useNameCheckContext({
+
+  const {
+    hints,
+    buttonState,
+    isBlocked,
+    isPreparing,
+    recordHint,
+    finishAttempt,
+  } = useCreationNameCheck({
+    itemType: CreationItemType.PRODUCT,
+    origin,
+    target: "product",
     products,
     materials,
-    isActive: dialogOpen && isCreating,
-  });
-  const {hints, buttonState} = useNameHints({
-    checkBase,
     name: productPopUpValues.name,
-    target: "product",
+    openingName: productName,
+    dialogOpen,
+    isCreating,
   });
-
-  // Hinweise zum Namen beim Öffnen, aus der Prop statt aus dem Formular: Das
-  // Formular hat den neuen Namen erst beim nächsten Render, beim zweiten
-  // Öffnen läsen wir sonst die Hinweise zum alten (leeren) Namen
-  const {hints: openingHints} = useNameHints({
-    checkBase,
-    name: isCreating ? productName : "",
-    target: "product",
-  });
-
-  const isBlocked = buttonState === CreateButtonState.BLOCKED;
 
   /* ------------------------------------------
   // Formular bei Dialog-Öffnung initialisieren
@@ -233,11 +221,6 @@ const DialogProduct = ({
   useEffect(() => {
     if (!dialogOpen) {
       return;
-    }
-    // Nur Anlegen wird protokolliert. Ohne gestarteten Vorgang schreiben die
-    // Abschlüsse beim Bearbeiten nichts, darum brauchen sie keine Prüfung.
-    if (dialogType === ProductDialog.CREATE) {
-      startAttempt(productName);
     }
 
     setProductPopUpValues({
@@ -256,14 +239,6 @@ const DialogProduct = ({
     // beim Öffnen/Schliessen des Dialogs neu initialisiert, nicht bei Prop-Änderungen.
   }, [dialogOpen]);
 
-  // Läuft beim Öffnen und sobald die Prüfung bereit ist; Doppelte verwirft
-  // `recordHint`, ein Neuaufbau des Index schreibt also nichts doppelt
-  useEffect(() => {
-    if (!dialogOpen) return;
-
-    openingHints.forEach((hint) => recordHint(toLoggedNameHint(hint)));
-  }, [openingHints, dialogOpen, recordHint]);
-
   /* ------------------------------------------
   // Helfer Überprüfung
   // ------------------------------------------ */
@@ -279,15 +254,6 @@ const DialogProduct = ({
     return buttonState === CreateButtonState.CREATE_ANYWAY
       ? TEXT_NAME_CHECK_CREATE_ANYWAY
       : TEXT_CREATE;
-  };
-
-  /**
-   * Merkt die sichtbaren Hinweise fürs Protokoll; vor jedem `finishAttempt`
-   * aufrufen, danach ist der Vorgang geschlossen. Zwischenstände beim Tippen
-   * landen so nie im Protokoll.
-   */
-  const recordVisibleHints = () => {
-    hints.forEach((hint) => recordHint(toLoggedNameHint(hint)));
   };
 
   /* ------------------------------------------
@@ -389,7 +355,6 @@ const DialogProduct = ({
       ...PRODUCT_POP_UP_VALUES_INITIAL_STATE,
     });
 
-    recordVisibleHints();
     finishAttempt({decision: CreationDecision.CANCELLED});
     handleClose();
   };
@@ -491,7 +456,6 @@ const DialogProduct = ({
               role: getAnalyticsRole(authUser),
             });
 
-            recordVisibleHints();
             finishAttempt({
               decision: CreationDecision.CREATED,
               finalName: productPopUpValues.name,
@@ -541,7 +505,6 @@ const DialogProduct = ({
     if (reason === "backdropClick") {
       return;
     }
-    recordVisibleHints();
     finishAttempt({decision: CreationDecision.CANCELLED});
     handleClose();
   };
@@ -563,7 +526,6 @@ const DialogProduct = ({
     );
     if (!product) return;
 
-    recordVisibleHints();
     finishAttempt({
       decision: CreationDecision.SUGGESTION_TAKEN,
       resultProductId: product.uid,
