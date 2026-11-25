@@ -4,7 +4,9 @@
  * Im CREATE-Modus wird database.materials.insertMaterial (Supabase) aufgerufen.
  * Im EDIT-Modus werden die geaenderten Werte per handleOk-Callback zurueckgegeben.
  * Die Tests pruefen: Vorausfuellen des Formulars, Validierung,
- * Callback-Verhalten, Checkbox- und Radio-Logik.
+ * Callback-Verhalten, Checkbox- und Radio-Logik, die Hinweise zum Namen und
+ * das Anlegen-Protokoll. Die Abgleich-Logik läuft echt; gemockt sind nur die
+ * Lade-Methoden für Wortliste, Synonyme, Produkte und deaktivierte Einträge.
  */
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(globalThis, {TextEncoder, TextDecoder});
@@ -16,7 +18,8 @@ import userEvent from "@testing-library/user-event";
 
 import * as Sentry from "@sentry/react";
 import {DialogMaterial, MaterialDialog} from "../dialogMaterial";
-import {MaterialType} from "../material.types";
+import {createEmptyMaterial, Material, MaterialType} from "../material.types";
+import {createEmptyProduct, Product} from "../../Product/product.types";
 import AuthUser from "../../Session/authUser.class";
 import {DatabaseContext} from "../../Database/DatabaseContext";
 import {
@@ -25,7 +28,13 @@ import {
   CreationOrigin,
 } from "../../Product/CreationLog/creationLog.types";
 import {NameHintKind} from "../../Product/Matching/nameHint.types";
+import {MatchRule} from "../../Product/Matching/productMatching.types";
 import {ERROR_MATERIAL_WITH_THIS_NAME_ALREADY_EXISTS} from "../../../constants/text/masterdata";
+import {
+  NAME_CHECK_BLOCKED_REASON,
+  NAME_CHECK_PREPARING,
+} from "../../../constants/text";
+import {SAVED_RULES} from "../../Product/NameRules/__mocks__/nameRules.mock";
 
 /* ===================================================================
 // ======================== Mocks =====================================
@@ -35,11 +44,30 @@ import {ERROR_MATERIAL_WITH_THIS_NAME_ALREADY_EXISTS} from "../../../constants/t
 // damit jest.spyOn auf nicht-konfigurierbare Properties funktioniert.
 jest.mock("@sentry/react");
 
-/** Mock-DatabaseService mit insertMaterial-Stub (nur fuer CREATE-Pfad) */
+/**
+ * Mock-DatabaseService mit insertMaterial- und logCreation-Stub sowie den
+ * Lade-Methoden der Namensprüfung.
+ */
 const mockInsertMaterial = jest.fn();
 const mockLogCreation = jest.fn().mockResolvedValue(undefined);
+const mockGetAllNameWords = jest.fn();
+const mockGetAllSynonyms = jest.fn();
+const mockGetDeactivatedProducts = jest.fn();
+const mockGetAllProducts = jest.fn();
+const mockGetDeactivatedMaterials = jest.fn();
+const mockGetAllMaterials = jest.fn();
 const mockDatabase = {
-  materials: {insertMaterial: mockInsertMaterial},
+  materials: {
+    insertMaterial: mockInsertMaterial,
+    getDeactivatedMaterials: mockGetDeactivatedMaterials,
+    getAllMaterials: mockGetAllMaterials,
+  },
+  products: {
+    getDeactivatedProducts: mockGetDeactivatedProducts,
+    getAllProducts: mockGetAllProducts,
+  },
+  productNameWords: {getAllNameWords: mockGetAllNameWords},
+  productSynonyms: {getAllSynonyms: mockGetAllSynonyms},
   itemCreationLogs: {logCreation: mockLogCreation},
 } as any;
 
@@ -49,11 +77,64 @@ const mockAuthUser = {
   roles: ["admin"],
 } as AuthUser;
 
-const mockMaterials = [
-  {uid: "mat-1", name: "Schwingbesen", type: MaterialType.usage, usable: true},
+/* ===================================================================
+// ======================== Test-Daten ================================
+// =================================================================== */
+
+const material = (uid: string, name: string): Material => ({
+  ...createEmptyMaterial(),
+  uid,
+  name,
+  type: MaterialType.usage,
+  usable: true,
+});
+
+const product = (uid: string, name: string): Product => ({
+  ...createEmptyProduct(),
+  uid,
+  name,
+  usable: true,
+});
+
+const mockMaterials: Material[] = [
+  material("mat-1", "Schwingbesen"),
+  material("mat-2", "Alufolie"),
 ];
 
-beforeEach(() => jest.clearAllMocks());
+const mockProducts: Product[] = [
+  product("prod-1", "Tomaten"),
+  product("prod-2", "Zimt"),
+];
+
+/**
+ * Lade-Methoden der Namensprüfung: Wortliste mit «vegan» (Eigenschaft) und
+ * «gemahlen» (Zubereitung), keine deaktivierten Einträge.
+ */
+const mockNameCheckSources = () => {
+  mockGetAllNameWords.mockResolvedValue(SAVED_RULES.nameWords);
+  mockGetAllSynonyms.mockResolvedValue(SAVED_RULES.synonyms);
+  mockGetDeactivatedProducts.mockResolvedValue([]);
+  mockGetDeactivatedMaterials.mockResolvedValue([]);
+  mockGetAllProducts.mockResolvedValue(mockProducts);
+  mockGetAllMaterials.mockResolvedValue(mockMaterials);
+};
+
+/** Lade-Methoden, die nie antworten: Die Prüfung bleibt in Vorbereitung. */
+const mockNameCheckSourcesPending = () => {
+  const neverResolves = () => new Promise(() => undefined);
+  mockGetAllNameWords.mockImplementation(neverResolves);
+  mockGetAllSynonyms.mockImplementation(neverResolves);
+  mockGetDeactivatedProducts.mockImplementation(neverResolves);
+  mockGetDeactivatedMaterials.mockImplementation(neverResolves);
+  mockGetAllProducts.mockImplementation(neverResolves);
+  mockGetAllMaterials.mockImplementation(neverResolves);
+};
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockLogCreation.mockResolvedValue(undefined);
+  mockNameCheckSources();
+});
 
 /* ===================================================================
 // ======================== Render-Helper =============================
@@ -95,13 +176,14 @@ const renderEditDialog = (options: RenderEditOptions = {}) => {
         materialUid={materialUid}
         materialType={materialType}
         materialUsable={materialUsable}
-        materials={mockMaterials as any}
+        materials={mockMaterials}
         dialogOpen={dialogOpen}
         handleOk={handleOk}
         handleClose={handleClose}
+        handleChooseExisting={jest.fn()}
         authUser={mockAuthUser}
       />
-    </DatabaseContext.Provider>
+    </DatabaseContext.Provider>,
   );
 
   return {handleOk, handleClose};
@@ -111,13 +193,15 @@ interface RenderCreateOptions {
   dialogOpen?: boolean;
   materialName?: string;
   materialType?: MaterialType;
-  materials?: typeof mockMaterials;
+  materials?: Material[];
+  products?: Product[];
   handleOk?: jest.Mock;
   handleClose?: jest.Mock;
 }
 
 /**
  * Rendert den DialogMaterial im CREATE-Modus mit konfigurierbaren Props.
+ * Ohne `products` lädt der Dialog sie selbst (wie aus der Materialliste).
  *
  * @param options - Optionale Konfiguration der Dialog-Props
  * @returns Objekt mit den Mock-Callbacks
@@ -127,10 +211,12 @@ const renderCreateDialog = (options: RenderCreateOptions = {}) => {
     dialogOpen = true,
     materialName = "",
     materialType = MaterialType.usage,
-    materials = [],
+    materials = mockMaterials,
+    products,
     handleOk = jest.fn(),
     handleClose = jest.fn(),
   } = options;
+  const handleChooseExisting = jest.fn();
 
   render(
     <DatabaseContext.Provider value={mockDatabase}>
@@ -141,17 +227,39 @@ const renderCreateDialog = (options: RenderCreateOptions = {}) => {
         materialUid=""
         materialType={materialType}
         materialUsable={true}
-        materials={materials as any}
+        materials={materials}
+        products={products}
         dialogOpen={dialogOpen}
         handleOk={handleOk}
         handleClose={handleClose}
+        handleChooseExisting={handleChooseExisting}
         authUser={mockAuthUser}
       />
-    </DatabaseContext.Provider>
+    </DatabaseContext.Provider>,
   );
 
-  return {handleOk, handleClose};
+  return {handleOk, handleClose, handleChooseExisting};
 };
+
+/** Das Namensfeld im Dialog. */
+const nameField = () => screen.getByRole("textbox", {name: /material/i});
+
+/** Ersetzt den Namen im Feld, Zeichen für Zeichen wie beim Tippen. */
+const typeName = async (name: string) => {
+  await userEvent.clear(nameField());
+  await userEvent.type(nameField(), name);
+};
+
+/** Wartet, bis die Prüfung bereit ist (Ladetext weg). */
+const waitForCheck = () =>
+  waitFor(() =>
+    expect(screen.queryByText(NAME_CHECK_PREPARING)).not.toBeInTheDocument(),
+  );
+
+const EXACT_TITLE = "Dieses Material gibt es schon";
+const SIMILAR_TITLE = "Meinst du ein bestehendes Material?";
+const OTHER_LIST_TITLE = "Das gibt es als Produkt";
+const BLOCKED_REASON = NAME_CHECK_BLOCKED_REASON("material");
 
 /* ===================================================================
 // ======================== Tests — EDIT ==============================
@@ -178,7 +286,7 @@ describe("DialogMaterial — EDIT", () => {
     renderEditDialog({handleOk});
 
     const nameInput = await waitFor(() =>
-      screen.getByDisplayValue("Schwingbesen")
+      screen.getByDisplayValue("Schwingbesen"),
     );
     await userEvent.clear(nameInput);
     await userEvent.type(nameInput, "Backform");
@@ -210,7 +318,7 @@ describe("DialogMaterial — EDIT", () => {
     renderEditDialog({handleOk});
 
     const nameInput = await waitFor(() =>
-      screen.getByDisplayValue("Schwingbesen")
+      screen.getByDisplayValue("Schwingbesen"),
     );
     await userEvent.clear(nameInput);
 
@@ -246,6 +354,16 @@ describe("DialogMaterial — EDIT", () => {
     expect(handleOk).toHaveBeenCalledTimes(1);
     expect(handleOk.mock.calls[0][0].usable).toBe(false);
   });
+
+  test("prüft den Namen nicht und lädt nichts für die Prüfung", async () => {
+    // «Schwingbesen» gibt es schon; beim Bearbeiten ist das das Material selbst
+    renderEditDialog();
+    await waitFor(() => screen.getByDisplayValue("Schwingbesen"));
+
+    expect(mockGetAllNameWords).not.toHaveBeenCalled();
+    expect(screen.queryByText(EXACT_TITLE)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", {name: /speichern/i})).toBeEnabled();
+  });
 });
 
 /* ===================================================================
@@ -272,8 +390,7 @@ describe("DialogMaterial — CREATE", () => {
     mockInsertMaterial.mockResolvedValueOnce(domainResult);
 
     renderCreateDialog({materialName: "Pfanne", handleOk});
-
-    await waitFor(() => screen.getByDisplayValue("Pfanne"));
+    await waitForCheck();
 
     // Typ wählen (consumable)
     const consumableRadio = screen.getByRole("radio", {
@@ -281,7 +398,7 @@ describe("DialogMaterial — CREATE", () => {
     });
     await userEvent.click(consumableRadio);
 
-    await userEvent.click(screen.getByRole("button", {name: /erstellen/i}));
+    await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
 
     await waitFor(() => {
       expect(mockInsertMaterial).toHaveBeenCalledTimes(1);
@@ -319,7 +436,7 @@ describe("DialogMaterial — CREATE", () => {
     const usageRadio = screen.getByRole("radio", {name: /gebrauchsmaterial/i});
     await userEvent.click(usageRadio);
 
-    await userEvent.click(screen.getByRole("button", {name: /erstellen/i}));
+    await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
 
     expect(screen.getByText("Bitte Materialname eingeben")).toBeInTheDocument();
     expect(mockInsertMaterial).not.toHaveBeenCalled();
@@ -330,35 +447,11 @@ describe("DialogMaterial — CREATE", () => {
       materialName: "Pfanne",
       materialType: MaterialType.none,
     });
+    await waitForCheck();
 
-    await waitFor(() => screen.getByDisplayValue("Pfanne"));
-
-    await userEvent.click(screen.getByRole("button", {name: /erstellen/i}));
+    await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
 
     expect(screen.getByText("Bitte Materialtyp wählen")).toBeInTheDocument();
-    expect(mockInsertMaterial).not.toHaveBeenCalled();
-  });
-
-  test("Validierung: doppelter Name wird abgelehnt", async () => {
-    // mockMaterials enthält bereits "Schwingbesen"
-    renderCreateDialog({
-      materialName: "Schwingbesen",
-      materials: mockMaterials,
-    });
-
-    await waitFor(() => screen.getByDisplayValue("Schwingbesen"));
-
-    // Typ wählen
-    const usageRadio = screen.getByRole("radio", {name: /gebrauchsmaterial/i});
-    await userEvent.click(usageRadio);
-
-    await userEvent.click(screen.getByRole("button", {name: /erstellen/i}));
-
-    expect(
-      screen.getByText(
-        /Es existiert bereits ein Material mit diesen Namen/i
-      )
-    ).toBeInTheDocument();
     expect(mockInsertMaterial).not.toHaveBeenCalled();
   });
 
@@ -370,19 +463,152 @@ describe("DialogMaterial — CREATE", () => {
       .mockImplementation(() => "");
 
     renderCreateDialog({materialName: "Pfanne", handleOk});
-
-    await waitFor(() => screen.getByDisplayValue("Pfanne"));
+    await waitForCheck();
 
     const usageRadio = screen.getByRole("radio", {name: /gebrauchsmaterial/i});
     await userEvent.click(usageRadio);
 
-    await userEvent.click(screen.getByRole("button", {name: /erstellen/i}));
+    await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
 
     // Kein Absturz, handleOk wird nicht aufgerufen
     await waitFor(() => expect(mockInsertMaterial).toHaveBeenCalledTimes(1));
     expect(handleOk).not.toHaveBeenCalled();
 
     sentrySpy.mockRestore();
+  });
+
+  test("zeigt beim Öffnen den Ladetext, danach die Hinweise", async () => {
+    renderCreateDialog({materialName: "Schwingbesen"});
+
+    expect(screen.getByText(NAME_CHECK_PREPARING)).toBeInTheDocument();
+    expect(await screen.findByText(EXACT_TITLE)).toBeInTheDocument();
+    expect(screen.queryByText(NAME_CHECK_PREPARING)).not.toBeInTheDocument();
+  });
+
+  test("gleicher Name: Erstellen gesperrt, Grund daneben", async () => {
+    renderCreateDialog({materialName: "Schwingbesen"});
+    await screen.findByText(EXACT_TITLE);
+
+    const createButton = screen.getByRole("button", {name: /^erstellen$/i});
+    expect(createButton).toBeDisabled();
+    expect(screen.getByText(BLOCKED_REASON)).toBeInTheDocument();
+    expect(createButton).toHaveAccessibleDescription(BLOCKED_REASON);
+  });
+
+  test("ähnlicher Name: Trotzdem erstellen, kein Grund", async () => {
+    renderCreateDialog({materialName: "Schwingbesem"});
+    await screen.findByText(SIMILAR_TITLE);
+
+    expect(
+      screen.getByRole("button", {name: "Trotzdem erstellen"}),
+    ).toBeEnabled();
+    expect(screen.queryByText(BLOCKED_REASON)).not.toBeInTheDocument();
+  });
+
+  test("Name eines Produkts: Hinweis, aber nicht gesperrt", async () => {
+    renderCreateDialog({materialName: "Zimt", products: mockProducts});
+    await screen.findByText(OTHER_LIST_TITLE);
+
+    expect(
+      screen.getByRole("button", {name: "Trotzdem erstellen"}),
+    ).toBeEnabled();
+    expect(screen.queryByText(BLOCKED_REASON)).not.toBeInTheDocument();
+  });
+
+  test("Eigenschaft im Namen wird ausgeblendet: Erstellen bleibt", async () => {
+    renderCreateDialog({materialName: "Becher, vegan"});
+    await waitForCheck();
+
+    expect(screen.queryByText("Eigenschaft im Namen")).not.toBeInTheDocument();
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", {name: /^erstellen$/i})).toBeEnabled();
+  });
+
+  test("ohne Hinweise: Erstellen", async () => {
+    renderCreateDialog({materialName: "Pfanne"});
+    await waitForCheck();
+
+    expect(screen.getByRole("button", {name: /^erstellen$/i})).toBeEnabled();
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+  });
+
+  test("Hinweise ändern sich beim Tippen", async () => {
+    renderCreateDialog({materialName: "Pfanne"});
+    await waitForCheck();
+
+    await typeName("Schwingbesen");
+
+    expect(screen.getByText(EXACT_TITLE)).toBeInTheDocument();
+    expect(screen.getByRole("button", {name: /^erstellen$/i})).toBeDisabled();
+  });
+
+  test("Name ohne Zubereitung übernehmen setzt das Feld, danach gesperrt", async () => {
+    renderCreateDialog({materialName: "Alufolie, gemahlen"});
+    await screen.findByText("Zubereitung im Namen");
+
+    await userEvent.click(
+      screen.getByRole("button", {name: "Name auf «Alufolie» ändern"}),
+    );
+
+    expect(nameField()).toHaveValue("Alufolie");
+    expect(await screen.findByText(EXACT_TITLE)).toBeInTheDocument();
+    expect(screen.getByRole("button", {name: /^erstellen$/i})).toBeDisabled();
+  });
+
+  test("«Schwingbesen verwenden» übernimmt das bestehende Material", async () => {
+    const {handleChooseExisting, handleOk} = renderCreateDialog({
+      materialName: "schwingbesen",
+    });
+    await screen.findByText(EXACT_TITLE);
+
+    await userEvent.click(
+      screen.getByRole("button", {name: "Schwingbesen verwenden"}),
+    );
+
+    expect(handleChooseExisting).toHaveBeenCalledTimes(1);
+    expect(handleChooseExisting.mock.calls[0][0]).toBe(mockMaterials[0]);
+    expect(handleOk).not.toHaveBeenCalled();
+    expect(mockInsertMaterial).not.toHaveBeenCalled();
+  });
+
+  test("Vorschlag aus der Liste übernimmt das bestehende Material", async () => {
+    const {handleChooseExisting} = renderCreateDialog({
+      materialName: "Schwingbesem",
+    });
+    await screen.findByText(SIMILAR_TITLE);
+
+    await userEvent.click(
+      screen.getByRole("button", {name: "Schwingbesen verwenden"}),
+    );
+
+    expect(handleChooseExisting).toHaveBeenCalledWith(mockMaterials[0]);
+  });
+
+  test("ohne übergebene Produkte lädt der Dialog sie für die Prüfung", async () => {
+    renderCreateDialog({materialName: "Zimt"});
+
+    expect(await screen.findByText(OTHER_LIST_TITLE)).toBeInTheDocument();
+    expect(mockGetAllProducts).toHaveBeenCalled();
+  });
+
+  test("übergebene Produkte werden geprüft, nicht nachgeladen", async () => {
+    renderCreateDialog({materialName: "Zimt", products: mockProducts});
+
+    expect(await screen.findByText(OTHER_LIST_TITLE)).toBeInTheDocument();
+    expect(mockGetAllProducts).not.toHaveBeenCalled();
+  });
+
+  test("während der Vorbereitung verhindert die alte Prüfung den gleichen Namen", async () => {
+    mockNameCheckSourcesPending();
+    renderCreateDialog({materialName: "Schwingbesen"});
+    await waitFor(() => screen.getByDisplayValue("Schwingbesen"));
+
+    await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
+
+    expect(
+      screen.getByText(ERROR_MATERIAL_WITH_THIS_NAME_ALREADY_EXISTS),
+    ).toBeInTheDocument();
+    expect(mockInsertMaterial).not.toHaveBeenCalled();
   });
 });
 
@@ -406,22 +632,22 @@ const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 /** Der Eintrag, der beim ersten Aufruf an logCreation ging. */
 const loggedEntry = () => mockLogCreation.mock.calls[0][0];
 
-/** Wählt den Typ und klickt auf «Erstellen». */
+/** Arten der protokollierten Hinweise. */
+const loggedKinds = (): NameHintKind[] =>
+  loggedEntry().hints.map((hint: {kind: NameHintKind}) => hint.kind);
+
+/** Wählt den Typ und klickt auf den Hauptbutton (auch «Trotzdem erstellen»). */
 const submitAsUsageMaterial = async () => {
   await userEvent.click(
     screen.getByRole("radio", {name: /gebrauchsmaterial/i}),
   );
-  await userEvent.click(screen.getByRole("button", {name: /erstellen/i}));
+  await userEvent.click(screen.getByRole("button", {name: /erstellen$/i}));
 };
 
 describe("DialogMaterial — Anlegen-Protokoll", () => {
-  beforeEach(() => {
-    mockLogCreation.mockResolvedValue(undefined);
-  });
-
-  test("Abbrechen schreibt einen Abbruch mit Art und Herkunft", async () => {
+  test("Abbrechen ohne Hinweise schreibt einen Abbruch mit Herkunft und Version 1", async () => {
     renderCreateDialog({materialName: "Pfanne"});
-    await waitFor(() => screen.getByDisplayValue("Pfanne"));
+    await waitForCheck();
 
     await userEvent.click(screen.getByRole("button", {name: /abbrechen/i}));
 
@@ -433,7 +659,7 @@ describe("DialogMaterial — Anlegen-Protokoll", () => {
       finalName: null,
       decision: CreationDecision.CANCELLED,
       hints: [],
-      rulesVersion: 0,
+      rulesVersion: 1,
       resultProductId: null,
       resultMaterialId: null,
       resultName: null,
@@ -443,7 +669,7 @@ describe("DialogMaterial — Anlegen-Protokoll", () => {
   test("Anlegen schreibt created mit dem neuen Material", async () => {
     mockInsertMaterial.mockResolvedValueOnce(insertedPan);
     const {handleOk} = renderCreateDialog({materialName: "Pfanne"});
-    await waitFor(() => screen.getByDisplayValue("Pfanne"));
+    await waitForCheck();
 
     await submitAsUsageMaterial();
     await waitFor(() => expect(handleOk).toHaveBeenCalledTimes(1));
@@ -461,46 +687,119 @@ describe("DialogMaterial — Anlegen-Protokoll", () => {
     });
   });
 
-  test("OK mit bestehendem Namen merkt sich den Hinweis exact_product", async () => {
-    renderCreateDialog({
-      materialName: "Schwingbesen",
-      materials: mockMaterials,
-    });
-    await waitFor(() => screen.getByDisplayValue("Schwingbesen"));
+  test("Vorschlag übernommen: suggestion_taken mit dem Hinweis samt Regel", async () => {
+    // Erst nach dem Öffnen getippt: Der Hinweis stammt vom Abschluss
+    renderCreateDialog({materialName: "Pfanne"});
+    await waitForCheck();
+    await typeName("Schwingbesem");
 
-    await submitAsUsageMaterial();
-    expect(
-      screen.getByText(ERROR_MATERIAL_WITH_THIS_NAME_ALREADY_EXISTS),
-    ).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole("button", {name: /abbrechen/i}));
+    await userEvent.click(
+      screen.getByRole("button", {name: "Schwingbesen verwenden"}),
+    );
 
     expect(mockLogCreation).toHaveBeenCalledTimes(1);
-    expect(loggedEntry().decision).toBe(CreationDecision.CANCELLED);
+    expect(loggedEntry()).toMatchObject({
+      itemType: CreationItemType.MATERIAL,
+      enteredName: "Pfanne",
+      finalName: null,
+      decision: CreationDecision.SUGGESTION_TAKEN,
+      resultProductId: null,
+      resultMaterialId: "mat-1",
+      resultName: "Schwingbesen",
+    });
     expect(loggedEntry().hints).toEqual([
       {
-        kind: NameHintKind.EXACT_PRODUCT,
-        rule: null,
-        score: null,
+        kind: NameHintKind.SIMILAR_PRODUCT,
+        rule: MatchRule.TYPO,
+        score: expect.any(Number),
         word: null,
         suggestions: [{id: "mat-1", name: "Schwingbesen", source: "material"}],
       },
     ]);
   });
 
-  test("ESC schreibt einen Abbruch", async () => {
+  test("Trotzdem erstellen schreibt created mit den Hinweisen", async () => {
+    mockInsertMaterial.mockResolvedValueOnce({...insertedPan, name: "Zimt"});
+    const {handleOk} = renderCreateDialog({materialName: "Pfanne"});
+    await waitForCheck();
+    await typeName("Zimt");
+
+    await submitAsUsageMaterial();
+    await waitFor(() => expect(handleOk).toHaveBeenCalledTimes(1));
+
+    expect(loggedEntry()).toMatchObject({
+      enteredName: "Pfanne",
+      finalName: "Zimt",
+      decision: CreationDecision.CREATED,
+      rulesVersion: 1,
+    });
+    expect(loggedKinds()).toEqual([NameHintKind.OTHER_LIST]);
+  });
+
+  test("Hinweise beim Öffnen werden gemerkt, auch wenn der Name danach ändert", async () => {
+    renderCreateDialog({materialName: "Schwingbesen"});
+    await screen.findByText(EXACT_TITLE);
+
+    await typeName("Pfanne");
+    await userEvent.click(screen.getByRole("button", {name: /abbrechen/i}));
+
+    expect(loggedKinds()).toEqual([NameHintKind.EXACT_PRODUCT]);
+    expect(loggedEntry().hints[0].rule).toBe(MatchRule.EXACT);
+  });
+
+  test("beim zweiten Öffnen werden die Öffnen-Hinweise wieder gemerkt", async () => {
+    // Die Aufrufer lassen den Dialog gemountet und wechseln nur `dialogOpen`
+    const dialogWith = (dialogOpen: boolean, materialName: string) => (
+      <DatabaseContext.Provider value={mockDatabase}>
+        <DialogMaterial
+          dialogType={MaterialDialog.CREATE}
+          origin={CreationOrigin.MATERIAL_LIST}
+          materialName={materialName}
+          materialUid=""
+          materialType={MaterialType.usage}
+          materialUsable={true}
+          materials={mockMaterials}
+          dialogOpen={dialogOpen}
+          handleOk={jest.fn()}
+          handleClose={jest.fn()}
+          handleChooseExisting={jest.fn()}
+          authUser={mockAuthUser}
+        />
+      </DatabaseContext.Provider>
+    );
+    const {rerender} = render(dialogWith(true, "Schwingbesem"));
+    await screen.findByText(SIMILAR_TITLE);
+    await userEvent.click(screen.getByRole("button", {name: /abbrechen/i}));
+
+    rerender(dialogWith(false, "Schwingbesem"));
+    rerender(dialogWith(true, "Schwingbesen"));
+    await screen.findByText(EXACT_TITLE);
+    await typeName("Pfanne");
+    await userEvent.click(screen.getByRole("button", {name: /abbrechen/i}));
+
+    expect(mockLogCreation).toHaveBeenCalledTimes(2);
+    const secondEntry = mockLogCreation.mock.calls[1][0];
+    expect(secondEntry.enteredName).toBe("Schwingbesen");
+    expect(
+      secondEntry.hints.map((hint: {kind: NameHintKind}) => hint.kind),
+    ).toEqual([NameHintKind.EXACT_PRODUCT]);
+  });
+
+  test("ESC schreibt einen Abbruch mit den sichtbaren Hinweisen", async () => {
     renderCreateDialog({materialName: "Pfanne"});
-    await waitFor(() => screen.getByDisplayValue("Pfanne"));
+    await waitForCheck();
+    await typeName("Schwingbesem");
 
     await userEvent.keyboard("{Escape}");
 
     expect(mockLogCreation).toHaveBeenCalledTimes(1);
     expect(loggedEntry().decision).toBe(CreationDecision.CANCELLED);
+    expect(loggedKinds()).toEqual([NameHintKind.SIMILAR_PRODUCT]);
   });
 
   test("Klick auf den Hintergrund schreibt nichts (Dialog bleibt offen)", async () => {
     const {handleClose} = renderCreateDialog({materialName: "Pfanne"});
-    await waitFor(() => screen.getByDisplayValue("Pfanne"));
+    await waitForCheck();
 
     const dialogContainer = document.querySelector(".MuiDialog-container");
     expect(dialogContainer).not.toBeNull();
@@ -513,7 +812,7 @@ describe("DialogMaterial — Anlegen-Protokoll", () => {
   test("Anlegen schlägt fehl: kein Eintrag, der Vorgang läuft weiter", async () => {
     mockInsertMaterial.mockRejectedValueOnce(new Error("insert failed"));
     renderCreateDialog({materialName: "Pfanne"});
-    await waitFor(() => screen.getByDisplayValue("Pfanne"));
+    await waitForCheck();
 
     await submitAsUsageMaterial();
     await flushPromises();
@@ -527,6 +826,30 @@ describe("DialogMaterial — Anlegen-Protokoll", () => {
       enteredName: "Pfanne",
       decision: CreationDecision.CANCELLED,
     });
+  });
+
+  test("während der Vorbereitung: der Rückfall merkt sich den gleichen Namen", async () => {
+    mockNameCheckSourcesPending();
+    renderCreateDialog({materialName: "Schwingbesen"});
+    await waitFor(() => screen.getByDisplayValue("Schwingbesen"));
+
+    await submitAsUsageMaterial();
+    expect(
+      screen.getByText(ERROR_MATERIAL_WITH_THIS_NAME_ALREADY_EXISTS),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", {name: /abbrechen/i}));
+
+    expect(mockLogCreation).toHaveBeenCalledTimes(1);
+    expect(loggedEntry().decision).toBe(CreationDecision.CANCELLED);
+    expect(loggedEntry().hints).toEqual([
+      {
+        kind: NameHintKind.EXACT_PRODUCT,
+        rule: null,
+        score: null,
+        word: null,
+        suggestions: [{id: "mat-1", name: "Schwingbesen", source: "material"}],
+      },
+    ]);
   });
 
   test("EDIT-Modus schreibt weder bei Speichern noch bei Abbrechen oder ESC", async () => {

@@ -19,6 +19,7 @@ import {
   DialogContentText,
   DialogActions,
   useTheme,
+  Typography,
 } from "@mui/material";
 
 import {Material, MaterialType} from "./material.types";
@@ -37,10 +38,12 @@ import {
   FORM_GIVE_MATERIAL,
   FORM_GIVE_MATERIAL_TYPE,
   CREATE as TEXT_CREATE,
-  BUTTON_SAVE,
   BUTTON_CANCEL,
   ERROR_MATERIAL_WITH_THIS_NAME_ALREADY_EXISTS,
   USABLE,
+  NAME_CHECK_BLOCKED_REASON,
+  NAME_CHECK_CREATE_ANYWAY,
+  BUTTON_SAVE,
 } from "../../constants/text";
 
 import * as Sentry from "@sentry/react";
@@ -50,9 +53,15 @@ import {
   CreationItemType,
   CreationOrigin,
 } from "../Product/CreationLog/creationLog.types";
-import {useItemCreationLog} from "../Product/CreationLog/useItemCreationLog";
 import {toLoggedHint} from "../Product/CreationLog/toLoggedHint";
 import {NameHintKind} from "../Product/Matching/nameHint.types";
+import {Product} from "../Product/product.types";
+import {useCreationNameCheck} from "../Product/NameCheck/useCreationNameCheck";
+import {useCustomStyles} from "../../constants/styles";
+import {LockOutlined} from "@mui/icons-material";
+import {CreateButtonState} from "../Product/NameCheck/nameHintDisplay";
+import {MatchCandidate} from "../Product/Matching/productMatching.types";
+import {NameHints} from "../Product/NameCheck/nameHints";
 
 /* ===================================================================
 // ======================== globale Funktionen =======================
@@ -69,6 +78,9 @@ export enum MaterialDialog {
   CREATE = "create",
   EDIT = "edit",
 }
+
+/** ID des Sperrgrunds; der gesperrte Button verweist per `aria-describedby` darauf. */
+const BLOCKED_REASON_ID = "dialogMaterialBlockedReason";
 
 /* ===================================================================
 // ===================== Pop Up Material hinzufügen ==================
@@ -88,8 +100,10 @@ interface DialogMaterialProps {
   materialType: Material["type"];
   /** Vorausgefüllter Status «nutzbar». */
   materialUsable: Material["usable"];
-  /** Alle bekannten Materialien (für die Prüfung auf doppelte Namen). */
+  /** Alle bekannten Materialien: für die Namensprüfung und «Verwenden». */
   materials: Material[];
+  /** Bekannte Produkte für die Namensprüfung; fehlen sie, lädt der Dialog sie. */
+  products?: Product[];
   /** Von wo aus der Dialog geöffnet wurde (für das Anlegen-Protokoll). */
   origin: CreationOrigin;
   /** Gibt an, ob der Dialog geöffnet ist. */
@@ -98,6 +112,8 @@ interface DialogMaterialProps {
   handleOk: (material: Material) => void;
   /** Callback beim Schliessen ohne Ergebnis. */
   handleClose: () => void;
+  /** Callback, wenn statt eines neuen ein bestehendes Material verwendet wird. */
+  handleChooseExisting: (material: Material) => void;
   /** Angemeldete Person, wird beim Anlegen als Ersteller gespeichert. */
   authUser: AuthUser;
 }
@@ -107,6 +123,10 @@ interface DialogMaterialProps {
  * Im CREATE-Modus wird das Material via Supabase (useDatabase()) angelegt.
  * Im EDIT-Modus werden die geänderten Werte per handleOk-Callback zurückgegeben.
  *
+ * Beim Anlegen wird der Name geprüft: Hinweise unter dem Namensfeld, bei
+ * gleichem Namen ist «Erstellen» gesperrt. Solange die Prüfung vorbereitet
+ * wird, verhindert die exakte Prüfung beim Klick doppelte Namen.
+ *
  * @param props - DialogMaterialProps
  * @returns JSX-Element des Dialogs
  */
@@ -114,39 +134,54 @@ const DialogMaterial = ({
   dialogType,
   materialName = "",
   materialUid = "",
-  materials = [],
+  materials,
+  products,
   materialType = MaterialType.none,
   materialUsable,
   origin,
   dialogOpen,
   handleOk,
   handleClose,
+  handleChooseExisting,
   authUser,
 }: DialogMaterialProps) => {
   const theme = useTheme();
   const database = useDatabase();
-  const {startAttempt, recordHint, finishAttempt} = useItemCreationLog({
-    itemType: CreationItemType.MATERIAL,
-    origin,
-  });
+  const classes = useCustomStyles();
 
   const [materialPopUpValues, setMaterialPopUpValues] = React.useState(
     MATERIAL_POP_UP_VALUES_INITIAL_STATE,
   );
+
   const [validation, setValidation] = React.useState({
     name: {hasError: false, errorText: ""},
     type: {hasError: false, errorText: ""},
   });
 
+  const isCreating = dialogType === MaterialDialog.CREATE;
+
+  const {
+    hints,
+    buttonState,
+    isBlocked,
+    isPreparing,
+    recordHint,
+    finishAttempt,
+  } = useCreationNameCheck({
+    itemType: CreationItemType.MATERIAL,
+    origin,
+    target: "material",
+    products,
+    materials,
+    name: materialPopUpValues.name,
+    openingName: materialName,
+    dialogOpen,
+    isCreating,
+  });
+
   // Formularfelder beim Öffnen des Dialogs initialisieren
   React.useEffect(() => {
     if (!dialogOpen) return;
-
-    // Nur Anlegen wird protokolliert. Ohne gestarteten Vorgang schreiben die
-    // Abschlüsse beim Bearbeiten nichts, darum brauchen sie keine Prüfung.
-    if (dialogType === MaterialDialog.CREATE) {
-      startAttempt(materialName);
-    }
 
     setMaterialPopUpValues({
       ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
@@ -201,6 +236,22 @@ const DialogMaterial = ({
       ...materialPopUpValues,
       usable: event.target.checked,
     });
+  };
+  /* ------------------------------------------
+  // Helfer Überprüfung
+  // ------------------------------------------ */
+  /**
+   * Beschriftung des Hauptbuttons. Gesperrt bleibt es «Erstellen», damit der
+   * Button nicht nach einer Alternative klingt, die es nicht gibt.
+   *
+   * @returns «Speichern» beim Bearbeiten, sonst «Trotzdem erstellen» oder «Erstellen».
+   */
+  const createButtonLabel = () => {
+    if (dialogType === MaterialDialog.EDIT) return BUTTON_SAVE;
+
+    return buttonState === CreateButtonState.CREATE_ANYWAY
+      ? NAME_CHECK_CREATE_ANYWAY
+      : TEXT_CREATE;
   };
 
   /* ------------------------------------------
@@ -336,6 +387,44 @@ const DialogMaterial = ({
     // ESC zählt als Abbruch und wird in onCancelClick protokolliert.
     onCancelClick();
   };
+  /* ------------------------------------------
+    // Umgang mit Empfehlungen (NameHints)
+    // ------------------------------------------ */
+  /**
+   * Übernimmt ein bestehendes Material statt ein neues anzulegen.
+   *
+   * Sucht das Material in `materials`, weil der Aufrufer das ganze Material
+   * braucht, der Vorschlag aber nur ID und Name hat.
+   *
+   * @param candidate Vorschlag aus den Hinweisen.
+   */
+  const onUseSuggestion = (candidate: MatchCandidate) => {
+    const existingMaterial = materials.find(
+      (material) => material.uid === candidate.uid,
+    );
+    if (!existingMaterial) return;
+
+    finishAttempt({
+      decision: CreationDecision.SUGGESTION_TAKEN,
+      resultMaterialId: existingMaterial.uid,
+      resultName: existingMaterial.name,
+    });
+
+    handleChooseExisting(existingMaterial);
+    setMaterialPopUpValues({...MATERIAL_POP_UP_VALUES_INITIAL_STATE});
+  };
+
+  /**
+   * Setzt das Namensfeld, zum Beispiel auf den Namen ohne Zubereitung.
+   *
+   * @param name Neuer Name.
+   */
+  const onReplaceName = (name: string) => {
+    setMaterialPopUpValues({
+      ...materialPopUpValues,
+      name,
+    });
+  };
 
   return (
     <Dialog
@@ -349,7 +438,7 @@ const DialogMaterial = ({
           : DIALOG_TITLE_MATERIAL_EDIT}
       </DialogTitle>
 
-      <DialogContent>
+      <DialogContent dividers>
         <DialogContentText sx={{marginBottom: theme.spacing(2)}}>
           {dialogType === MaterialDialog.CREATE && DIALOG_TEXT_MATERIAL}
         </DialogContentText>
@@ -369,6 +458,16 @@ const DialogMaterial = ({
             helperText={validation.name.errorText}
             autoFocus
           />
+          {isCreating && (
+            <NameHints
+              hints={hints}
+              target="material"
+              enteredName={materialPopUpValues.name}
+              isPreparing={isPreparing}
+              onUseSuggestion={onUseSuggestion}
+              onReplaceName={onReplaceName}
+            />
+          )}
 
           <FormControl component="fieldset" error={validation.type.hasError}>
             <FormLabel component="legend">{MATERIAL_TYPE}</FormLabel>
@@ -415,12 +514,28 @@ const DialogMaterial = ({
           )}
         </Stack>
       </DialogContent>
-      <DialogActions>
+      <DialogActions sx={classes.nameCheckDialogActions}>
+        {isBlocked && (
+          <Typography
+            id={BLOCKED_REASON_ID}
+            variant="body2"
+            sx={classes.nameCheckBlockedReason}
+          >
+            {NAME_CHECK_BLOCKED_REASON("material")}
+          </Typography>
+        )}
         <Button onClick={onCancelClick} color="primary" variant="outlined">
           {BUTTON_CANCEL}
         </Button>
-        <Button onClick={onOkClick} color="primary" variant="contained">
-          {dialogType === MaterialDialog.CREATE ? TEXT_CREATE : BUTTON_SAVE}
+        <Button
+          onClick={onOkClick}
+          color="primary"
+          variant="contained"
+          disabled={isBlocked}
+          aria-describedby={isBlocked ? BLOCKED_REASON_ID : undefined}
+          startIcon={isBlocked ? <LockOutlined /> : null}
+        >
+          {createButtonLabel()}
         </Button>
       </DialogActions>
     </Dialog>

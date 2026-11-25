@@ -1320,6 +1320,7 @@ const MaterialsTable = ({
         dialogOpen={materialPopUpValues.popUpOpen}
         handleOk={onPopUpOk}
         handleClose={onPopUpClose}
+        handleChooseExisting={onPopUpClose}
         authUser={authUser}
       />
     </React.Fragment>

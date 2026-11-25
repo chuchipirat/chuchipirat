@@ -1705,6 +1705,30 @@ const RecipeEdit = ({
       popUpOpen: false,
     });
   };
+
+  /**
+   * Setzt ein bestehendes Material in die Zeile, die den Dialog geöffnet hat.
+   * Anders als beim Anlegen ohne Snackbar und ohne die Materialliste zu
+   * ergänzen: Das Material gibt es schon.
+   *
+   * @param material Das gewählte bestehende Material.
+   */
+  const onChooseExistingMaterialToAdd = (material: Material) => {
+    dispatch({
+      type: ReducerActions.ON_MATERIAL_CHANGE,
+      payload: {
+        field: "material",
+        value: {uid: material.uid, name: material.name},
+        uid: triggeredMaterialUid,
+      },
+    });
+    setTriggeredMaterialUid("");
+    setMaterialAddPopupValues({
+      ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
+      popUpOpen: false,
+    });
+  };
+
   const onCloseMaterialToAdd = () => {
     // Wert löschen.... der das ausgelöst hat.
     dispatch({
@@ -1870,11 +1894,13 @@ const RecipeEdit = ({
         materialType={materialAddPopupValues.type}
         materialUsable={materialAddPopupValues.usable}
         materials={state.materials}
+        products={state.products}
         origin={CreationOrigin.RECIPE}
         dialogType={MaterialDialog.CREATE}
         dialogOpen={materialAddPopupValues.popUpOpen}
         handleOk={onCreateMaterialToAdd}
         handleClose={onCloseMaterialToAdd}
+        handleChooseExisting={onChooseExistingMaterialToAdd}
         authUser={authUser}
       />
       <DialogTagAdd

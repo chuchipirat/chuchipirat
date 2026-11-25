@@ -1037,7 +1037,7 @@ const DialogHandleMaterial = ({
     }
   };
   const onMaterialCreate = (material: Material) => {
-    setDialogValues({...dialogValues, material: material});
+    setDialogValues({...dialogValues, material});
     setMaterialAddPopupValues({
       ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
       popUpOpen: false,
@@ -1045,6 +1045,20 @@ const DialogHandleMaterial = ({
     onMaterialCreateSuper(material);
   };
   const onCloseDialogMaterial = () => {
+    setMaterialAddPopupValues({
+      ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
+      popUpOpen: false,
+    });
+  };
+  /**
+   * Übernimmt ein bestehendes Material ins Formular und schliesst den
+   * Material-Dialog. Anders als `onMaterialCreate` ohne Rückmeldung an den
+   * Aufrufer: Es wurde nichts neu angelegt.
+   *
+   * @param material Das gewählte bestehende Material.
+   */
+  const onMaterialChooseExisting = (material: Material) => {
+    setDialogValues({...dialogValues, material});
     setMaterialAddPopupValues({
       ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
       popUpOpen: false,
@@ -1100,6 +1114,7 @@ const DialogHandleMaterial = ({
         dialogOpen={materialAddPopupValues.popUpOpen}
         handleOk={onMaterialCreate}
         handleClose={onCloseDialogMaterial}
+        handleChooseExisting={onMaterialChooseExisting}
         authUser={authUser}
       />
     </React.Fragment>

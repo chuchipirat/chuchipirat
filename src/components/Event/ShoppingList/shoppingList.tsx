@@ -1265,6 +1265,22 @@ const DialogHandleItem = ({
     });
   };
 
+  /**
+   * Übernimmt ein bestehendes Material als Artikel ins Formular und schliesst
+   * den Material-Dialog. Gleicher Ablauf wie `onMaterialCreate`, eigener Name,
+   * weil hier nichts neu angelegt wurde.
+   *
+   * @param material Das gewählte bestehende Material.
+   */
+  const onMaterialChooseExisting = (material: Material) => {
+    const item: MaterialItem = {...material, itemType: ItemType.material};
+    setDialogValues({...dialogValues, item: item});
+    setMaterialAddPopupValues({
+      ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
+      popUpOpen: false,
+    });
+  };
+
   const onCloseDialogProduct = () => {
     setProductAddPopupValues({
       ...PRODUCT_POP_UP_VALUES_INITIAL_STATE,
@@ -1330,11 +1346,13 @@ const DialogHandleItem = ({
         materialType={materialAddPopupValues.type}
         materialUsable={materialAddPopupValues.usable}
         materials={materials}
+        products={products}
         origin={CreationOrigin.SHOPPING_LIST}
         dialogType={MaterialDialog.CREATE}
         dialogOpen={materialAddPopupValues.popUpOpen}
         handleOk={onMaterialCreate}
         handleClose={onCloseDialogMaterial}
+        handleChooseExisting={onMaterialChooseExisting}
         authUser={authUser}
       />
       <DialogProduct
