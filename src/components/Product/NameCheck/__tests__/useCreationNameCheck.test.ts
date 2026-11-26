@@ -130,21 +130,58 @@ beforeEach(() => {
 // Bearbeiten und geschlossen
 // ===================================================================== */
 describe("useCreationNameCheck: ohne Anlegen", () => {
-  test("Bearbeiten lädt nichts, zeigt nichts und schreibt nichts", async () => {
-    const {result} = renderCheck(
-      productParams({
-        isCreating: false,
-        name: "Tomaten",
-        openingName: "Tomaten",
-      }),
-    );
+  /** Ein Produkt wird bearbeitet: «Tomaten» heisst noch wie beim Öffnen. */
+  const editParams = (overrides: Partial<UseCreationNameCheckParams> = {}) =>
+    productParams({
+      isCreating: false,
+      excludeUid: "p-tomaten",
+      name: "Tomaten",
+      openingName: "Tomaten",
+      ...overrides,
+    });
 
-    expect(result.current.isPreparing).toBe(false);
+  test("Bearbeiten: der eigene Name blockiert nicht, nichts wird geschrieben", async () => {
+    const {result} = renderCheck(editParams());
+    await waitForCheck(result);
+
     expect(result.current.hints).toEqual([]);
     expect(result.current.isBlocked).toBe(false);
     await cancel(result);
 
-    expect(mockGetAllNameWords).not.toHaveBeenCalled();
+    expect(mockGetAllNameWords).toHaveBeenCalled();
+    expect(mockLogCreation).not.toHaveBeenCalled();
+  });
+
+  test("Bearbeiten: Name eines anderen Produkts sperrt", async () => {
+    const {result, rerender} = renderCheck(editParams());
+    await waitForCheck(result);
+
+    rerender(editParams({name: "Zimt"}));
+
+    expect(result.current.hints.map((hint) => hint.kind)).toEqual([
+      NameHintKind.EXACT_PRODUCT,
+    ]);
+    expect(result.current.isBlocked).toBe(true);
+  });
+
+  test("Bearbeiten: nur blockierende Hinweise, kein Trotzdem", async () => {
+    const {result, rerender} = renderCheck(editParams());
+    await waitForCheck(result);
+
+    // «Zimt, gemahlen» gäbe beim Anlegen Zubereitung und Zimt als Treffer
+    rerender(editParams({name: "Zimt, gemahlen"}));
+
+    expect(result.current.hints).toEqual([]);
+    expect(result.current.buttonState).toBe(CreateButtonState.CREATE);
+  });
+
+  test("Bearbeiten: kein Protokoll, auch nicht mit Hinweis beim Abschluss", async () => {
+    const {result, rerender} = renderCheck(editParams());
+    await waitForCheck(result);
+    rerender(editParams({name: "Zimt"}));
+
+    await cancel(result);
+
     expect(mockLogCreation).not.toHaveBeenCalled();
   });
 

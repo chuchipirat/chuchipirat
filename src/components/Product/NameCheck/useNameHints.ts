@@ -20,6 +20,13 @@ export type UseNameHintsParams = {
   name: string;
   /** Liste, in der erstellt wird. */
   target: MatchSource;
+  /** Eintrag, der umbenannt wird; zählt nicht als Treffer zu sich selbst. */
+  excludeUid?: string;
+  /**
+   * Nur blockierende Hinweise (gleicher Name) zurückgeben, zum Beispiel beim
+   * Umbenennen. Standard: alle sichtbaren.
+   */
+  onlyBlocking?: boolean;
 };
 
 /** Ergebnis von `useNameHints`. */
@@ -38,7 +45,11 @@ export type UseNameHintsReturn = {
  * meldet die Formular-Prüfung. Gemerkt über `useMemo`, damit andere Felder
  * des Dialogs nicht neu prüfen und `NameHints` dieselbe Liste bekommt.
  *
- * @param params Prüfgrundlage, Name und Liste.
+ * Beim Umbenennen schliesst `excludeUid` den Eintrag selbst aus, und
+ * `onlyBlocking` lässt nur den gleichen Namen eines anderen Eintrags übrig;
+ * der Button ist dann nur gesperrt oder frei, nie «Trotzdem erstellen».
+ *
+ * @param params Prüfgrundlage, Name, Liste und die Optionen fürs Umbenennen.
  * @returns Sichtbare Hinweise und Button-Zustand.
  * @example
  * const {hints, buttonState} = useNameHints({checkBase, name: "Zimt", target: "product"});
@@ -48,18 +59,27 @@ export const useNameHints = ({
   checkBase,
   name,
   target,
+  excludeUid,
+  onlyBlocking = false,
 }: UseNameHintsParams): UseNameHintsReturn => {
   return useMemo<UseNameHintsReturn>(() => {
     // Button-Zustand aus den sichtbaren Hinweisen: Eine ausgeblendete
     // Eigenschaft im Material-Dialog soll nicht «Trotzdem erstellen» auslösen
-    const hints =
+    const visible =
       !checkBase || name.trim() === ""
         ? []
-        : visibleHints(buildNameHints(name, {...checkBase, target}), target);
+        : visibleHints(
+            buildNameHints(name, {...checkBase, target, excludeUid}),
+            target,
+          );
+
+    const hints = onlyBlocking
+      ? visible.filter((hint) => hint.blocking)
+      : visible;
 
     return {
       hints,
       buttonState: createButtonState(hints),
     };
-  }, [checkBase, name, target]);
+  }, [checkBase, name, target, excludeUid, onlyBlocking]);
 };

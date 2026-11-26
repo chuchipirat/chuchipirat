@@ -52,6 +52,7 @@ import {
   CREATE as TEXT_CREATE,
   NAME_CHECK_CREATE_ANYWAY as TEXT_NAME_CHECK_CREATE_ANYWAY,
   NAME_CHECK_BLOCKED_REASON as TEXT_NAME_CHECK_BLOCKED_REASON,
+  NAME_CHECK_BLOCKED_REASON_EDIT as TEXT_NAME_CHECK_BLOCKED_REASON_EDIT,
 } from "../../constants/text";
 import Department from "../Department/department.class";
 import {Unit, UnitDimension} from "../Unit/unit.class";
@@ -161,7 +162,8 @@ interface DialogProductProps {
  * Beim Erstellen prüft der Dialog den Namen bei jeder Eingabe und zeigt die
  * Hinweise unter dem Feld; bei gleichem Namen ist «Erstellen» gesperrt. Das
  * Protokoll erhält die Hinweise beim Öffnen und beim Abschluss. Beim
- * Bearbeiten wird nicht geprüft.
+ * Bearbeiten sperrt nur der gleiche Name eines anderen Produkts «OK», ohne
+ * «Verwenden» und ohne Protokoll.
  */
 const DialogProduct = ({
   dialogType,
@@ -213,6 +215,7 @@ const DialogProduct = ({
     openingName: productName,
     dialogOpen,
     isCreating,
+    excludeUid: productUid,
   });
 
   /* ------------------------------------------
@@ -255,7 +258,17 @@ const DialogProduct = ({
       ? TEXT_NAME_CHECK_CREATE_ANYWAY
       : TEXT_CREATE;
   };
-
+  /**
+   * Grund unter dem gesperrten Hauptbutton, je nach Modus: beim Anlegen
+   * «erstellen», beim Umbenennen «speichern».
+   *
+   * @returns Satz nach dem Muster «Du kannst …, sobald …».
+   */
+  const blockedReason = (): string => {
+    return dialogType === ProductDialog.CREATE
+      ? TEXT_NAME_CHECK_BLOCKED_REASON("product")
+      : TEXT_NAME_CHECK_BLOCKED_REASON_EDIT("product");
+  };
   /* ------------------------------------------
   // Change Ereignis Felder
   // ------------------------------------------ */
@@ -391,13 +404,14 @@ const DialogProduct = ({
 
     const existingProduct = products.find(
       (product) =>
+        product.uid !== productPopUpValues.uid &&
         product.name.toLowerCase() ===
-        productPopUpValues.name.toLowerCase().trim(),
+          productPopUpValues.name.toLowerCase().trim(),
     );
 
     if (
-      // Nur wenn keine UID
-      !productPopUpValues.uid &&
+      // Gleicher Name eines anderen Produkts; das Produkt selbst ist oben
+      // ausgeschlossen, darum gilt das auch beim Umbenennen
       existingProduct !== undefined
     ) {
       recordHint(
@@ -595,16 +609,14 @@ const DialogProduct = ({
               helperText={validation.name.errorText}
               autoFocus
             />
-            {isCreating && (
-              <NameHints
-                hints={hints}
-                target="product"
-                enteredName={productPopUpValues.name}
-                isPreparing={isPreparing}
-                onUseSuggestion={onUseSuggestion}
-                onReplaceName={onReplaceName}
-              />
-            )}
+            <NameHints
+              hints={hints}
+              target="product"
+              enteredName={productPopUpValues.name}
+              isPreparing={isPreparing}
+              onUseSuggestion={isCreating ? onUseSuggestion : undefined}
+              onReplaceName={onReplaceName}
+            />
           </Grid>
           <Grid size={12}>
             <FormControl fullWidth>
@@ -721,7 +733,7 @@ const DialogProduct = ({
             variant="body2"
             sx={classes.nameCheckBlockedReason}
           >
-            {TEXT_NAME_CHECK_BLOCKED_REASON("product")}
+            {blockedReason()}
           </Typography>
         )}
         <Button onClick={onCancelClick} color="primary" variant="outlined">

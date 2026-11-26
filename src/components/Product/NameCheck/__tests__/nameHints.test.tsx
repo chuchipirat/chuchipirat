@@ -343,6 +343,37 @@ describe("NameHints: ein Vorschlag oder Liste", () => {
 });
 
 /* =====================================================================
+// Ohne «Verwenden» (Umbenennen)
+// ===================================================================== */
+describe("NameHints: ohne Callback zum Verwenden", () => {
+  test("gleicher Name: Karte mit Satz, aber kein Button", () => {
+    renderHints({hints: [exactHint("Zimt")], onUseSuggestion: undefined});
+
+    expect(card("Dieses Produkt gibt es schon")).toHaveTextContent(
+      "«Zimt» ist bereits als Produkt erfasst.",
+    );
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  test("Liste: keine Buttons «Verwenden»", () => {
+    renderHints({
+      hints: [exactHint("Zimt", "Zimtstangen")],
+      onUseSuggestion: undefined,
+    });
+
+    expect(listUseButtons(document.body)).toHaveLength(0);
+  });
+
+  test("Zubereitung: «Name ändern» bleibt", () => {
+    renderHints({hints: [detailHint()], onUseSuggestion: undefined});
+
+    expect(
+      screen.getByRole("button", {name: "Name auf «Zimt» ändern"}),
+    ).toBeInTheDocument();
+  });
+});
+
+/* =====================================================================
 // Liste: Verwenden, mehr und weniger
 // ===================================================================== */
 describe("NameHints: Vorschlagsliste", () => {

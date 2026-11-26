@@ -104,6 +104,50 @@ describe("useNameHints: Hinweise und Button", () => {
 });
 
 /* =====================================================================
+// Umbenennen
+// ===================================================================== */
+describe("useNameHints: Umbenennen", () => {
+  test("eigener Eintrag ausgeschlossen: der eigene Name blockiert nicht", () => {
+    const {result} = renderNameHints({
+      name: "Zimt",
+      excludeUid: "product-Zimt",
+    });
+
+    expect(kindsOf(result.current.hints)).not.toContain(
+      NameHintKind.EXACT_PRODUCT,
+    );
+    expect(result.current.buttonState).not.toBe(CreateButtonState.BLOCKED);
+  });
+
+  test("Name eines anderen Eintrags blockiert trotz Ausschluss", () => {
+    const {result} = renderNameHints({
+      name: "Zimt",
+      excludeUid: "product-Tomaten",
+    });
+
+    expect(kindsOf(result.current.hints)[0]).toBe(NameHintKind.EXACT_PRODUCT);
+    expect(result.current.buttonState).toBe(CreateButtonState.BLOCKED);
+  });
+
+  test("nur blockierende: andere Hinweise fallen weg, Erstellen", () => {
+    const {result} = renderNameHints({
+      name: "Zimt, gemahlen",
+      onlyBlocking: true,
+    });
+
+    expect(result.current.hints).toEqual([]);
+    expect(result.current.buttonState).toBe(CreateButtonState.CREATE);
+  });
+
+  test("nur blockierende: gleicher Name bleibt und sperrt", () => {
+    const {result} = renderNameHints({name: "Zimt", onlyBlocking: true});
+
+    expect(kindsOf(result.current.hints)).toEqual([NameHintKind.EXACT_PRODUCT]);
+    expect(result.current.buttonState).toBe(CreateButtonState.BLOCKED);
+  });
+});
+
+/* =====================================================================
 // Neu berechnen
 // ===================================================================== */
 describe("useNameHints: neu berechnen", () => {

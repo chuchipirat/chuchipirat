@@ -44,6 +44,7 @@ import {
   NAME_CHECK_BLOCKED_REASON,
   NAME_CHECK_CREATE_ANYWAY,
   BUTTON_SAVE,
+  NAME_CHECK_BLOCKED_REASON_EDIT,
 } from "../../constants/text";
 
 import * as Sentry from "@sentry/react";
@@ -124,7 +125,8 @@ interface DialogMaterialProps {
  * Im EDIT-Modus werden die geänderten Werte per handleOk-Callback zurückgegeben.
  *
  * Beim Anlegen wird der Name geprüft: Hinweise unter dem Namensfeld, bei
- * gleichem Namen ist «Erstellen» gesperrt. Solange die Prüfung vorbereitet
+ * gleichem Namen ist «Erstellen» gesperrt. Beim Bearbeiten sperrt nur der
+ * gleiche Name eines anderen Materials «Speichern», ohne «Verwenden». Solange die Prüfung vorbereitet
  * wird, verhindert die exakte Prüfung beim Klick doppelte Namen.
  *
  * @param props - DialogMaterialProps
@@ -177,6 +179,7 @@ const DialogMaterial = ({
     openingName: materialName,
     dialogOpen,
     isCreating,
+    excludeUid: materialUid,
   });
 
   // Formularfelder beim Öffnen des Dialogs initialisieren
@@ -254,6 +257,18 @@ const DialogMaterial = ({
       : TEXT_CREATE;
   };
 
+  /**
+   * Grund unter dem gesperrten Hauptbutton, je nach Modus: beim Anlegen
+   * «erstellen», beim Umbenennen «speichern».
+   *
+   * @returns Satz nach dem Muster «Du kannst …, sobald …».
+   */
+  const blockedReason = (): string => {
+    return dialogType === MaterialDialog.CREATE
+      ? NAME_CHECK_BLOCKED_REASON("material")
+      : NAME_CHECK_BLOCKED_REASON_EDIT("material");
+  };
+
   /* ------------------------------------------
   // PopUp Abbrechen
   // ------------------------------------------ */
@@ -288,13 +303,14 @@ const DialogMaterial = ({
 
     const existingMaterial = materials.find(
       (material) =>
+        material.uid !== materialPopUpValues.uid &&
         material.name.toLowerCase() ===
-        materialPopUpValues.name.toLowerCase().trim(),
+          materialPopUpValues.name.toLowerCase().trim(),
     );
 
     if (
-      // Sicherstellen, dass nicht zwei Materialien mit demselben Namen erfasst werden
-      !materialPopUpValues.uid &&
+      // Gleicher Name eines anderen Materials; das Material selbst ist oben
+      // ausgeschlossen, darum gilt das auch beim Umbenennen
       existingMaterial !== undefined
     ) {
       tempValidation.name = {
@@ -458,16 +474,14 @@ const DialogMaterial = ({
             helperText={validation.name.errorText}
             autoFocus
           />
-          {isCreating && (
-            <NameHints
-              hints={hints}
-              target="material"
-              enteredName={materialPopUpValues.name}
-              isPreparing={isPreparing}
-              onUseSuggestion={onUseSuggestion}
-              onReplaceName={onReplaceName}
-            />
-          )}
+          <NameHints
+            hints={hints}
+            target="material"
+            enteredName={materialPopUpValues.name}
+            isPreparing={isPreparing}
+            onUseSuggestion={isCreating ? onUseSuggestion : undefined}
+            onReplaceName={onReplaceName}
+          />
 
           <FormControl component="fieldset" error={validation.type.hasError}>
             <FormLabel component="legend">{MATERIAL_TYPE}</FormLabel>
@@ -521,7 +535,7 @@ const DialogMaterial = ({
             variant="body2"
             sx={classes.nameCheckBlockedReason}
           >
-            {NAME_CHECK_BLOCKED_REASON("material")}
+            {blockedReason()}
           </Typography>
         )}
         <Button onClick={onCancelClick} color="primary" variant="outlined">

@@ -35,8 +35,13 @@ export type UseCreationNameCheckParams = {
   openingName: string;
   /** Ob der Dialog offen ist. */
   dialogOpen: boolean;
-  /** Ob angelegt wird; beim Bearbeiten wird weder geprüft noch protokolliert. */
+  /**
+   * Ob angelegt wird. Beim Bearbeiten wird nur auf den gleichen Namen eines
+   * anderen Eintrags geprüft und nichts protokolliert.
+   */
   isCreating: boolean;
+  /** Eintrag, der bearbeitet wird; sein eigener Name blockiert nicht. */
+  excludeUid?: string;
 };
 
 /** Ergebnis von `useCreationNameCheck`. */
@@ -64,6 +69,10 @@ export type UseCreationNameCheckReturn = {
  * Ins Protokoll kommen nur die Hinweise beim Öffnen und die beim Abschluss
  * sichtbaren, nie Zwischenstände beim Tippen.
  *
+ * Beim Bearbeiten (`isCreating: false`) prüft der Hook den neuen Namen gegen
+ * alle anderen Einträge (`excludeUid`) und liefert nur blockierende
+ * Hinweise; einen Protokoll-Vorgang startet er dann nicht.
+ *
  * @param params Siehe `UseCreationNameCheckParams`.
  * @returns Siehe `UseCreationNameCheckReturn`.
  * @example
@@ -84,6 +93,7 @@ export const useCreationNameCheck = ({
   openingName,
   dialogOpen,
   isCreating,
+  excludeUid,
 }: UseCreationNameCheckParams): UseCreationNameCheckReturn => {
   const {
     startAttempt,
@@ -98,13 +108,15 @@ export const useCreationNameCheck = ({
   const {checkBase, isPreparing} = useNameCheckContext({
     products,
     materials,
-    isActive: dialogOpen && isCreating,
+    isActive: dialogOpen,
   });
 
   const {hints, buttonState} = useNameHints({
     checkBase,
     name,
     target,
+    excludeUid,
+    onlyBlocking: !isCreating,
   });
 
   // Hinweise zum Namen beim Öffnen, aus der Prop statt aus dem Formular: Das

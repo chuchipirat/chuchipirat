@@ -204,3 +204,9 @@ export const NAME_CHECK_BLOCKED_REASON = (target: MatchSource): string =>
   target === "product"
     ? "Du kannst das Produkt erstellen, sobald du einen anderen Namen eingibst."
     : "Du kannst das Material erstellen, sobald du einen anderen Namen eingibst.";
+
+/** Grund neben dem gesperrten «OK»/«Speichern» beim Umbenennen (Muster «sobald»). */
+export const NAME_CHECK_BLOCKED_REASON_EDIT = (target: MatchSource): string =>
+  target === "product"
+    ? "Du kannst das Produkt speichern, sobald du einen anderen Namen eingibst."
+    : "Du kannst das Material speichern, sobald du einen anderen Namen eingibst.";

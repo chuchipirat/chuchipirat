@@ -234,6 +234,11 @@ const renderEditDialog = (options: RenderDialogOptions = {}) => {
 // =================================================================== */
 
 describe("DialogProduct — EDIT", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockNameCheckSources();
+  });
+
   test("Wird mit vorausgefuellten Werten geöffnet", async () => {
     renderEditDialog();
 
@@ -334,17 +339,68 @@ describe("DialogProduct — EDIT", () => {
     expect(veganRadio).toBeChecked();
   });
 
-  test("prüft den Namen nicht und lädt nichts für die Prüfung", async () => {
+  test("eigener Name blockiert nicht: kein Hinweis, OK frei", async () => {
     // «Tomaten» gibt es schon; beim Bearbeiten ist das das Produkt selbst
-    jest.clearAllMocks();
     renderEditDialog();
+    await waitForCheck();
+
+    expect(mockGetAllNameWords).toHaveBeenCalled();
+    expect(screen.queryByText(EXACT_TITLE)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", {name: /^ok$/i})).toBeEnabled();
+  });
+
+  test("Name eines anderen Produkts: OK gesperrt, Grund, kein Verwenden", async () => {
+    const handleOk = jest.fn();
+    renderEditDialog({handleOk});
+    await waitForCheck();
+
+    await typeName("Zimt");
+
+    expect(screen.getByText(EXACT_TITLE)).toBeInTheDocument();
+    const okButton = screen.getByRole("button", {name: /^ok$/i});
+    expect(okButton).toBeDisabled();
+    expect(okButton).toHaveAccessibleDescription(EDIT_BLOCKED_REASON);
+    expect(
+      screen.queryByRole("button", {name: "Zimt verwenden"}),
+    ).not.toBeInTheDocument();
+    expect(handleOk).not.toHaveBeenCalled();
+  });
+
+  test("andere Hinweise erscheinen beim Bearbeiten nicht", async () => {
+    renderEditDialog();
+    await waitForCheck();
+
+    // Beim Anlegen gäbe das «Zubereitung im Namen» und «Trotzdem erstellen»
+    await typeName("Zimt, gemahlen");
+
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", {name: /^ok$/i})).toBeEnabled();
+  });
+
+  test("während der Vorbereitung verhindert der Rückfall den Namen eines anderen Produkts", async () => {
+    mockNameCheckSourcesPending();
+    const handleOk = jest.fn();
+    renderEditDialog({handleOk});
     await waitFor(() => screen.getByDisplayValue("Tomaten"));
 
-    expect(mockGetAllNameWords).not.toHaveBeenCalled();
+    await typeName("Zimt");
+    await userEvent.click(screen.getByRole("button", {name: /^ok$/i}));
+
     expect(
-      screen.queryByText("Dieses Produkt gibt es schon"),
-    ).not.toBeInTheDocument();
-    expect(screen.getByRole("button", {name: /^ok$/i})).toBeEnabled();
+      screen.getByText(ERROR_PRODUCT_WITH_THIS_NAME_ALREADY_EXISTS),
+    ).toBeInTheDocument();
+    expect(handleOk).not.toHaveBeenCalled();
+  });
+
+  test("während der Vorbereitung: der eigene Name geht durch", async () => {
+    mockNameCheckSourcesPending();
+    const handleOk = jest.fn();
+    renderEditDialog({handleOk});
+    await waitFor(() => screen.getByDisplayValue("Tomaten"));
+
+    await userEvent.click(screen.getByRole("button", {name: /^ok$/i}));
+
+    expect(handleOk).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -411,6 +467,8 @@ const waitForCheck = () =>
 const EXACT_TITLE = "Dieses Produkt gibt es schon";
 const SIMILAR_TITLE = "Meinst du ein bestehendes Produkt?";
 const BLOCKED_REASON = NAME_CHECK_BLOCKED_REASON("product");
+const EDIT_BLOCKED_REASON =
+  "Du kannst das Produkt speichern, sobald du einen anderen Namen eingibst.";
 
 describe("DialogProduct — CREATE", () => {
   beforeEach(() => {

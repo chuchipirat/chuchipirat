@@ -260,6 +260,8 @@ const EXACT_TITLE = "Dieses Material gibt es schon";
 const SIMILAR_TITLE = "Meinst du ein bestehendes Material?";
 const OTHER_LIST_TITLE = "Das gibt es als Produkt";
 const BLOCKED_REASON = NAME_CHECK_BLOCKED_REASON("material");
+const EDIT_BLOCKED_REASON =
+  "Du kannst das Material speichern, sobald du einen anderen Namen eingibst.";
 
 /* ===================================================================
 // ======================== Tests — EDIT ==============================
@@ -355,14 +357,68 @@ describe("DialogMaterial — EDIT", () => {
     expect(handleOk.mock.calls[0][0].usable).toBe(false);
   });
 
-  test("prüft den Namen nicht und lädt nichts für die Prüfung", async () => {
+  test("eigener Name blockiert nicht: kein Hinweis, Speichern frei", async () => {
     // «Schwingbesen» gibt es schon; beim Bearbeiten ist das das Material selbst
     renderEditDialog();
-    await waitFor(() => screen.getByDisplayValue("Schwingbesen"));
+    await waitForCheck();
 
-    expect(mockGetAllNameWords).not.toHaveBeenCalled();
+    expect(mockGetAllNameWords).toHaveBeenCalled();
     expect(screen.queryByText(EXACT_TITLE)).not.toBeInTheDocument();
     expect(screen.getByRole("button", {name: /speichern/i})).toBeEnabled();
+  });
+
+  test("Name eines anderen Materials: Speichern gesperrt, Grund, kein Verwenden", async () => {
+    const handleOk = jest.fn();
+    renderEditDialog({handleOk});
+    await waitForCheck();
+
+    await typeName("Alufolie");
+
+    expect(screen.getByText(EXACT_TITLE)).toBeInTheDocument();
+    const saveButton = screen.getByRole("button", {name: /speichern/i});
+    expect(saveButton).toBeDisabled();
+    expect(saveButton).toHaveAccessibleDescription(EDIT_BLOCKED_REASON);
+    expect(
+      screen.queryByRole("button", {name: "Alufolie verwenden"}),
+    ).not.toBeInTheDocument();
+    expect(handleOk).not.toHaveBeenCalled();
+  });
+
+  test("andere Hinweise erscheinen beim Bearbeiten nicht", async () => {
+    renderEditDialog();
+    await waitForCheck();
+
+    // Beim Anlegen gäbe das «Meinst du ein bestehendes Material?»
+    await typeName("Alufolij");
+
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", {name: /speichern/i})).toBeEnabled();
+  });
+
+  test("während der Vorbereitung verhindert der Rückfall den Namen eines anderen Materials", async () => {
+    mockNameCheckSourcesPending();
+    const handleOk = jest.fn();
+    renderEditDialog({handleOk});
+    await waitFor(() => screen.getByDisplayValue("Schwingbesen"));
+
+    await typeName("Alufolie");
+    await userEvent.click(screen.getByRole("button", {name: /speichern/i}));
+
+    expect(
+      screen.getByText(ERROR_MATERIAL_WITH_THIS_NAME_ALREADY_EXISTS),
+    ).toBeInTheDocument();
+    expect(handleOk).not.toHaveBeenCalled();
+  });
+
+  test("während der Vorbereitung: der eigene Name geht durch", async () => {
+    mockNameCheckSourcesPending();
+    const handleOk = jest.fn();
+    renderEditDialog({handleOk});
+    await waitFor(() => screen.getByDisplayValue("Schwingbesen"));
+
+    await userEvent.click(screen.getByRole("button", {name: /speichern/i}));
+
+    expect(handleOk).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -1,5 +1,6 @@
 /**
- * Hinweise unter dem Namensfeld beim Erstellen eines Produkts oder Materials.
+ * Hinweise unter dem Namensfeld beim Erstellen oder Umbenennen eines Produkts
+ * oder Materials.
  *
  * Reine Anzeige: Die Hinweise kommen fertig aus der Abgleich-Logik, die
  * Aktionen gehen über Callbacks an den Dialog.
@@ -64,8 +65,11 @@ export type NameHintsProps = {
   enteredName: string;
   /** Ob Index und Vokabular noch geladen werden. */
   isPreparing: boolean;
-  /** Bestehenden Eintrag statt eines neuen verwenden. */
-  onUseSuggestion: (candidate: MatchCandidate) => void;
+  /**
+   * Bestehenden Eintrag statt eines neuen verwenden. Fehlt er (zum Beispiel
+   * beim Umbenennen), zeigen die Karten keine «Verwenden»-Buttons.
+   */
+  onUseSuggestion?: (candidate: MatchCandidate) => void;
   /** Namensfeld auf diesen Namen setzen (Zubereitung entfernen). */
   onReplaceName: (name: string) => void;
 };
@@ -132,7 +136,7 @@ type NameHintCardProps = {
   enteredName: string;
   /** Ob die Karte eingeklappt starten und sich auf- und zuklappen lässt. */
   isCollapsible: boolean;
-  onUseSuggestion: (candidate: MatchCandidate) => void;
+  onUseSuggestion?: (candidate: MatchCandidate) => void;
   onReplaceName: (name: string) => void;
 };
 
@@ -199,16 +203,18 @@ const NameHintCard = ({
 /** Props der Aktion einer Karte. */
 type HintActionsProps = {
   hint: NameHint;
-  onUseSuggestion: (candidate: MatchCandidate) => void;
+  onUseSuggestion?: (candidate: MatchCandidate) => void;
   onReplaceName: (name: string) => void;
 };
 
 /**
  * Aktion einer Karte: Name ohne Zubereitung übernehmen, einen einzelnen
- * Vorschlag verwenden oder aus einer Liste wählen.
+ * Vorschlag verwenden oder aus einer Liste wählen. «Name ändern» braucht
+ * `onUseSuggestion` nicht und steht darum vor der Prüfung auf den Callback.
  *
  * @param props Hinweis und Callbacks.
- * @returns Button, Vorschlagsliste oder `null` bei reinen Hinweisen.
+ * @returns Button, Vorschlagsliste oder `null` bei reinen Hinweisen und
+ * ohne `onUseSuggestion`.
  */
 const HintActions = ({
   hint,
@@ -217,6 +223,7 @@ const HintActions = ({
 }: HintActionsProps) => {
   const classes = useCustomStyles();
   const replacementName = hint.replacementName;
+
   // Zubereitung: Name ohne Zubereitungswörter übernehmen
   if (hint.kind === NameHintKind.DETAIL_WORD && replacementName) {
     return (
@@ -228,6 +235,9 @@ const HintActions = ({
       </Button>
     );
   }
+
+  // Ohne Callback lässt sich nichts verwenden (Umbenennen): nur Titel und Satz
+  if (onUseSuggestion === undefined) return null;
 
   // Genau ein Vorschlag: direkt als Button mit Namen
   const [onlySuggestion] = hint.suggestions;
