@@ -286,7 +286,8 @@ const brandSuggestions = (
  * getippt («vegane»), bei Teilwörtern wie im Eintrag («Reste»).
  *
  * Nur die Marke bekommt Vorschläge, nämlich Einträge zu ihrem allgemeinen
- * Begriff.
+ * Begriff. Die Zubereitung nennt zusätzlich den Namen ohne Zubereitung, die
+ * Eigenschaft ihre Art aus der Wortliste (`vegan`, `lactose_free` …).
  *
  * @param name Eingegebener Name, wie getippt; für den Marken-Vorschlag.
  * @param analysis Zerlegter Name aus `analyzeName`.
@@ -314,6 +315,9 @@ const wordHints = (
         blocking: false,
         ...(kind === NameHintKind.DETAIL_WORD
           ? {replacementName: analysis.nameWithoutDetails}
+          : {}),
+        ...(kind === NameHintKind.PROPERTY
+          ? {property: listWord.entry.property}
           : {}),
       },
     ];

@@ -16,7 +16,12 @@ import {
   MatchingCase,
 } from "../__mocks__/productMatchingCases.mock";
 import {NameHint, NameHintKind} from "../nameHint.types";
-import {MatchCandidate, MatchRule, MatchSource} from "../productMatching.types";
+import {
+  MatchCandidate,
+  MatchRule,
+  MatchSource,
+  NameProperty,
+} from "../productMatching.types";
 
 const vocabulary = buildVocabulary(BASE_RULES);
 
@@ -366,6 +371,34 @@ describe("buildNameHints: Wörter", () => {
     // Sonst prüfte der Test nichts: der Name muss mehrere Arten auslösen
     expect(others.length).toBeGreaterThan(1);
     others.forEach((hint) => expect(hint.replacementName).toBeUndefined());
+  });
+
+  test("Eigenschaft nennt ihre Art aus der Wortliste", () => {
+    const property = hintOfKind(
+      hintsFor("Rahm, laktosefrei"),
+      NameHintKind.PROPERTY,
+    );
+
+    expect(property?.word).toBe("laktosefrei");
+    expect(property?.property).toBe(NameProperty.LACTOSE_FREE);
+  });
+
+  test("mehrwortige Eigenschaft nennt ihre Art", () => {
+    const property = hintOfKind(
+      hintsFor("Plant Based Burger"),
+      NameHintKind.PROPERTY,
+    );
+
+    expect(property?.property).toBe(NameProperty.VEGAN);
+  });
+
+  test("nur die Eigenschaft hat eine Art", () => {
+    const hints = hintsFor("vegane Wienerli, gemahlen (Salz und Pfeffer)");
+    const others = hints.filter((hint) => hint.kind !== NameHintKind.PROPERTY);
+
+    // Sonst prüfte der Test nichts: der Name muss mehrere Arten auslösen
+    expect(others.length).toBeGreaterThan(1);
+    others.forEach((hint) => expect(hint.property).toBeUndefined());
   });
 
   test("Kombination ergibt einen Hinweis ohne Wort", () => {

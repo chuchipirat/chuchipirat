@@ -550,6 +550,75 @@ describe("DialogProduct — CREATE", () => {
     expect(screen.getByRole("button", {name: /^erstellen$/i})).toBeEnabled();
   });
 
+  test("Eigenschaft widerspricht der Diät: Satz und Button, Erstellen bleibt", async () => {
+    // Neue Produkte starten mit «ist Fleisch»
+    renderCreateDialog({productName: "Tofu, vegan"});
+    await screen.findByText("Eigenschaft im Namen");
+
+    expect(
+      screen.getByText(
+        "«vegan» steht im Namen, die Produkteigenschaft ist aber «ist Fleisch».",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {name: "Auf «Vegan» setzen"}),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", {name: /^erstellen$/i})).toBeEnabled();
+  });
+
+  test("«Auf «Vegan» setzen» wählt Vegan, danach kein Widerspruch", async () => {
+    renderCreateDialog({productName: "Tofu, vegan"});
+    await screen.findByText("Eigenschaft im Namen");
+
+    await userEvent.click(
+      screen.getByRole("button", {name: "Auf «Vegan» setzen"}),
+    );
+
+    expect(screen.getByRole("radio", {name: /vegan/i})).toBeChecked();
+    expect(
+      screen.getByText(
+        "«vegan» ist eine Eigenschaft. Prüfe, ob die Produkteigenschaft unten passt.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {name: "Auf «Vegan» setzen"}),
+    ).not.toBeInTheDocument();
+  });
+
+  test("Diät von Hand auf Vegan: Widerspruch verschwindet", async () => {
+    renderCreateDialog({productName: "Tofu, vegan"});
+    await screen.findByText("Eigenschaft im Namen");
+
+    await userEvent.click(screen.getByRole("radio", {name: /vegan/i}));
+
+    expect(
+      screen.queryByRole("button", {name: "Auf «Vegan» setzen"}),
+    ).not.toBeInTheDocument();
+  });
+
+  test("nach dem Lösen wird das Produkt als Vegan erstellt", async () => {
+    mockInsertProduct.mockResolvedValue({
+      uid: "new-uid-3",
+      name: "Tofu, vegan",
+      department: {uid: "dept-1", name: "Gemüse"},
+      shoppingUnit: "kg",
+      dietProperties: {allergens: [], diet: Diet.Vegan},
+      usable: true,
+    });
+    const {handleOk} = renderCreateDialog({productName: "Tofu, vegan"});
+    await screen.findByText("Eigenschaft im Namen");
+
+    await userEvent.click(
+      screen.getByRole("button", {name: "Auf «Vegan» setzen"}),
+    );
+    await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
+    await waitFor(() => expect(handleOk).toHaveBeenCalledTimes(1));
+
+    expect(mockInsertProduct.mock.calls[0][0].dietProperties.diet).toBe(
+      Diet.Vegan,
+    );
+  });
+
   test("ohne Hinweise: Erstellen", async () => {
     renderCreateDialog({productName: "Avocado"});
     await waitForCheck();

@@ -130,6 +130,38 @@ export const NAME_CHECK_PROPERTY_TITLE = "Eigenschaft im Namen";
 export const NAME_CHECK_PROPERTY_TEXT = (word: string): string =>
   `«${word}» ist eine Eigenschaft. Prüfe, ob die Produkteigenschaft unten passt.`;
 
+/**
+ * Satz bei Widerspruch zwischen Eigenschaft im Namen und Produkteigenschaft,
+ * mit der Beschriftung, die im Dialog gerade gewählt ist.
+ *
+ * @example
+ * NAME_CHECK_PROPERTY_CONFLICT_TEXT("vegan", "ist Fleisch")
+ * // "«vegan» steht im Namen, die Produkteigenschaft ist aber «ist Fleisch»."
+ */
+export const NAME_CHECK_PROPERTY_CONFLICT_TEXT = (
+  word: string,
+  current: string,
+): string =>
+  `«${word}» steht im Namen, die Produkteigenschaft ist aber «${current}».`;
+
+/**
+ * Button, der die Diät passend zum Namen setzt.
+ *
+ * @example
+ * NAME_CHECK_PROPERTY_SET("Vegan") // "Auf «Vegan» setzen"
+ */
+export const NAME_CHECK_PROPERTY_SET = (label: string): string =>
+  `Auf «${label}» setzen`;
+
+/**
+ * Button, der eine Unverträglichkeit abwählt, die dem Namen widerspricht.
+ *
+ * @example
+ * NAME_CHECK_PROPERTY_UNCHECK("mit Laktose") // "«mit Laktose» abwählen"
+ */
+export const NAME_CHECK_PROPERTY_UNCHECK = (label: string): string =>
+  `«${label}» abwählen`;
+
 export const NAME_CHECK_DETAIL_TITLE = "Zubereitung im Namen";
 
 /** Satz zur Zubereitung; «Namen» statt «Produktnamen», damit er für beide Listen passt. */

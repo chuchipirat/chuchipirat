@@ -69,12 +69,13 @@ import {
 import {toLoggedHint} from "./CreationLog/toLoggedHint";
 import {NameHintKind} from "./Matching/nameHint.types";
 import {Material} from "../Material/material.types";
-import {MatchCandidate} from "./Matching/productMatching.types";
+import {MatchCandidate, NameProperty} from "./Matching/productMatching.types";
 import {NameHints} from "./NameCheck/nameHints";
 import {CreateButtonState} from "./NameCheck/nameHintDisplay";
 import {useCustomStyles} from "../../constants/styles";
 import {LockOutlined} from "@mui/icons-material";
 import {useCreationNameCheck} from "./NameCheck/useCreationNameCheck";
+import {resolvePropertyConflict} from "./NameCheck/propertyConflict";
 
 /* ===================================================================
 // ======================== globale Funktionen =======================
@@ -161,9 +162,10 @@ interface DialogProductProps {
  *
  * Beim Erstellen prüft der Dialog den Namen bei jeder Eingabe und zeigt die
  * Hinweise unter dem Feld; bei gleichem Namen ist «Erstellen» gesperrt. Das
- * Protokoll erhält die Hinweise beim Öffnen und beim Abschluss. Beim
- * Bearbeiten sperrt nur der gleiche Name eines anderen Produkts «OK», ohne
- * «Verwenden» und ohne Protokoll.
+ * Protokoll erhält die Hinweise beim Öffnen und beim Abschluss. Widerspricht
+ * eine Eigenschaft im Namen der gewählten Produkteigenschaft, lässt sich das
+ * in der Karte mit einem Klick lösen. Beim Bearbeiten sperrt nur der gleiche
+ * Name eines anderen Produkts «OK», ohne «Verwenden» und ohne Protokoll.
  */
 const DialogProduct = ({
   dialogType,
@@ -562,6 +564,23 @@ const DialogProduct = ({
     });
   };
 
+  /**
+   * Passt die Produkteigenschaft an die Eigenschaft im Namen an, zum Beispiel
+   * «ist Fleisch» → «Vegan» bei «Tofu, vegan». Danach findet die Karte keinen
+   * Widerspruch mehr und zeigt wieder den gewöhnlichen Satz.
+   *
+   * @param property Eigenschaft aus dem Namen.
+   */
+  const onResolveProperty = (property: NameProperty) => {
+    setProductPopUpValues({
+      ...productPopUpValues,
+      dietProperties: resolvePropertyConflict(
+        property,
+        productPopUpValues.dietProperties,
+      ),
+    });
+  };
+
   return (
     <Dialog
       open={dialogOpen}
@@ -614,8 +633,10 @@ const DialogProduct = ({
               target="product"
               enteredName={productPopUpValues.name}
               isPreparing={isPreparing}
+              dietProperties={productPopUpValues.dietProperties}
               onUseSuggestion={isCreating ? onUseSuggestion : undefined}
               onReplaceName={onReplaceName}
+              onResolveProperty={onResolveProperty}
             />
           </Grid>
           <Grid size={12}>

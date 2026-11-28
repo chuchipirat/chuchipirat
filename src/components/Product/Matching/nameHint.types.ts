@@ -1,4 +1,4 @@
-import {MatchRule, ProductMatch} from "./productMatching.types";
+import {MatchRule, NameProperty, ProductMatch} from "./productMatching.types";
 
 /**
  * Art eines Hinweises, den die Namensprüfung beim Anlegen eines Produkts
@@ -88,4 +88,10 @@ export type NameHint = {
   replacementName?: string;
   /** Ob der Hinweis das Anlegen verhindert (nur gleicher Name, aktiv oder deaktiviert). */
   blocking: boolean;
+  /**
+   * Eigenschaft des Worts aus der Wortliste, z.B. `vegan` für «Planted»; nur
+   * bei der Art Eigenschaft, damit der Dialog sie mit der Produkteigenschaft
+   * vergleichen kann.
+   */
+  property?: NameProperty;
 };

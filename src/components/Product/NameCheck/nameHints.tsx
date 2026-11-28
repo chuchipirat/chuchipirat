@@ -10,6 +10,7 @@ import {NameHint, NameHintKind} from "../Matching/nameHint.types";
 import {
   MatchCandidate,
   MatchSource,
+  NameProperty,
   ProductMatch,
 } from "../Matching/productMatching.types";
 import {
@@ -33,11 +34,14 @@ import {
   NAME_CHECK_USE_NAMED as TEXT_NAME_CHECK_USE_NAMED,
   NAME_CHECK_SHOW_LESS as TEXT_NAME_CHECK_SHOW_LESS,
   NAME_CHECK_SHOW_MORE as TEXT_NAME_CHECK_SHOW_MORE,
+  NAME_CHECK_PROPERTY_CONFLICT_TEXT,
 } from "../../../constants/text";
 import {visibleHints} from "./nameHintDisplay";
 import {hintText, hintTitle} from "./nameHintTexts";
 import {ExpandLessOutlined, ExpandMoreOutlined} from "@mui/icons-material";
 import {useCustomStyles} from "../../../constants/styles";
+import {DietProperties} from "../product.types";
+import {findPropertyConflict} from "./propertyConflict";
 
 /** Arten, die genau einen Vorschlag direkt als Button «{Name} verwenden» zeigen. */
 const SINGLE_SUGGESTION_KINDS = [
@@ -66,12 +70,19 @@ export type NameHintsProps = {
   /** Ob Index und Vokabular noch geladen werden. */
   isPreparing: boolean;
   /**
+   * Gewählte Produkteigenschaft im Dialog; mit `onResolveProperty` zeigt die
+   * Eigenschafts-Karte einen Widerspruch zum Namen samt Button zum Lösen.
+   */
+  dietProperties?: DietProperties;
+  /**
    * Bestehenden Eintrag statt eines neuen verwenden. Fehlt er (zum Beispiel
    * beim Umbenennen), zeigen die Karten keine «Verwenden»-Buttons.
    */
   onUseSuggestion?: (candidate: MatchCandidate) => void;
   /** Namensfeld auf diesen Namen setzen (Zubereitung entfernen). */
   onReplaceName: (name: string) => void;
+  /** Produkteigenschaft an die Eigenschaft im Namen anpassen. */
+  onResolveProperty?: (property: NameProperty) => void;
 };
 
 /**
@@ -82,6 +93,10 @@ export type NameHintsProps = {
  * Live-Bereich muss vor der Änderung existieren, sonst liest der Screenreader
  * den ersten Hinweis nicht vor. Auf dem Handy sind ab dem zweiten Hinweis alle
  * nicht blockierenden eingeklappt.
+ *
+ * Mit `dietProperties` und `onResolveProperty` vergleicht die Eigenschafts-Karte
+ * das Wort im Namen mit der gewählten Produkteigenschaft und bietet bei einem
+ * Widerspruch einen Button zum Lösen an.
  *
  * @param props Siehe `NameHintsProps`.
  * @returns Bereich mit Ladetext oder Hinweis-Karten, leer ohne Hinweise.
@@ -96,8 +111,10 @@ export const NameHints = ({
   target,
   enteredName,
   isPreparing,
+  dietProperties,
   onUseSuggestion,
   onReplaceName,
+  onResolveProperty,
 }: NameHintsProps) => {
   const theme = useTheme();
   const classes = useCustomStyles();
@@ -120,8 +137,10 @@ export const NameHints = ({
             target={target}
             enteredName={enteredName}
             isCollapsible={isMobile && index > 0 && !hint.blocking}
+            dietProperties={dietProperties}
             onUseSuggestion={onUseSuggestion}
             onReplaceName={onReplaceName}
+            onResolveProperty={onResolveProperty}
           />
         ))
       )}
@@ -136,8 +155,12 @@ type NameHintCardProps = {
   enteredName: string;
   /** Ob die Karte eingeklappt starten und sich auf- und zuklappen lässt. */
   isCollapsible: boolean;
+  /** Gewählte Produkteigenschaft, siehe `NameHintsProps`. */
+  dietProperties?: DietProperties;
   onUseSuggestion?: (candidate: MatchCandidate) => void;
   onReplaceName: (name: string) => void;
+  /** Produkteigenschaft anpassen, siehe `NameHintsProps`. */
+  onResolveProperty?: (property: NameProperty) => void;
 };
 
 /**
@@ -148,6 +171,10 @@ type NameHintCardProps = {
  * Eingeklappt sind Satz und Aktion nicht im DOM, also auch nicht per Tab
  * erreichbar.
  *
+ * Widerspricht eine Eigenschaft im Namen der Produkteigenschaft, ersetzt der
+ * Widerspruchs-Satz den gewöhnlichen, und der Button zum Lösen steht an der
+ * Stelle der Aktion (Eigenschafts-Hinweise haben sonst keine).
+ *
  * @param props Siehe `NameHintCardProps`.
  * @returns MUI-`Alert` mit `role="note"` statt der Standardrolle `alert`, die
  * bei jedem Tastendruck vorlesen und unterbrechen würde.
@@ -157,12 +184,27 @@ const NameHintCard = ({
   target,
   enteredName,
   isCollapsible,
+  dietProperties,
   onUseSuggestion,
   onReplaceName,
+  onResolveProperty,
 }: NameHintCardProps) => {
   const classes = useCustomStyles();
   const [isExpanded, setIsExpanded] = useState(false);
   const isOpen = !isCollapsible || isExpanded;
+
+  // Eigene Konstante: In `onClick` bleibt sie eingeengt, `hint.property` nicht
+  const property = hint.property;
+
+  // Widerspruch nur, wenn der Dialog ihn auch lösen kann
+  const conflict =
+    property && dietProperties && onResolveProperty
+      ? findPropertyConflict(property, dietProperties)
+      : null;
+
+  const cardText = conflict
+    ? NAME_CHECK_PROPERTY_CONFLICT_TEXT(hint.word ?? "", conflict.currentLabel)
+    : hintText(hint, target, enteredName);
 
   return (
     <Alert
@@ -186,9 +228,15 @@ const NameHintCard = ({
       )}
       {isOpen && (
         <>
-          <Typography variant="body2">
-            {hintText(hint, target, enteredName)}
-          </Typography>
+          <Typography variant="body2">{cardText}</Typography>
+          {conflict && property && onResolveProperty && (
+            <Button
+              onClick={() => onResolveProperty(property)}
+              sx={classes.nameCheckAction}
+            >
+              {conflict.resolveLabel}
+            </Button>
+          )}
           <HintActions
             hint={hint}
             onUseSuggestion={onUseSuggestion}

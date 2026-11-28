@@ -20,6 +20,8 @@ import {
   ProductMatch,
 } from "../../Matching/productMatching.types";
 import {NAME_CHECK_PREPARING, NAME_CHECK_USE} from "../../../../constants/text";
+import {NameProperty} from "../../Matching/productMatching.types";
+import {Allergen, Diet, DietProperties} from "../../product.types";
 
 /* =====================================================================
 // Test-Daten und Hilfen
@@ -338,6 +340,81 @@ describe("NameHints: ein Vorschlag oder Liste", () => {
   test("Marke ohne Vorschläge: kein Button", () => {
     renderHints({hints: [hint(NameHintKind.BRAND, {word: "Coop"})]});
 
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+});
+
+/* =====================================================================
+// Eigenschaft im Namen: Widerspruch
+// ===================================================================== */
+describe("NameHints: Eigenschaft im Widerspruch", () => {
+  const veganHint = () =>
+    hint(NameHintKind.PROPERTY, {word: "vegan", property: NameProperty.VEGAN});
+  const meat: DietProperties = {diet: Diet.Meat, allergens: []};
+  const vegan: DietProperties = {diet: Diet.Vegan, allergens: []};
+  const PROPERTY_TEXT =
+    "«vegan» ist eine Eigenschaft. Prüfe, ob die Produkteigenschaft unten passt.";
+  const CONFLICT_TEXT =
+    "«vegan» steht im Namen, die Produkteigenschaft ist aber «ist Fleisch».";
+
+  test("Widerspruch: Satz nennt die Produkteigenschaft, Button löst ihn", async () => {
+    const onResolveProperty = jest.fn();
+    renderHints({
+      hints: [veganHint()],
+      dietProperties: meat,
+      onResolveProperty,
+    });
+
+    expect(card("Eigenschaft im Namen")).toHaveTextContent(CONFLICT_TEXT);
+    await userEvent.click(
+      screen.getByRole("button", {name: "Auf «Vegan» setzen"}),
+    );
+    expect(onResolveProperty).toHaveBeenCalledTimes(1);
+    expect(onResolveProperty).toHaveBeenCalledWith(NameProperty.VEGAN);
+  });
+
+  test("Unverträglichkeit: Button zum Abwählen", () => {
+    renderHints({
+      hints: [
+        hint(NameHintKind.PROPERTY, {
+          word: "laktosefrei",
+          property: NameProperty.LACTOSE_FREE,
+        }),
+      ],
+      dietProperties: {diet: Diet.Vegan, allergens: [Allergen.Lactose]},
+      onResolveProperty: jest.fn(),
+    });
+
+    expect(card("Eigenschaft im Namen")).toHaveTextContent(
+      "«laktosefrei» steht im Namen, die Produkteigenschaft ist aber «mit Laktose».",
+    );
+    expect(
+      screen.getByRole("button", {name: "«mit Laktose» abwählen"}),
+    ).toBeInTheDocument();
+  });
+
+  test("ohne Widerspruch: bisheriger Satz, kein Button", () => {
+    renderHints({
+      hints: [veganHint()],
+      dietProperties: vegan,
+      onResolveProperty: jest.fn(),
+    });
+
+    expect(card("Eigenschaft im Namen")).toHaveTextContent(PROPERTY_TEXT);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  test("ohne Produkteigenschaft (zum Beispiel Material): bisheriger Satz", () => {
+    renderHints({hints: [veganHint()], onResolveProperty: jest.fn()});
+
+    expect(card("Eigenschaft im Namen")).toHaveTextContent(PROPERTY_TEXT);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  test("ohne Callback: bisheriger Satz, kein Button", () => {
+    renderHints({hints: [veganHint()], dietProperties: meat});
+
+    expect(card("Eigenschaft im Namen")).toHaveTextContent(PROPERTY_TEXT);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });
