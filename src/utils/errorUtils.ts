@@ -144,6 +144,23 @@ export function isInvalidCredentialsError(error: unknown): boolean {
 }
 
 /**
+ * Erkennt den Supabase-Auth-Fehler, wenn sich jemand mit einer Adresse
+ * registriert, für die schon ein Account besteht.
+ *
+ * Das ist eine Nutzereingabe, kein Code-Bug: Die Registrierung zeigt dafür
+ * die übersetzte Meldung (siehe `mappings.ts`), Sentry braucht ihn nicht.
+ *
+ * @param error - Der geworfene Wert.
+ * @returns `true`, wenn die Adresse bereits registriert ist.
+ * @example
+ * isUserAlreadyRegisteredError({code: "user_already_exists"}) // true
+ */
+export function isUserAlreadyRegisteredError(error: unknown): boolean {
+  if (isRecordLike(error) && error.code === "user_already_exists") return true;
+  return /user already registered/i.test(extractErrorText(error));
+}
+
+/**
  * Nachrichten-Fragmente eines fehlgeschlagenen dynamischen Chunk-Imports
  * (`import()` von `React.lazy`). Jeder Browser formuliert das anders.
  */

@@ -7,6 +7,7 @@ import {
   isJwtExpiredError,
   isMissingSessionError,
   isInvalidCredentialsError,
+  isUserAlreadyRegisteredError,
   isRlsViolationError,
   isTransientNetworkError,
   redactSupabaseErrorDetails,
@@ -460,6 +461,33 @@ describe("isInvalidCredentialsError", () => {
       false,
     );
     expect(isInvalidCredentialsError(null)).toBe(false);
+  });
+});
+
+/* ===================================================================
+// ======================== isUserAlreadyRegisteredError =============
+// =================================================================== */
+
+describe("isUserAlreadyRegisteredError", () => {
+  // Genau die Form aus CHUCHIPIRAT-J3 (Registrierung mit bestehender Adresse)
+  test("erkennt den Supabase-AuthApiError mit code user_already_exists", () => {
+    const error = Object.assign(new Error("User already registered"), {
+      name: "AuthApiError",
+      code: "user_already_exists",
+      status: 422,
+    });
+
+    expect(isUserAlreadyRegisteredError(error)).toBe(true);
+  });
+
+  test("erkennt die Meldung auch ohne code", () => {
+    expect(isUserAlreadyRegisteredError(new Error("User already registered"))).toBe(true);
+  });
+
+  test("liefert false für andere Fehler", () => {
+    expect(isUserAlreadyRegisteredError(new Error("Failed to fetch"))).toBe(false);
+    expect(isUserAlreadyRegisteredError({code: "weak_password"})).toBe(false);
+    expect(isUserAlreadyRegisteredError(null)).toBe(false);
   });
 });
 
