@@ -96,6 +96,8 @@ export const DELETE_BUDGET_SIMPLE =
 export const BUDGET_CANT_BE_DELETED = "Budget kann nicht gelöscht werden.";
 export const BUDGET_HAS_EXPENSES =
   "Dieses Budget hat noch Ausgaben und kann nicht gelöscht werden.";
+export const EXPENSE_BUDGET_NO_LONGER_EXISTS =
+  "Das gewählte Budget gibt es nicht mehr. Die Ausgabe wurde nicht gespeichert, bitte wähle ein anderes Budget.";
 
 /* =====================================================================
 // Ausgabenliste
