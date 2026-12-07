@@ -121,13 +121,25 @@ type State = {
   snackbar: SnackbarState;
 };
 
-const initialState: State = {
+/**
+ * Erzeugt den Startzustand der Seite mit einer frischen Standard-Gruppenkonfiguration.
+ *
+ * Muss pro Mount aufgerufen werden: Ein einmal pro Modul erzeugter Zustand würde
+ * von einem Anlass zum nächsten weitergereicht — inklusive Portionen, eigener
+ * Gruppen und derselben IDs, die beim Speichern die Zeilen des vorherigen
+ * Anlasses überschreiben.
+ *
+ * @returns Neuer, unabhängiger Startzustand.
+ * @example
+ * React.useReducer(groupConfigurationReducer, undefined, createInitialState);
+ */
+const createInitialState = (): State => ({
   groupConfig: EventGroupConfiguration.factory(),
   isError: false,
   isLoading: false,
   error: null,
   snackbar: {open: false, severity: "success", message: ""},
-};
+});
 
 /**
  * Reducer für die Gruppenkonfiguration.
@@ -229,7 +241,8 @@ const EventGroupConfigurationPage = ({
 
   const [state, dispatch] = React.useReducer(
     groupConfigurationReducer,
-    initialState
+    undefined,
+    createInitialState
   );
   const [contextMenuAnchorElement, setContextMenuAnchorElement] =
     React.useState<HTMLElement | null>(null);
@@ -302,6 +315,7 @@ const EventGroupConfigurationPage = ({
       if (state.groupConfig.totalPortions !== 0) {
         const isConfirmed = await customDialog({
           dialogType: DialogType.Confirm,
+          destructive: true,
           text: TEXT_CONFIRM_CHANGES_ARE_LOST,
           title: TEXT_UNSAVED_CHANGES,
           buttonTextConfirm: TEXT_DISCARD_CHANGES,
@@ -350,7 +364,9 @@ const EventGroupConfigurationPage = ({
   // Portion anpassen
   // ------------------------------------------ */
   const onPortionChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    let updatedGroupConfig = {...state.groupConfig};
+    // Tiefe Kopie: die Portionenmatrix ist verschachtelt und darf im State
+    // nicht direkt verändert werden
+    const updatedGroupConfig = structuredClone(state.groupConfig);
     const changedField = event.target.id.split("_");
     const changedDiet = changedField[1];
     const changedIntolerance = changedField[2];
@@ -365,15 +381,13 @@ const EventGroupConfigurationPage = ({
         ? 0
         : Math.min(POSTGRES_INT4_MAX, Math.max(0, parsedValue));
 
-    updatedGroupConfig = EventGroupConfiguration.calculateTotals({
-      groupConfig: updatedGroupConfig,
-    });
-
     markConfigDirty();
 
     dispatch({
       type: ReducerActions.UPDATE_GROUP_CONFIG,
-      payload: updatedGroupConfig,
+      payload: EventGroupConfiguration.calculateTotals({
+        groupConfig: updatedGroupConfig,
+      }),
     });
   };
   /* ------------------------------------------
@@ -432,18 +446,17 @@ const EventGroupConfigurationPage = ({
 
     if (userInput.valid && userInput.input !== "") {
       if (contextMenuSelectedItem.dietUid) {
-        const diets = {...state.groupConfig.diets};
-        const diet = diets.entries[contextMenuSelectedItem.dietUid];
-        diet.name = userInput.input;
+        // Tiefe Kopie, damit der Eintrag im bisherigen State unverändert bleibt
+        const diets = structuredClone(state.groupConfig.diets);
+        diets.entries[contextMenuSelectedItem.dietUid].name = userInput.input;
         dispatch({
           type: ReducerActions.UPDATE_FIELD,
           payload: {field: "diets", value: diets},
         });
       } else if (contextMenuSelectedItem.intoleranceUid) {
-        const updatedIntolerances = {...state.groupConfig.intolerances};
-        const intolerance =
-          updatedIntolerances.entries[contextMenuSelectedItem.intoleranceUid];
-        intolerance.name = userInput.input;
+        const updatedIntolerances = structuredClone(state.groupConfig.intolerances);
+        updatedIntolerances.entries[contextMenuSelectedItem.intoleranceUid].name =
+          userInput.input;
         dispatch({
           type: ReducerActions.UPDATE_FIELD,
           payload: {field: "intolerances", value: updatedIntolerances},
@@ -498,7 +511,7 @@ const EventGroupConfigurationPage = ({
         });
       } else if (type === GroupConfigDimension.intolerance) {
         const updatedGroupConfig = EventGroupConfiguration.addIntolerance({
-          groupConfig: {...state.groupConfig},
+          groupConfig: state.groupConfig,
           intoleranceName: userInput.input,
         });
         dispatch({
@@ -766,11 +779,19 @@ const EventGroupConfigLeadColumn = ({
           </Typography>
         </Grid>
         {groupConfig.intolerances.order.map((intoleranceUid) => (
-          <Grid size={12}
+          <Grid
+            size={12}
             sx={classes.itemGroupConfigurationRow}
             key={"intolerance_grid_" + intoleranceUid}
           >
-            <Grid container alignItems="center" wrap="nowrap" sx={{width: "100%"}}>
+            <Grid
+              container
+              wrap="nowrap"
+              sx={{
+                alignItems: "center",
+                width: "100%",
+              }}
+            >
               <Grid sx={{overflow: "hidden", flex: 1, minWidth: 0}}>
                 <Typography variant="body1">
                   {groupConfig.intolerances.entries[intoleranceUid].name}
@@ -843,14 +864,17 @@ const EventGroupConfigDietColumn = ({
         <Box key={"grid_diet" + dietUid} sx={{flex: 1, minWidth: 0}}>
           <Grid container spacing={2}>
             <Grid size={12} sx={classes.itemGroupConfigurationRow}>
-              <Grid container alignItems="center" wrap="nowrap" sx={{width: "100%"}}>
+              <Grid
+                container
+                wrap="nowrap"
+                sx={{
+                  alignItems: "center",
+                  width: "100%",
+                }}
+              >
                 <Grid sx={{overflow: "hidden", flex: 1, minWidth: 0}}>
                   <Tooltip title={groupConfig.diets.entries[dietUid].name}>
-                    <Typography
-                      variant="h6"
-                      component="h2"
-                      noWrap
-                    >
+                    <Typography variant="h6" component="h2" noWrap>
                       {groupConfig.diets.entries[dietUid].name}
                     </Typography>
                   </Tooltip>
@@ -870,7 +894,8 @@ const EventGroupConfigDietColumn = ({
             </Grid>
 
             {groupConfig.intolerances.order.map((intoleranceUid) => (
-              <Grid size={12}
+              <Grid
+                size={12}
                 sx={classes.itemGroupConfigurationRow}
                 key={
                   "grid_column_" + dietUid + "_intolerance_" + intoleranceUid
@@ -884,18 +909,29 @@ const EventGroupConfigDietColumn = ({
                   type="number"
                   size="small"
                   fullWidth
-                  InputProps={{
-                    inputProps: {
-                      min: 0,
-                      step: 1,
-                    },
-                    inputComponent: "input",
-                  }}
                   onWheel={(event) =>
                     event.target instanceof HTMLElement && event.target.blur()
                   }
-                  value={groupConfig.portions[dietUid][intoleranceUid]}
+                  // 0 als leeres Feld: React lässt sonst "01" stehen, weil es
+                  // numerisch 1 entspricht. Der Platzhalter zeigt die 0 weiterhin an.
+                  value={
+                    groupConfig.portions[dietUid][intoleranceUid] === 0
+                      ? ""
+                      : groupConfig.portions[dietUid][intoleranceUid]
+                  }
+                  placeholder="0"
                   onChange={onFieldChange}
+                  slotProps={{
+                    // Label immer oben, damit der Platzhalter sichtbar bleibt
+                    inputLabel: {shrink: true},
+                    input: {
+                      inputProps: {
+                        min: 0,
+                        step: 1,
+                      },
+                      inputComponent: "input",
+                    },
+                  }}
                 />
               </Grid>
             ))}
@@ -914,14 +950,16 @@ const EventGroupConfigDietColumn = ({
                 disabled
                 size="small"
                 fullWidth
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <strong>=</strong>
-                    </InputAdornment>
-                  ),
-                }}
                 value={groupConfig.diets.entries[dietUid].totalPortions}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <strong>=</strong>
+                      </InputAdornment>
+                    ),
+                  },
+                }}
               />
             </Grid>
           </Grid>
@@ -955,7 +993,8 @@ const EventGroupConfigTotalColumn = ({
           </Typography>
         </Grid>
         {groupConfig.intolerances.order.map((intoleranceUid) => (
-          <Grid size={12}
+          <Grid
+            size={12}
             sx={classes.itemGroupConfigurationRow}
             key={"grid_total_colum_" + intoleranceUid}
           >
@@ -966,20 +1005,23 @@ const EventGroupConfigTotalColumn = ({
               size="small"
               fullWidth
               disabled
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <strong>=</strong>
-                  </InputAdornment>
-                ),
-              }}
               value={
                 groupConfig.intolerances.entries[intoleranceUid].totalPortions
               }
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <strong>=</strong>
+                    </InputAdornment>
+                  ),
+                },
+              }}
             />
           </Grid>
         ))}
-        <Grid size={12}
+        <Grid
+          size={12}
           sx={classes.itemGroupConfigurationRow}
           style={{alignItems: "center"}}
         >
@@ -995,14 +1037,16 @@ const EventGroupConfigTotalColumn = ({
             size="small"
             fullWidth
             disabled
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <strong>=</strong>
-                </InputAdornment>
-              ),
-            }}
             value={groupConfig.totalPortions}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <strong>=</strong>
+                  </InputAdornment>
+                ),
+              },
+            }}
           />
         </Grid>
       </Grid>

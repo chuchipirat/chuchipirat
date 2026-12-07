@@ -59,6 +59,7 @@ import {
   MEAL_TYPE_CUTOFF_INVALID_TIME_FORMAT as TEXT_INVALID_TIME_FORMAT,
   SAVE as TEXT_SAVE,
   ALERT_TITLE_UUPS as TEXT_ALERT_TITLE_UUPS,
+  DELETE as TEXT_DELETE,
 } from "../../../constants/text";
 
 /** Prüft, ob eine Zeitangabe dem Format "HH:MM" (24h) entspricht. */
@@ -287,6 +288,8 @@ const MealTypeCutoffTimesPage = () => {
 
       const confirmed = await customDialog({
         dialogType: DialogType.Confirm,
+        destructive: true,
+        buttonTextConfirm: TEXT_DELETE,
         title: TEXT_DELETE_CONFIRM,
         text: `«${cutoff.names.join(", ")}»`,
       });
@@ -361,7 +364,10 @@ const MealTypeCutoffTimesPage = () => {
         )}
 
         {state.error && (
-          <AlertMessage error={state.error} messageTitle={TEXT_ALERT_TITLE_UUPS} />
+          <AlertMessage
+            error={state.error}
+            messageTitle={TEXT_ALERT_TITLE_UUPS}
+          />
         )}
 
         {!state.isLoading && (
@@ -372,7 +378,9 @@ const MealTypeCutoffTimesPage = () => {
                 <Card key={cutoff.id || `new-${index}`} sx={classes.card}>
                   <CardHeader
                     title={cutoff.names.join(", ") || "Neue Cutoff-Zeit"}
-                    subheader={cutoff.id ? `ID: ${cutoff.id}` : "Noch nicht gespeichert"}
+                    subheader={
+                      cutoff.id ? `ID: ${cutoff.id}` : "Noch nicht gespeichert"
+                    }
                     action={
                       <IconButton
                         onClick={() => handleDelete(index)}
@@ -483,7 +491,12 @@ const MealTypeCutoffTimesPage = () => {
             </Button>
 
             {state.cutoffs.length === 0 && (
-              <Typography color="text.secondary" align="center">
+              <Typography
+                align="center"
+                sx={{
+                  color: "text.secondary",
+                }}
+              >
                 {TEXT_EMPTY}
               </Typography>
             )}

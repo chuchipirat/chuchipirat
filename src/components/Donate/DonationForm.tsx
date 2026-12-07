@@ -242,7 +242,9 @@ const DonationForm = ({
             }
           }}
           multiline
-          rows={2}
+          // minRows statt rows: rows fixiert die Höhe (minRows = maxRows), dann
+          // zeichnet iOS Safari Notch und Text erst nach dem Überlaufen neu
+          minRows={2}
           slotProps={{htmlInput: {maxLength: 200}}}
           helperText={`${message.length}/200`}
           size="small"
@@ -250,7 +252,12 @@ const DonationForm = ({
         />
 
         {/* Spender-Info (read-only) */}
-        <Typography variant="body2" color="text.secondary">
+        <Typography
+          variant="body2"
+          sx={{
+            color: "text.secondary",
+          }}
+        >
           Spender*in: {authUser.publicProfile.displayName} ({authUser.email})
         </Typography>
 

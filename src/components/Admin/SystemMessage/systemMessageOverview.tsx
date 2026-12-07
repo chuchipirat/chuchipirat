@@ -148,9 +148,6 @@ const SystemMessageOverviewPage = () => {
     window.history.replaceState({}, document.title);
   }
 
-  if (!authUser) {
-    return null;
-  }
 
   /* ------------------------------------------
   // Daten laden
@@ -185,6 +182,7 @@ const SystemMessageOverviewPage = () => {
   const onDelete = async (uid: string) => {
     const isConfirmed = await customDialog({
       dialogType: DialogType.Confirm,
+      destructive: true,
       text: TEXT_DELETE_SYSTEM_MESSAGE_CONFIRMATION,
       title: TEXT_DELETE_SYSTEM_MESSAGE,
       buttonTextConfirm: TEXT_DELETE,
@@ -297,6 +295,11 @@ const SystemMessageOverviewPage = () => {
     },
   ];
 
+  if (!authUser) {
+    return null;
+  }
+
+
   return (
     <React.Fragment>
       {/*===== HEADER ===== */}
@@ -323,8 +326,10 @@ const SystemMessageOverviewPage = () => {
             <Stack spacing={2}>
               <Stack
                 direction="row"
-                justifyContent="space-between"
-                alignItems="center"
+                sx={{
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
               >
                 <FormControlLabel
                   control={

@@ -173,12 +173,6 @@ const SystemPage = () => {
   const classes = useCustomStyles();
   const navigate = useNavigate();
 
-  if (!authUser) {
-    return null;
-  }
-
-  const isAdmin = authUser.roles.includes(Role.admin);
-
   /** Navigation zu einer internen Seite. */
   const goToDestination = useCallback(
     (routeDestination: string) => {
@@ -186,6 +180,11 @@ const SystemPage = () => {
     },
     [navigate],
   );
+  if (!authUser) {
+    return null;
+  }
+
+  const isAdmin = authUser.roles.includes(Role.admin);
 
   return (
     <>
@@ -469,7 +468,7 @@ type AdminTileProps = {
   /** Beschreibungstext unterhalb des Titels. */
   description: string;
   /** Icon-Element links im Header. */
-  icon: JSX.Element;
+  icon: React.JSX.Element;
   /** Callback für Navigation. */
   action: (routeDestination: string) => void;
   /** Ziel-Route. */
@@ -512,7 +511,7 @@ type ExternalLinkTileProps = {
   /** Angezeigter Titel. */
   text: string;
   /** Icon-Element links im Header. */
-  icon: JSX.Element;
+  icon: React.JSX.Element;
   /** Externe URL. */
   url: string;
 };

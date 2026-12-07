@@ -24,6 +24,7 @@ const CUSTOM_DIALOG_INITIAL_STATE: State = {
   subtitle: "",
   buttonTextConfirm: "",
   buttonTextCancel: "",
+  destructive: false,
   options: [],
 };
 
@@ -67,10 +68,11 @@ type State = {
   dialogType: DialogType;
   visible: boolean;
   title: string;
-  text: string | JSX.Element;
+  text: string | React.JSX.Element;
   subtitle: string;
   buttonTextConfirm: string;
   buttonTextCancel: string;
+  destructive: boolean;
   deletionDialogProperties?: DeletionDialogProperties;
   singleTextInputProperties?: SingleTextInputProperties;
   options: Option[];
@@ -89,10 +91,15 @@ interface SingleTextInputProperties {
 interface DialogContentProps {
   dialogType: DialogType;
   title?: string;
-  text?: string | JSX.Element;
+  text?: string | React.JSX.Element;
   subtitle?: string;
   buttonTextConfirm?: string;
   buttonTextCancel?: string;
+  /**
+   * Nur `DialogType.Confirm`: Die Bestätigung löscht oder verwirft etwas.
+   * Bestätigen-Button wird rot, der Fokus startet auf "Abbrechen".
+   */
+  destructive?: boolean;
   deletionDialogProperties?: DeletionDialogProperties;
   singleTextInputProperties?: SingleTextInputProperties;
   options?: Option[];
@@ -113,7 +120,7 @@ const reducer = (state: State, action: DispatchAction): State => {
 };
 
 interface CustomDialogContextProviderProps {
-  children: JSX.Element;
+  children: React.JSX.Element;
 }
 
 /**
@@ -178,6 +185,7 @@ export const useCustomDialog = () => {
     subtitle,
     buttonTextCancel,
     buttonTextConfirm,
+    destructive,
     deletionDialogProperties,
     singleTextInputProperties,
     options,
@@ -191,6 +199,7 @@ export const useCustomDialog = () => {
         subtitle: subtitle ? subtitle : "",
         buttonTextConfirm: buttonTextConfirm ? buttonTextConfirm : TEXT_OK,
         buttonTextCancel: buttonTextCancel ? buttonTextCancel : TEXT_CANCEL,
+        destructive: destructive ?? false,
         deletionDialogProperties: deletionDialogProperties,
         singleTextInputProperties: singleTextInputProperties,
         options: options,

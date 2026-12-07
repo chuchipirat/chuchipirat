@@ -51,6 +51,7 @@ import {
   DONATION_GOAL_DELETED as TEXT_DELETED,
   SAVE as TEXT_SAVE,
   ALERT_TITLE_UUPS as TEXT_ALERT_TITLE_UUPS,
+  DELETE as TEXT_DELETE,
 } from "../../../constants/text";
 import {POSTGRES_INT4_MAX} from "../../../constants/defaultValues";
 
@@ -294,6 +295,8 @@ const DonationGoalsPage = () => {
 
       const confirmed = await customDialog({
         dialogType: DialogType.Confirm,
+        destructive: true,
+        buttonTextConfirm: TEXT_DELETE,
         title: TEXT_DELETE_CONFIRM,
         text: `«${section.label}» (${section.year})`,
       });
@@ -342,7 +345,10 @@ const DonationGoalsPage = () => {
         )}
 
         {state.error && (
-          <AlertMessage error={state.error} messageTitle={TEXT_ALERT_TITLE_UUPS} />
+          <AlertMessage
+            error={state.error}
+            messageTitle={TEXT_ALERT_TITLE_UUPS}
+          />
         )}
 
         {!state.isLoading && (
@@ -351,7 +357,9 @@ const DonationGoalsPage = () => {
               <Card key={section.id || `new-${index}`} sx={classes.card}>
                 <CardHeader
                   title={section.label || "Neuer Abschnitt"}
-                  subheader={section.id ? `ID: ${section.id}` : "Noch nicht gespeichert"}
+                  subheader={
+                    section.id ? `ID: ${section.id}` : "Noch nicht gespeichert"
+                  }
                   action={
                     <IconButton
                       onClick={() => handleDelete(index)}
@@ -436,7 +444,11 @@ const DonationGoalsPage = () => {
                         label="Details"
                         value={section.details}
                         onChange={(event) =>
-                          handleFieldChange(index, "details", event.target.value)
+                          handleFieldChange(
+                            index,
+                            "details",
+                            event.target.value,
+                          )
                         }
                         fullWidth
                         size="small"
@@ -469,7 +481,12 @@ const DonationGoalsPage = () => {
             </Button>
 
             {state.sections.length === 0 && (
-              <Typography color="text.secondary" align="center">
+              <Typography
+                align="center"
+                sx={{
+                  color: "text.secondary",
+                }}
+              >
                 Keine Spendenziel-Abschnitte vorhanden.
               </Typography>
             )}

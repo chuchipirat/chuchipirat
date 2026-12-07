@@ -177,6 +177,12 @@ export const STORAGE_OBJECT_PROPERTY: {[key: string]: StorageObjectProperty} = {
     respectPrefix: false,
     excludeFromCaching: true,
   },
+  USER_PAYMENT_DETAILS: {
+    durationOfValidity: 0,
+    uid: "/userPaymentDetails",
+    respectPrefix: false,
+    excludeFromCaching: true,
+  },
   NONE: {
     durationOfValidity: 0,
     uid: "",
@@ -249,6 +255,18 @@ export const STORAGE_OBJECT_PROPERTY: {[key: string]: StorageObjectProperty} = {
     respectPrefix: false,
     excludeFromCaching: true,
   },
+  EVENT_BUDGETS: {
+    durationOfValidity: 0,
+    uid: "/eventBudgets",
+    respectPrefix: false,
+    excludeFromCaching: true,
+  },
+  EVENT_EXPENSES: {
+    durationOfValidity: 0,
+    uid: "/eventExpenses",
+    respectPrefix: false,
+    excludeFromCaching: true,
+  },
   REQUESTS: {
     durationOfValidity: 0,
     uid: "/requests",
@@ -298,13 +316,6 @@ interface IncrementFieldValue {
   value: number;
   prefix?: string;
 }
-interface IncrementFieldsValue {
-  storageObjectProperty: StorageObjectProperty;
-  documentUid: string;
-  values: {field: string; value: number}[];
-  prefix?: string;
-}
-
 interface DeleteDocument {
   storageObjectProperty: StorageObjectProperty;
   documentUid: string;
@@ -369,7 +380,7 @@ export class SessionStorageHandler {
     const documentPrefixUid = SessionStorageHandler.mergeStorageDocumentUid(
       storageObjectProperty,
       documentUid,
-      prefix
+      prefix,
     );
 
     // Neuer Wert einfügen/überklatschen
@@ -450,7 +461,7 @@ export class SessionStorageHandler {
     const documentPrefixUid = SessionStorageHandler.mergeStorageDocumentUid(
       storageObjectProperty,
       documentUid,
-      prefix
+      prefix,
     );
 
     // Wert überklatschen
@@ -489,7 +500,7 @@ export class SessionStorageHandler {
     const documentPrefixUid = SessionStorageHandler.mergeStorageDocumentUid(
       storageObjectProperty,
       documentUid,
-      prefix
+      prefix,
     );
 
     // Gibt es das Dokument im Session Storage
@@ -541,14 +552,14 @@ export class SessionStorageHandler {
     }
     // Objekt in Array umwandeln
     Object.values(sessionStorage).forEach((value) =>
-      validSessionStorageEntries.push(value)
+      validSessionStorageEntries.push(value),
     );
 
     // Alles was veraltet ist rausfiltern
     validSessionStorageEntries = validSessionStorageEntries.filter(
       (entry) =>
         new Date().getTime() - new Date(entry.date).getTime() / 60000 >
-        storageObjectProperty.durationOfValidity
+        storageObjectProperty.durationOfValidity,
     );
     if (where) {
       // Ausfiltern...
@@ -577,7 +588,7 @@ export class SessionStorageHandler {
               case Operator.notIn:
                 throw Error(ERROR_NOT_IMPLEMENTED_YET);
             }
-          }
+          },
         );
       });
     }
@@ -622,7 +633,7 @@ export class SessionStorageHandler {
     const documentPrefixUid = SessionStorageHandler.mergeStorageDocumentUid(
       storageObjectProperty,
       documentUid,
-      prefix
+      prefix,
     );
 
     if (!sessionStorageValue || !sessionStorageValue[documentPrefixUid]) {
@@ -645,59 +656,7 @@ export class SessionStorageHandler {
       value: sessionStorageValue,
     });
   }
-  // ===================================================================== */
-  /**
-   * Die Feldwerte um den Wert VALUE erhöhen.
-   * @param object - Objekt mit Einstellungen für diesen Objekttyp und der
-   * Dokumenten-UID, Wert der erhöht/reduziert werden soll, Prefix
-   */
-  static incrementFieldsValue({
-    storageObjectProperty,
-    documentUid,
-    values,
-    prefix,
-  }: IncrementFieldsValue) {
-    // Dokument lesen
-    if (storageObjectProperty.excludeFromCaching) {
-      return;
-    }
-    const sessionStorageValue = SessionStorageHandler.getSessionStorageEntry({
-      storageObjectProperty: storageObjectProperty,
-    });
 
-    // Dokument-ID erstellen
-    const documentPrefixUid = SessionStorageHandler.mergeStorageDocumentUid(
-      storageObjectProperty,
-      documentUid,
-      prefix
-    );
-
-    if (!sessionStorageValue || !sessionStorageValue[documentPrefixUid]) {
-      // Wenn kein File vorhanden ist, können auch keine
-      // einzelnen Felder angepasst werden
-      return;
-    }
-
-    const newValues = {};
-    values.forEach((value) => {
-      newValues[value.field] =
-        sessionStorageValue[documentPrefixUid].value[value.field] + value.value;
-    });
-
-    // Wert überklatschen
-    sessionStorageValue[documentPrefixUid] = {
-      date: new Date(),
-      value: {
-        ...sessionStorageValue[documentPrefixUid].value,
-        newValues,
-      },
-    };
-
-    SessionStorageHandler.setSessionStorageEntry({
-      storageObjectProperty: storageObjectProperty,
-      value: sessionStorageValue,
-    });
-  }
   // ===================================================================== */
   /**
    * Dokument aus dem Session Storage herauslöschen
@@ -727,7 +686,7 @@ export class SessionStorageHandler {
     const documentPrefixUid = SessionStorageHandler.mergeStorageDocumentUid(
       storageObjectProperty,
       documentUid,
-      prefix
+      prefix,
     );
     // Dokument löschen und zurückschreiben
     delete sessionStorageValue[documentPrefixUid];
@@ -767,7 +726,7 @@ export class SessionStorageHandler {
     const documentPrefixUid = SessionStorageHandler.mergeStorageDocumentUid(
       storageObjectProperty,
       documentUid,
-      prefix
+      prefix,
     );
 
     // Feld löschen und zurückschreiben
@@ -788,11 +747,11 @@ export class SessionStorageHandler {
     storageObjectProperty,
   }: GetSessionStorageEntry) => {
     const sessionStorageValue = sessionStorage.getItem(
-      storageObjectProperty.uid
+      storageObjectProperty.uid,
     );
     if (sessionStorageValue) {
       return SessionStorageHandler.convertStoredData(
-        JSON.parse(sessionStorageValue)
+        JSON.parse(sessionStorageValue),
       ) as T;
     } else {
       return null;
@@ -846,7 +805,7 @@ export class SessionStorageHandler {
   static mergeStorageDocumentUid(
     storageObjectProperty: StorageObjectProperty,
     documentUid: string,
-    prefix?: string
+    prefix?: string,
   ) {
     // Dokument-ID erstellen
     if (storageObjectProperty.respectPrefix && prefix !== "") {

@@ -19,7 +19,7 @@ import {
 import {
   Info as InfoIcon,
   Add as AddIcon,
-  ChatBubbleOutline as ChatBubbleOutlineIcon,
+  ChatBubbleOutlined as ChatBubbleOutlineIcon,
 } from "@mui/icons-material";
 
 import {RecipeShort} from "./recipe.types";
@@ -34,7 +34,11 @@ import {
 } from "../../constants/text";
 
 import {Utils} from "../Shared/utils.class";
-import {Allergen, Diet, DietProperties} from "../Product/product.types";
+import {
+  Diet,
+  DietProperties,
+  SELECTABLE_ALLERGENS,
+} from "../Product/product.types";
 import {RecipeType} from "./recipe.class";
 // ===================================================================== */
 /**
@@ -61,7 +65,7 @@ interface RecipeCardProps {
   recipe: RecipeShort;
   onCardClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
   ribbon?: CardRibbonProps;
-  fabButtonIcon?: JSX.Element;
+  fabButtonIcon?: React.JSX.Element;
   onFabButtonClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }
 // ===================================================================== */
@@ -90,20 +94,11 @@ export const RecipeCard = ({
       infoLine = addTextEntry(infoLine, TEXT_DIET_TYPES[dietProperties.diet]);
     }
 
-    if (dietProperties.allergens.length > 0) {
-      Object.keys(Allergen).map((allergen) => {
-        if (
-          parseInt(allergen) > 0 &&
-          !isNaN(parseInt(allergen)) &&
-          !dietProperties.allergens.includes(parseInt(allergen))
-        ) {
-          infoLine = addTextEntry(
-            infoLine,
-            TEXT_ALLERGENS_FREE_TYPES[parseInt(allergen)],
-          );
-        }
-      });
-    }
+    SELECTABLE_ALLERGENS.filter(
+      (allergen) => !dietProperties.allergens.includes(allergen),
+    ).forEach((allergen) => {
+      infoLine = addTextEntry(infoLine, TEXT_ALLERGENS_FREE_TYPES[allergen]);
+    });
 
     return infoLine;
   };
@@ -285,13 +280,13 @@ const RecipeCardLoading = () => {
  */
 export interface CardRibbonProps {
   cssProperty: string;
-  icon: JSX.Element;
+  icon: React.JSX.Element;
   tooltip?: string;
 }
 /**
  * Ribon auf der Karte
  * @param Object - Siehe CardRibbonProps
- * @returns JSX.Element
+ * @returns React.JSX.Element
  */
 export const CardRibbon = ({cssProperty, icon, tooltip}: CardRibbonProps) => {
   return (

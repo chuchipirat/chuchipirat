@@ -42,6 +42,7 @@ import {
   MATERIAL_TYPE_USAGE as TEXT_MATERIAL_TYPE_USAGE,
   USABLE as TEXT_USABLE,
   SAVE_SUCCESS as TEXT_SAVE_SUCCESS,
+  DELETE as TEXT_DELETE,
 } from "../../constants/text";
 import {
   QA_CHECKED as TEXT_QA_CHECKED,
@@ -106,6 +107,11 @@ import {detectMaterialIssues, MaterialIssue} from "./materialQaUtils";
 import {trackEvent} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
 import {useDebouncedValue} from "../../hooks/useDebouncedValue";
+import {
+  fromGridRowSelection,
+  toGridRowSelection,
+} from "../Shared/dataGridSelection";
+import {CreationOrigin} from "../Product/CreationLog/creationLog.types";
 
 /* ===================================================================
 // ======================== globale Funktionen =======================
@@ -500,22 +506,31 @@ const MaterialPage = () => {
           <React.Fragment>
             <Typography
               variant="body2"
-              color="warning.main"
               gutterBottom
-              sx={{fontWeight: "bold"}}
+              sx={{
+                color: "warning.main",
+                fontWeight: "bold",
+              }}
             >
               {TEXT_MATERIAL_IN_USE_WARNING}
             </Typography>
             <WhereUsedResultPanel entries={references} />
           </React.Fragment>
         ) : (
-          <Typography variant="body2" color="text.secondary">
+          <Typography
+            variant="body2"
+            sx={{
+              color: "text.secondary",
+            }}
+          >
             {TEXT_MATERIAL_NOT_IN_USE}
           </Typography>
         );
 
       const confirmed = await customDialog({
         dialogType: DialogType.Confirm,
+        destructive: true,
+        buttonTextConfirm: TEXT_DELETE,
         title: TEXT_DELETE_MATERIAL_CONFIRM(material.name),
         text: dialogText,
       });
@@ -1194,7 +1209,12 @@ const MaterialsTable = ({
   // Selektion (DataGrid)
   // ------------------------------------------ */
   const handleSelectionChange = (selectionModel: GridRowSelectionModel) => {
-    onSelectionChange(selectionModel as string[]);
+    onSelectionChange(
+      fromGridRowSelection(
+        selectionModel,
+        filteredMaterialsUi.map((row) => row.uid),
+      ),
+    );
   };
 
   /* ------------------------------------------
@@ -1247,7 +1267,7 @@ const MaterialsTable = ({
           pagination
           checkboxSelection={editMode}
           keepNonExistentRowsSelected
-          rowSelectionModel={selectedMaterialUids}
+          rowSelectionModel={toGridRowSelection(selectedMaterialUids)}
           onRowSelectionModelChange={handleSelectionChange}
           localeText={deDE.components.MuiDataGrid.defaultProps.localeText}
           paginationModel={paginationModel}
@@ -1296,6 +1316,7 @@ const MaterialsTable = ({
         materialType={materialPopUpValues.materialType}
         materialUsable={materialPopUpValues.usable}
         materials={materials}
+        origin={CreationOrigin.MATERIALS_ADMIN}
         dialogOpen={materialPopUpValues.popUpOpen}
         handleOk={onPopUpOk}
         handleClose={onPopUpClose}

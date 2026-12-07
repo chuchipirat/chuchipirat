@@ -39,6 +39,8 @@ export const PDF_TOKENS = {
 
   /** Farben. */
   color: {
+    /** App-Farbe (Teal) für Titel, Linien und Hervorhebungen */
+    primary: "#006064",
     /** Rahmenfarbe für Trennlinien */
     border: "#112131",
     /** Grau für abgedimmte Texte */
@@ -49,7 +51,6 @@ export const PDF_TOKENS = {
 
   /** Standard-Tabelleneinstellungen. */
   table: {
-    display: "table" as any, // eslint-disable-line @typescript-eslint/no-explicit-any -- @react-pdf/renderer typisiert Display nicht mit "table"
     width: "auto" as const,
     marginTop: 10,
     marginBottom: 10,

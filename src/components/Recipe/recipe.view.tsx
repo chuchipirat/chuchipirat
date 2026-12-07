@@ -6,12 +6,13 @@ import {generateAndDownloadPdf} from "../Shared/pdfUtils";
 import Recipe, {
   RecipeType,
   Ingredient,
-  RecipeMaterialPosition,
   PositionType,
   Section,
   PreparationStep,
-  RecipeObjectStructure,
+  ScaledIngredients,
+  ScaledMaterials,
   ScalingOptions,
+  SELECTABLE_MENU_TYPES,
 } from "./recipe.class";
 import {useNavigate} from "react-router";
 
@@ -74,13 +75,6 @@ import {
   PORTIONS as TEXT_PORTIONS,
   ALL as TEXT_ALL,
   THIS_RECIPE_IS_PLANNED_FOR as TEXT_THIS_RECIPE_IS_PLANNED_FOR,
-  HAS_MEAT as TEXT_HAS_MEAT,
-  IS_VEGAN as TEXT_IS_VEGAN,
-  IS_VEGETARIAN as TEXT_IS_VEGETARIAN,
-  IS_GLUTENFREE as TEXT_IS_GLUTENFREE,
-  HAS_GLUTEN as TEXT_HAS_GLUTEN,
-  IS_LACTOSEFREE as TEXT_IS_LACTOSEFREE,
-  HAS_LACTOSE as TEXT_HAS_LACTOSE,
   FIELD_TAGS as TEXT_FIELD_TAGS,
   FIELD_HINT as TEXT_FIELD_HINT,
   MENU_TYPE as TEXT_MENU_TYPE,
@@ -115,7 +109,7 @@ import {
   THANK_YOU_FOR_YOUR_RATING as TEXT_THANK_YOU_FOR_YOUR_RATING,
   DIALOG_TITLE_DELETION_CONFIRMATION as TEXT_DIALOG_TITLE_DELETION_CONFIRMATION,
   DIALOG_SUBTITLE_DELETION_CONFIRMATION as TEXT_DIALOG_SUBTITLE_DELETION_CONFIRMATION,
-  DIALOG_TEXT_DELETION_CONFIRMATION as TEXT_DIALOG_TEXT_DELETION_CONFIRMATION,
+  RECIPE_DELETION_CONFIRMATION_TEXT as TEXT_RECIPE_DELETION_CONFIRMATION_TEXT,
   CANCEL as TEXT_CANCEL,
   DELETE as TEXT_DELETE,
   COMMENTS as TEXT_COMMENTS,
@@ -142,15 +136,7 @@ import {AlertMessage} from "../Shared/AlertMessage";
 import AuthUser from "../Session/authUser.class";
 import {useAuthUser} from "../Session/authUserContext";
 import {OnUpdateRecipeProps, RecipeDivider} from "./recipe";
-import {
-  GlutenFreeIcon,
-  GlutenIcon,
-  LactoseFreeIcon,
-  LactoseIcon,
-  MeatIcon,
-  VeganIcon,
-  VegetarianIcon,
-} from "../Shared/icons";
+import {DietProperties} from "./recipeDietProperties";
 import {useDatabase} from "../Database/DatabaseContext";
 import {RecipeCommentDomain} from "../Database/Repository/RecipeCommentRepository";
 import {FeedType} from "../Shared/feed.class";
@@ -161,7 +147,7 @@ import {RequestService} from "../Request/requestService";
 import {DialogScaleRecipe, OnScale} from "./dialogScaleRecipe";
 import {DialogPublishRecipe} from "./dialogPublishRecipe";
 
-import {Product, Allergen, Diet} from "../Product/product.types";
+import {Product} from "../Product/product.types";
 import {RecipeShort, createShortRecipeFromRecipe} from "./recipe.types";
 import {
   PlanedMealsRecipe,
@@ -254,8 +240,8 @@ export interface OnAddToEvent {
 }
 interface ScalingInformation {
   portions: number;
-  ingredients: RecipeObjectStructure<Ingredient>;
-  materials: RecipeObjectStructure<RecipeMaterialPosition>;
+  ingredients: ScaledIngredients;
+  materials: ScaledMaterials;
   scalingOptions: ScalingOptions;
 }
 
@@ -321,8 +307,8 @@ export const RecipeView = ({
   const [scalingInformation, setScalingInformation] =
     React.useState<ScalingInformation>({
       portions: 0,
-      ingredients: {} as RecipeObjectStructure<Ingredient>,
-      materials: {} as RecipeObjectStructure<RecipeMaterialPosition>,
+      ingredients: {},
+      materials: {},
       scalingOptions: {} as ScalingOptions,
     });
   const [publishRecipeDialogOpen, setPublishRecipeDialogOpen] =
@@ -381,8 +367,8 @@ export const RecipeView = ({
       } else {
         setScalingInformation({
           portions: 0,
-          ingredients: {} as RecipeObjectStructure<Ingredient>,
-          materials: {} as RecipeObjectStructure<RecipeMaterialPosition>,
+          ingredients: {},
+          materials: {},
           scalingOptions: {} as ScalingOptions,
         });
       }
@@ -498,8 +484,8 @@ export const RecipeView = ({
     setScaleRecipeDialogOpen(true);
   };
   const onRecipeScale = async ({scaledPortions, scalingOptions}: OnScale) => {
-    let scaledIngredients = {} as RecipeObjectStructure<Ingredient>;
-    let scaledMaterials = {} as RecipeObjectStructure<RecipeMaterialPosition>;
+    let scaledIngredients: ScaledIngredients = {};
+    let scaledMaterials: ScaledMaterials = {};
     let unitConversionBasic = state.unitConversionBasic;
     let unitConversionProducts = state.unitConversionProducts;
     let products = state.products;
@@ -643,8 +629,8 @@ export const RecipeView = ({
     );
 
     if (mealPlanRecipe) {
-      let scaledIngredients = {} as RecipeObjectStructure<Ingredient>;
-      let scaledMaterials = {} as RecipeObjectStructure<RecipeMaterialPosition>;
+      let scaledIngredients: ScaledIngredients = {};
+      let scaledMaterials: ScaledMaterials = {};
       const scaledPortions = mealPlanRecipe.mealPlan.reduce(
         (runningSum, portion) => runningSum + portion.totalPortions,
         0,
@@ -856,7 +842,7 @@ export const RecipeView = ({
       deletionDialogProperties: {confirmationString: recipe.name},
       title: TEXT_DIALOG_TITLE_DELETION_CONFIRMATION,
       subtitle: TEXT_DIALOG_SUBTITLE_DELETION_CONFIRMATION,
-      text: TEXT_DIALOG_TEXT_DELETION_CONFIRMATION,
+      text: TEXT_RECIPE_DELETION_CONFIRMATION_TEXT,
       buttonTextCancel: TEXT_CANCEL,
       buttonTextConfirm: TEXT_DELETE,
     });
@@ -929,7 +915,13 @@ export const RecipeView = ({
         <Backdrop sx={classes.backdrop} open={isLoading || state.isLoading}>
           <CircularProgress color="inherit" />
         </Backdrop>
-        <Grid container spacing={4} justifyContent="center">
+        <Grid
+          container
+          spacing={4}
+          sx={{
+            justifyContent: "center",
+          }}
+        >
           {(error || state.error) && (
             <Grid size={12} key={"error"}>
               <AlertMessage
@@ -1493,7 +1485,9 @@ export const RecipeInfoPanel = ({
               <FormListItem
                 key={"menuType"}
                 id={"menuType"}
-                value={recipe.menuTypes
+                value={SELECTABLE_MENU_TYPES.filter((menuType) =>
+                  recipe.menuTypes.includes(menuType),
+                )
                   .map((menuType) => TEXT_MENU_TYPES[menuType])
                   .join(", ")}
                 label={TEXT_MENU_TYPE}
@@ -1551,64 +1545,6 @@ export const RecipeInfoPanel = ({
         </List>
       </CardContent>
     </Card>
-  );
-};
-/* ===================================================================
-// ======================= Diät-Eigenschaften ========================
-// =================================================================== */
-interface DietPropertiesProps {
-  recipe: Recipe;
-}
-const DietProperties = ({recipe}: DietPropertiesProps) => {
-  return (
-    <React.Fragment>
-      <Grid container spacing={2}>
-        <Grid size={4} sx={{textAlign: "center"}}>
-          {recipe.dietProperties.allergens.includes(Allergen.Lactose) ? (
-            <React.Fragment>
-              <LactoseIcon fontSize="large" />
-              <Typography variant="body2">{TEXT_HAS_LACTOSE}</Typography>
-            </React.Fragment>
-          ) : (
-            <React.Fragment>
-              <LactoseFreeIcon fontSize="large" />
-              <Typography variant="body2">{TEXT_IS_LACTOSEFREE}</Typography>
-            </React.Fragment>
-          )}
-        </Grid>
-        <Grid size={4} sx={{textAlign: "center"}}>
-          {recipe.dietProperties.allergens.includes(Allergen.Gluten) ? (
-            <React.Fragment>
-              <GlutenIcon fontSize="large" />
-              <Typography variant="body2">{TEXT_HAS_GLUTEN}</Typography>
-            </React.Fragment>
-          ) : (
-            <React.Fragment>
-              <GlutenFreeIcon fontSize="large" />
-              <Typography variant="body2">{TEXT_IS_GLUTENFREE}</Typography>
-            </React.Fragment>
-          )}
-        </Grid>
-        <Grid size={4} sx={{textAlign: "center"}}>
-          {recipe.dietProperties.diet === Diet.Vegetarian ? (
-            <React.Fragment>
-              <VegetarianIcon fontSize="large" />
-              <Typography variant="body2">{TEXT_IS_VEGETARIAN}</Typography>
-            </React.Fragment>
-          ) : recipe.dietProperties.diet === Diet.Vegan ? (
-            <React.Fragment>
-              <VeganIcon fontSize="large" />
-              <Typography variant="body2">{TEXT_IS_VEGAN}</Typography>
-            </React.Fragment>
-          ) : (
-            <React.Fragment>
-              <MeatIcon fontSize="large" />
-              <Typography variant="body2">{TEXT_HAS_MEAT}</Typography>
-            </React.Fragment>
-          )}
-        </Grid>
-      </Grid>
-    </React.Fragment>
   );
 };
 /* ===================================================================
@@ -1789,22 +1725,24 @@ export const DialogTagAdd = ({
         <TextField
           fullWidth
           multiline
-          InputProps={{
-            startAdornment: tags.map((item) => (
-              <Chip
-                sx={classes.chip}
-                key={item}
-                tabIndex={-1}
-                label={item}
-                onDelete={() => handleTagDelete(item)}
-                size="small"
-              />
-            )),
-            onChange: (event) => {
-              handleInputChange(event);
+          value={textFieldValue}
+          slotProps={{
+            input: {
+              startAdornment: tags.map((item) => (
+                <Chip
+                  sx={classes.chip}
+                  key={item}
+                  tabIndex={-1}
+                  label={item}
+                  onDelete={() => handleTagDelete(item)}
+                  size="small"
+                />
+              )),
+              onChange: (event) => {
+                handleInputChange(event);
+              },
             },
           }}
-          value={textFieldValue}
         />
       </DialogContent>
       <DialogActions>
@@ -1824,7 +1762,7 @@ export const DialogTagAdd = ({
 interface RecipeIngredientsProps {
   recipe: Recipe;
   scaledPortions?: number;
-  scaledIngredients?: RecipeObjectStructure<Ingredient>;
+  scaledIngredients?: ScaledIngredients;
 }
 export const RecipeIngredients = ({
   recipe,
@@ -1867,7 +1805,12 @@ export const RecipeIngredients = ({
       <Typography component="div" align="center">
         {TEXT_FOR_ACCUSATIVE}
         {"  "}
-        <Box fontWeight="fontWeightBold" display="inline">
+        <Box
+          sx={{
+            fontWeight: "fontWeightBold",
+            display: "inline",
+          }}
+        >
           {scaledPortions ? scaledPortions : recipe.portions}
         </Box>
         {"  "}
@@ -1877,7 +1820,12 @@ export const RecipeIngredients = ({
         <Typography component="div" align="center" color="textSecondary">
           {TEXT_ORIGINAL}
           {"  "}
-          <Box fontWeight="fontWeightBold" display="inline">
+          <Box
+            sx={{
+              fontWeight: "fontWeightBold",
+              display: "inline",
+            }}
+          >
             {recipe?.portions}
           </Box>
           {"  "}
@@ -2081,7 +2029,12 @@ export const RecipeIngredients = ({
                       >
                         {ingredient.product?.name}
                         {ingredient.detail && (
-                          <Box display="inline" color="text.secondary">
+                          <Box
+                            sx={{
+                              display: "inline",
+                              color: "text.secondary",
+                            }}
+                          >
                             {`, ${ingredient.detail}`}
                           </Box>
                         )}
@@ -2200,7 +2153,7 @@ export const RecipePreparation = ({recipe}: RecipePreparationProps) => {
 interface RecipeMaterialProps {
   recipe: Recipe;
   scaledPortions?: number;
-  scaledMaterials?: RecipeObjectStructure<RecipeMaterialPosition>;
+  scaledMaterials?: ScaledMaterials;
 }
 
 export const RecipeMaterial = ({
@@ -2345,7 +2298,13 @@ const RecipeVariantNote = ({recipe}: RecipeVariantNoteProps) => {
       >
         {TEXT_VARIANT_NOTE}
       </Typography>
-      <Grid container spacing={1} alignItems="center">
+      <Grid
+        container
+        spacing={1}
+        sx={{
+          alignItems: "center",
+        }}
+      >
         <Grid size={12} key={"recipe_variant_note_grid"}>
           <Typography key={"recipe_variant_note"} color="textPrimary">
             {recipe.variantProperties?.note}
@@ -2542,6 +2501,7 @@ const RecipeComments = ({
   const onDeleteComment = async (commentToDelete: RecipeCommentDomain) => {
     const isConfirmed = await customDialog({
       dialogType: DialogType.Confirm,
+      destructive: true,
       title: TEXT_COMMENT_DELETE_TITLE,
       text: TEXT_COMMENT_DELETE_TEXT,
       buttonTextCancel: TEXT_CANCEL,
@@ -2586,8 +2546,10 @@ const RecipeComments = ({
             placeholder={TEXT_FIELD_PLACEHOLDER_COMMENT}
             value={newComment}
             onChange={(event) => setNewComment(event.target.value)}
-            inputProps={{maxLength: MAX_COMMENT_LENGTH}}
             helperText={`${newComment.length} / ${MAX_COMMENT_LENGTH}`}
+            slotProps={{
+              htmlInput: {maxLength: MAX_COMMENT_LENGTH},
+            }}
           />
           <Tooltip title={TEXT_BUTTON_SAVE_COMMENT}>
             <span>
@@ -2656,12 +2618,19 @@ const RecipeComments = ({
                   <Box>
                     <Typography
                       variant="subtitle2"
-                      fontWeight="bold"
-                      lineHeight={1.3}
+                      sx={{
+                        fontWeight: "bold",
+                        lineHeight: 1.3,
+                      }}
                     >
                       {comment.displayName || "–"}
                     </Typography>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        color: "text.secondary",
+                      }}
+                    >
                       {comment.createdAt.toLocaleString("de-CH", {
                         day: "2-digit",
                         month: "2-digit",
@@ -2708,8 +2677,10 @@ const RecipeComments = ({
                       size="small"
                       value={editingText}
                       onChange={(event) => setEditingText(event.target.value)}
-                      inputProps={{maxLength: MAX_COMMENT_LENGTH}}
                       helperText={`${editingText.length} / ${MAX_COMMENT_LENGTH}`}
+                      slotProps={{
+                        htmlInput: {maxLength: MAX_COMMENT_LENGTH},
+                      }}
                     />
                     <Box sx={{display: "flex", gap: 1, mt: 0.5}}>
                       <IconButton

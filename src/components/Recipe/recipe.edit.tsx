@@ -28,6 +28,7 @@ import Recipe, {
   PositionType,
   Section,
   RecipeObjectStructure,
+  SELECTABLE_MENU_TYPES,
 } from "./recipe.class";
 import {parseMenuTypeSelection} from "./parseMenuTypeSelection";
 import {OnUpdateRecipeProps, RecipeDivider, SwitchEditMode} from "./recipe";
@@ -161,6 +162,7 @@ import {
   HELPCENTER_URL,
   POSTGRES_NUMERIC_12_4_MAX,
 } from "../../constants/defaultValues";
+import {CreationOrigin} from "../Product/CreationLog/creationLog.types";
 /* ===================================================================
 // ======================== globale Funktionen =======================
 // =================================================================== */
@@ -1067,7 +1069,7 @@ const RecipeEdit = ({
   // Prüfen ob es das Rezept bereits gibt
   const onBlurRecipeName = (event: React.FocusEvent<HTMLInputElement>) => {
     // Die Prüfung macht nur Sinn, wenn es sich um ein neues Rezept handelt
-    if (state.recipe.uid) {
+    if (state.recipe.uid || !event.target.value) {
       return;
     }
 
@@ -1427,6 +1429,7 @@ const RecipeEdit = ({
   const onCancel = async () => {
     const isConfirmed = await customDialog({
       dialogType: DialogType.Confirm,
+      destructive: true,
       text: TEXT.CONFIRM_CHANGES_ARE_LOST,
       title: TEXT.UNSAVED_CHANGES,
       buttonTextConfirm: TEXT.DISCARD_CHANGES,
@@ -1750,7 +1753,13 @@ const RecipeEdit = ({
           <CircularProgress color="inherit" />
         </Backdrop>
 
-        <Grid container spacing={4} justifyContent="center">
+        <Grid
+          container
+          spacing={4}
+          sx={{
+            justifyContent: "center",
+          }}
+        >
           {state.error && (
             <Grid size={12} key={"error"}>
               <AlertMessage
@@ -1851,6 +1860,7 @@ const RecipeEdit = ({
         products={state.products}
         units={state.units}
         departments={state.departments}
+        origin={CreationOrigin.RECIPE}
         authUser={authUser}
       />
       <DialogMaterial
@@ -1859,6 +1869,7 @@ const RecipeEdit = ({
         materialType={materialAddPopupValues.type}
         materialUsable={materialAddPopupValues.usable}
         materials={state.materials}
+        origin={CreationOrigin.RECIPE}
         dialogType={MaterialDialog.CREATE}
         dialogOpen={materialAddPopupValues.popUpOpen}
         handleOk={onCreateMaterialToAdd}
@@ -2094,10 +2105,12 @@ const RecipeInfoPanel = ({
   const ITEM_HEIGHT = 48;
   const ITEM_PADDING_TOP = 8;
   const MenuProps = {
-    PaperProps: {
-      style: {
-        maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
-        width: 250,
+    slotProps: {
+      paper: {
+        style: {
+          maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
+          width: 250,
+        },
       },
     },
   };
@@ -2166,29 +2179,22 @@ const RecipeInfoPanel = ({
                 value={recipe.menuTypes}
                 onChange={onChange}
                 input={<OutlinedInput label={TEXT.MENU_TYPE} />}
-                renderValue={(selected) => {
-                  const selectedValues = selected as unknown as string[];
-                  const textArray = selectedValues.map(
-                    (value) => TEXT.MENU_TYPES[value],
-                  ) as string[];
-                  return (textArray as string[]).join(", ");
-                }}
+                renderValue={(selected) =>
+                  SELECTABLE_MENU_TYPES.filter((menuType) =>
+                    selected.includes(menuType),
+                  )
+                    .map((menuType) => TEXT.MENU_TYPES[menuType])
+                    .join(", ")
+                }
                 MenuProps={MenuProps}
                 fullWidth
               >
-                {Object.keys(MenuType).map(
-                  (menuType) =>
-                    parseInt(menuType) > 0 && (
-                      <MenuItem key={menuType} value={menuType}>
-                        <Checkbox
-                          checked={
-                            recipe.menuTypes.indexOf(parseInt(menuType)) > -1
-                          }
-                        />
-                        <ListItemText primary={TEXT.MENU_TYPES[menuType]} />
-                      </MenuItem>
-                    ),
-                )}
+                {SELECTABLE_MENU_TYPES.map((menuType) => (
+                  <MenuItem key={menuType} value={menuType}>
+                    <Checkbox checked={recipe.menuTypes.includes(menuType)} />
+                    <ListItemText primary={TEXT.MENU_TYPES[menuType]} />
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
           </ListItem>
@@ -2417,7 +2423,13 @@ const RecipeIngredients = ({
       >
         {TEXT.INGREDIENTS}
       </Typography>
-      <Grid container spacing={2} alignItems="center">
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          alignItems: "center",
+        }}
+      >
         <Grid size={6} sx={classes.centerCenter}>
           <TextField
             id={"portions"}
@@ -2501,10 +2513,10 @@ const IngredientListEntry = ({
 }: IngredientListEntryProps) => {
   const {registerItem, instanceId} = useIngredientListContext();
 
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLLIElement>(null);
   const [closestEdge, setClosestEdge] = useState<Edge | null>(null);
 
-  const dragHandleRef = useRef<HTMLButtonElement>(null);
+  const dragHandleRef = useRef<HTMLLIElement>(null);
 
   const [draggableState, setDraggableState] =
     useState<DraggableState>(idleState);
@@ -2666,7 +2678,13 @@ const IngredientPosition = ({
 
   return (
     <ListItemText>
-      <Grid container spacing={2} alignItems="center">
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          alignItems: "center",
+        }}
+      >
         {!breakpointIsXs && (
           <Grid
             size={{xs: gridSize.pos.xs, sm: gridSize.pos.sm}}
@@ -2695,9 +2713,11 @@ const IngredientPosition = ({
             }
             label={TEXT.FIELD_QUANTITY}
             type="number"
-            inputProps={{min: 0}}
             onChange={onChangeIngredient}
             fullWidth
+            slotProps={{
+              htmlInput: {min: 0},
+            }}
           />
         </Grid>
 
@@ -2732,10 +2752,12 @@ const IngredientPosition = ({
               type="number"
               onChange={onChangeIngredient}
               fullWidth
-              inputProps={{
-                min: "0.1",
-                max: "1",
-                step: "0.1",
+              slotProps={{
+                htmlInput: {
+                  min: "0.1",
+                  max: "1",
+                  step: "0.1",
+                },
               }}
             />
           </Grid>
@@ -2921,7 +2943,13 @@ const RecipePreparationSteps = ({
       >
         {TEXT.PREPARATION}
       </Typography>
-      <Grid container spacing={2} alignItems="center">
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          alignItems: "center",
+        }}
+      >
         <Grid size={12} sx={classes.centerCenter}>
           <PreparationListContext.Provider value={contextValue}>
             <List key={"listPreparationSteps"} sx={{flexGrow: 1}}>
@@ -2970,10 +2998,10 @@ const PreparationStepListEntry = ({
 }: PreparationStepListEntryProps) => {
   const {registerItem, instanceId} = usePreparationListContext();
 
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLLIElement>(null);
   const [closestEdge, setClosestEdge] = useState<Edge | null>(null);
 
-  const dragHandleRef = useRef<HTMLButtonElement>(null);
+  const dragHandleRef = useRef<HTMLLIElement>(null);
 
   const [draggableState, setDraggableState] =
     useState<DraggableState>(idleState);
@@ -3118,7 +3146,13 @@ const PreparationStepPosition = ({
   return (
     <React.Fragment>
       <ListItemText>
-        <Grid container spacing={2} alignItems="center">
+        <Grid
+          container
+          spacing={2}
+          sx={{
+            alignItems: "center",
+          }}
+        >
           <Grid
             size={1}
             key={"preparationstep_pos_grid_" + preparationStep.uid}
@@ -3309,7 +3343,13 @@ const RecipeMaterials = ({
       >
         {TEXT.MATERIAL}
       </Typography>
-      <Grid container spacing={2} alignItems="center">
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          alignItems: "center",
+        }}
+      >
         <Grid size={12} sx={classes.centerCenter}>
           <MaterialListContext.Provider value={contextValue}>
             <List key={"listMaterials"} sx={{flexGrow: 1}}>
@@ -3354,10 +3394,10 @@ const MaterialListEntry = ({
 }: MaterialListEntryProps) => {
   const {registerItem, instanceId} = useMaterialListContext();
 
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLLIElement>(null);
   const [closestEdge, setClosestEdge] = useState<Edge | null>(null);
 
-  const dragHandleRef = useRef<HTMLButtonElement>(null);
+  const dragHandleRef = useRef<HTMLLIElement>(null);
 
   const [draggableState, setDraggableState] =
     useState<DraggableState>(idleState);
@@ -3489,7 +3529,13 @@ const MaterialPosition = ({
   return (
     <React.Fragment>
       <ListItemText>
-        <Grid container spacing={2} alignItems="center">
+        <Grid
+          container
+          spacing={2}
+          sx={{
+            alignItems: "center",
+          }}
+        >
           <Grid
             size={1}
             key={"material_pos_grid_" + material.uid}
@@ -3511,9 +3557,11 @@ const MaterialPosition = ({
               }
               label={TEXT.FIELD_QUANTITY}
               type="number"
-              inputProps={{min: 0}}
               onChange={onChangeMaterial}
               fullWidth
+              slotProps={{
+                htmlInput: {min: 0},
+              }}
             />
           </Grid>
           <Grid
@@ -3555,7 +3603,13 @@ const SectionPosition = ({
   return (
     <React.Fragment>
       <ListItemText>
-        <Grid container spacing={2} alignItems="center">
+        <Grid
+          container
+          spacing={2}
+          sx={{
+            alignItems: "center",
+          }}
+        >
           {index !== 1 && <Grid size={12} sx={{marginTop: "0.5em"}} />}
           {!breakpointIsXs && (
             <Grid
@@ -3691,7 +3745,13 @@ const RecipeVariantNote = ({recipe, onChange}: RecipeVariantNoteProps) => {
       >
         {TEXT.VARIANT_NOTE}
       </Typography>
-      <Grid container spacing={2} alignItems="center">
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          alignItems: "center",
+        }}
+      >
         <Grid size={1} key={"grid_pos_note"} />
         <Grid size={11} key={"grid_note_note"}>
           <TextField
