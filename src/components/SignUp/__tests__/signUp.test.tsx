@@ -400,6 +400,39 @@ describe("SignUpPage", () => {
   });
 
   describe("Fehlgeschlagene Registrierung", () => {
+    test("bestehende Adresse: Hinweis erscheint, keine Meldung an Sentry", async () => {
+      // Fehlerform aus Sentry (CHUCHIPIRAT-J3)
+      const error = Object.assign(new Error("User already registered"), {
+        name: "AuthApiError",
+        code: "user_already_exists",
+        status: 422,
+      });
+      mockAuthSignUp.mockRejectedValueOnce(error);
+      renderSignUpPage();
+
+      await fillFormAndSubmit();
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Es besteht bereits ein Account mit dieser Adresse.",
+      );
+      expect(Sentry.captureException).not.toHaveBeenCalled();
+    });
+
+    test("unerwarteter Fehler wird weiterhin an Sentry gemeldet (Gegenprobe)", async () => {
+      mockAuthSignUp.mockRejectedValueOnce(
+        Object.assign(new Error("Database error saving new user"), {
+          name: "AuthApiError",
+          code: "unexpected_failure",
+          status: 500,
+        }),
+      );
+      renderSignUpPage();
+
+      await fillFormAndSubmit();
+
+      await waitFor(() => expect(Sentry.captureException).toHaveBeenCalledTimes(1));
+    });
+
     test("Fehlermeldung wird bei API-Fehler angezeigt", async () => {
       const error = new Error("User already exists") as Error & {
         code: string;

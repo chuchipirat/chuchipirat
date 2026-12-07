@@ -11,7 +11,12 @@
  */
 import React from "react";
 import {AlertColor} from "@mui/material";
-import {captureUnexpectedError, toError} from "../../../utils/errorUtils";
+import * as Sentry from "@sentry/react";
+import {
+  captureUnexpectedError,
+  isForeignKeyViolationOn,
+  toError,
+} from "../../../utils/errorUtils";
 import {generateAndDownloadPdf} from "../../Shared/pdfUtils";
 import {
   DialogSelectMenuesForRecipeDialogValues,
@@ -219,6 +224,17 @@ export function useMaterialListHandlers({
           getPersistedItemIds(listId),
         );
       } catch (error) {
+        // Eine andere Köch*in hat die Liste inzwischen gelöscht: Es gibt
+        // nichts mehr zu speichern, und Realtime entfernt die Liste gleich
+        // aus der Ansicht. Erwartbar beim gemeinsamen Arbeiten, kein Bug.
+        if (isForeignKeyViolationOn(error, "event_material_list_items_list_id_fkey")) {
+          Sentry.addBreadcrumb({
+            category: "materialList",
+            message: "Speichern übersprungen: Liste inzwischen gelöscht",
+            level: "info",
+          });
+          return;
+        }
         captureUnexpectedError(error);
         onDispatchError(error instanceof Error ? error : new Error(String(error)));
       } finally {

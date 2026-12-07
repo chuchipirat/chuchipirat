@@ -144,6 +144,23 @@ export function isInvalidCredentialsError(error: unknown): boolean {
 }
 
 /**
+ * Erkennt den Supabase-Auth-Fehler, wenn sich jemand mit einer Adresse
+ * registriert, für die schon ein Account besteht.
+ *
+ * Das ist eine Nutzereingabe, kein Code-Bug: Die Registrierung zeigt dafür
+ * die übersetzte Meldung (siehe `mappings.ts`), Sentry braucht ihn nicht.
+ *
+ * @param error - Der geworfene Wert.
+ * @returns `true`, wenn die Adresse bereits registriert ist.
+ * @example
+ * isUserAlreadyRegisteredError({code: "user_already_exists"}) // true
+ */
+export function isUserAlreadyRegisteredError(error: unknown): boolean {
+  if (isRecordLike(error) && error.code === "user_already_exists") return true;
+  return /user already registered/i.test(extractErrorText(error));
+}
+
+/**
  * Nachrichten-Fragmente eines fehlgeschlagenen dynamischen Chunk-Imports
  * (`import()` von `React.lazy`). Jeder Browser formuliert das anders.
  */
@@ -186,6 +203,31 @@ export function isChunkLoadError(error: unknown): boolean {
 export function isForeignKeyViolationError(error: unknown): boolean {
   if (isRecordLike(error) && error.code === "23503") return true;
   return /violates foreign key constraint/i.test(extractErrorText(error));
+}
+
+/**
+ * Erkennt die Verletzung eines bestimmten Fremdschlüssels.
+ *
+ * Beim gemeinsamen Arbeiten löscht eine Köch*in manchmal einen Datensatz
+ * (Budget, Liste), während eine andere noch etwas dafür speichert. Die
+ * Datenbank lehnt das mit 23503 auf genau diesem Fremdschlüssel ab. Der
+ * Name grenzt den erwartbaren Fall von anderen, echten FK-Fehlern ab.
+ *
+ * @param error - Der geworfene Wert.
+ * @param constraintName - Name des Fremdschlüssels, zum Beispiel
+ *   `event_expenses_budget_id_fkey`.
+ * @returns `true`, wenn genau dieser Fremdschlüssel verletzt wurde.
+ * @example
+ * isForeignKeyViolationOn(error, "event_expenses_budget_id_fkey") // true
+ */
+export function isForeignKeyViolationOn(
+  error: unknown,
+  constraintName: string,
+): boolean {
+  return (
+    isForeignKeyViolationError(error) &&
+    extractErrorText(error).includes(constraintName)
+  );
 }
 
 /**
