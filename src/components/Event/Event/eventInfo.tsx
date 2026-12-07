@@ -257,7 +257,10 @@ const EventInfoPage = ({
       const normalizedDate = normalizeDateHours(date.toDate(), fieldName);
       eventDate[fieldName] = normalizedDate;
 
-      if (fieldName === "from") {
+      // Ein unvollständig eingetipptes Datum ist ungültig. Es bleibt im
+      // Feld stehen, damit die Validierung es markiert, wird aber nicht ins
+      // Bis-Datum übernommen.
+      if (fieldName === "from" && date.isValid()) {
         autoFillToDate(eventDate, normalizedDate);
       }
     }
