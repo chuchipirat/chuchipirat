@@ -1,11 +1,11 @@
 /**
  * Unit-Tests für imageResize.ts.
  *
- * Testet die Berechnung der skalierten Dimensionen.
- * Der eigentliche Canvas-basierte Resize wird nicht getestet,
- * da jsdom kein Canvas unterstützt.
+ * Testet die Berechnung der skalierten Dimensionen und die Prüfung, ob der
+ * Browser eine Bilddatei lesen kann. Der eigentliche Canvas-basierte Resize
+ * wird nicht getestet, da jsdom kein Canvas unterstützt.
  */
-import {calculateDimensions} from "../imageResize";
+import {calculateDimensions, canDecodeImage} from "../imageResize";
 
 describe("calculateDimensions()", () => {
   test("Querformat: grösste Seite auf maxDimension skalieren", () => {
@@ -62,5 +62,55 @@ describe("calculateDimensions()", () => {
 
     expect(Number.isInteger(width)).toBe(true);
     expect(Number.isInteger(height)).toBe(true);
+  });
+});
+
+/**
+ * Ersetzt `Image` durch eine Attrappe, die nach dem Setzen von `src`
+ * je nach Vorgabe `onload` oder `onerror` auslöst. jsdom lädt keine Bilder.
+ *
+ * @param decodable `true`, wenn die Attrappe das Bild «lesen» kann.
+ */
+const stubImageDecoding = (decodable: boolean) => {
+  class ImageStub {
+    onload: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    set src(_value: string) {
+      setTimeout(() => (decodable ? this.onload?.() : this.onerror?.()), 0);
+    }
+  }
+  Object.defineProperty(globalThis, "Image", {configurable: true, value: ImageStub});
+};
+
+describe("canDecodeImage()", () => {
+  const originalImage = globalThis.Image;
+
+  beforeEach(() => {
+    Object.defineProperty(URL, "createObjectURL", {configurable: true, value: jest.fn(() => "blob:test")});
+    Object.defineProperty(URL, "revokeObjectURL", {configurable: true, value: jest.fn()});
+  });
+
+  afterEach(() => {
+    Object.defineProperty(globalThis, "Image", {configurable: true, value: originalImage});
+  });
+
+  test("liefert true, wenn der Browser das Bild lesen kann", async () => {
+    stubImageDecoding(true);
+
+    await expect(canDecodeImage(new Blob(["x"], {type: "image/jpeg"}))).resolves.toBe(true);
+  });
+
+  test("liefert false statt zu werfen, wenn das Bild nicht lesbar ist", async () => {
+    stubImageDecoding(false);
+
+    await expect(canDecodeImage(new Blob(["x"], {type: "image/jpeg"}))).resolves.toBe(false);
+  });
+
+  test("gibt die Objekt-URL in beiden Fällen wieder frei", async () => {
+    stubImageDecoding(false);
+
+    await canDecodeImage(new Blob(["x"], {type: "image/jpeg"}));
+
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:test");
   });
 });

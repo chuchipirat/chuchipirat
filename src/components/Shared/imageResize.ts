@@ -100,6 +100,30 @@ export function calculateDimensions(
 }
 
 /**
+ * Prüft, ob der Browser eine Bilddatei lesen kann.
+ *
+ * Der MIME-Typ einer Datei sagt nur, was sie zu sein behauptet. Eine
+ * beschädigte oder umbenannte Datei (zum Beispiel ein HEIC-Foto mit Endung
+ * `.jpg`) besteht die Typprüfung, scheitert aber erst beim Verkleinern vor
+ * dem Upload. Diese Prüfung fängt das schon bei der Auswahl ab.
+ *
+ * @param file - Die zu prüfende Bilddatei.
+ * @returns `true`, wenn das Bild geladen werden kann, sonst `false`.
+ * @example
+ * if (!(await canDecodeImage(file))) {
+ *   showError(IMAGE_FORMAT_NOT_SUPPORTED);
+ * }
+ */
+export async function canDecodeImage(file: Blob): Promise<boolean> {
+  try {
+    await loadImage(file);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Lädt eine Bilddatei in ein HTMLImageElement.
  *
  * @param file - Die zu ladende Bilddatei (`File` oder `Blob`).

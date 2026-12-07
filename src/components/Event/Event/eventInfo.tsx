@@ -91,6 +91,7 @@ import {EventDate} from "./event.class";
 import {DatePicker} from "@mui/x-date-pickers";
 import dayjs, {Dayjs} from "dayjs";
 import {isMissingSessionError, isTransientNetworkError} from "../../../utils/errorUtils";
+import {canDecodeImage} from "../../Shared/imageResize";
 
 
 /** Epoch-Zeitstempel (1.1.1970) für Vergleiche mit leeren Datumsfeldern. */
@@ -786,7 +787,7 @@ const EventImageSection = ({
   const classes = useCustomStyles();
   const prefersDarkMode = useMediaQuery("(prefers-color-scheme: dark)");
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0] || null;
     if (!selectedFile) return;
 
@@ -797,6 +798,13 @@ const EventImageSection = ({
 
     if (selectedFile.size > MAX_FILE_SIZE) {
       onError?.(new Error(TEXT_IMAGE_TOO_LARGE));
+      return;
+    }
+
+    // Unlesbare Dateien sonst erst beim Speichern erkannt, wenn der Anlass
+    // schon halb angelegt ist
+    if (!(await canDecodeImage(selectedFile))) {
+      onError?.(new Error(TEXT_IMAGE_FORMAT_NOT_SUPPORTED));
       return;
     }
 

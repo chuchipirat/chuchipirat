@@ -2,7 +2,8 @@
  * Unit-Tests fuer EventInfoPage.
  *
  * Testet das Rendering der Basisfelder (Name, Motto, Ort),
- * die Koch-Team-Karte, Feldaenderungen und Validierungsfehler.
+ * die Koch-Team-Karte, Feldaenderungen, Validierungsfehler und die Prüfung
+ * des ausgewählten Bildes.
  */
 // Polyfill fuer jsdom (react-router benoetigt TextEncoder/TextDecoder)
 import {TextEncoder, TextDecoder} from "util";
@@ -14,6 +15,13 @@ import * as Sentry from "@sentry/react";
 import "@testing-library/jest-dom";
 
 import {EventInfoPage} from "../eventInfo";
+import {IMAGE_FORMAT_NOT_SUPPORTED} from "../../../../constants/text/events";
+import {canDecodeImage} from "../../../Shared/imageResize";
+
+/** Mock: Lesbarkeit des Bildes steuert der jeweilige Test */
+jest.mock("../../../Shared/imageResize", () => ({
+  canDecodeImage: jest.fn(),
+}));
 
 jest.mock("@sentry/react", () => ({
   captureException: jest.fn(),
@@ -284,5 +292,41 @@ describe("EventInfoPage: Laden der Event-Spende", () => {
       expect(mockDatabase.donations.getEventDonations).toHaveBeenCalled(),
     );
     expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+});
+
+describe("EventInfoPage: Bild auswählen", () => {
+  /**
+   * Wählt im Bild-Bereich eine Datei aus.
+   *
+   * @param container Container des gerenderten EventInfoPage.
+   * @param file Die auszuwählende Datei.
+   */
+  const selectPicture = (container: HTMLElement, file: File) => {
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(fileInput, {target: {files: [file]}});
+  };
+
+  test("übernimmt ein JPEG nicht, das der Browser nicht lesen kann", async () => {
+    jest.mocked(canDecodeImage).mockResolvedValue(false);
+    const {container} = renderEventInfoPage();
+
+    selectPicture(container, new File(["kaputt"], "cover.jpg", {type: "image/jpeg"}));
+
+    await waitFor(() =>
+      expect(mockOnError).toHaveBeenCalledWith(new Error(IMAGE_FORMAT_NOT_SUPPORTED)),
+    );
+    expect(mockOnUpdatePicture).not.toHaveBeenCalled();
+  });
+
+  test("übernimmt ein lesbares JPEG (Gegenprobe)", async () => {
+    jest.mocked(canDecodeImage).mockResolvedValue(true);
+    const {container} = renderEventInfoPage();
+    const picture = new File(["ok"], "cover.jpg", {type: "image/jpeg"});
+
+    selectPicture(container, picture);
+
+    await waitFor(() => expect(mockOnUpdatePicture).toHaveBeenCalledWith(picture));
+    expect(mockOnError).not.toHaveBeenCalled();
   });
 });
