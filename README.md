@@ -141,7 +141,6 @@ chuchipirat/
 | `npm run test`          | Startet Jest im Watch-Modus mit Coverage      |
 | `npm run test:coverage` | Einmaliger Test-Durchlauf mit Coverage-Report |
 | `npm run lint`          | ESLint über alle TypeScript-Dateien           |
-| `npm run analyze`       | Bundle-Analyse mit source-map-explorer        |
 
 ## Mitwirken
 
