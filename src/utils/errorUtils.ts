@@ -189,6 +189,31 @@ export function isForeignKeyViolationError(error: unknown): boolean {
 }
 
 /**
+ * Erkennt die Verletzung eines bestimmten Fremdschlüssels.
+ *
+ * Beim gemeinsamen Arbeiten löscht eine Köch*in manchmal einen Datensatz
+ * (Budget, Liste), während eine andere noch etwas dafür speichert. Die
+ * Datenbank lehnt das mit 23503 auf genau diesem Fremdschlüssel ab. Der
+ * Name grenzt den erwartbaren Fall von anderen, echten FK-Fehlern ab.
+ *
+ * @param error - Der geworfene Wert.
+ * @param constraintName - Name des Fremdschlüssels, zum Beispiel
+ *   `event_expenses_budget_id_fkey`.
+ * @returns `true`, wenn genau dieser Fremdschlüssel verletzt wurde.
+ * @example
+ * isForeignKeyViolationOn(error, "event_expenses_budget_id_fkey") // true
+ */
+export function isForeignKeyViolationOn(
+  error: unknown,
+  constraintName: string,
+): boolean {
+  return (
+    isForeignKeyViolationError(error) &&
+    extractErrorText(error).includes(constraintName)
+  );
+}
+
+/**
  * Erkennt Fehler, die daher rühren, dass ein DB-Aufruf ohne gültige
  * Supabase-Sitzung ausgeführt wurde:
  * - `42501` — „permission denied for … / row-level security policy" (fehlender

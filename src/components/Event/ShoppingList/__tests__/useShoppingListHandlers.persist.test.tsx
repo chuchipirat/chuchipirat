@@ -43,7 +43,7 @@ jest.mock("../../../Shared/customDialogContext", () => ({
 }));
 
 import React from "react";
-import {renderHook, act} from "@testing-library/react";
+import {renderHook, act, waitFor} from "@testing-library/react";
 import * as Sentry from "@sentry/react";
 
 import {useShoppingListHandlers} from "../useShoppingListHandlers";
@@ -333,6 +333,29 @@ describe("useShoppingListHandlers — Kontextmenü-Delete (B3) + Save-Flag (B1a)
     expect(saveInProgressRef.current).toBe(0);
     expect(Sentry.captureException).toHaveBeenCalled();
     jest.useRealTimers();
+  });
+
+  test("Liste inzwischen gelöscht: Speichern scheitert still, ohne Sentry und ohne Fehleranzeige", async () => {
+    // Fehlerform aus Sentry (CHUCHIPIRAT-JM): andere Köch*in hat die Liste gelöscht
+    const saveListItems = jest.fn().mockRejectedValue({
+      code: "23503",
+      details: 'Key (list_id)=(list-1) is not present in table "event_shopping_lists".',
+      hint: null,
+      message:
+        'insert or update on table "event_shopping_list_items" violates foreign key constraint "event_shopping_list_items_list_id_fkey"',
+    });
+    const {result, onDispatchError} = renderHandlers({saveListItems});
+
+    openContextMenu(result, "btn_0_item-b_kg");
+    await act(async () => {
+      await result.current.onContextMenuClick({
+        currentTarget: {dataset: {action: Action.DELETE}},
+      } as never);
+    });
+
+    await waitFor(() => expect(saveListItems).toHaveBeenCalled());
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+    expect(onDispatchError).not.toHaveBeenCalled();
   });
 });
 

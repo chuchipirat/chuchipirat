@@ -3,6 +3,7 @@ import {
   captureUnexpectedError,
   isChunkLoadError,
   isForeignKeyViolationError,
+  isForeignKeyViolationOn,
   isJwtExpiredError,
   isMissingSessionError,
   isInvalidCredentialsError,
@@ -274,6 +275,43 @@ describe("isForeignKeyViolationError", () => {
       false,
     );
     expect(isForeignKeyViolationError(null)).toBe(false);
+  });
+});
+
+/* ===================================================================
+// ======================== isForeignKeyViolationOn ==================
+// =================================================================== */
+
+describe("isForeignKeyViolationOn", () => {
+  /** Fehlerform von PostgREST, wie sie in Sentry ankam (CHUCHIPIRAT-JM). */
+  const listGoneError = {
+    code: "23503",
+    details: 'Key (list_id)=(list-1) is not present in table "event_shopping_lists".',
+    hint: null,
+    message:
+      'insert or update on table "event_shopping_list_items" violates foreign key constraint "event_shopping_list_items_list_id_fkey"',
+  };
+
+  test("erkennt die Verletzung des genannten Fremdschlüssels", () => {
+    expect(
+      isForeignKeyViolationOn(listGoneError, "event_shopping_list_items_list_id_fkey"),
+    ).toBe(true);
+  });
+
+  test("liefert false für einen anderen Fremdschlüssel", () => {
+    expect(
+      isForeignKeyViolationOn(listGoneError, "event_expenses_budget_id_fkey"),
+    ).toBe(false);
+  });
+
+  test("liefert false, wenn der Name nur zufällig in einem anderen Fehler vorkommt", () => {
+    expect(
+      isForeignKeyViolationOn(
+        {code: "23505", message: "duplicate key event_shopping_list_items_list_id_fkey"},
+        "event_shopping_list_items_list_id_fkey",
+      ),
+    ).toBe(false);
+    expect(isForeignKeyViolationOn(null, "event_shopping_list_items_list_id_fkey")).toBe(false);
   });
 });
 

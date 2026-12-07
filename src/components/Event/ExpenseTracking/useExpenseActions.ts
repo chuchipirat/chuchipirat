@@ -24,7 +24,7 @@ import {DispatchAction, ReducerActions} from "./expenseTracking.reducer";
 import AuthUser from "../../Session/authUser.class";
 import {BudgetDomain} from "./Budget/budget.types";
 import {FieldValidationError} from "../../Shared/fieldValidation.error.class";
-import {isForeignKeyViolationError, toError} from "../../../utils/errorUtils";
+import {isForeignKeyViolationOn} from "../../../utils/errorUtils";
 
 /**
  * Gültigkeit eines signierten Beleg-Links. Der Link wird direkt vor dem
@@ -98,14 +98,10 @@ type UseExpenseActionsParams = {
  * @example
  * handleError(toBudgetGoneHint(error), "Ausgabe erstellen");
  */
-const toBudgetGoneHint = (error: unknown): unknown => {
-  const isBudgetGone =
-    isForeignKeyViolationError(error) &&
-    toError(error).message.includes("event_expenses_budget_id_fkey");
-  return isBudgetGone
+const toBudgetGoneHint = (error: unknown): unknown =>
+  isForeignKeyViolationOn(error, "event_expenses_budget_id_fkey")
     ? new FieldValidationError(TEXT_EXPENSE_BUDGET_NO_LONGER_EXISTS)
     : error;
-};
 
 /**
  * Ausgaben anlegen, ändern und löschen, Belege öffnen, samt Zustand des Ausgaben-Dialogs.
