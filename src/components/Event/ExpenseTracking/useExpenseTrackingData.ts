@@ -6,6 +6,7 @@ import {useRealtimeConnectionStatus} from "../../Shared/useRealtimeConnectionSta
 import {FieldValidationError} from "../../Shared/fieldValidation.error.class";
 import {
   isChunkLoadError,
+  isMissingSessionError,
   isTransientNetworkError,
   toError,
 } from "../../../utils/errorUtils";
@@ -62,8 +63,10 @@ export const useExpenseTrackingData = ({
    // ------------------------------------------ */
   /**
    * Zentrale Fehlerbehandlung: zeigt den Fehler oben auf der Seite an und
-   * meldet ihn an Sentry. Nutzerhinweise (`FieldValidationError`) und
-   * vorübergehende Netzwerkfehler werden bewusst nicht gemeldet.
+   * meldet ihn an Sentry. Nutzerhinweise (`FieldValidationError`),
+   * vorübergehende Netzwerkfehler und eine fehlende oder abgelaufene Sitzung
+   * (auch «JWT issued at future») werden bewusst nicht gemeldet. Für die
+   * Sitzung zeigt `AlertMessage` den Hinweis zum Neuladen.
    *
    * Ein nicht nachgeladener App-Teil (dynamischer Import der Exporte)
    * erscheint mit einer verständlichen Meldung. Die Originalmeldung filtert
@@ -87,7 +90,9 @@ export const useExpenseTrackingData = ({
       return;
     }
     const isUserHint = error instanceof FieldValidationError;
-    if (!isTransientNetworkError(error) && !isUserHint) {
+    const isExpected =
+      isUserHint || isTransientNetworkError(error) || isMissingSessionError(error);
+    if (!isExpected) {
       Sentry.captureException(error, {extra: {context}});
     }
     dispatch({type: ReducerActions.GENERIC_ERROR, payload: toError(error)});

@@ -66,6 +66,7 @@ import {ExpenseDetailDialogState} from "../Expense/expenseDetailDialog";
 import {formatAmountFromCents} from "../../../Shared/utils/currencyUtils";
 import dayjs from "dayjs";
 import * as Sentry from "@sentry/react";
+import {ERROR_SESSION_EXPIRED as TEXT_ERROR_SESSION_EXPIRED} from "../../../../constants/text/errors";
 import {trackEvent} from "../../../Analytics/analyticsService";
 import {AnalyticsEvent} from "../../../Analytics/analyticsEvents";
 import {downloadExpenseReport} from "../Report/downloadExpenseReport";
@@ -348,6 +349,24 @@ const renderUnlockedPage = async (
 };
 
 describe("EventExpenseTrackingPage", () => {
+  test("Sitzung abgelaufen beim Laden: Hinweis zum Neuladen, keine Meldung an Sentry", async () => {
+    // Fehlerform aus Sentry (CHUCHIPIRAT-JS): Uhr von Gerät und Server weichen ab
+    mockDatabase.donations.getEventDonations.mockResolvedValueOnce([{}]);
+    mockDatabase.budgets.getBudgetsForEvent.mockRejectedValueOnce({
+      code: "PGRST303",
+      details: null,
+      hint: null,
+      message: "JWT issued at future",
+    });
+
+    renderEventExpenseTrackingPage();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      TEXT_ERROR_SESSION_EXPIRED,
+    );
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+
   test("ohne Spende: gesperrte Ansicht", async () => {
     mockDatabase.donations.getEventDonations.mockResolvedValueOnce([]);
 
