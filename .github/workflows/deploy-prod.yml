@@ -5,6 +5,13 @@ on:
     branches:
       - main
 
+# Das GITHUB_TOKEN braucht nur Lesezugriff zum Auschecken. Ohne diese
+# Angabe erhält jeder Lauf die Standardrechte des Repos, die auch
+# Schreibrechte umfassen können. Die Deploys nutzen eigene SSH-/Sentry-
+# Secrets, nicht das GITHUB_TOKEN.
+permissions:
+  contents: read
+
 jobs:
   # ─── 1. DB Migrations ─────────────────────────────────
   migrations:

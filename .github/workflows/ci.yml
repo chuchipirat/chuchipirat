@@ -6,6 +6,13 @@ on:
       - main
       - develop
 
+# Das GITHUB_TOKEN braucht nur Lesezugriff zum Auschecken. Ohne diese
+# Angabe erhält jeder Lauf die Standardrechte des Repos, die auch
+# Schreibrechte umfassen können. Die Deploys nutzen eigene SSH-/Sentry-
+# Secrets, nicht das GITHUB_TOKEN.
+permissions:
+  contents: read
+
 jobs:
   # ─── 1. Quellbranch validieren ────────────────────────
   # Nur für PRs nach main: dorthin darf ausschliesslich develop. PRs nach
