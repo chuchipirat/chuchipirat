@@ -6,8 +6,10 @@
  * transienten WebSocket-Abbruch auf (Netz-Blip, Standby, Tab im Hintergrund,
  * Server-Neustart, Token-Refresh). Solche Abbrüche sind erwartbar und dürfen
  * nicht als Fehler gemeldet werden — stattdessen wird mit exponentiellem
- * Backoff neu verbunden. Erst wenn der Reconnect `maxRetries` Mal scheitert,
- * gilt die Verbindung als dauerhaft verloren.
+ * Backoff neu verbunden. Scheitert der Reconnect `maxRetries` Mal, zeigt die
+ * UI "failed", die Verbindung versucht es aber alle 60 Sekunden weiter. Erst
+ * wenn sie länger als 5 Minuten unterbrochen bleibt, geht eine Meldung an
+ * Sentry.
  *
  * Zusätzlich löst ein Tab-Wechsel zurück in den Vordergrund (`visibilitychange`)
  * oder ein wiederhergestelltes Netz (`online`) sofort einen frischen Reconnect
@@ -29,8 +31,20 @@ const BASE_DELAY_MS = 1000;
 const SUSPENSION_THRESHOLD_MS = 60 * 1000;
 /** Obergrenze für die Backoff-Verzögerung (30s). */
 const MAX_DELAY_MS = 30_000;
-/** Standard-Anzahl an Reconnect-Versuchen vor dem permanenten Fehler. */
+/** Standard-Anzahl an schnellen Reconnect-Versuchen vor dem Status "failed". */
 const DEFAULT_MAX_RETRIES = 5;
+/**
+ * Abstand der langsamen Versuche nach den schnellen. Ohne sie bliebe die
+ * Verbindung nach einem Serverausfall von mehr als ~30 Sekunden bei
+ * sichtbarem Tab bis zum manuellen Klick tot (CHUCHIPIRAT-J7).
+ */
+const SLOW_RETRY_DELAY_MS = 60 * 1000;
+/**
+ * Erst eine so lange Unterbrechung gilt als echtes Problem. Kürzere Ausfälle
+ * (Neustart des Servers, kurzer Netzaussetzer) heilen die langsamen
+ * Versuche selbst.
+ */
+const REPORT_AFTER_MS = 5 * 60 * 1000;
 
 /**
  * Beschreibt eine Tabelle im `public`-Schema, deren Änderungen den
@@ -51,8 +65,9 @@ export type RealtimeTableBinding = {
  *
  * - `connected` — verbunden (oder noch nie ein Problem hatte, siehe unten).
  * - `reconnecting` — ein Verbindungsabbruch wird gerade automatisch behoben.
- * - `failed` — alle automatischen Versuche ausgeschöpft; nur noch ein
- *   manueller {@link RealtimeSubscriptionHandle.reconnect} hilft.
+ * - `failed` — die schnellen Versuche sind ausgeschöpft. Die Verbindung
+ *   versucht es alle 60 Sekunden weiter; ein manueller
+ *   {@link RealtimeSubscriptionHandle.reconnect} startet sofort neu.
  *
  * `onStatusChange` wird bewusst NICHT beim ganz ersten erfolgreichen Connect
  * aufgerufen (kein UI-Flackern bei normalem Seitenaufruf) — erst ab dem
@@ -83,13 +98,13 @@ export type RealtimeSubscriptionHandle = {
  * @param onChange - Wird bei jeder relevanten DB-Änderung aufgerufen (Daten neu
  *   laden). Darf synchron oder asynchron sein; Fehler landen in `onError`.
  * @param onError - Wird NUR bei einem Fehler in `onChange` aufgerufen (z.B.
- *   Reload nach Realtime-Event schlägt fehl). Ein dauerhafter Verbindungsverlust
- *   (nach `maxRetries`) läuft stattdessen über `onStatusChange` — Sentry wird
- *   dafür bereits intern einmalig gemeldet, keine Doppelmeldung nötig.
+ *   Reload nach Realtime-Event schlägt fehl). Ein Verbindungsverlust läuft
+ *   stattdessen über `onStatusChange` — eine lange Unterbrechung meldet der
+ *   Helfer selbst einmalig an Sentry, keine Doppelmeldung nötig.
  * @param onStatusChange - Optional: wird bei Statuswechseln aufgerufen (siehe
  *   {@link RealtimeConnectionStatus}) — zum Anzeigen eines
  *   Reconnect-Hinweises in der UI.
- * @param maxRetries - Maximale Reconnect-Versuche. Default: 5.
+ * @param maxRetries - Anzahl schneller Reconnect-Versuche vor "failed". Default: 5.
  */
 export type SubscribeWithRetryParams = {
   client: SupabaseClient;
@@ -138,6 +153,9 @@ export function subscribeWithRetry({
   // "Erholung" gilt (dann onStatusChange("connected")) oder als stiller
   // Normalfall (dann keine Meldung, kein UI-Flackern).
   let lastReportedStatus: RealtimeConnectionStatus | null = null;
+  // Beginn der aktuellen Unterbrechung und ob sie schon gemeldet wurde
+  let outageStartedAt: number | null = null;
+  let outageReported = false;
 
   /**
    * Meldet einen Fehler aus `onChange`. Vorübergehende Netzfehler (z.B. während
@@ -164,26 +182,31 @@ export function subscribeWithRetry({
   };
 
   /**
-   * Meldet das endgültige Scheitern einmalig an Sentry (nicht über
-   * `onError`, das ist ausschliesslich für onChange-Fehler reserviert; sonst
-   * würde jede Aufrufstelle das ein zweites Mal melden).
+   * Meldet eine Unterbrechung von mehr als `REPORT_AFTER_MS` einmalig an
+   * Sentry (nicht über `onError`, das ist ausschliesslich für
+   * onChange-Fehler reserviert; sonst würde jede Aufrufstelle das ein
+   * zweites Mal melden).
    *
    * Ist der Tab im Hintergrund oder der Browser offline, ist das Scheitern
    * erwartbar (Standby, gedrosselter Tab, Funkloch) und heilt sich über die
    * `visibilitychange`-/`online`-Listener selbst — dann keine Meldung
-   * (CHUCHIPIRAT-GV). Der Zustand wird trotzdem als "failed" angezeigt.
+   * (CHUCHIPIRAT-GV).
    */
-  const reportPermanentFailure = () => {
+  const reportLongOutage = () => {
     const visibilityState = document.visibilityState;
     const isOnline = navigator.onLine;
     if (visibilityState === "hidden" || isOnline === false) return;
+    if (outageReported || outageStartedAt === null) return;
+    const outageDurationMs = Date.now() - outageStartedAt;
+    if (outageDurationMs < REPORT_AFTER_MS) return;
 
-    const permanentError = new Error(
-      `Realtime-Verbindung für ${channelName} nach ${maxRetries} Versuchen fehlgeschlagen`,
+    outageReported = true;
+    Sentry.captureException(
+      new Error(
+        `Realtime-Verbindung für ${channelName} seit über 5 Minuten unterbrochen`,
+      ),
+      {extra: {channelName, outageDurationMs, visibilityState, isOnline}},
     );
-    Sentry.captureException(permanentError, {
-      extra: {channelName, retryCount, visibilityState, isOnline},
-    });
   };
 
   /**
@@ -216,6 +239,8 @@ export function subscribeWithRetry({
         // "Erholung" an die UI melden, wenn zuvor tatsächlich ein Problem
         // gemeldet wurde — der ganz normale erste Connect bleibt still.
         retryCount = 0;
+        outageStartedAt = null;
+        outageReported = false;
         if (lastReportedStatus !== null) {
           lastReportedStatus = null;
           onStatusChange?.("connected");
@@ -233,6 +258,7 @@ export function subscribeWithRetry({
 
         client.removeChannel(channel);
         activeChannel = null;
+        outageStartedAt ??= Date.now();
 
         // Seite war eingefroren: Die Fehlversuche sagen nichts über den Server.
         // Das Retry-Budget neu beginnen, sonst bliebe die Verbindung tot,
@@ -246,9 +272,12 @@ export function subscribeWithRetry({
         }
 
         if (retryCount >= maxRetries) {
-          reportPermanentFailure();
-          lastReportedStatus = "failed";
-          onStatusChange?.("failed");
+          reportLongOutage();
+          if (lastReportedStatus !== "failed") {
+            lastReportedStatus = "failed";
+            onStatusChange?.("failed");
+          }
+          retryTimer = setTimeout(connect, SLOW_RETRY_DELAY_MS);
           return;
         }
 
@@ -283,8 +312,11 @@ export function subscribeWithRetry({
     }
 
     // Sofortige, optimistische Rückmeldung — der eigentliche Connect
-    // braucht noch einen Moment.
+    // braucht noch einen Moment. Frisches Budget heisst auch: neue
+    // Unterbrechung, die Zeit im Hintergrund zählt nicht mit.
     retryCount = 0;
+    outageStartedAt = null;
+    outageReported = false;
     lastReportedStatus = "reconnecting";
     onStatusChange?.("reconnecting");
     connect();

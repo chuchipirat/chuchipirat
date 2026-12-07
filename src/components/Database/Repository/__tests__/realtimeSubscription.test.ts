@@ -257,83 +257,92 @@ describe("subscribeWithRetry", () => {
       expect(channels).toHaveLength(3);
     });
 
-    // CHUCHIPIRAT-J7: iOS friert die Seite im Hintergrund ein. Der letzte
-    // Fehlversuch kommt erst nach dem Aufwachen an, die Seite ist dann schon
-    // sichtbar und online. Kein Server-Problem, sondern ein Neustart nötig.
-    test("nach eingefrorener Seite: verbindet sofort neu statt zu scheitern", () => {
-      const {client, channels} = createClientMock();
-      const onStatusChange = jest.fn();
-      subscribeWithRetry({...baseParams(client), onStatusChange});
-
-      for (const delay of [1000, 2000, 4000, 8000, 16000]) {
-        lastStatusCallback(channels)("TIMED_OUT");
-        jest.advanceTimersByTime(delay);
-      }
-      // Seite fünf Minuten eingefroren: Zeit vergeht, Timer laufen nicht
-      jest.setSystemTime(Date.now() + 5 * 60 * 1000);
-      lastStatusCallback(channels)("TIMED_OUT");
-
-      expect(Sentry.captureException).not.toHaveBeenCalled();
-      expect(onStatusChange).not.toHaveBeenCalledWith("failed");
-      expect(channels).toHaveLength(7);
-
-      // Danach hat die Verbindung wieder das volle Retry-Budget
-      lastStatusCallback(channels)("TIMED_OUT");
-      jest.advanceTimersByTime(1000);
-      expect(channels).toHaveLength(8);
-    });
-
-    test("behandelt TIMED_OUT wie CHANNEL_ERROR", () => {
-      const {client, channels} = createClientMock();
-      subscribeWithRetry(baseParams(client));
-
-      lastStatusCallback(channels)("TIMED_OUT");
-      jest.advanceTimersByTime(1000);
-
-      expect(channels).toHaveLength(2);
-    });
-
-    test("meldet nach maxRetries einmalig an Sentry und stoppt — onError bleibt aus, onStatusChange('failed') stattdessen", () => {
-      setPageState({visibility: "visible", online: true});
+    // CHUCHIPIRAT-J7 (2.0.8): Sichtbarer Tab, Browser online, der Server ist
+    // aber länger als die ~30 s der schnellen Versuche nicht erreichbar. Früher
+    // gab die Verbindung dann endgültig auf und meldete sofort an Sentry.
+    test("nach den schnellen Versuchen: Status 'failed', keine Meldung, onError bleibt aus", () => {
       const {client, channels} = createClientMock();
       const params = baseParams(client);
       const onStatusChange = jest.fn();
-
       subscribeWithRetry({...params, onStatusChange});
 
-      const delays = [1000, 2000, 4000, 8000, 16000];
-      for (const delay of delays) {
-        lastStatusCallback(channels)("CHANNEL_ERROR", new Error("net"));
-        jest.advanceTimersByTime(delay);
-      }
-      // 6. Fehlschlag auf dem letzten Retry-Channel
-      lastStatusCallback(channels)("CHANNEL_ERROR", new Error("net"));
+      exhaustRetries(channels);
 
       expect(channels).toHaveLength(6);
-      // onError ist ausschliesslich für onChange-Fehler reserviert — ein
-      // dauerhafter Verbindungsverlust wird nur einmal intern gemeldet und
-      // über onStatusChange kommuniziert (keine Doppelmeldung mehr).
+      expect(onStatusChange).toHaveBeenLastCalledWith("failed");
+      expect(Sentry.captureException).not.toHaveBeenCalled();
+      // onError ist ausschliesslich für onChange-Fehler reserviert
       expect(params.onError).not.toHaveBeenCalled();
+    });
+
+    test("versucht nach den schnellen Versuchen alle 60 s weiter", () => {
+      const {client, channels} = createClientMock();
+      subscribeWithRetry(baseParams(client));
+      exhaustRetries(channels);
+
+      jest.advanceTimersByTime(59_999);
+      expect(channels).toHaveLength(6);
+      jest.advanceTimersByTime(1);
+      expect(channels).toHaveLength(7);
+
+      lastStatusCallback(channels)("CHANNEL_ERROR", new Error("net"));
+      jest.advanceTimersByTime(60_000);
+      expect(channels).toHaveLength(8);
+    });
+
+    test("erholt sich über den langsamen Versuch ohne Meldung", () => {
+      const {client, channels} = createClientMock();
+      const onStatusChange = jest.fn();
+      subscribeWithRetry({...baseParams(client), onStatusChange});
+      exhaustRetries(channels);
+
+      jest.advanceTimersByTime(60_000);
+      lastStatusCallback(channels)("SUBSCRIBED");
+
+      expect(onStatusChange).toHaveBeenLastCalledWith("connected");
+      expect(Sentry.captureException).not.toHaveBeenCalled();
+    });
+
+    test("meldet einmalig, wenn die Verbindung länger als 5 Minuten unterbrochen bleibt", () => {
+      const {client, channels} = createClientMock();
+      subscribeWithRetry(baseParams(client));
+      exhaustRetries(channels);
+
+      // Langsame Versuche scheitern weiter, bis die 5 Minuten voll sind
+      for (let attempt = 0; attempt < 5; attempt++) {
+        jest.advanceTimersByTime(60_000);
+        lastStatusCallback(channels)("CHANNEL_ERROR", new Error("net"));
+      }
+
       expect(Sentry.captureException).toHaveBeenCalledTimes(1);
       expect(Sentry.captureException).toHaveBeenCalledWith(
         expect.objectContaining({
-          message: "Realtime-Verbindung für event:evt-1 nach 5 Versuchen fehlgeschlagen",
+          message: "Realtime-Verbindung für event:evt-1 seit über 5 Minuten unterbrochen",
         }),
         {
-          extra: {
+          extra: expect.objectContaining({
             channelName: "event:evt-1",
-            retryCount: 5,
             visibilityState: "visible",
             isOnline: true,
-          },
+          }),
         },
       );
-      expect(onStatusChange).toHaveBeenLastCalledWith("failed");
 
-      // Kein weiterer automatischer Reconnect
+      // Weitere Fehlversuche derselben Unterbrechung melden nicht erneut
       jest.advanceTimersByTime(60_000);
-      expect(channels).toHaveLength(6);
+      lastStatusCallback(channels)("CHANNEL_ERROR", new Error("net"));
       expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+    });
+
+    test("Unsubscribe beendet auch die langsamen Versuche", () => {
+      const {client, channels} = createClientMock();
+      const {unsubscribe} = subscribeWithRetry(baseParams(client));
+      exhaustRetries(channels);
+
+      unsubscribe();
+      jest.advanceTimersByTime(10 * 60_000);
+
+      expect(channels).toHaveLength(6);
     });
 
     test("onStatusChange('reconnecting') bei jedem Fehlversuch vor dem Limit", () => {

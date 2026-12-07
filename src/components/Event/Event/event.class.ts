@@ -6,6 +6,8 @@ import {
   ERROR_EVENT_MUST_HAVE_MIN_ONE_DATE as TEXT_ERROR_EVENT_MUST_HAVE_MIN_ONE_DATE,
   ERROR_FROM_DATE_EMPTY as TEXT_ERROR_FROM_DATE_EMPTY,
   ERROR_TO_DATE_EMPTY as TEXT_ERROR_TO_DATE_EMPTY,
+  ERROR_FROM_DATE_INVALID as TEXT_ERROR_FROM_DATE_INVALID,
+  ERROR_TO_DATE_INVALID as TEXT_ERROR_TO_DATE_INVALID,
   ERROR_FORM_VALIDATION as TEXT_ERROR_FORM_VALIDATION,
   ERROR_FROM_DATE_BIGGER_THAN_TO_DATE as TEXT_ERROR_FROM_DATE_BIGGER_THAN_TO_DATE,
   ERROR_OVERLAPPING_DATES as TEXT_ERROR_OVERLAPPING_DATES,
@@ -127,8 +129,8 @@ export class Event {
     };
   } /**
    * Validiert die Datumseinträge eines Events auf Konsistenz und Überlappungen.
-   * Prüft ob Von-/Bis-Daten gesetzt sind, ob Von vor Bis liegt und ob sich
-   * Zeitscheiben überschneiden.
+   * Prüft ob Von-/Bis-Daten gesetzt und gültig sind, ob Von vor Bis liegt und
+   * ob sich Zeitscheiben überschneiden.
    *
    * @param dates Array der zu prüfenden Datumseinträge.
    * @returns Array mit Validierungsfehlern (leer wenn alles korrekt).
@@ -160,6 +162,25 @@ export class Event {
           priority: 2,
           fieldName: "dateTo_" + date.uid,
           errorMessage: TEXT_ERROR_TO_DATE_EMPTY,
+          errorObject: date,
+        });
+      }
+      // Ein von Hand eingetipptes, unvollständiges Datum kommt als
+      // "Invalid Date" an. Es ist weder leer noch vergleichbar (NaN) und
+      // scheiterte sonst erst beim Speichern in der Datenbank.
+      if (Number.isNaN(date.from.getTime())) {
+        errors.push({
+          priority: 2,
+          fieldName: "dateFrom_" + date.uid,
+          errorMessage: TEXT_ERROR_FROM_DATE_INVALID,
+          errorObject: date,
+        });
+      }
+      if (Number.isNaN(date.to.getTime())) {
+        errors.push({
+          priority: 2,
+          fieldName: "dateTo_" + date.uid,
+          errorMessage: TEXT_ERROR_TO_DATE_INVALID,
           errorObject: date,
         });
       }

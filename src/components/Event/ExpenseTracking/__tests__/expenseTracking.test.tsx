@@ -45,6 +45,7 @@ import {
   EVALUATION_AVERAGE_PER_MEAL as TEXT_EVALUATION_AVERAGE_PER_MEAL,
   EVALUATION_NO_EXPENSES as TEXT_EVALUATION_NO_EXPENSES,
   BUDGET_HAS_EXPENSES as TEXT_BUDGET_HAS_EXPENSES,
+  EXPENSE_BUDGET_NO_LONGER_EXISTS as TEXT_EXPENSE_BUDGET_NO_LONGER_EXISTS,
   DELETE_BUDGET_DIALOG as TEXT_DELETE_BUDGET_DIALOG,
   DELETE_EXPENSE_DIALOG as TEXT_DELETE_EXPENSE_DIALOG,
   ONLY_WITHOUT_RECEIPT as TEXT_ONLY_WITHOUT_RECEIPT,
@@ -65,6 +66,7 @@ import {ExpenseDetailDialogState} from "../Expense/expenseDetailDialog";
 import {formatAmountFromCents} from "../../../Shared/utils/currencyUtils";
 import dayjs from "dayjs";
 import * as Sentry from "@sentry/react";
+import {ERROR_SESSION_EXPIRED as TEXT_ERROR_SESSION_EXPIRED} from "../../../../constants/text/errors";
 import {trackEvent} from "../../../Analytics/analyticsService";
 import {AnalyticsEvent} from "../../../Analytics/analyticsEvents";
 import {downloadExpenseReport} from "../Report/downloadExpenseReport";
@@ -347,6 +349,24 @@ const renderUnlockedPage = async (
 };
 
 describe("EventExpenseTrackingPage", () => {
+  test("Sitzung abgelaufen beim Laden: Hinweis zum Neuladen, keine Meldung an Sentry", async () => {
+    // Fehlerform aus Sentry (CHUCHIPIRAT-JS): Uhr von Gerät und Server weichen ab
+    mockDatabase.donations.getEventDonations.mockResolvedValueOnce([{}]);
+    mockDatabase.budgets.getBudgetsForEvent.mockRejectedValueOnce({
+      code: "PGRST303",
+      details: null,
+      hint: null,
+      message: "JWT issued at future",
+    });
+
+    renderEventExpenseTrackingPage();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      TEXT_ERROR_SESSION_EXPIRED,
+    );
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+
   test("ohne Spende: gesperrte Ansicht", async () => {
     mockDatabase.donations.getEventDonations.mockResolvedValueOnce([]);
 
@@ -2004,6 +2024,82 @@ describe("EventExpenseTrackingPage: Ausgaben bearbeiten und löschen", () => {
     fireEvent.click(within(dialog).getByRole("button", {name: "Speichern"}));
 
     expect(await screen.findByRole("alert")).toBeInTheDocument();
+  });
+
+  /** Fehlerform aus Sentry (CHUCHIPIRAT-JT): Budget wurde inzwischen gelöscht. */
+  const deletedBudgetError = {
+    code: "23503",
+    details: "Key is not present in table \"event_budgets\".",
+    hint: null,
+    message:
+      'insert or update on table "event_expenses" violates foreign key constraint "event_expenses_budget_id_fkey"',
+  };
+
+  /** Lädt die Abrechnung mit einer bestehenden Ausgabe und öffnet die Liste. */
+  const renderWithExistingExpense = async () => {
+    mockDatabase.donations.getEventDonations.mockResolvedValueOnce([{}]);
+    mockDatabase.budgets.getBudgetsForEvent.mockResolvedValueOnce([kitchenBudget]);
+    mockDatabase.expenses.getExpensesForEvent.mockResolvedValueOnce([
+      {...mockExpense, id: "expense-existing-1", budgetId: kitchenBudget.id, label: "Migros"},
+    ]);
+    renderEventExpenseTrackingPage();
+    await screen.findByTestId("expense-tracking-unlocked");
+    fireEvent.click(screen.getByRole("button", {name: "Ausgaben"}));
+    await screen.findByTestId("expense-tracking-expenses-list");
+  };
+
+  test("Budget inzwischen gelöscht: Anlegen zeigt einen Hinweis und meldet nichts an Sentry", async () => {
+    mockDatabase.expenses.createExpense.mockRejectedValueOnce(deletedBudgetError);
+    await renderWithExistingExpense();
+
+    fireEvent.click(screen.getByRole("button", {name: "Neue Ausgabe"}));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Bezeichnung"), {target: {value: "Coop"}});
+    fireEvent.change(within(dialog).getByLabelText("Betrag"), {target: {value: "17.80"}});
+    fireEvent.mouseDown(within(dialog).getByRole("combobox", {name: "Währung"}));
+    fireEvent.click(screen.getByRole("option", {name: "CHF"}));
+    fireEvent.mouseDown(within(dialog).getByRole("combobox", {name: "Budget"}));
+    fireEvent.click(screen.getByRole("option", {name: "Küche"}));
+    fireEvent.click(within(dialog).getByRole("button", {name: "Speichern"}));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      TEXT_EXPENSE_BUDGET_NO_LONGER_EXISTS,
+    );
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+
+  test("Budget inzwischen gelöscht: Bearbeiten zeigt einen Hinweis und meldet nichts an Sentry", async () => {
+    mockDatabase.expenses.updateExpense.mockRejectedValueOnce(deletedBudgetError);
+    await renderWithExistingExpense();
+
+    fireEvent.click(screen.getByTestId("expense-expense-existing-1"));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Bezeichnung"), {target: {value: "Coop"}});
+    fireEvent.click(within(dialog).getByRole("button", {name: "Speichern"}));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      TEXT_EXPENSE_BUDGET_NO_LONGER_EXISTS,
+    );
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+
+  test("anderer Fremdschlüssel-Fehler bleibt ein gemeldeter Fehler (Gegenprobe)", async () => {
+    mockDatabase.expenses.updateExpense.mockRejectedValueOnce({
+      ...deletedBudgetError,
+      message:
+        'insert or update on table "event_expenses" violates foreign key constraint "event_expenses_event_id_fkey"',
+    });
+    await renderWithExistingExpense();
+
+    fireEvent.click(screen.getByTestId("expense-expense-existing-1"));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Bezeichnung"), {target: {value: "Coop"}});
+    fireEvent.click(within(dialog).getByRole("button", {name: "Speichern"}));
+
+    expect(await screen.findByRole("alert")).not.toHaveTextContent(
+      TEXT_EXPENSE_BUDGET_NO_LONGER_EXISTS,
+    );
+    expect(Sentry.captureException).toHaveBeenCalled();
   });
 });
 /* =====================================================================

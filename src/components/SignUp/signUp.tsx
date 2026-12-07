@@ -38,7 +38,12 @@ import {AlertMessage} from "../Shared/AlertMessage";
 
 import {useDatabase} from "../Database/DatabaseContext";
 import {useAuthUser} from "../Session/authUserContext";
-import {isMissingSessionError, isTransientNetworkError, toError} from "../../utils/errorUtils";
+import {
+  isMissingSessionError,
+  isTransientNetworkError,
+  isUserAlreadyRegisteredError,
+  toError,
+} from "../../utils/errorUtils";
 import {
   HOME as ROUTE_HOME,
   SIGN_IN as ROUTE_SIGN_IN,
@@ -301,9 +306,13 @@ const SignUpPage = () => {
       // Bestätigungsmeldung anzeigen statt Home-Redirect
       dispatch({type: ReducerActions.SIGN_UP_SUCCESS});
     } catch (error) {
-      Sentry.captureException(error, {
-        extra: {context: "SignUp - Registrierung fehlgeschlagen"},
-      });
+      // Bestehende Adresse und Netzaussetzer sind keine Bugs; die Meldung
+      // erscheint übersetzt im Formular
+      if (!isUserAlreadyRegisteredError(error) && !isTransientNetworkError(error)) {
+        Sentry.captureException(error, {
+          extra: {context: "SignUp - Registrierung fehlgeschlagen"},
+        });
+      }
       dispatch({
         type: ReducerActions.GENERIC_ERROR,
         payload: error as AuthErrorLike,

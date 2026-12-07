@@ -64,6 +64,33 @@ describe("buildSentryOptions()", () => {
     ).toBe(true);
   });
 
+  /**
+   * Prüft, ob eine Fehlermeldung von `ignoreErrors` erfasst wird.
+   *
+   * @param message - Die zu prüfende Meldung.
+   * @returns `true`, wenn ein Muster die Meldung trifft.
+   */
+  const isIgnored = (message: string): boolean => {
+    const {ignoreErrors = []} = buildSentryOptions(ENVIRONMENT);
+    return ignoreErrors.some((pattern) =>
+      typeof pattern === "string" ? message.includes(pattern) : pattern.test(message),
+    );
+  };
+
+  it("filtert vom Browser abgebrochene Callbacks aus (CHUCHIPIRAT-JP, -JQ)", () => {
+    expect(
+      isIgnored("requestAnimationFrame callback `requestAnimationFrame callback` was terminated"),
+    ).toBe(true);
+    expect(
+      isIgnored("event listener `simple event target message listener` was terminated"),
+    ).toBe(true);
+  });
+
+  it("lässt andere Fehler mit «terminated» durch (Gegenprobe)", () => {
+    expect(isIgnored("Realtime connection terminated by server")).toBe(false);
+    expect(isIgnored("Worker was terminated")).toBe(false);
+  });
+
   it("aktiviert Tracing, Replay und Konsolen-Logs", () => {
     const {integrations} = buildSentryOptions(ENVIRONMENT);
     const names = Array.isArray(integrations)

@@ -7,6 +7,7 @@ import {
   CANCEL as TEXT_CANCEL,
   DELETE as TEXT_DELETE,
   DELETE_EXPENSE_DIALOG as TEXT_DELETE_EXPENSE_DIALOG,
+  EXPENSE_BUDGET_NO_LONGER_EXISTS as TEXT_EXPENSE_BUDGET_NO_LONGER_EXISTS,
 } from "../../../constants/text";
 import {AnalyticsEvent} from "../../Analytics/analyticsEvents";
 import {trackEvent} from "../../Analytics/analyticsService";
@@ -22,6 +23,8 @@ import {ExpenseDetailDialogState} from "./Expense/expenseDetailDialog";
 import {DispatchAction, ReducerActions} from "./expenseTracking.reducer";
 import AuthUser from "../../Session/authUser.class";
 import {BudgetDomain} from "./Budget/budget.types";
+import {FieldValidationError} from "../../Shared/fieldValidation.error.class";
+import {isForeignKeyViolationOn} from "../../../utils/errorUtils";
 
 /**
  * Gültigkeit eines signierten Beleg-Links. Der Link wird direkt vor dem
@@ -81,6 +84,24 @@ type UseExpenseActionsParams = {
   /** Zähler eigener Saves, siehe `useExpenseTrackingData`. */
   saveInProgressRef: React.MutableRefObject<number>;
 };
+
+/**
+ * Übersetzt den Fehler «Budget gibt es nicht mehr» in einen Hinweis.
+ *
+ * Löscht eine andere Köch*in ein Budget, während der Ausgaben-Dialog offen
+ * ist, lehnt die Datenbank das Speichern mit einer Fremdschlüssel-Verletzung
+ * auf `event_expenses_budget_id_fkey` ab. Das ist erwartbar beim gemeinsamen
+ * Arbeiten und kein Fehler im Code. Andere Fehler bleiben unverändert.
+ *
+ * @param error - Der beim Speichern geworfene Wert.
+ * @returns Ein `FieldValidationError` mit Hinweis oder der ursprüngliche Fehler.
+ * @example
+ * handleError(toBudgetGoneHint(error), "Ausgabe erstellen");
+ */
+const toBudgetGoneHint = (error: unknown): unknown =>
+  isForeignKeyViolationOn(error, "event_expenses_budget_id_fkey")
+    ? new FieldValidationError(TEXT_EXPENSE_BUDGET_NO_LONGER_EXISTS)
+    : error;
 
 /**
  * Ausgaben anlegen, ändern und löschen, Belege öffnen, samt Zustand des Ausgaben-Dialogs.
@@ -287,7 +308,7 @@ export const useExpenseActions = ({
         }
       }
     } catch (error) {
-      handleError(error, "Ausgabe erstellen");
+      handleError(toBudgetGoneHint(error), "Ausgabe erstellen");
     } finally {
       setTimeout(() => {
         saveInProgressRef.current = Math.max(0, saveInProgressRef.current - 1);
@@ -367,7 +388,7 @@ export const useExpenseActions = ({
       trackEvent(AnalyticsEvent.EXPENSE_UPDATED);
       dispatch({type: ReducerActions.EXPENSE_UPDATED, payload: updated});
     } catch (error) {
-      handleError(error, "Ausgabe aktualisieren");
+      handleError(toBudgetGoneHint(error), "Ausgabe aktualisieren");
     } finally {
       setTimeout(() => {
         saveInProgressRef.current = Math.max(0, saveInProgressRef.current - 1);

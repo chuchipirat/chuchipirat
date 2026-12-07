@@ -3,9 +3,11 @@ import {
   captureUnexpectedError,
   isChunkLoadError,
   isForeignKeyViolationError,
+  isForeignKeyViolationOn,
   isJwtExpiredError,
   isMissingSessionError,
   isInvalidCredentialsError,
+  isUserAlreadyRegisteredError,
   isRlsViolationError,
   isTransientNetworkError,
   redactSupabaseErrorDetails,
@@ -278,6 +280,43 @@ describe("isForeignKeyViolationError", () => {
 });
 
 /* ===================================================================
+// ======================== isForeignKeyViolationOn ==================
+// =================================================================== */
+
+describe("isForeignKeyViolationOn", () => {
+  /** Fehlerform von PostgREST, wie sie in Sentry ankam (CHUCHIPIRAT-JM). */
+  const listGoneError = {
+    code: "23503",
+    details: 'Key (list_id)=(list-1) is not present in table "event_shopping_lists".',
+    hint: null,
+    message:
+      'insert or update on table "event_shopping_list_items" violates foreign key constraint "event_shopping_list_items_list_id_fkey"',
+  };
+
+  test("erkennt die Verletzung des genannten Fremdschlüssels", () => {
+    expect(
+      isForeignKeyViolationOn(listGoneError, "event_shopping_list_items_list_id_fkey"),
+    ).toBe(true);
+  });
+
+  test("liefert false für einen anderen Fremdschlüssel", () => {
+    expect(
+      isForeignKeyViolationOn(listGoneError, "event_expenses_budget_id_fkey"),
+    ).toBe(false);
+  });
+
+  test("liefert false, wenn der Name nur zufällig in einem anderen Fehler vorkommt", () => {
+    expect(
+      isForeignKeyViolationOn(
+        {code: "23505", message: "duplicate key event_shopping_list_items_list_id_fkey"},
+        "event_shopping_list_items_list_id_fkey",
+      ),
+    ).toBe(false);
+    expect(isForeignKeyViolationOn(null, "event_shopping_list_items_list_id_fkey")).toBe(false);
+  });
+});
+
+/* ===================================================================
 // ======================== isMissingSessionError ====================
 // =================================================================== */
 
@@ -422,6 +461,33 @@ describe("isInvalidCredentialsError", () => {
       false,
     );
     expect(isInvalidCredentialsError(null)).toBe(false);
+  });
+});
+
+/* ===================================================================
+// ======================== isUserAlreadyRegisteredError =============
+// =================================================================== */
+
+describe("isUserAlreadyRegisteredError", () => {
+  // Genau die Form aus CHUCHIPIRAT-J3 (Registrierung mit bestehender Adresse)
+  test("erkennt den Supabase-AuthApiError mit code user_already_exists", () => {
+    const error = Object.assign(new Error("User already registered"), {
+      name: "AuthApiError",
+      code: "user_already_exists",
+      status: 422,
+    });
+
+    expect(isUserAlreadyRegisteredError(error)).toBe(true);
+  });
+
+  test("erkennt die Meldung auch ohne code", () => {
+    expect(isUserAlreadyRegisteredError(new Error("User already registered"))).toBe(true);
+  });
+
+  test("liefert false für andere Fehler", () => {
+    expect(isUserAlreadyRegisteredError(new Error("Failed to fetch"))).toBe(false);
+    expect(isUserAlreadyRegisteredError({code: "weak_password"})).toBe(false);
+    expect(isUserAlreadyRegisteredError(null)).toBe(false);
   });
 });
 

@@ -14,7 +14,11 @@
  */
 import React from "react";
 import * as Sentry from "@sentry/react";
-import {captureUnexpectedError, toError} from "../../../utils/errorUtils";
+import {
+  captureUnexpectedError,
+  isForeignKeyViolationOn,
+  toError,
+} from "../../../utils/errorUtils";
 import {AlertColor} from "@mui/material";
 import {
   DialogSelectMenuesForRecipeDialogValues,
@@ -140,6 +144,18 @@ export const ADD_ITEM_DIALOG_INITIAL_VALUES = {
  * Köch:in (Aufleuchten, Reconcile).
  */
 const OWN_ECHO_GRACE_MS = 400;
+
+/**
+ * Erkennt, dass die Liste beim Speichern ihrer Positionen nicht mehr
+ * existiert (Fremdschlüssel `event_shopping_list_items_list_id_fkey`).
+ *
+ * @param error - Der beim Speichern geworfene Wert.
+ * @returns `true`, wenn die Liste inzwischen gelöscht wurde.
+ * @example
+ * if (isDeletedListError(error)) return;
+ */
+const isDeletedListError = (error: unknown): boolean =>
+  isForeignKeyViolationOn(error, "event_shopping_list_items_list_id_fkey");
 
 export const TRACE_ITEM_DIALOG_INITIAL_VALUES = {
   open: false,
@@ -520,6 +536,16 @@ const useShoppingListHandlers = ({
           lastPersistedItemIdsRef.current = new Set(
             rows.map((row) => row.id).filter((id): id is string => Boolean(id)),
           );
+        } catch (error) {
+          // Eine andere Köch*in hat die Liste inzwischen gelöscht: Es gibt
+          // nichts mehr zu speichern, und Realtime entfernt die Liste gleich
+          // aus der Ansicht. Erwartbar beim gemeinsamen Arbeiten, kein Bug.
+          if (!isDeletedListError(error)) throw error;
+          Sentry.addBreadcrumb({
+            category: "shoppingList",
+            message: "Speichern übersprungen: Liste inzwischen gelöscht",
+            level: "info",
+          });
         } finally {
           setTimeout(() => {
             saveInProgressRef.current = Math.max(

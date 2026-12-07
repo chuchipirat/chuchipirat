@@ -59,6 +59,12 @@ const IGNORE_ERRORS: (string | RegExp)[] = [
   // Hintergrund-Tab / Crawler) ihn hält. Transient, der Client verbindet
   // sich anschliessend selbst neu — kein App-Fehler.
   /Navigator LockManager lock .* timed out/,
+  // Der Browser bricht einen Callback ab ("event listener `…` was
+  // terminated", "requestAnimationFrame callback `…` was terminated"), etwa
+  // beim Einfrieren oder Verwerfen eines Tabs. Kein Stacktrace, kein Frame
+  // aus unserem Code (CHUCHIPIRAT-JP, -JQ). Das Muster verlangt den Namen in
+  // Backticks, damit eigene Meldungen mit "terminated" durchkommen.
+  /^[\w ]+ `[^`]+` was terminated$/,
   // Fehlgeschlagener Chunk-Import nach einem Deployment (alter Tab verweist
   // noch auf gelöschte JS-Dateien mit altem Content-Hash) — wird in
   // `index.jsx` per Reload selbst geheilt, kein App-Fehler.
