@@ -96,10 +96,24 @@ export class Utils {
   /* =====================================================================
   // Prüfen ob gültige URL
   // ===================================================================== */
+  /**
+   * Prüft, ob ein Text wie eine Web-Adresse aussieht (mit oder ohne
+   * `http(s)://`, Domain oder IPv4, optional Port, Pfad, Query und Anker).
+   *
+   * @param url - Der zu prüfende Text, zum Beispiel die Quellenangabe eines Rezepts.
+   * @returns `true`, wenn der Text als Link dargestellt werden kann.
+   * @example
+   * Utils.isUrl("https://migusto.migros.ch/de.html") // true
+   * Utils.isUrl("Grossmutters Kochbuch") // false
+   */
   static isUrl(url: string) {
+    // Domain-Label ohne verschachtelte Wiederholung und mit DNS-Obergrenze
+    // (63 Zeichen): Die frühere Form `([a-z\d-]*[a-z\d])*` brauchte bei
+    // langem Text ohne Punkt exponentiell lange (ReDoS). Geprüft wird die
+    // frei eingegebene Quellenangabe von Rezepten, die alle sehen.
     const regexp = new RegExp(
       "^(https?:\\/\\/)?" + // protocol
-        "((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|" + // domain name
+        "(([a-z\\d](?:[a-z\\d-]{0,61}[a-z\\d])?\\.)+[a-z]{2,}|" + // domain name
         "((\\d{1,3}\\.){3}\\d{1,3}))" + // OR ip (v4) address
         "(:\\d+)?(\\/[-a-z\\d%_.~+]*)*" + // port and path
         "(\\?[;&a-z\\d%_.~+=-]*)?" + // query string
