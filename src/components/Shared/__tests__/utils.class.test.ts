@@ -46,6 +46,24 @@ test("Util.isUrl(): mit ungültiger URL", () => {
 test("Util.isUrl(): ohne Paramter", () => {
   expect(Utils.isUrl("")).toBeFalsy();
 });
+test("Utils.isUrl(): erkennt übliche Quellenangaben", () => {
+  expect(Utils.isUrl("migros.ch")).toBeTruthy();
+  expect(Utils.isUrl("https://www.betty-bossi.ch/de/Rezepte/Rezept/Zopf")).toBeTruthy();
+  expect(Utils.isUrl("http://sub-domain.example.org/pfad?seite=2#zutaten")).toBeTruthy();
+  expect(Utils.isUrl("192.168.1.10:8080/rezept")).toBeTruthy();
+  expect(Utils.isUrl("Grossmutters Kochbuch, Seite 12")).toBeFalsy();
+  expect(Utils.isUrl("-migros.ch")).toBeFalsy();
+});
+test("Utils.isUrl(): langer Text ohne Punkt friert nicht ein (ReDoS, CodeQL js/redos)", () => {
+  // Die Quellenangabe eines Rezepts ist Freitext und erscheint bei allen,
+  // die das Rezept sehen. Mit verschachtelter Wiederholung im Domain-Teil
+  // dauerte diese Prüfung bei 30 Zeichen fast 3 s, bei 40 Minuten.
+  const craftedSource = "a".repeat(5000) + "!";
+  const startedAt = Date.now();
+
+  expect(Utils.isUrl(craftedSource)).toBeFalsy();
+  expect(Date.now() - startedAt).toBeLessThan(100);
+});
 /* =====================================================================
 // Prüfen ob gültige Email
 // ===================================================================== */
