@@ -38,6 +38,8 @@ import {
 } from "../../../constants/text";
 import {SAVED_RULES} from "../NameRules/__mocks__/nameRules.mock";
 import {createEmptyMaterial, Material} from "../../Material/material.types";
+import {buildTestCheckBase} from "../NameCheck/__mocks__/checkBase.mock";
+import {SharedNameCheck} from "../NameCheck/nameCheck.types";
 
 /* ===================================================================
 // ======================== Mocks =====================================
@@ -184,6 +186,7 @@ interface RenderDialogOptions {
   handleOk?: jest.Mock;
   handleClose?: jest.Mock;
   materials?: Material[];
+  sharedNameCheck?: SharedNameCheck;
 }
 
 /**
@@ -421,6 +424,7 @@ const renderCreateDialog = (options: Partial<RenderDialogOptions> = {}) => {
     handleOk = jest.fn(),
     handleClose = jest.fn(),
     materials,
+    sharedNameCheck,
   } = options;
 
   const handleChooseExisting = jest.fn();
@@ -435,6 +439,7 @@ const renderCreateDialog = (options: Partial<RenderDialogOptions> = {}) => {
         productDietProperties={{allergens: [], diet: Diet.Meat}}
         products={mockProducts as any}
         materials={materials}
+        sharedNameCheck={sharedNameCheck}
         dialogOpen={dialogOpen}
         handleOk={handleOk}
         handleClose={handleClose}
@@ -508,6 +513,30 @@ describe("DialogProduct — CREATE", () => {
     });
     expect(handleOk.mock.calls[0][0].uid).toBe("new-uid-1");
     expect(handleOk.mock.calls[0][0].name).toBe("Avocado");
+  });
+
+  test("mit der Prüfung der Seite: Hinweise sofort, nichts selbst geladen", async () => {
+    renderCreateDialog({
+      productName: "Tomaten",
+      sharedNameCheck: {
+        checkBase: buildTestCheckBase(mockProducts, [mockAlufolie]),
+      },
+    });
+
+    expect(screen.getByText(EXACT_TITLE)).toBeInTheDocument();
+    expect(screen.queryByText(NAME_CHECK_PREPARING)).not.toBeInTheDocument();
+    await waitFor(() => expect(mockGetAllNameWords).not.toHaveBeenCalled());
+    expect(mockGetAllMaterials).not.toHaveBeenCalled();
+  });
+
+  test("solange die Seite vorbereitet, zeigt der Dialog den Ladetext", () => {
+    renderCreateDialog({
+      productName: "Tomaten",
+      sharedNameCheck: {checkBase: null},
+    });
+
+    expect(screen.getByText(NAME_CHECK_PREPARING)).toBeInTheDocument();
+    expect(mockGetAllNameWords).not.toHaveBeenCalled();
   });
 
   test("zeigt beim Öffnen den Ladetext, danach die Hinweise", async () => {

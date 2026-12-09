@@ -16,6 +16,7 @@ import {useItemCreationLog} from "../CreationLog/useItemCreationLog";
 import {useNameCheckContext} from "./useNameCheckContext";
 import {useNameHints} from "./useNameHints";
 import {toLoggedNameHint} from "../CreationLog/toLoggedHint";
+import {SharedNameCheck} from "./nameCheck.types";
 
 /** Eingaben von `useCreationNameCheck`. */
 export type UseCreationNameCheckParams = {
@@ -42,6 +43,11 @@ export type UseCreationNameCheckParams = {
   isCreating: boolean;
   /** Eintrag, der bearbeitet wird; sein eigener Name blockiert nicht. */
   excludeUid?: string;
+  /**
+   * Prüfung der Seite. Ist sie da, lädt der Dialog nichts selbst und nutzt
+   * ihren Index; fehlt sie, bereitet er beim Öffnen eine eigene vor.
+   */
+  sharedNameCheck?: SharedNameCheck;
 };
 
 /** Ergebnis von `useCreationNameCheck`. */
@@ -94,6 +100,7 @@ export const useCreationNameCheck = ({
   dialogOpen,
   isCreating,
   excludeUid,
+  sharedNameCheck,
 }: UseCreationNameCheckParams): UseCreationNameCheckReturn => {
   const {
     startAttempt,
@@ -105,11 +112,15 @@ export const useCreationNameCheck = ({
     rulesVersion: MATCHING_RULES_VERSION,
   });
 
-  const {checkBase, isPreparing} = useNameCheckContext({
+  // Mit der Prüfung der Seite bleibt die eigene inaktiv und lädt nichts
+  const ownNameCheck = useNameCheckContext({
     products,
     materials,
-    isActive: dialogOpen,
+    isActive: dialogOpen && sharedNameCheck === undefined,
   });
+
+  const {checkBase} = sharedNameCheck ?? ownNameCheck;
+  const isPreparing = dialogOpen && checkBase === null;
 
   const {hints, buttonState} = useNameHints({
     checkBase,

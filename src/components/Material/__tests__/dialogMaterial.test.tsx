@@ -38,6 +38,8 @@ import {
   NAME_CHECK_PREPARING,
 } from "../../../constants/text";
 import {SAVED_RULES} from "../../Product/NameRules/__mocks__/nameRules.mock";
+import {buildTestCheckBase} from "../../Product/NameCheck/__mocks__/checkBase.mock";
+import {SharedNameCheck} from "../../Product/NameCheck/nameCheck.types";
 
 /* ===================================================================
 // ======================== Mocks =====================================
@@ -200,6 +202,7 @@ interface RenderCreateOptions {
   products?: Product[];
   handleOk?: jest.Mock;
   handleClose?: jest.Mock;
+  sharedNameCheck?: SharedNameCheck;
 }
 
 /**
@@ -218,6 +221,7 @@ const renderCreateDialog = (options: RenderCreateOptions = {}) => {
     products,
     handleOk = jest.fn(),
     handleClose = jest.fn(),
+    sharedNameCheck,
   } = options;
   const handleChooseExisting = jest.fn();
 
@@ -232,6 +236,7 @@ const renderCreateDialog = (options: RenderCreateOptions = {}) => {
         materialUsable={true}
         materials={materials}
         products={products}
+        sharedNameCheck={sharedNameCheck}
         dialogOpen={dialogOpen}
         handleOk={handleOk}
         handleClose={handleClose}
@@ -430,6 +435,20 @@ describe("DialogMaterial — EDIT", () => {
 // =================================================================== */
 
 describe("DialogMaterial — CREATE", () => {
+  test("mit der Prüfung der Seite: Hinweise sofort, nichts selbst geladen", async () => {
+    renderCreateDialog({
+      materialName: "Alufolie",
+      sharedNameCheck: {
+        checkBase: buildTestCheckBase(mockProducts, mockMaterials),
+      },
+    });
+
+    expect(screen.getByText(EXACT_TITLE)).toBeInTheDocument();
+    expect(screen.queryByText(NAME_CHECK_PREPARING)).not.toBeInTheDocument();
+    await waitFor(() => expect(mockGetAllNameWords).not.toHaveBeenCalled());
+    expect(mockGetAllProducts).not.toHaveBeenCalled();
+  });
+
   test("Wird mit vorausgefuelltem Namen geoeffnet", async () => {
     renderCreateDialog({materialName: "Pfanne"});
 

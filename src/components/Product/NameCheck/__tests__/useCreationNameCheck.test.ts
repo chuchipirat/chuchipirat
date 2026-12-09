@@ -20,6 +20,7 @@ import {
 import {LoggedNameHint, NameHintKind} from "../../Matching/nameHint.types";
 import {MATCHING_RULES_VERSION} from "../../Matching/productMatching.types";
 import {CreateButtonState} from "../nameHintDisplay";
+import {buildTestCheckBase} from "../__mocks__/checkBase.mock";
 
 const mockGetAllNameWords = jest.fn();
 const mockGetAllSynonyms = jest.fn();
@@ -391,5 +392,84 @@ describe("useCreationNameCheck: Protokoll", () => {
       resultProductId: "p-avocado",
       resultName: "Avocado",
     });
+  });
+});
+
+/* =====================================================================
+// Geteilte Prüfung der Seite
+// ===================================================================== */
+describe("useCreationNameCheck: Prüfung der Seite", () => {
+  const SHARED = {checkBase: buildTestCheckBase(PRODUCTS, MATERIALS)};
+
+  /** Erwartet, dass der Dialog selbst nichts geladen hat. */
+  const expectNothingLoaded = () => {
+    expect(mockGetAllNameWords).not.toHaveBeenCalled();
+    expect(mockGetAllSynonyms).not.toHaveBeenCalled();
+    expect(mockGetDeactivatedProducts).not.toHaveBeenCalled();
+    expect(mockGetDeactivatedMaterials).not.toHaveBeenCalled();
+    expect(mockGetAllProducts).not.toHaveBeenCalled();
+    expect(mockGetAllMaterials).not.toHaveBeenCalled();
+  };
+
+  test("nutzt die Prüfung der Seite sofort und lädt nichts selbst", async () => {
+    const {result} = renderCheck(
+      productParams({
+        name: "Tomaten",
+        products: undefined,
+        materials: undefined,
+        sharedNameCheck: SHARED,
+      }),
+    );
+
+    expect(result.current.isPreparing).toBe(false);
+    expect(result.current.isBlocked).toBe(true);
+    // Lade-Effekte hätten jetzt gestartet
+    await act(async () => undefined);
+    expectNothingLoaded();
+  });
+
+  test("solange die Seite vorbereitet: offen heisst «wird vorbereitet»", () => {
+    const {result} = renderCheck(
+      productParams({name: "Tomaten", sharedNameCheck: {checkBase: null}}),
+    );
+
+    expect(result.current.isPreparing).toBe(true);
+    expect(result.current.hints).toEqual([]);
+    expect(result.current.buttonState).toBe(CreateButtonState.CREATE);
+    expectNothingLoaded();
+  });
+
+  test("geschlossen ist nichts in Vorbereitung, auch wenn die Seite noch lädt", () => {
+    const {result} = renderCheck(
+      productParams({dialogOpen: false, sharedNameCheck: {checkBase: null}}),
+    );
+
+    expect(result.current.isPreparing).toBe(false);
+  });
+
+  test("sobald die Seite fertig ist, erscheinen die Hinweise", () => {
+    const {result, rerender} = renderCheck(
+      productParams({name: "Tomaten", sharedNameCheck: {checkBase: null}}),
+    );
+
+    rerender(productParams({name: "Tomaten", sharedNameCheck: SHARED}));
+
+    expect(result.current.isPreparing).toBe(false);
+    expect(result.current.isBlocked).toBe(true);
+  });
+
+  test("Öffnen-Hinweise kommen auch mit der Prüfung der Seite ins Protokoll", async () => {
+    const {result} = renderCheck(
+      productParams({
+        name: "Tomaten",
+        openingName: "Tomaten",
+        sharedNameCheck: SHARED,
+      }),
+    );
+
+    await cancel(result);
+
+    await waitFor(() => expect(mockLogCreation).toHaveBeenCalledTimes(1));
+    expect(loggedKinds()).toEqual([NameHintKind.EXACT_PRODUCT]);
   });
 });

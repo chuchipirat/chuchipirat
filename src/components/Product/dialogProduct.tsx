@@ -76,6 +76,7 @@ import {useCustomStyles} from "../../constants/styles";
 import {LockOutlined} from "@mui/icons-material";
 import {useCreationNameCheck} from "./NameCheck/useCreationNameCheck";
 import {resolvePropertyConflict} from "./NameCheck/propertyConflict";
+import {SharedNameCheck} from "./NameCheck/nameCheck.types";
 
 /* ===================================================================
 // ======================== globale Funktionen =======================
@@ -121,6 +122,7 @@ const BLOCKED_REASON_ID = "dialogProductBlockedReason";
  * @param productUsable - Vorausgefüllter Usable-Status
  * @param products - Alle bekannten Produkte (für die Namensprüfung)
  * @param materials - Materialien: für die Prüfung «gibt es als Material»; ohne Angabe lädt die Prüfung sie selbst
+ * @param sharedNameCheck - Prüfung der Seite; ohne bereitet der Dialog beim Öffnen eine eigene vor
  * @param origin - Von wo aus der Dialog geöffnet wurde (für das Anlegen-Protokoll)
  * @param dialogOpen - Gibt an, ob der Dialog geöffnet ist
  * @param handleOk - Callback bei Bestätigung
@@ -141,6 +143,7 @@ interface DialogProductProps {
   productUsable?: Product["usable"];
   products: Product[];
   materials?: Material[];
+  sharedNameCheck?: SharedNameCheck;
   origin: CreationOrigin;
   dialogOpen: boolean;
   handleOk: (product: Product) => void;
@@ -174,6 +177,7 @@ const DialogProduct = ({
   productDietProperties,
   products = [],
   materials,
+  sharedNameCheck,
   origin,
   dialogOpen,
   handleOk,
@@ -213,6 +217,7 @@ const DialogProduct = ({
     target: "product",
     products,
     materials,
+    sharedNameCheck,
     name: productPopUpValues.name,
     openingName: productName,
     dialogOpen,

@@ -63,6 +63,7 @@ import {LockOutlined} from "@mui/icons-material";
 import {CreateButtonState} from "../Product/NameCheck/nameHintDisplay";
 import {MatchCandidate} from "../Product/Matching/productMatching.types";
 import {NameHints} from "../Product/NameCheck/nameHints";
+import {SharedNameCheck} from "../Product/NameCheck/nameCheck.types";
 
 /* ===================================================================
 // ======================== globale Funktionen =======================
@@ -105,6 +106,8 @@ interface DialogMaterialProps {
   materials: Material[];
   /** Bekannte Produkte für die Namensprüfung; fehlen sie, lädt der Dialog sie. */
   products?: Product[];
+  /** Prüfung der Seite; ohne bereitet der Dialog beim Öffnen eine eigene vor. */
+  sharedNameCheck?: SharedNameCheck;
   /** Von wo aus der Dialog geöffnet wurde (für das Anlegen-Protokoll). */
   origin: CreationOrigin;
   /** Gibt an, ob der Dialog geöffnet ist. */
@@ -138,6 +141,7 @@ const DialogMaterial = ({
   materialUid = "",
   materials,
   products,
+  sharedNameCheck,
   materialType = MaterialType.none,
   materialUsable,
   origin,
@@ -175,6 +179,7 @@ const DialogMaterial = ({
     target: "material",
     products,
     materials,
+    sharedNameCheck,
     name: materialPopUpValues.name,
     openingName: materialName,
     dialogOpen,
