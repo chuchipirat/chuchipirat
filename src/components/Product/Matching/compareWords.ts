@@ -38,6 +38,17 @@ export const WORD_WEIGHTS: Record<MatchRule, number> = {
 };
 
 /**
+ * Ob das «s» am Ende zu einem «ss» gehört («Haselnuss»): Dann ist es Teil des
+ * Worts, keine Mehrzahl-Endung.
+ *
+ * @param word Bereits normalisiertes Wort.
+ * @param ending Endung, die abgeschnitten würde.
+ * @returns `true` bei der Endung «s» nach einem weiteren «s».
+ */
+const isPartOfDoubleS = (word: string, ending: string): boolean =>
+  ending === "s" && word.endsWith("ss");
+
+/**
  * Schneidet eine typische Endung ab, damit Ein- und Mehrzahl sowie
  * Verkleinerungen denselben Stamm haben.
  *
@@ -50,12 +61,14 @@ export const WORD_WEIGHTS: Record<MatchRule, number> = {
  * stemWord("wuerstchen") // "wuerst"
  * stemWord("chilis") // "chili"
  * stemWord("chili") // "chili" (nach «-li» blieben nur drei Buchstaben)
+ * stemWord("haselnuss") // "haselnuss" («-ss» ist keine Endung)
  */
 export const stemWord = (word: string): string => {
   const ending = WORD_ENDINGS.find(
     (candidateEnding) =>
       word.endsWith(candidateEnding) &&
-      word.length - candidateEnding.length >= MINIMUM_STEM_LENGTH,
+      word.length - candidateEnding.length >= MINIMUM_STEM_LENGTH &&
+      !isPartOfDoubleS(word, candidateEnding),
   );
 
   if (ending) {
@@ -64,6 +77,26 @@ export const stemWord = (word: string): string => {
 
   return word;
 };
+
+/** Ausgeschriebene Umlaute, wie `normalizeName` sie schreibt. */
+const WRITTEN_UMLAUTS = /([aou])e/g;
+
+/**
+ * Wortstamm zum Vergleichen: ohne Endung und mit Umlauten wie ohne.
+ *
+ * Viele Mehrzahlformen ändern den Vokal («Apfel»/«Äpfel», «Nuss»/«Nüsse»).
+ * Nach der Normalisierung steht der Umlaut als «ae»/«oe»/«ue»; ohne das «e»
+ * haben beide Formen denselben Schlüssel. `stemWord` bleibt unverändert, weil
+ * die Wortliste ihre Einträge damit vergleicht.
+ *
+ * @param word Bereits normalisiertes Wort.
+ * @returns Stamm ohne die «e» der ausgeschriebenen Umlaute.
+ * @example
+ * stemKey("aepfel") // "apfel"
+ * stemKey("nuesse") // "nuss"
+ */
+export const stemKey = (word: string): string =>
+  stemWord(word).replace(WRITTEN_UMLAUTS, "$1");
 
 /**
  * Zählt, wie viele Änderungen ein Wort in ein anderes verwandeln
@@ -308,7 +341,7 @@ export const compareWords = (
   if (wordA === wordB) {
     return matchBy(MatchRule.EXACT);
   }
-  if (stemWord(wordA) === stemWord(wordB)) {
+  if (stemKey(wordA) === stemKey(wordB)) {
     return matchBy(MatchRule.STEM);
   }
   if (isTypo(wordA, wordB)) {

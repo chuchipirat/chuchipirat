@@ -28,7 +28,10 @@ import {
   CreationOrigin,
 } from "../../Product/CreationLog/creationLog.types";
 import {NameHintKind} from "../../Product/Matching/nameHint.types";
-import {MatchRule} from "../../Product/Matching/productMatching.types";
+import {
+  MATCHING_RULES_VERSION,
+  MatchRule,
+} from "../../Product/Matching/productMatching.types";
 import {ERROR_MATERIAL_WITH_THIS_NAME_ALREADY_EXISTS} from "../../../constants/text/masterdata";
 import {
   NAME_CHECK_BLOCKED_REASON,
@@ -701,7 +704,7 @@ const submitAsUsageMaterial = async () => {
 };
 
 describe("DialogMaterial — Anlegen-Protokoll", () => {
-  test("Abbrechen ohne Hinweise schreibt einen Abbruch mit Herkunft und Version 1", async () => {
+  test("Abbrechen ohne Hinweise schreibt einen Abbruch mit Herkunft und aktueller Regelversion", async () => {
     renderCreateDialog({materialName: "Pfanne"});
     await waitForCheck();
 
@@ -715,7 +718,7 @@ describe("DialogMaterial — Anlegen-Protokoll", () => {
       finalName: null,
       decision: CreationDecision.CANCELLED,
       hints: [],
-      rulesVersion: 1,
+      rulesVersion: MATCHING_RULES_VERSION,
       resultProductId: null,
       resultMaterialId: null,
       resultName: null,
@@ -787,7 +790,7 @@ describe("DialogMaterial — Anlegen-Protokoll", () => {
       enteredName: "Pfanne",
       finalName: "Zimt",
       decision: CreationDecision.CREATED,
-      rulesVersion: 1,
+      rulesVersion: MATCHING_RULES_VERSION,
     });
     expect(loggedKinds()).toEqual([NameHintKind.OTHER_LIST]);
   });

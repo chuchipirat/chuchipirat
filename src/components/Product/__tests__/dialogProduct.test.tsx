@@ -27,7 +27,10 @@ import {
   CreationOrigin,
 } from "../CreationLog/creationLog.types";
 import {NameHintKind} from "../Matching/nameHint.types";
-import {MatchRule} from "../Matching/productMatching.types";
+import {
+  MATCHING_RULES_VERSION,
+  MatchRule,
+} from "../Matching/productMatching.types";
 import {ERROR_PRODUCT_WITH_THIS_NAME_ALREADY_EXISTS} from "../../../constants/text/masterdata";
 import {
   NAME_CHECK_BLOCKED_REASON,
@@ -730,7 +733,7 @@ describe("DialogProduct — Anlegen-Protokoll", () => {
     mockNameCheckSources();
   });
 
-  test("Abbrechen ohne Hinweise schreibt einen Abbruch mit Herkunft und Version 1", async () => {
+  test("Abbrechen ohne Hinweise schreibt einen Abbruch mit Herkunft und aktueller Regelversion", async () => {
     renderCreateDialog({productName: "Avocado"});
     await waitForCheck();
 
@@ -744,7 +747,7 @@ describe("DialogProduct — Anlegen-Protokoll", () => {
       finalName: null,
       decision: CreationDecision.CANCELLED,
       hints: [],
-      rulesVersion: 1,
+      rulesVersion: MATCHING_RULES_VERSION,
       resultProductId: null,
       resultMaterialId: null,
       resultName: null,
@@ -799,7 +802,7 @@ describe("DialogProduct — Anlegen-Protokoll", () => {
       decision: CreationDecision.CREATED,
       resultProductId: "new-uid-2",
       resultName: "Tomatem",
-      rulesVersion: 1,
+      rulesVersion: MATCHING_RULES_VERSION,
     });
     expect(loggedKinds()).toEqual([NameHintKind.SIMILAR_PRODUCT]);
   });

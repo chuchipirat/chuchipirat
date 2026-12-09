@@ -273,6 +273,24 @@ describe("ProductMatchIndex: findMatches, Auswahl und Reihenfolge", () => {
     ]);
   });
 
+  test.each([
+    ["Apfel, gedörrt", "Äpfel, gedörrt"],
+    ["Saft", "Säfte"],
+    ["Haselnuss", "Haselnüsse"],
+  ])("Mehrzahl mit Umlaut: «%s» findet «%s» als Wortstamm", (query, name) => {
+    const withUmlaut = indexFor([
+      {uid: "a", name, source: "product", usable: true},
+    ]);
+
+    expect(withUmlaut.findMatches(analyzeName(query, vocabulary))).toEqual([
+      expect.objectContaining({
+        candidate: expect.objectContaining({name}),
+        rule: MatchRule.STEM,
+        score: 1,
+      }),
+    ]);
+  });
+
   test("gleiche Eigenschaften gehen der Regel vor", () => {
     const withProperty = indexFor([
       {uid: "a", name: "Tomaten", source: "product", usable: true},

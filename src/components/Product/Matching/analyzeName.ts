@@ -60,16 +60,27 @@ const isWholeMatch = (word: string, entryWord: string): boolean => {
  *
  * @param word Vergleichsform des Worts im Namen.
  * @param vocabulary Vorbereitetes Vokabular aus `buildVocabulary`.
- * @returns Erster passender Eintrag, oder `undefined`.
+ * @returns Eintrag mit gleichem Wort, sonst der erste passende, oder `undefined`.
  */
 const findWholeEntry = (
   word: string,
   vocabulary: NameVocabulary,
 ): VocabularyEntry | undefined => {
-  return vocabulary.entries.find(
-    (vocabularyEntry) =>
-      vocabularyEntry.tokens.length === 1 &&
-      isWholeMatch(word, canonicalWord(vocabularyEntry.tokens[0], vocabulary)),
+  const singleWordEntries = vocabulary.entries.filter(
+    (vocabularyEntry) => vocabularyEntry.tokens.length === 1,
+  );
+  const entryWord = (vocabularyEntry: VocabularyEntry) =>
+    canonicalWord(vocabularyEntry.tokens[0], vocabulary);
+
+  // Ein gleiches Wort geht vor: «fur» und «für» stehen beide in der Liste und
+  // haben denselben Stamm
+  return (
+    singleWordEntries.find(
+      (vocabularyEntry) => entryWord(vocabularyEntry) === word,
+    ) ??
+    singleWordEntries.find((vocabularyEntry) =>
+      isWholeMatch(word, entryWord(vocabularyEntry)),
+    )
   );
 };
 

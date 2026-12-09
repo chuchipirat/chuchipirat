@@ -12,8 +12,10 @@
 /**
  * Version der Abgleich-Regeln, wird im Anlegen-Protokoll mitgeschrieben.
  *
- * Bei jeder Regeländerung erhöhen, damit sich alte und neue Regeln in der
- * Auswertung vergleichen lassen. 0 ist die Prüfung vor dieser Logik.
+ * Erhöhen, wenn sich die Regeln ändern, nachdem eine Version live war, damit
+ * sich alte und neue Regeln in der Auswertung vergleichen lassen. Solange
+ * eine Version nur lokal oder auf TEST läuft, bleibt sie gleich. 0 ist die
+ * Prüfung vor dieser Logik.
  */
 export const MATCHING_RULES_VERSION = 1;
 

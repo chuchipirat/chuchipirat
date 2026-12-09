@@ -11,6 +11,7 @@ import {
   deletionVariants,
   editDistance,
   maxTypos,
+  stemKey,
   stemWord,
 } from "../compareWords";
 import {MatchRule} from "../productMatching.types";
@@ -43,6 +44,11 @@ describe("stemWord", () => {
 
   test("«-li» wird entfernt, wenn genug übrig bleibt", () => {
     expect(stemWord("wienerli")).toBe("wiener");
+  });
+
+  test("«-ss» ist keine Endung: Haselnuss bleibt Haselnuss", () => {
+    expect(stemWord("haselnuss")).toBe("haselnuss");
+    expect(stemWord("chilis")).toBe("chili");
   });
 
   test("kurze Wörter bleiben unverändert", () => {
@@ -135,6 +141,64 @@ describe("deletionVariants", () => {
 /* =====================================================================
 // compareWords
 // ===================================================================== */
+/* =====================================================================
+// stemKey: Wortstamm mit Umlaut wie ohne
+// ===================================================================== */
+describe("stemKey", () => {
+  test.each([
+    ["aepfel", "apfel"],
+    ["nuesse", "nuss"],
+    ["saefte", "saft"],
+    ["kraeuter", "kraut"],
+    ["huehner", "huhn"],
+    ["wuerstchen", "wurst"],
+    ["broetchen", "brot"],
+  ])("«%s» → «%s»", (word, expected) => {
+    expect(stemKey(word)).toBe(expected);
+  });
+
+  test.each(["apfel", "nuss", "tomaten", "zwiebel"])(
+    "ohne Umlaut gleich wie der Wortstamm: «%s»",
+    (word) => {
+      expect(stemKey(word)).toBe(stemWord(word));
+    },
+  );
+
+  test("der Wortstamm selbst behält die Umlaute (die Wortliste vergleicht damit)", () => {
+    expect(stemWord("aepfel")).toBe("aepfel");
+    expect(stemWord("wuerste")).toBe("wuerst");
+  });
+});
+
+describe("compareWords: Mehrzahl mit Umlaut", () => {
+  test.each([
+    ["apfel", "aepfel"],
+    ["nuss", "nuesse"],
+    ["baumnuss", "baumnuesse"],
+    ["saft", "saefte"],
+    ["blatt", "blaetter"],
+    ["kraut", "kraeuter"],
+    ["wurst", "wuerste"],
+    ["huhn", "huehner"],
+    // Zwei Umlaute: beide zählen
+    ["huehnerbrust", "huehnerbrueste"],
+  ])("«%s» und «%s» haben denselben Stamm", (singular, plural) => {
+    expect(compareWords(singular, plural)).toEqual({
+      rule: MatchRule.STEM,
+      weight: WORD_WEIGHTS[MatchRule.STEM],
+    });
+    expect(compareWords(plural, singular)?.rule).toBe(MatchRule.STEM);
+  });
+
+  test("«Ei» und «Eier» bleiben ohne Treffer: zu kurz, dafür gibt es Synonyme", () => {
+    expect(compareWords("ei", "eier")).toBeNull();
+  });
+
+  test("gleiche Wörter bleiben «exact», nicht «stem»", () => {
+    expect(compareWords("aepfel", "aepfel")?.rule).toBe(MatchRule.EXACT);
+  });
+});
+
 describe("compareWords", () => {
   test("Gewichte der Regeln", () => {
     expect(WORD_WEIGHTS).toEqual({

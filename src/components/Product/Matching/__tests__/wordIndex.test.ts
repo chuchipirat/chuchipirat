@@ -91,10 +91,18 @@ describe("WordIndex", () => {
 // Einzelne Fälle, die das Nachschlagen leicht übersieht
 // ===================================================================== */
 describe("WordIndex: schwierige Fälle", () => {
-  test("Tippfehler, der nur zwischen den Stämmen klein ist", () => {
-    // Als Wörter 6 Änderungen auseinander, als Stämme «wuerst»/«wurst» nur 1
+  test("Verkleinerung mit Umlaut wird über den Stamm gefunden", () => {
+    // «wuerstchen» → Stamm «wuerst», ohne Umlaut «wurst»
     expect(rulesOf(new WordIndex(["wurst"]), "wuerstchen")).toEqual({
-      wurst: MatchRule.TYPO,
+      wurst: MatchRule.STEM,
+    });
+  });
+
+  test("Tippfehler, der nur zwischen den Stämmen klein ist", () => {
+    // Als Wörter 2 Änderungen auseinander (Grenze 1), als Stämme
+    // «zwibel»/«zwiebel» nur 1
+    expect(rulesOf(new WordIndex(["zwiebel"]), "zwibeln")).toEqual({
+      zwiebel: MatchRule.TYPO,
     });
   });
 
