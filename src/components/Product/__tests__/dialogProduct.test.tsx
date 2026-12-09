@@ -28,6 +28,7 @@ import {
 } from "../CreationLog/creationLog.types";
 import {NameHintKind} from "../Matching/nameHint.types";
 import {
+  ItemDeactivationReason,
   MATCHING_RULES_VERSION,
   MatchRule,
 } from "../Matching/productMatching.types";
@@ -257,6 +258,66 @@ describe("DialogProduct — EDIT", () => {
     });
     expect(screen.getByTestId("department-autocomplete")).toHaveValue("Gemüse");
     expect(screen.getByTestId("unit-autocomplete")).toHaveValue("kg");
+  });
+
+  test("«Nutzbar» abwählen fragt nach dem Grund; OK gibt die Deaktivierung zurück", async () => {
+    const handleOk = jest.fn();
+    renderEditDialog({handleOk});
+    await screen.findByDisplayValue("Tomaten");
+
+    await userEvent.click(screen.getByRole("checkbox", {name: "Nutzbar"}));
+    expect(screen.getByText("«Tomaten» deaktivieren")).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("radio", {name: "Mehrere Produkte in einem"}),
+    );
+    await userEvent.click(screen.getByRole("button", {name: "Deaktivieren"}));
+
+    // Der Grund-Dialog schliesst mit einer Blende; bis dahin ist der Dialog
+    // dahinter verborgen
+    expect(
+      await screen.findByRole("checkbox", {name: "Nutzbar"}),
+    ).not.toBeChecked();
+    expect(
+      screen.queryByText("«Tomaten» deaktivieren"),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", {name: /^ok$/i}));
+
+    expect(handleOk).toHaveBeenCalledWith(
+      expect.objectContaining({
+        usable: false,
+        deactivation: {
+          reason: ItemDeactivationReason.COMBINATION,
+          note: null,
+          replacementUid: null,
+        },
+      }),
+    );
+  });
+
+  test("Abbrechen im Grund-Dialog lässt das Produkt nutzbar", async () => {
+    renderEditDialog();
+    await screen.findByDisplayValue("Tomaten");
+
+    await userEvent.click(screen.getByRole("checkbox", {name: "Nutzbar"}));
+    await userEvent.click(screen.getByRole("button", {name: "Abbrechen"}));
+
+    expect(
+      await screen.findByRole("checkbox", {name: "Nutzbar"}),
+    ).toBeChecked();
+  });
+
+  test("ein deaktiviertes Produkt wieder anwählen gilt sofort, ohne Deaktivierung", async () => {
+    const handleOk = jest.fn();
+    renderEditDialog({handleOk, usable: false});
+    await screen.findByDisplayValue("Tomaten");
+
+    await userEvent.click(screen.getByRole("checkbox", {name: "Nutzbar"}));
+    await userEvent.click(screen.getByRole("button", {name: /^ok$/i}));
+
+    expect(handleOk).toHaveBeenCalledWith(
+      expect.objectContaining({usable: true, deactivation: null}),
+    );
   });
 
   test("OK gibt das geaenderte Produkt zurueck", async () => {

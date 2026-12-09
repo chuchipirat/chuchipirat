@@ -58,12 +58,17 @@ import {toLoggedHint} from "../Product/CreationLog/toLoggedHint";
 import {NameHintKind} from "../Product/Matching/nameHint.types";
 import {Product} from "../Product/product.types";
 import {useCreationNameCheck} from "../Product/NameCheck/useCreationNameCheck";
+import {useDeactivationRequest} from "../Product/Deactivation/useDeactivationRequest";
+import {DialogDeactivateItem} from "../Product/Deactivation/dialogDeactivateItem";
+import {SharedNameCheck} from "../Product/NameCheck/nameCheck.types";
 import {useCustomStyles} from "../../constants/styles";
 import {LockOutlined} from "@mui/icons-material";
 import {CreateButtonState} from "../Product/NameCheck/nameHintDisplay";
-import {MatchCandidate} from "../Product/Matching/productMatching.types";
+import {
+  ItemDeactivation,
+  MatchCandidate,
+} from "../Product/Matching/productMatching.types";
 import {NameHints} from "../Product/NameCheck/nameHints";
-import {SharedNameCheck} from "../Product/NameCheck/nameCheck.types";
 
 /* ===================================================================
 // ======================== globale Funktionen =======================
@@ -73,6 +78,8 @@ export const MATERIAL_POP_UP_VALUES_INITIAL_STATE = {
   name: "",
   type: MaterialType.none,
   usable: true,
+  // `undefined` = beim Bearbeiten nicht angefasst (DB behält Grund und Ersatz)
+  deactivation: undefined as ItemDeactivation | null | undefined,
   clear: false,
 };
 
@@ -158,6 +165,10 @@ const DialogMaterial = ({
   const [materialPopUpValues, setMaterialPopUpValues] = React.useState(
     MATERIAL_POP_UP_VALUES_INITIAL_STATE,
   );
+  // Abwählen von «Nutzbar» fragt erst nach dem Grund
+  const deactivationRequest = useDeactivationRequest<
+    typeof materialPopUpValues
+  >(setMaterialPopUpValues);
 
   const [validation, setValidation] = React.useState({
     name: {hasError: false, errorText: ""},
@@ -234,17 +245,6 @@ const DialogMaterial = ({
     });
   };
 
-  /**
-   * Verarbeitet Änderungen der Verwendbar-Checkbox.
-   *
-   * @param event - Change-Event der Checkbox
-   */
-  const onChangeCheckbox = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setMaterialPopUpValues({
-      ...materialPopUpValues,
-      usable: event.target.checked,
-    });
-  };
   /* ------------------------------------------
   // Helfer Überprüfung
   // ------------------------------------------ */
@@ -388,6 +388,7 @@ const DialogMaterial = ({
             name: materialPopUpValues.name,
             type: materialPopUpValues.type,
             usable: materialPopUpValues.usable,
+            deactivation: materialPopUpValues.deactivation,
             qaChecked: originalMaterial?.qaChecked ?? false,
             qaCheckedAt: originalMaterial?.qaCheckedAt ?? null,
           });
@@ -524,7 +525,12 @@ const DialogMaterial = ({
               control={
                 <Checkbox
                   checked={materialPopUpValues.usable}
-                  onChange={onChangeCheckbox}
+                  onChange={(event) =>
+                    deactivationRequest.toggleUsable(
+                      materialPopUpValues,
+                      event.target.checked,
+                    )
+                  }
                   name="usable"
                 />
               }
@@ -557,6 +563,15 @@ const DialogMaterial = ({
           {createButtonLabel()}
         </Button>
       </DialogActions>
+      <DialogDeactivateItem
+        open={deactivationRequest.pendingItem !== null}
+        itemUid={materialPopUpValues.uid}
+        itemName={materialPopUpValues.name}
+        target="material"
+        replacementOptions={materials}
+        onConfirm={deactivationRequest.confirm}
+        onCancel={deactivationRequest.cancel}
+      />
     </Dialog>
   );
 };

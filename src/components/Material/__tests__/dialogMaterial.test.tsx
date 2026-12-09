@@ -29,6 +29,7 @@ import {
 } from "../../Product/CreationLog/creationLog.types";
 import {NameHintKind} from "../../Product/Matching/nameHint.types";
 import {
+  ItemDeactivationReason,
   MATCHING_RULES_VERSION,
   MatchRule,
 } from "../../Product/Matching/productMatching.types";
@@ -280,6 +281,36 @@ const EDIT_BLOCKED_REASON =
 // =================================================================== */
 
 describe("DialogMaterial — EDIT", () => {
+  test("«Nutzbar» abwählen fragt nach dem Grund; Speichern gibt die Deaktivierung zurück", async () => {
+    const handleOk = jest.fn();
+    renderEditDialog({handleOk});
+    await screen.findByDisplayValue("Schwingbesen");
+
+    await userEvent.click(screen.getByRole("checkbox", {name: "Nutzbar"}));
+    await userEvent.click(screen.getByRole("radio", {name: "Kein Produkt"}));
+    await userEvent.click(
+      screen.getByRole("combobox", {name: "Ersatz-Material (optional)"}),
+    );
+    await userEvent.click(
+      await screen.findByRole("option", {name: "Alufolie"}),
+    );
+    await userEvent.click(screen.getByRole("button", {name: "Deaktivieren"}));
+    await userEvent.click(
+      await screen.findByRole("button", {name: /speichern/i}),
+    );
+
+    expect(handleOk).toHaveBeenCalledWith(
+      expect.objectContaining({
+        usable: false,
+        deactivation: {
+          reason: ItemDeactivationReason.NOT_A_PRODUCT,
+          note: null,
+          replacementUid: "mat-2",
+        },
+      }),
+    );
+  });
+
   test("Wird mit vorausgefuellten Werten geoeffnet", async () => {
     renderEditDialog();
 
@@ -362,8 +393,13 @@ describe("DialogMaterial — EDIT", () => {
 
     const usableCheckbox = screen.getByRole("checkbox", {name: /nutzbar/i});
     await userEvent.click(usableCheckbox); // abwählen
+    // Abwählen fragt zuerst nach dem Grund
+    await userEvent.click(screen.getByRole("radio", {name: "Anderes"}));
+    await userEvent.click(screen.getByRole("button", {name: "Deaktivieren"}));
 
-    await userEvent.click(screen.getByRole("button", {name: /speichern/i}));
+    await userEvent.click(
+      await screen.findByRole("button", {name: /speichern/i}),
+    );
 
     expect(handleOk).toHaveBeenCalledTimes(1);
     expect(handleOk.mock.calls[0][0].usable).toBe(false);

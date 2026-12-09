@@ -96,6 +96,30 @@ export const NAME_CHECK_DEACTIVATED_TEXT = (
     .join(" ");
 
 /* =====================================================================
+// Dialog «Deaktivieren» (Admin)
+// ===================================================================== */
+/** Titel des Grund-Dialogs. */
+export const DEACTIVATE_TITLE = (name: string): string =>
+  `«${name}» deaktivieren`;
+
+/** Erklärung im Grund-Dialog. */
+export const DEACTIVATE_INTRO = (target: MatchSource): string =>
+  target === "product"
+    ? "Deaktivierte Produkte erscheinen nicht mehr in der Auswahl. Wer den Namen eingibt, sieht Grund, Hinweis und Ersatz."
+    : "Deaktivierte Materialien erscheinen nicht mehr in der Auswahl. Wer den Namen eingibt, sieht Grund, Hinweis und Ersatz.";
+
+export const DEACTIVATE_REASON = "Grund";
+export const DEACTIVATE_NOTE = "Hinweis (optional)";
+export const DEACTIVATE_REPLACEMENT = (target: MatchSource): string =>
+  target === "product"
+    ? "Ersatz-Produkt (optional)"
+    : "Ersatz-Material (optional)";
+export const DEACTIVATE_CONFIRM = "Deaktivieren";
+
+/** Höchstlänge des Hinweistexts, wie der CHECK in der DB. */
+export const DEACTIVATION_NOTE_MAX_LENGTH = 300;
+
+/* =====================================================================
 // Alias
 // ===================================================================== */
 /** Titel: der Name ist ein Alias eines bestehenden Eintrags. */

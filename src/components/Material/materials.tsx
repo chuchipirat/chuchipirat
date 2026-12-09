@@ -58,16 +58,14 @@ import {
 } from "../../constants/text/materialQa";
 import {Role as Roles} from "../../constants/roles";
 
-import {
-  DataGrid,
-  GridColDef,
-  GridRowSelectionModel,
-} from "@mui/x-data-grid";
+import {DataGrid, GridColDef, GridRowSelectionModel} from "@mui/x-data-grid";
 import {deDE} from "@mui/x-data-grid/locales";
 
 import {PageTitle} from "../Shared/pageTitle";
 import {ButtonRow} from "../Shared/buttonRow";
 import {DialogMaterial, MaterialDialog} from "./dialogMaterial";
+import {useDeactivationRequest} from "../Product/Deactivation/useDeactivationRequest";
+import {DialogDeactivateItem} from "../Product/Deactivation/dialogDeactivateItem";
 import {AlertMessage} from "../Shared/AlertMessage";
 import {MaterialsQaBulkActions} from "./materialsQaBulkActions";
 
@@ -148,7 +146,10 @@ type ReducerAction =
   | {type: ReducerActions.MATERIAL_DELETED; payload: Material}
   | {type: ReducerActions.ISSUE_FLAGS_LOADED; payload: MaterialIssue[]}
   | {type: ReducerActions.QA_TOGGLE; payload: {uid: string; checked: boolean}}
-  | {type: ReducerActions.MATERIAL_MERGED; payload: {sourceMaterialUid: string; result: MergeMaterialsResult}}
+  | {
+      type: ReducerActions.MATERIAL_MERGED;
+      payload: {sourceMaterialUid: string; result: MergeMaterialsResult};
+    }
   | {type: ReducerActions.MATERIAL_CONVERTED_TO_PRODUCT; payload: Material}
   | {type: ReducerActions.SELECTED_MATERIALS_CHANGED; payload: string[]}
   | {type: ReducerActions.BULK_QA_CHECK; payload: string[]};
@@ -208,7 +209,7 @@ const materialsReducer = (state: State, action: ReducerAction): State => {
     case ReducerActions.MATERIAL_UPDATED: {
       // Geändertes Material immutabel ersetzen und UID als geändert markieren
       const updatedMaterials = state.materials.map((material) =>
-        material.uid === action.payload.uid ? action.payload : material
+        material.uid === action.payload.uid ? action.payload : material,
       );
       const changedUids = new Set(state.changedUids);
       changedUids.add(action.payload.uid);
@@ -303,7 +304,11 @@ const materialsReducer = (state: State, action: ReducerAction): State => {
       const uidSet = new Set(action.payload);
       const updatedMaterials = state.materials.map((material) =>
         uidSet.has(material.uid)
-          ? {...material, qaChecked: true, qaCheckedAt: new Date().toISOString()}
+          ? {
+              ...material,
+              qaChecked: true,
+              qaCheckedAt: new Date().toISOString(),
+            }
           : material,
       );
       const changedUids = new Set(state.changedUids);
@@ -364,7 +369,9 @@ const MaterialPage = () => {
 
   // Convert-Dialog State
   const [convertDialogOpen, setConvertDialogOpen] = React.useState(false);
-  const [convertMaterial, setConvertMaterial] = React.useState<Material | null>(null);
+  const [convertMaterial, setConvertMaterial] = React.useState<Material | null>(
+    null,
+  );
 
   // Verwendungsnachweis-Dialog State
   const [whereUsedMaterial, setWhereUsedMaterial] = React.useState<{
@@ -414,7 +421,9 @@ const MaterialPage = () => {
   // ------------------------------------------ */
   const onEditClick = () => {
     // Snapshot für Cancel speichern
-    materialsSnapshot.current = state.materials.map((material) => ({...material}));
+    materialsSnapshot.current = state.materials.map((material) => ({
+      ...material,
+    }));
     setEditMode(true);
   };
 
@@ -434,7 +443,7 @@ const MaterialPage = () => {
   // ------------------------------------------ */
   const onSave = async () => {
     const changedMaterials = state.materials.filter((material) =>
-      state.changedUids.has(material.uid)
+      state.changedUids.has(material.uid),
     );
     if (changedMaterials.length === 0) return;
 
@@ -634,7 +643,10 @@ const MaterialPage = () => {
       });
     } catch (error) {
       Sentry.captureException(error, {
-        extra: {context: "Material zu Produkt konvertieren", materialUid: material.uid},
+        extra: {
+          context: "Material zu Produkt konvertieren",
+          materialUid: material.uid,
+        },
       });
       dispatch({
         type: ReducerActions.GENERIC_ERROR,
@@ -648,7 +660,7 @@ const MaterialPage = () => {
   // ------------------------------------------ */
   const handleSnackbarClose = (
     _event: Event | SyntheticEvent<any, Event>,
-    reason: SnackbarCloseReason
+    reason: SnackbarCloseReason,
   ) => {
     if (reason === "clickaway") return;
     dispatch({type: ReducerActions.SNACKBAR_CLOSE});
@@ -683,14 +695,18 @@ const MaterialPage = () => {
           <MaterialsQaBulkActions
             selectedCount={state.selectedMaterialUids.length}
             selectedMaterials={state.materials
-              .filter((material) => state.selectedMaterialUids.includes(material.uid))
+              .filter((material) =>
+                state.selectedMaterialUids.includes(material.uid),
+              )
               .map((material) => ({uid: material.uid, name: material.name}))}
             onBulkQaCheck={onBulkQaCheck}
             onMerge={openMergeFromSelection}
             canMerge={state.selectedMaterialUids.length === 2}
             onRemoveSelected={(uid) =>
               onSelectionChange(
-                state.selectedMaterialUids.filter((selectedUid) => selectedUid !== uid),
+                state.selectedMaterialUids.filter(
+                  (selectedUid) => selectedUid !== uid,
+                ),
               )
             }
             onClearSelection={() => onSelectionChange([])}
@@ -890,12 +906,16 @@ const MaterialsTable = ({
   onOpenMergeDialog: _onOpenMergeDialog,
   authUser,
 }: MaterialsTableProps) => {
+  // Abwählen von «Nutzbar» fragt erst nach dem Grund
+  const deactivationRequest =
+    useDeactivationRequest<Material>(onMaterialChange);
   const [searchString, setSearchString] = React.useState("");
-  const [materialTypeFilter, setMaterialTypeFilter] = React.useState<MaterialTypeFilter>("");
+  const [materialTypeFilter, setMaterialTypeFilter] =
+    React.useState<MaterialTypeFilter>("");
   const [qaFilter, setQaFilter] = React.useState<QaFilterStatus>("all");
   const [showIssuesOnly, setShowIssuesOnly] = React.useState(false);
   const [materialPopUpValues, setMaterialPopUpValues] = React.useState(
-    MATERIAL_POPUP_VALUES
+    MATERIAL_POPUP_VALUES,
   );
   const [contextMenuAnchorElement, setContextMenuAnchorElement] =
     React.useState<HTMLElement | null>(null);
@@ -998,7 +1018,14 @@ const MaterialsTable = ({
     }
 
     return result;
-  }, [materials, searchString, materialTypeFilter, qaFilter, showIssuesOnly, issueFlags]);
+  }, [
+    materials,
+    searchString,
+    materialTypeFilter,
+    qaFilter,
+    showIssuesOnly,
+    issueFlags,
+  ]);
 
   /* ------------------------------------------
   // UI-Daten für DataGrid
@@ -1124,7 +1151,10 @@ const MaterialsTable = ({
                 (candidate) => candidate.uid === params.id,
               );
               if (material) {
-                onMaterialChange({...material, usable: event.target.checked});
+                deactivationRequest.toggleUsable(
+                  material,
+                  event.target.checked,
+                );
               }
             }}
           />
@@ -1154,10 +1184,7 @@ const MaterialsTable = ({
           const count = params.value as number;
           if (count === 0) return null;
           return (
-            <Tooltip
-              title={(params.row as MaterialLineUi).issueTexts}
-              arrow
-            >
+            <Tooltip title={(params.row as MaterialLineUi).issueTexts} arrow>
               <Box
                 sx={{
                   display: "flex",
@@ -1185,9 +1212,7 @@ const MaterialsTable = ({
             sx={{margin: theme.spacing(1)}}
             size="small"
             disabled={!editMode}
-            onClick={(event) =>
-              openContextMenu(event, params.id as string)
-            }
+            onClick={(event) => openContextMenu(event, params.id as string)}
           >
             <MoreVertIcon fontSize="inherit" />
           </IconButton>
@@ -1309,6 +1334,15 @@ const MaterialsTable = ({
         </MenuItem>
       </Menu>
 
+      <DialogDeactivateItem
+        open={deactivationRequest.pendingItem !== null}
+        itemUid={deactivationRequest.pendingItem?.uid ?? ""}
+        itemName={deactivationRequest.pendingItem?.name ?? ""}
+        target="material"
+        replacementOptions={materials}
+        onConfirm={deactivationRequest.confirm}
+        onCancel={deactivationRequest.cancel}
+      />
       <DialogMaterial
         dialogType={MaterialDialog.EDIT}
         materialUid={materialPopUpValues.materialUid}

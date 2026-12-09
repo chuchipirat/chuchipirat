@@ -69,7 +69,11 @@ import {
 import {toLoggedHint} from "./CreationLog/toLoggedHint";
 import {NameHintKind} from "./Matching/nameHint.types";
 import {Material} from "../Material/material.types";
-import {MatchCandidate, NameProperty} from "./Matching/productMatching.types";
+import {
+  ItemDeactivation,
+  MatchCandidate,
+  NameProperty,
+} from "./Matching/productMatching.types";
 import {NameHints} from "./NameCheck/nameHints";
 import {CreateButtonState} from "./NameCheck/nameHintDisplay";
 import {useCustomStyles} from "../../constants/styles";
@@ -77,6 +81,8 @@ import {LockOutlined} from "@mui/icons-material";
 import {useCreationNameCheck} from "./NameCheck/useCreationNameCheck";
 import {resolvePropertyConflict} from "./NameCheck/propertyConflict";
 import {SharedNameCheck} from "./NameCheck/nameCheck.types";
+import {useDeactivationRequest} from "./Deactivation/useDeactivationRequest";
+import {DialogDeactivateItem} from "./Deactivation/dialogDeactivateItem";
 
 /* ===================================================================
 // ======================== globale Funktionen =======================
@@ -94,6 +100,8 @@ export const PRODUCT_POP_UP_VALUES_INITIAL_STATE = {
     diet: Diet.Meat,
   },
   usable: true,
+  // `undefined` = beim Bearbeiten nicht angefasst (DB behält Grund und Ersatz)
+  deactivation: undefined as ItemDeactivation | null | undefined,
   showNameWarning: false,
 };
 
@@ -195,6 +203,10 @@ const DialogProduct = ({
 
   const [productPopUpValues, setProductPopUpValues] = useState(
     PRODUCT_POP_UP_VALUES_INITIAL_STATE,
+  );
+  // Abwählen von «Nutzbar» fragt erst nach dem Grund
+  const deactivationRequest = useDeactivationRequest<typeof productPopUpValues>(
+    setProductPopUpValues,
   );
 
   const [validation, setValidation] = useState({
@@ -501,6 +513,7 @@ const DialogProduct = ({
           department: productPopUpValues.department,
           shoppingUnit: productPopUpValues.shoppingUnit.key,
           usable: productPopUpValues.usable,
+          deactivation: productPopUpValues.deactivation,
           dietProperties: {
             diet: productPopUpValues.dietProperties.diet,
             allergens: productPopUpValues.dietProperties.allergens.filter(
@@ -672,7 +685,12 @@ const DialogProduct = ({
                   <Checkbox
                     id="usable"
                     checked={productPopUpValues.usable}
-                    onChange={onChangeField}
+                    onChange={(event) =>
+                      deactivationRequest.toggleUsable(
+                        productPopUpValues,
+                        event.target.checked,
+                      )
+                    }
                     name="usable"
                   />
                 }
@@ -776,6 +794,15 @@ const DialogProduct = ({
           {createButtonLabel()}
         </Button>
       </DialogActions>
+      <DialogDeactivateItem
+        open={deactivationRequest.pendingItem !== null}
+        itemUid={productPopUpValues.uid}
+        itemName={productPopUpValues.name}
+        target="product"
+        replacementOptions={products}
+        onConfirm={deactivationRequest.confirm}
+        onCancel={deactivationRequest.cancel}
+      />
     </Dialog>
   );
 };

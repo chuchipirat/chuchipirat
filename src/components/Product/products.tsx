@@ -130,6 +130,8 @@ import {
 } from "../Shared/dataGridSelection";
 import {CreationOrigin} from "./CreationLog/creationLog.types";
 import {DuplicatePair} from "./Matching/findDuplicatePairs";
+import {useDeactivationRequest} from "./Deactivation/useDeactivationRequest";
+import {DialogDeactivateItem} from "./Deactivation/dialogDeactivateItem";
 
 /** Verzögerung bevor eine erfolglose Suche als Analytics-Event getrackt wird. */
 const SEARCH_ANALYTICS_DEBOUNCE_MS = 600;
@@ -637,6 +639,8 @@ const ProductsTable = ({
   onClearDuplicates,
   onDismissDuplicate,
 }: ProductsTableProps) => {
+  // Abwählen von «Nutzbar» fragt erst nach dem Grund
+  const deactivationRequest = useDeactivationRequest<Product>(onProductChange);
   const [searchString, setSearchString] = React.useState("");
   const [qaFilter, setQaFilter] = React.useState<QaFilterStatus>("all");
   const [departmentFilter, setDepartmentFilter] = React.useState("");
@@ -1100,7 +1104,7 @@ const ProductsTable = ({
     if (!product) return;
 
     if (parts[1] === "usable") {
-      onProductChange({...product, usable: event.target.checked});
+      deactivationRequest.toggleUsable(product, event.target.checked);
     } else {
       const allergen = parseInt(parts[1]) as Allergen;
       const current = product.dietProperties.allergens;
@@ -1300,6 +1304,15 @@ const ProductsTable = ({
           </Typography>
         </MenuItem>
       </Menu>
+      <DialogDeactivateItem
+        open={deactivationRequest.pendingItem !== null}
+        itemUid={deactivationRequest.pendingItem?.uid ?? ""}
+        itemName={deactivationRequest.pendingItem?.name ?? ""}
+        target="product"
+        replacementOptions={products}
+        onConfirm={deactivationRequest.confirm}
+        onCancel={deactivationRequest.cancel}
+      />
       <DialogProduct
         dialogType={ProductDialog.EDIT}
         productUid={productPopUpValues.productUid}
@@ -1323,7 +1336,7 @@ const ProductsTable = ({
       />
     </React.Fragment>
   );
-};
+};;;
 
 /* ===================================================================
 // ===================== Duplikate-Panel =============================

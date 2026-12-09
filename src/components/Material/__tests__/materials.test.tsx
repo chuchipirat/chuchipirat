@@ -170,14 +170,28 @@ describe("MaterialPage", () => {
       expect(usableCheckbox).toBeDefined();
       await userEvent.click(usableCheckbox!);
 
-      // Speichern
-      await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
+      // Abwählen fragt zuerst nach dem Grund
+      await userEvent.click(screen.getByRole("radio", {name: "Kein Produkt"}));
+      await userEvent.click(screen.getByRole("button", {name: "Deaktivieren"}));
 
-      // Nur mat-1 wurde geändert → genau ein updateMaterial-Aufruf
+      // Speichern
+      await userEvent.click(
+        await screen.findByRole("button", {name: /Speichern/i})
+      );
+
+      // Nur mat-1 wurde geändert → genau ein updateMaterial-Aufruf, mit Grund
       await waitFor(() => {
         expect(mockUpdateMaterial).toHaveBeenCalledTimes(1);
         expect(mockUpdateMaterial).toHaveBeenCalledWith(
-          expect.objectContaining({uid: "mat-1", usable: false}),
+          expect.objectContaining({
+            uid: "mat-1",
+            usable: false,
+            deactivation: {
+              reason: "not_a_product",
+              note: null,
+              replacementUid: null,
+            },
+          }),
           mockAuthUser
         );
       });

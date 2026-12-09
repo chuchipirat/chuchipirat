@@ -10,6 +10,8 @@ import React from "react";
 import * as Sentry from "@sentry/react";
 
 import {Product, Allergen, Diet} from "./product.types";
+import {DuplicatePair} from "./Matching/findDuplicatePairs";
+import {findProductDuplicates} from "./findProductDuplicates";
 import {MergeProductsResult} from "../Database/Repository/AdminOperationsRepository";
 import Department from "../Department/department.class";
 import {Unit} from "../Unit/unit.class";
@@ -22,12 +24,10 @@ import {
   PRODUCT_CONVERTED_TO_MATERIAL as TEXT_PRODUCT_CONVERTED_TO_MATERIAL,
 } from "../../constants/text";
 import {
-  SEARCHING_DUPLICATES as TEXT_SEARCHING_DUPLICATES,
   DELETE_PRODUCT_SUCCESS as TEXT_DELETE_PRODUCT_SUCCESS,
+  SEARCHING_DUPLICATES as TEXT_SEARCHING_DUPLICATES,
   SIMILAR_PAIRS_FOUND as TEXT_SIMILAR_PAIRS_FOUND,
 } from "../../constants/text/productQa";
-import {DuplicatePair} from "./Matching/findDuplicatePairs";
-import {findProductDuplicates} from "./findProductDuplicates";
 
 /* ===================================================================
 // ======================== Reducer-Typen ============================
@@ -484,6 +484,7 @@ export const useProductsQa = (): UseProductsQaReturn => {
           usable: product.usable,
           qaChecked: product.qaChecked,
           qaCheckedAt: product.qaCheckedAt,
+          deactivation: product.deactivation,
         }));
         dispatch({
           type: ReducerActions.PRODUCTS_FETCH_SUCCESS,
