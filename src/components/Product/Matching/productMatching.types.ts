@@ -99,6 +99,10 @@ export type MatchCandidate = {
   name: string;
   /** Name in der Einzahl, nur bei Produkten und nur, wenn gepflegt. */
   nameSingular?: string;
+  /** Andere Namen (Aliasse), die zu diesem Eintrag führen; fehlt ohne. */
+  aliases?: string[];
+  /** Nur bei deaktivierten: Grund, Hinweistext, Ersatz. */
+  deactivation?: ItemDeactivation;
   /** Liste, aus der der Eintrag stammt. */
   source: MatchSource;
   /** `false` bei deaktivierten Einträgen; sie blockieren den gleichen Namen. */

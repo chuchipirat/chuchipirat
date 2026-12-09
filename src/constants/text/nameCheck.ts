@@ -8,7 +8,10 @@
  * brauchen verschiedene Formen, eine gemeinsame Tabelle der Mehrzahl ginge
  * darum nicht.
  */
-import {MatchSource} from "../../components/Product/Matching/productMatching.types";
+import {
+  ItemDeactivationReason,
+  MatchSource,
+} from "../../components/Product/Matching/productMatching.types";
 import {formatCount} from "../../utils/numberUtils";
 
 /* =====================================================================
@@ -48,10 +51,66 @@ export const NAME_CHECK_DEACTIVATED_TITLE = (target: MatchSource): string =>
   target === "product"
     ? "Dieses Produkt ist deaktiviert"
     : "Dieses Material ist deaktiviert";
+/** Bezeichnung eines Deaktivierungsgrunds, im Hinweis und im Dialog «Deaktivieren». */
+export const DEACTIVATION_REASON_LABEL: Record<ItemDeactivationReason, string> =
+  {
+    [ItemDeactivationReason.BRAND]: "Marke",
+    [ItemDeactivationReason.NOT_A_PRODUCT]: "Kein Produkt",
+    [ItemDeactivationReason.MATERIAL]: "Material",
+    [ItemDeactivationReason.COMBINATION]: "Mehrere Produkte in einem",
+    [ItemDeactivationReason.OTHER]: "Anderes",
+  };
 
-/** Satz zum deaktivierten Namen; gleich für beide Listen. */
-export const NAME_CHECK_DEACTIVATED_TEXT = (name: string): string =>
-  `«${name}» gibt es, es ist aber deaktiviert und kann nicht ausgewählt werden. Wähle einen anderen Namen.`;
+/** Was der Hinweis zum deaktivierten Namen zusätzlich nennen kann. */
+export type DeactivatedTextDetails = {
+  /** Grund; «anderes» wird nicht genannt. */
+  reason?: ItemDeactivationReason;
+  /** Hinweistext des Admins, wörtlich. */
+  note?: string | null;
+  /** Name des Ersatzes; ohne heisst es «Wähle einen anderen Namen». */
+  replacementName?: string | null;
+};
+
+/**
+ * Satz zum deaktivierten Namen; gleich für beide Listen.
+ *
+ * @example
+ * NAME_CHECK_DEACTIVATED_TEXT("Philadelphia", {reason: ItemDeactivationReason.BRAND, replacementName: "Frischkäse"})
+ * // "«Philadelphia» gibt es, es ist aber deaktiviert und kann nicht ausgewählt werden. Grund: Marke. Verwende stattdessen «Frischkäse»."
+ */
+export const NAME_CHECK_DEACTIVATED_TEXT = (
+  name: string,
+  {reason, note, replacementName}: DeactivatedTextDetails = {},
+): string =>
+  [
+    `«${name}» gibt es, es ist aber deaktiviert und kann nicht ausgewählt werden.`,
+    reason && reason !== ItemDeactivationReason.OTHER
+      ? `Grund: ${DEACTIVATION_REASON_LABEL[reason]}.`
+      : null,
+    note,
+    replacementName
+      ? `Verwende stattdessen «${replacementName}».`
+      : "Wähle einen anderen Namen.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+/* =====================================================================
+// Alias
+// ===================================================================== */
+/** Titel: der Name ist ein Alias eines bestehenden Eintrags. */
+export const NAME_CHECK_ALIAS_TITLE = "Heisst bei uns anders";
+
+/**
+ * Satz zum Alias.
+ *
+ * @example
+ * NAME_CHECK_ALIAS_TEXT("Philadelphia", "Frischkäse") // "«Philadelphia» heisst bei uns «Frischkäse»."
+ */
+export const NAME_CHECK_ALIAS_TEXT = (
+  name: string,
+  targetName: string,
+): string => `«${name}» heisst bei uns «${targetName}».`;
 
 /* =====================================================================
 // Treffer: andere Liste, ähnlich, enthalten

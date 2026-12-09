@@ -15,7 +15,17 @@ import {Product} from "../product.types";
  * Schmal statt `Product`/`Material`, damit auch direkt geladene Listen
  * (`ProductDomain`) ohne Umwandlung passen; ein Material hat dieselben Felder.
  */
-type ListItem = Pick<Product, "uid" | "name" | "usable">;
+type ListItem = Pick<Product, "uid" | "name" | "usable" | "deactivation">;
+
+/** Alias, nur mit den Feldern, die der Index braucht. */
+export type CandidateAlias = {
+  /** Liste des Ziels. */
+  itemType: MatchSource;
+  /** ID des Ziels. */
+  itemUid: string;
+  /** Alias in Originalschreibweise. */
+  name: string;
+};
 
 /** Deaktivierte Namen, die zusätzlich zu den Seitenlisten in den Index kommen. */
 export type DeactivatedItems = {
@@ -29,6 +39,18 @@ export type DeactivatedItems = {
 const NO_DEACTIVATED_ITEMS: DeactivatedItems = {products: [], materials: []};
 
 /**
+ * Deaktivierung eines Listeneintrags als Feld für den Kandidaten.
+ *
+ * @param item Produkt oder Material der Seite.
+ * @returns `{deactivation}` bei einem deaktivierten mit bekannter
+ * Deaktivierung, sonst ein leeres Objekt (aktive bleiben schmal).
+ */
+const deactivationOf = (
+  item: ListItem,
+): Pick<MatchCandidate, "deactivation"> =>
+  !item.usable && item.deactivation ? {deactivation: item.deactivation} : {};
+
+/**
  * Macht aus einem Produkt einen Eintrag für den Index.
  *
  * @param product Produkt von `/products`, auch deaktiviert.
@@ -39,6 +61,7 @@ const productToCandidate = (product: ListItem): MatchCandidate => ({
   name: product.name,
   source: "product",
   usable: product.usable,
+  ...deactivationOf(product),
 });
 
 /**
@@ -52,6 +75,7 @@ const materialToCandidate = (material: ListItem): MatchCandidate => ({
   name: material.name,
   source: "material",
   usable: material.usable,
+  ...deactivationOf(material),
 });
 
 /**
@@ -70,7 +94,36 @@ const deactivatedToCandidate = (
   name: deactivatedItem.name,
   source,
   usable: false,
+  deactivation: deactivatedItem.deactivation,
 });
+
+/**
+ * Hängt jedem Kandidaten die Aliasse seiner Liste an.
+ *
+ * @param candidates Kandidaten aus den Listen und den deaktivierten Namen.
+ * @param aliases Aliasse beider Listen.
+ * @returns Kandidaten; mit `aliases` nur, wenn es welche gibt. Aliasse ohne
+ * bekannten Eintrag fallen weg.
+ */
+const withAliases = (
+  candidates: MatchCandidate[],
+  aliases: CandidateAlias[],
+): MatchCandidate[] => {
+  const aliasesByItem = new Map<string, string[]>();
+  aliases.forEach((alias) => {
+    const key = `${alias.itemType}|${alias.itemUid}`;
+    aliasesByItem.set(key, [...(aliasesByItem.get(key) ?? []), alias.name]);
+  });
+
+  return candidates.map((candidate) => {
+    const candidateAliases = aliasesByItem.get(
+      `${candidate.source}|${candidate.uid}`,
+    );
+    return candidateAliases
+      ? {...candidate, aliases: candidateAliases}
+      : candidate;
+  });
+};
 
 /**
  * Fasst Produkte, Materialien und deaktivierte Namen zu einer Liste für den
@@ -101,6 +154,7 @@ export const toMatchCandidates = (
   products: ListItem[],
   materials: ListItem[],
   deactivated: DeactivatedItems = NO_DEACTIVATED_ITEMS,
+  aliases: CandidateAlias[] = [],
 ): MatchCandidate[] => {
   const listedCandidates = [
     ...products.map((product) => productToCandidate(product)),
@@ -120,10 +174,13 @@ export const toMatchCandidates = (
     ),
   ];
 
-  return [
-    ...listedCandidates,
-    ...deactivatedCandidates.filter(
-      (candidate) => !listedUids.has(candidate.uid),
-    ),
-  ];
+  return withAliases(
+    [
+      ...listedCandidates,
+      ...deactivatedCandidates.filter(
+        (candidate) => !listedUids.has(candidate.uid),
+      ),
+    ],
+    aliases,
+  );
 };

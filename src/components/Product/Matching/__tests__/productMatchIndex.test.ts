@@ -379,3 +379,38 @@ describe("ProductMatchIndex: findMatches, Auswahl und Reihenfolge", () => {
     expect(matchedNames(index, "")).toEqual([]);
   });
 });
+
+/* =====================================================================
+// Aliasse
+// ===================================================================== */
+describe("ProductMatchIndex: Aliasse", () => {
+  const frischkaese: MatchCandidate = {
+    uid: "p-frischkaese",
+    name: "Frischkäse",
+    source: "product",
+    usable: true,
+    aliases: ["Gervais"],
+  };
+  const aliasIndex = indexFor([
+    frischkaese,
+    {uid: "p-zimt", name: "Zimt", source: "product", usable: true},
+  ]);
+
+  test("findByAlias findet das Ziel nach der Normalisierung", () => {
+    expect(aliasIndex.findByAlias("  GERVAIS ")).toEqual([frischkaese]);
+  });
+
+  test("findByAlias ohne Alias leer", () => {
+    expect(aliasIndex.findByAlias("Zimt")).toEqual([]);
+    expect(aliasIndex.findByAlias("Avocado")).toEqual([]);
+  });
+
+  test("ein Alias ist kein gleicher Name", () => {
+    expect(aliasIndex.findExact("Gervais")).toEqual([]);
+  });
+
+  test("ähnliche Eingaben finden das Ziel über den Alias", () => {
+    // «Gervais» steht nicht in der Wortliste, zählt also als Kernwort
+    expect(matchedNames(aliasIndex, "Gervais")).toEqual(["Frischkäse"]);
+  });
+});

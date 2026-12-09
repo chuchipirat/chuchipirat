@@ -244,6 +244,7 @@ export const RULE_TESTER_CHANGE: Record<ResultChange, string> = {
 export const RULE_TESTER_HINT_KIND: Record<NameHintKind, string> = {
   [NameHintKind.EXACT_PRODUCT]: "Gleicher Name",
   [NameHintKind.DEACTIVATED_PRODUCT]: "Gleicher Name, deaktiviert",
+  [NameHintKind.ALIAS]: "Anderer Name (Alias)",
   [NameHintKind.SIMILAR_PRODUCT]: "Ähnliche Produkte",
   [NameHintKind.CONTAINS_PRODUCT]: "Enthaltene Produkte",
   [NameHintKind.OTHER_LIST]: "In der anderen Liste",

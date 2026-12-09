@@ -28,6 +28,8 @@ import {
   NAME_CHECK_PROPERTY_TITLE,
   NAME_CHECK_SIMILAR_TEXT,
   NAME_CHECK_SIMILAR_TITLE,
+  NAME_CHECK_ALIAS_TITLE,
+  NAME_CHECK_ALIAS_TEXT,
 } from "../../../constants/text";
 import {NameHint, NameHintKind} from "../Matching/nameHint.types";
 import {MatchSource} from "../Matching/productMatching.types";
@@ -62,6 +64,7 @@ const firstSuggestionName = (hint: NameHint, enteredName: string): string =>
 const HINT_TITLES: Record<NameHintKind, HintTitleBuilder> = {
   [NameHintKind.EXACT_PRODUCT]: NAME_CHECK_EXACT_TITLE,
   [NameHintKind.DEACTIVATED_PRODUCT]: NAME_CHECK_DEACTIVATED_TITLE,
+  [NameHintKind.ALIAS]: () => NAME_CHECK_ALIAS_TITLE,
   [NameHintKind.OTHER_LIST]: NAME_CHECK_OTHER_LIST_TITLE,
   [NameHintKind.CONTAINS_PRODUCT]: NAME_CHECK_CONTAINS_TITLE,
   [NameHintKind.SIMILAR_PRODUCT]: NAME_CHECK_SIMILAR_TITLE,
@@ -76,8 +79,14 @@ const HINT_TITLES: Record<NameHintKind, HintTitleBuilder> = {
 const HINT_TEXTS: Record<NameHintKind, HintTextBuilder> = {
   [NameHintKind.EXACT_PRODUCT]: (hint, target, enteredName) =>
     NAME_CHECK_EXACT_TEXT(target, firstSuggestionName(hint, enteredName)),
-  [NameHintKind.DEACTIVATED_PRODUCT]: (_hint, _target, enteredName) =>
-    NAME_CHECK_DEACTIVATED_TEXT(enteredName),
+  [NameHintKind.DEACTIVATED_PRODUCT]: (hint, _target, enteredName) =>
+    NAME_CHECK_DEACTIVATED_TEXT(enteredName, {
+      reason: hint.deactivation?.reason,
+      note: hint.deactivation?.note,
+      replacementName: hint.suggestions[0]?.candidate.name,
+    }),
+  [NameHintKind.ALIAS]: (hint, _target, enteredName) =>
+    NAME_CHECK_ALIAS_TEXT(enteredName, firstSuggestionName(hint, enteredName)),
   [NameHintKind.OTHER_LIST]: (hint, target, enteredName) =>
     NAME_CHECK_OTHER_LIST_TEXT(target, firstSuggestionName(hint, enteredName)),
   // Ein Vorschlag: direkt nennen; mehrere: zur Wahl aus der Liste auffordern

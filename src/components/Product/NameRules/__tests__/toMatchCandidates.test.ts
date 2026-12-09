@@ -84,12 +84,19 @@ describe("toMatchCandidates", () => {
 
     expect(candidates).toEqual(
       expect.arrayContaining([
-        {uid: "p-zimt-alt", name: "Zimt alt", source: "product", usable: false},
+        {
+          uid: "p-zimt-alt",
+          name: "Zimt alt",
+          source: "product",
+          usable: false,
+          deactivation: OTHER,
+        },
         {
           uid: "m-folie-alt",
           name: "Folie alt",
           source: "material",
           usable: false,
+          deactivation: OTHER,
         },
       ]),
     );
@@ -112,6 +119,7 @@ describe("toMatchCandidates", () => {
     );
 
     expect(candidates).toEqual([
+      // Aus der Seitenliste: dort ist die Deaktivierung nicht geladen
       {uid: "p-zimt-alt", name: "Zimt alt", source: "product", usable: false},
       {
         uid: "m-folie-alt",
@@ -135,5 +143,64 @@ describe("toMatchCandidates", () => {
 
     expect(withEmptyDeactivated).toEqual(withoutDeactivated);
     expect(withoutDeactivated).toHaveLength(2);
+  });
+
+  test("Deaktivierte aus der Seitenliste behalten ihre Deaktivierung", () => {
+    const brand: ItemDeactivation = {
+      reason: ItemDeactivationReason.BRAND,
+      note: null,
+      replacementUid: "p-frischkaese",
+    };
+    const [candidate] = toMatchCandidates(
+      [
+        {
+          ...product("p-philadelphia", "Philadelphia", false),
+          deactivation: brand,
+        },
+      ],
+      [],
+    );
+
+    expect(candidate.deactivation).toEqual(brand);
+  });
+});
+
+describe("toMatchCandidates: Aliasse", () => {
+  const ALIASES = [
+    {
+      itemType: "product" as const,
+      itemUid: "p-frischkaese",
+      name: "Philadelphia",
+    },
+    {itemType: "product" as const, itemUid: "p-frischkaese", name: "Philly"},
+    {itemType: "material" as const, itemUid: "m-alufolie", name: "Alu"},
+    // Gleiche ID in der anderen Liste: gehört nicht zum Produkt
+    {itemType: "material" as const, itemUid: "p-frischkaese", name: "Falsch"},
+    {itemType: "product" as const, itemUid: "p-unbekannt", name: "Weg"},
+  ];
+
+  const candidates = toMatchCandidates(
+    [product("p-frischkaese", "Frischkäse"), product("p-zimt", "Zimt")],
+    [material("m-alufolie", "Alufolie")],
+    {products: [], materials: []},
+    ALIASES,
+  );
+  const byUid = (uid: string) =>
+    candidates.find((candidate) => candidate.uid === uid);
+
+  test("jeder Eintrag bekommt die Aliasse seiner Liste", () => {
+    expect(byUid("p-frischkaese")?.aliases).toEqual(["Philadelphia", "Philly"]);
+    expect(byUid("m-alufolie")?.aliases).toEqual(["Alu"]);
+  });
+
+  test("ohne Alias kein Feld aliases", () => {
+    expect(byUid("p-zimt")).not.toHaveProperty("aliases");
+  });
+
+  test("Aliasse ohne bekannten Eintrag fallen weg", () => {
+    expect(candidates).toHaveLength(3);
+    expect(
+      candidates.flatMap((candidate) => candidate.aliases ?? []),
+    ).not.toContain("Weg");
   });
 });

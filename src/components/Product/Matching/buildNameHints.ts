@@ -38,6 +38,7 @@ const HINT_KIND_BY_WORD_KIND: Record<NameWordKind, NameHintKind | null> = {
 const HINT_RANK: Record<NameHintKind, number> = {
   [NameHintKind.EXACT_PRODUCT]: 0,
   [NameHintKind.DEACTIVATED_PRODUCT]: 0,
+  [NameHintKind.ALIAS]: 1,
   [NameHintKind.OTHER_LIST]: 1,
   [NameHintKind.CONTAINS_PRODUCT]: 2,
   [NameHintKind.SIMILAR_PRODUCT]: 2,
@@ -111,13 +112,18 @@ const findSameName = (
  * Bildet den blockierenden Hinweis für einen gleichen Namen.
  *
  * Gibt es einen aktiven Eintrag, wird er vorgeschlagen, auch wenn daneben
- * ein deaktivierter gleich heisst. Ein deaktivierter allein blockiert ohne
- * Vorschlag, denn er lässt sich nicht auswählen.
+ * ein deaktivierter gleich heisst. Ein deaktivierter allein blockiert; er
+ * trägt Grund und Hinweistext und schlägt seinen Ersatz vor, wenn es einen
+ * aktiven in derselben Liste gibt.
  *
  * @param sameName Einträge mit gleichem Namen aus `findSameName`.
+ * @param context Index für den Ersatz.
  * @returns Höchstens einen Hinweis; leer ohne gleichen Namen.
  */
-const sameNameHints = (sameName: MatchCandidate[]): NameHint[] => {
+const sameNameHints = (
+  sameName: MatchCandidate[],
+  context: NameCheckContext,
+): NameHint[] => {
   const usable = sameName.filter((candidate) => candidate.usable);
 
   if (usable.length > 0) {
@@ -133,16 +139,89 @@ const sameNameHints = (sameName: MatchCandidate[]): NameHint[] => {
   }
 
   if (sameName.length > 0) {
+    const [deactivated] = sameName;
     return [
       {
         kind: NameHintKind.DEACTIVATED_PRODUCT,
-        suggestions: [],
+        suggestions: replacementOf(deactivated, context).map(toExactMatch),
         blocking: true,
+        ...(deactivated.deactivation
+          ? {deactivation: deactivated.deactivation}
+          : {}),
       },
     ];
   }
   return [];
 };
+
+/**
+ * Sucht den Ersatz eines deaktivierten Eintrags.
+ *
+ * @param deactivated Deaktivierter Eintrag mit gleichem Namen.
+ * @param context Index und Liste des Dialogs.
+ * @returns Den Ersatz, wenn er aktiv ist und zur Liste gehört; sonst leer.
+ */
+const replacementOf = (
+  deactivated: MatchCandidate,
+  context: NameCheckContext,
+): MatchCandidate[] => {
+  const replacementUid = deactivated.deactivation?.replacementUid;
+  if (!replacementUid) return [];
+
+  const replacement = context.index.findByUid(replacementUid);
+  return replacement?.usable && replacement.source === context.target
+    ? [replacement]
+    : [];
+};
+
+/**
+ * Sucht die Einträge, zu denen der Name als Alias führt.
+ *
+ * Nur ohne gleichen Namen (der geht vor), nur aktive der eigenen Liste und
+ * nie der eigene Eintrag beim Umbenennen.
+ *
+ * @param name Eingegebener Name.
+ * @param sameName Einträge mit gleichem Namen aus `findSameName`.
+ * @param context Index, Liste des Dialogs und eigener Eintrag.
+ * @returns Ziele des Alias; leer ohne.
+ */
+const findAliasTargets = (
+  name: string,
+  sameName: MatchCandidate[],
+  context: NameCheckContext,
+): MatchCandidate[] => {
+  if (sameName.length > 0) return [];
+
+  const {index, target, excludeUid} = context;
+  return index
+    .findByAlias(name)
+    .filter(
+      (candidate) =>
+        candidate.usable &&
+        candidate.source === target &&
+        candidate.uid !== excludeUid,
+    );
+};
+
+/**
+ * Bildet den Hinweis «heisst bei uns anders».
+ *
+ * @param aliasTargets Ziele aus `findAliasTargets`.
+ * @returns Höchstens einen nicht blockierenden Hinweis.
+ */
+const aliasHints = (aliasTargets: MatchCandidate[]): NameHint[] =>
+  aliasTargets.length === 0
+    ? []
+    : [
+        {
+          kind: NameHintKind.ALIAS,
+          rule: MatchRule.EXACT,
+          score: 1,
+          suggestions: aliasTargets.map(toExactMatch),
+          blocking: false,
+        },
+      ];
+
 
 /**
  * Bestimmt, unter welchem Hinweis ein Treffer erscheint.
@@ -368,11 +447,14 @@ export const buildNameHints = (
   context: NameCheckContext,
 ): NameHint[] => {
   const sameName = findSameName(name, context);
+  const aliasTargets = findAliasTargets(name, sameName, context);
   const analysis = analyzeName(name, context.vocabulary);
 
   const hints = [
-    ...sameNameHints(sameName),
-    ...matchHints(analysis, sameName, context),
+    ...sameNameHints(sameName, context),
+    ...aliasHints(aliasTargets),
+    // Gleicher Name und Alias-Ziele zeigen schon ihre eigenen Karten
+    ...matchHints(analysis, [...sameName, ...aliasTargets], context),
     ...wordHints(name, analysis, context),
     ...combinationHints(analysis),
   ];

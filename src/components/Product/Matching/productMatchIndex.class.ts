@@ -110,6 +110,8 @@ const sortByRelevance = (
  */
 export class ProductMatchIndex {
   private candidatesByName = new Map<string, MatchCandidate[]>();
+  private candidatesByAlias = new Map<string, MatchCandidate[]>();
+  private candidatesByUid = new Map<string, MatchCandidate>();
   private entriesByWord = new Map<string, IndexEntry[]>();
   private wordIndex: WordIndex;
   private vocabulary: NameVocabulary;
@@ -121,24 +123,28 @@ export class ProductMatchIndex {
   constructor(candidates: MatchCandidate[], vocabulary: NameVocabulary) {
     this.vocabulary = vocabulary;
 
-    candidates.forEach((candidate) =>
+    candidates.forEach((candidate) => {
+      this.candidatesByUid.set(candidate.uid, candidate);
       namesOf(candidate).forEach((name) => {
-        this.addName(candidate, name);
-      }),
-    );
-
+        this.addTo(this.candidatesByName, normalizeName(name), candidate);
+        this.addWords(candidate, name);
+      });
+      // Ein Alias ist kein gleicher Name, führt aber über Ähnlichkeit hin
+      (candidate.aliases ?? []).forEach((alias) => {
+        this.addTo(this.candidatesByAlias, normalizeName(alias), candidate);
+        this.addWords(candidate, alias);
+      });
+    });
     this.wordIndex = new WordIndex(this.entriesByWord.keys());
   }
 
   /**
-   * Nimmt einen Namen eines Kandidaten in alle Nachschlage-Tabellen auf.
+   * Nimmt die Kernwörter eines Namens für die Ähnlichkeit auf.
    *
    * @param candidate Kandidat, zu dem der Name gehört.
-   * @param name Name oder Einzahl.
+   * @param name Name, Einzahl oder Alias.
    */
-  private addName(candidate: MatchCandidate, name: string): void {
-    this.addTo(this.candidatesByName, normalizeName(name), candidate);
-
+  private addWords(candidate: MatchCandidate, name: string): void {
     const analysis = analyzeName(name, this.vocabulary);
     const entry: IndexEntry = {
       candidate,
@@ -181,6 +187,29 @@ export class ProductMatchIndex {
    */
   findExact(name: string): MatchCandidate[] {
     return this.candidatesByName.get(normalizeName(name)) ?? [];
+  }
+
+  /**
+   * Findet die Kandidaten, zu denen ein Name als Alias führt.
+   *
+   * @param name Name, wie er eingegeben wurde.
+   * @returns Ziele des Alias nach der Normalisierung; leer ohne Alias.
+   * @example
+   * index.findByAlias("philadelphia") // [Frischkäse]
+   */
+  findByAlias(name: string): MatchCandidate[] {
+    return this.candidatesByAlias.get(normalizeName(name)) ?? [];
+  }
+
+  /**
+   * Findet einen Kandidaten über seine ID, z.B. den Ersatz eines
+   * deaktivierten Eintrags.
+   *
+   * @param uid ID des Produkts bzw. Materials.
+   * @returns Kandidat oder `undefined`, wenn er nicht im Index ist.
+   */
+  findByUid(uid: string): MatchCandidate | undefined {
+    return this.candidatesByUid.get(uid);
   }
 
   /**

@@ -32,7 +32,7 @@ export const toDeactivation = (
     ? null
     : {
         reason: columns.deactivation_reason,
-        note: columns.deactivation_note,
+        note: columns.deactivation_note ?? null,
         replacementUid: columns.replacement_uid ?? null,
       };
 
@@ -79,9 +79,9 @@ export const toDeactivationColumns = (
 export const toDeactivationOfDeactivated = (
   reason: ItemDeactivationReason | null,
   note: string | null,
-  replacement_uid: string | null,
+  replacementUid: string | null,
 ): ItemDeactivation => ({
   reason: reason ?? ItemDeactivationReason.OTHER,
   note: note ?? null,
-  replacementUid: replacement_uid ?? null,
+  replacementUid: replacementUid ?? null,
 });

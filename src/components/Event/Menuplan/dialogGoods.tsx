@@ -610,4 +610,4 @@ export const DialogGoods = ({
       />
     </React.Fragment>
   );
-};;;
+};

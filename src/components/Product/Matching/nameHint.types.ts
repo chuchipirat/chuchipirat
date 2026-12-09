@@ -1,4 +1,9 @@
-import {MatchRule, NameProperty, ProductMatch} from "./productMatching.types";
+import {
+  ItemDeactivation,
+  MatchRule,
+  NameProperty,
+  ProductMatch,
+} from "./productMatching.types";
 
 /**
  * Art eines Hinweises, den die Namensprüfung beim Anlegen eines Produkts
@@ -12,6 +17,8 @@ export enum NameHintKind {
   EXACT_PRODUCT = "exact_product",
   /** Ein deaktivierter Eintrag hat denselben Namen; blockiert das Anlegen. */
   DEACTIVATED_PRODUCT = "deactivated_product",
+  /** Der Name ist ein Alias eines bestehenden Eintrags, z.B. «Philadelphia» für «Frischkäse». */
+  ALIAS = "alias",
   /** Ein bestehender Name ist ähnlich (Wortstamm, Tippfehler, Synonym, Teilwort). */
   SIMILAR_PRODUCT = "similar_product",
   /** Der Name enthält einen bestehenden Namen vollständig, z.B. «Früchte für Fruchtsalat». */
@@ -94,4 +101,6 @@ export type NameHint = {
    * vergleichen kann.
    */
   property?: NameProperty;
+  /** Nur beim deaktivierten gleichen Namen: Grund, Hinweistext, Ersatz. */
+  deactivation?: ItemDeactivation;
 };

@@ -17,6 +17,8 @@ import {
 } from "../__mocks__/productMatchingCases.mock";
 import {NameHint, NameHintKind} from "../nameHint.types";
 import {
+  ItemDeactivation,
+  ItemDeactivationReason,
   MatchCandidate,
   MatchRule,
   MatchSource,
@@ -69,6 +71,7 @@ const hintOfKind = (
 const KIND_RANK: Record<NameHintKind, number> = {
   [NameHintKind.EXACT_PRODUCT]: 0,
   [NameHintKind.DEACTIVATED_PRODUCT]: 0,
+  [NameHintKind.ALIAS]: 1,
   [NameHintKind.OTHER_LIST]: 1,
   [NameHintKind.CONTAINS_PRODUCT]: 2,
   [NameHintKind.SIMILAR_PRODUCT]: 2,
@@ -469,5 +472,140 @@ describe("buildNameHints: Marke", () => {
     expect(
       hintOfKind(hintsFor("Vaya Bean Salt"), NameHintKind.BRAND)?.suggestions,
     ).toEqual([]);
+  });
+});
+
+/* =====================================================================
+// Alias
+// ===================================================================== */
+describe("buildNameHints: Alias", () => {
+  const frischkaese: MatchCandidate = {
+    ...product("Frischkäse"),
+    aliases: ["Philadelphia"],
+  };
+  const withAlias = [frischkaese, product("Zimt")];
+
+  test("eigene Karte mit dem Ziel als Vorschlag, nicht blockierend", () => {
+    const hints = hintsFor("Philadelphia", withAlias);
+
+    expect(hintOfKind(hints, NameHintKind.ALIAS)).toEqual(
+      expect.objectContaining({
+        rule: MatchRule.EXACT,
+        score: 1,
+        blocking: false,
+      }),
+    );
+    expect(suggestedNames(hintOfKind(hints, NameHintKind.ALIAS))).toEqual([
+      "Frischkäse",
+    ]);
+  });
+
+  test("das Ziel erscheint nicht nochmals als ähnlich", () => {
+    // «Gervais» ist ein Kernwort; über die Ähnlichkeit fände es das Ziel auch
+    const hints = hintsFor("Gervais", [
+      {...product("Frischkäse"), aliases: ["Gervais"]},
+    ]);
+
+    expect(hintOfKind(hints, NameHintKind.ALIAS)).toBeDefined();
+
+    expect(hintOfKind(hints, NameHintKind.SIMILAR_PRODUCT)).toBeUndefined();
+  });
+
+  test("Alias einer anderen Liste gibt keine Alias-Karte", () => {
+    const hints = hintsFor("Philadelphia", withAlias, "material");
+
+    expect(hintOfKind(hints, NameHintKind.ALIAS)).toBeUndefined();
+  });
+
+  test("beim Umbenennen des Ziels selbst keine Alias-Karte", () => {
+    const hints = hintsFor(
+      "Philadelphia",
+      withAlias,
+      "product",
+      frischkaese.uid,
+    );
+
+    expect(hintOfKind(hints, NameHintKind.ALIAS)).toBeUndefined();
+  });
+
+  test("ein deaktiviertes Ziel gibt keine Alias-Karte", () => {
+    const hints = hintsFor("Philadelphia", [{...frischkaese, usable: false}]);
+
+    expect(hintOfKind(hints, NameHintKind.ALIAS)).toBeUndefined();
+  });
+
+  test("der gleiche Name geht vor", () => {
+    const hints = hintsFor("Philadelphia", [
+      ...withAlias,
+      product("Philadelphia"),
+    ]);
+
+    expect(hintOfKind(hints, NameHintKind.EXACT_PRODUCT)).toBeDefined();
+    expect(hintOfKind(hints, NameHintKind.ALIAS)).toBeUndefined();
+  });
+});
+
+/* =====================================================================
+// Deaktiviert mit Grund und Ersatz
+// ===================================================================== */
+describe("buildNameHints: deaktiviert mit Grund und Ersatz", () => {
+  const brand: ItemDeactivation = {
+    reason: ItemDeactivationReason.BRAND,
+    note: "Bitte den allgemeinen Begriff verwenden.",
+    replacementUid: "product-Frischkäse",
+  };
+  const philadelphia: MatchCandidate = {
+    ...product("Philadelphia"),
+    usable: false,
+    deactivation: brand,
+  };
+
+  test("der Hinweis trägt die Deaktivierung und schlägt den Ersatz vor", () => {
+    const [hint] = hintsFor("Philadelphia", [
+      philadelphia,
+      product("Frischkäse"),
+    ]);
+
+    expect(hint.kind).toBe(NameHintKind.DEACTIVATED_PRODUCT);
+    expect(hint.blocking).toBe(true);
+    expect(hint.deactivation).toEqual(brand);
+    expect(suggestedNames(hint)).toEqual(["Frischkäse"]);
+  });
+
+  test("ohne Ersatz kein Vorschlag", () => {
+    const [hint] = hintsFor("Philadelphia", [
+      {...philadelphia, deactivation: {...brand, replacementUid: null}},
+      product("Frischkäse"),
+    ]);
+
+    expect(hint.suggestions).toEqual([]);
+  });
+
+  test("ein deaktivierter oder unbekannter Ersatz wird nicht vorgeschlagen", () => {
+    const deactivatedReplacement = hintsFor("Philadelphia", [
+      philadelphia,
+      {...product("Frischkäse"), usable: false},
+    ]);
+    const unknownReplacement = hintsFor("Philadelphia", [philadelphia]);
+
+    expect(deactivatedReplacement[0].suggestions).toEqual([]);
+    expect(unknownReplacement[0].suggestions).toEqual([]);
+  });
+
+  test("ein Ersatz aus der anderen Liste wird nicht vorgeschlagen", () => {
+    const [hint] = hintsFor("Philadelphia", [
+      {
+        ...philadelphia,
+        deactivation: {...brand, replacementUid: "material-Frischkäse"},
+      },
+      {
+        uid: "material-Frischkäse",
+        name: "Frischkäse",
+        source: "material",
+        usable: true,
+      },
+    ]);
+
+    expect(hint.suggestions).toEqual([]);
   });
 });

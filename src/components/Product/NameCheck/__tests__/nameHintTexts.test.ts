@@ -7,11 +7,13 @@
 import {hintText, hintTitle} from "../nameHintTexts";
 import {NameHint, NameHintKind} from "../../Matching/nameHint.types";
 import {
+  ItemDeactivationReason,
   MatchCandidate,
   MatchRule,
   MatchSource,
   ProductMatch,
 } from "../../Matching/productMatching.types";
+import {DEACTIVATION_REASON_LABEL} from "../../../../constants/text/nameCheck";
 import {
   NAME_CHECK_BLOCKED_REASON,
   NAME_CHECK_CREATE_ANYWAY,
@@ -90,6 +92,64 @@ describe("Texte: gleicher Name, deaktiviert", () => {
   test("Satz nennt die Eingabe, denn es gibt keinen Vorschlag", () => {
     expect(hintText(deactivated, "product", "Zimt alt")).toBe(
       "«Zimt alt» gibt es, es ist aber deaktiviert und kann nicht ausgewählt werden. Wähle einen anderen Namen.",
+    );
+  });
+  test("mit Grund, Hinweistext und Ersatz", () => {
+    const withDetails = hint(NameHintKind.DEACTIVATED_PRODUCT, {
+      blocking: true,
+      suggestions: [match("Frischkäse")],
+      deactivation: {
+        reason: ItemDeactivationReason.BRAND,
+        note: "Bitte den allgemeinen Begriff verwenden.",
+        replacementUid: "product-Frischkäse",
+      },
+    });
+
+    expect(hintText(withDetails, "product", "Philadelphia")).toBe(
+      "«Philadelphia» gibt es, es ist aber deaktiviert und kann nicht ausgewählt werden. Grund: Marke. Bitte den allgemeinen Begriff verwenden. Verwende stattdessen «Frischkäse».",
+    );
+  });
+
+  test("Grund «anderes» wird nicht genannt, ohne Ersatz wie bisher", () => {
+    const other = hint(NameHintKind.DEACTIVATED_PRODUCT, {
+      blocking: true,
+      deactivation: {
+        reason: ItemDeactivationReason.OTHER,
+        note: null,
+        replacementUid: null,
+      },
+    });
+
+    expect(hintText(other, "product", "Zimt alt")).toBe(
+      "«Zimt alt» gibt es, es ist aber deaktiviert und kann nicht ausgewählt werden. Wähle einen anderen Namen.",
+    );
+  });
+
+  test.each([
+    [ItemDeactivationReason.BRAND, "Marke"],
+    [ItemDeactivationReason.NOT_A_PRODUCT, "Kein Produkt"],
+    [ItemDeactivationReason.MATERIAL, "Material"],
+    [ItemDeactivationReason.COMBINATION, "Mehrere Produkte in einem"],
+    [ItemDeactivationReason.OTHER, "Anderes"],
+  ])("Bezeichnung des Grunds %s: «%s»", (reason, label) => {
+    expect(DEACTIVATION_REASON_LABEL[reason]).toBe(label);
+  });
+});
+
+/* =====================================================================
+// Alias
+// ===================================================================== */
+describe("Texte: Alias", () => {
+  const alias = hint(NameHintKind.ALIAS, {suggestions: [match("Frischkäse")]});
+
+  test("Titel je Liste", () => {
+    expect(hintTitle(alias, "product")).toBe("Heisst bei uns anders");
+    expect(hintTitle(alias, "material")).toBe("Heisst bei uns anders");
+  });
+
+  test("Satz nennt Eingabe und Ziel", () => {
+    expect(hintText(alias, "product", "Philadelphia")).toBe(
+      "«Philadelphia» heisst bei uns «Frischkäse».",
     );
   });
 });
