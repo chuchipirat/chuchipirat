@@ -2,6 +2,8 @@
  * UI-Textkonstanten für die Produkt-Qualitätssicherung (QA).
  */
 
+import {MatchRule} from "../../components/Product/Matching/productMatching.types";
+
 /* =====================================================================
 // QA-Spalten und Filter
 // ===================================================================== */
@@ -26,6 +28,27 @@ export const SIMILAR_PAIRS_FOUND = (count: number) =>
   `${count} ähnliche Paare gefunden.`;
 export const SEARCHING_DUPLICATES = "Duplikate werden gesucht...";
 export const SIMILARITY = "Ähnlichkeit";
+
+/** Regel, über die ein Paar gefunden wurde, kurz für die Zeile unter den Namen. */
+export const DUPLICATE_RULE: Record<MatchRule, string> = {
+  [MatchRule.EXACT]: "Gleiche Wörter",
+  [MatchRule.STEM]: "Ein-/Mehrzahl",
+  [MatchRule.SYNONYM]: "Synonym",
+  [MatchRule.TYPO]: "Tippfehler",
+  [MatchRule.COMPOUND]: "Teilwort",
+};
+
+/**
+ * Zeile unter einem Duplikat-Paar: Regel und Score in ganzen Prozent.
+ *
+ * @param rule Regel des Paars.
+ * @param score Score zwischen 0 und 1.
+ * @returns z.B. «Tippfehler · 80 %».
+ * @example
+ * DUPLICATE_PAIR_DETAIL(MatchRule.TYPO, 0.8) // "Tippfehler · 80 %"
+ */
+export const DUPLICATE_PAIR_DETAIL = (rule: MatchRule, score: number): string =>
+  `${DUPLICATE_RULE[rule]} · ${Math.round(score * 100)} %`;
 export const SYNONYM_MATCH = "Synonym-Treffer";
 
 /* =====================================================================

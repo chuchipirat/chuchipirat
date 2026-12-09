@@ -14,6 +14,7 @@ import {supabase} from "../supabaseClient";
 import {SimilarProductPair} from "./ProductRepository";
 import {ALLERGEN_TO_DB, DIET_TO_DB} from "../../../constants/enumMappings";
 import {parseLocalDate} from "../../../utils/dateUtils";
+import {DismissedPair} from "../../Product/Matching/findDuplicatePairs";
 
 /* ===================================================================
 // ======================== Ergebnis-Typen ===========================
@@ -139,6 +140,12 @@ export type RecentActivityDomain = {
   objectId: string;
   objectName: string;
   lastActivityAt: Date;
+};
+
+/** Gelesene Spalten der Tabelle `product_duplicate_dismissals`. */
+type DuplicateDismissalRow = {
+  product_a_id: string;
+  product_b_id: string;
 };
 
 /** Rohzeile von `admin_get_running_events()`. */
@@ -298,6 +305,30 @@ export class AdminOperationsRepository {
     });
     if (error) throw new Error(error.message);
     return (data as SimilarProductPair[]) ?? [];
+  }
+
+  /**
+   * Liest alle Paare, die als «kein Duplikat» bestätigt sind.
+   *
+   * Nur die beiden IDs; mehr braucht die Duplikat-Suche nicht.
+   *
+   * @returns Bestätigte Paare, kleinere ID als Produkt A wie in der Tabelle.
+   * @throws {Error} Wenn die Abfrage fehlschlägt.
+   * @example
+   * await repo.getDuplicateDismissals()
+   * // [{productAId: "p-1", productBId: "p-2"}]
+   */
+  async getDuplicateDismissals(): Promise<DismissedPair[]> {
+    const {data, error} = await this.client
+      .from("product_duplicate_dismissals")
+      .select("product_a_id, product_b_id");
+
+    if (error) throw new Error(error.message);
+
+    return ((data as DuplicateDismissalRow[]) ?? []).map((row) => ({
+      productAId: row.product_a_id,
+      productBId: row.product_b_id,
+    }));
   }
 
   /**
