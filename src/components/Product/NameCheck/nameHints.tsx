@@ -43,10 +43,15 @@ import {useCustomStyles} from "../../../constants/styles";
 import {DietProperties} from "../product.types";
 import {findPropertyConflict} from "./propertyConflict";
 
-/** Arten, die genau einen Vorschlag direkt als Button «{Name} verwenden» zeigen. */
+/**
+ * Arten, die genau einen Vorschlag direkt als Button «{Name} verwenden»
+ * zeigen; beim deaktivierten Namen ist es der Ersatz.
+ */
 const SINGLE_SUGGESTION_KINDS = [
   NameHintKind.EXACT_PRODUCT,
   NameHintKind.CONTAINS_PRODUCT,
+  NameHintKind.ALIAS,
+  NameHintKind.DEACTIVATED_PRODUCT,
 ];
 
 /** Arten mit Vorschlagsliste; die ersten beiden nur bei mehr als einem Vorschlag. */

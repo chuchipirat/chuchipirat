@@ -9,6 +9,7 @@ import DatabaseService from "../../Database/DatabaseService";
 import {ProductNameWordDomain} from "../../Database/Repository/ProductNameWordRepository";
 import {ProductDomain} from "../../Database/Repository/ProductRepository";
 import {ProductSynonymDomain} from "../../Database/Repository/ProductSynonymRepository";
+import {ItemAliasDomain} from "../../Database/Repository/ItemAliasRepository";
 import {DeactivatedItem} from "../Matching/productMatching.types";
 import {buildVocabulary} from "../Matching/nameVocabulary";
 import {ProductMatchIndex} from "../Matching/productMatchIndex.class";
@@ -60,6 +61,8 @@ type NameCheckSources = {
   products?: ProductDomain[];
   /** Nutzbare Materialien, nur wenn die Seite keine übergibt. */
   materials?: Material[];
+  /** Aliasse beider Listen. */
+  aliases?: ItemAliasDomain[];
 };
 
 /** Name einer Quelle, z.B. `"synonyms"`. */
@@ -71,6 +74,7 @@ const ALWAYS_NEEDED_SOURCES: NameCheckSourceKey[] = [
   "synonyms",
   "deactivatedProducts",
   "deactivatedMaterials",
+  "aliases",
 ];
 
 /**
@@ -149,6 +153,8 @@ const loadSource = async (
       return {
         materials: await database.materials.getAllMaterials(true),
       };
+    case "aliases":
+      return {aliases: await database.itemAliases.getAllAliases()};
   }
 };
 
@@ -228,10 +234,15 @@ const buildCheckBase = (
       synonyms: sources.synonyms ?? [],
     }),
   );
-  const candidates = toMatchCandidates(products, materials, {
-    products: sources.deactivatedProducts ?? [],
-    materials: sources.deactivatedMaterials ?? [],
-  });
+  const candidates = toMatchCandidates(
+    products,
+    materials,
+    {
+      products: sources.deactivatedProducts ?? [],
+      materials: sources.deactivatedMaterials ?? [],
+    },
+    sources.aliases ?? [],
+  );
 
   return {
     index: new ProductMatchIndex(candidates, vocabulary),

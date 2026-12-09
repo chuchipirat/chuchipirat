@@ -31,8 +31,15 @@ import {ADD} from "../../../../constants/text/shared";
 type TestItem = {uid: string; name: string; usable: boolean};
 
 const vocabulary = buildVocabulary(BASE_RULES);
+/** Testbestand; «Karotten» hat zusätzlich den Alias «Philadelphia» (eine Marke in den Testregeln). */
+const CANDIDATES_WITH_ALIAS: MatchCandidate[] = BASE_CANDIDATES.map(
+  (candidate) =>
+    candidate.name === "Karotten"
+      ? {...candidate, aliases: ["Philadelphia"]}
+      : candidate,
+);
 const CHECK_BASE: NameCheckBase = {
-  index: new ProductMatchIndex(BASE_CANDIDATES, vocabulary),
+  index: new ProductMatchIndex(CANDIDATES_WITH_ALIAS, vocabulary),
   vocabulary,
 };
 
@@ -334,5 +341,13 @@ describe("withoutDropdownGroup", () => {
 
   test("ein Eintrag ohne Gruppe bleibt gleich", () => {
     expect(withoutDropdownGroup(item("Zimt"))).toEqual(item("Zimt"));
+  });
+});
+
+describe("buildDropdownOptions: Alias", () => {
+  test("ein exakter Alias schlägt sein Ziel zuerst vor, auch wenn er eine Marke ist", () => {
+    expect(
+      namesIn(productOptions("philadelphia"), DropdownGroup.SUGGESTION)[0],
+    ).toBe("Karotten");
   });
 });

@@ -61,6 +61,7 @@ const mockGetDeactivatedProducts = jest.fn();
 const mockGetAllProducts = jest.fn();
 const mockGetDeactivatedMaterials = jest.fn();
 const mockGetAllMaterials = jest.fn();
+const mockGetAllAliases = jest.fn();
 const mockDatabase = {
   materials: {
     insertMaterial: mockInsertMaterial,
@@ -73,6 +74,7 @@ const mockDatabase = {
   },
   productNameWords: {getAllNameWords: mockGetAllNameWords},
   productSynonyms: {getAllSynonyms: mockGetAllSynonyms},
+  itemAliases: {getAllAliases: mockGetAllAliases},
   itemCreationLogs: {logCreation: mockLogCreation},
 } as any;
 
@@ -122,6 +124,7 @@ const mockNameCheckSources = () => {
   mockGetDeactivatedMaterials.mockResolvedValue([]);
   mockGetAllProducts.mockResolvedValue(mockProducts);
   mockGetAllMaterials.mockResolvedValue(mockMaterials);
+  mockGetAllAliases.mockResolvedValue([]);
 };
 
 /** Lade-Methoden, die nie antworten: Die Prüfung bleibt in Vorbereitung. */
@@ -133,6 +136,7 @@ const mockNameCheckSourcesPending = () => {
   mockGetDeactivatedMaterials.mockImplementation(neverResolves);
   mockGetAllProducts.mockImplementation(neverResolves);
   mockGetAllMaterials.mockImplementation(neverResolves);
+  mockGetAllAliases.mockImplementation(neverResolves);
 };
 
 beforeEach(() => {

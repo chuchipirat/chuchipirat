@@ -118,10 +118,18 @@ const findSuggestions = <Item extends DropdownItem>(
   const itemsByUid = new Map(items.map((entry) => [entry.uid, entry]));
   const shownUids = new Set(filtered.map((entry) => entry.uid));
 
-  return checkBase.index
-    .findMatches(analyzeName(inputValue, checkBase.vocabulary))
-    .filter((match) => !shownUids.has(match.candidate.uid))
-    .map((match) => itemsByUid.get(match.candidate.uid))
+  // Ein exakter Alias zuerst: Er ist ein Entscheid eines Admins und findet sein
+  // Ziel auch dann, wenn der Alias selbst kein Kernwort ist (z.B. eine Marke)
+  const candidates = [
+    ...checkBase.index.findByAlias(inputValue),
+    ...checkBase.index
+      .findMatches(analyzeName(inputValue, checkBase.vocabulary))
+      .map((match) => match.candidate),
+  ];
+
+  return [...new Set(candidates.map((candidate) => candidate.uid))]
+    .filter((uid) => !shownUids.has(uid))
+    .map((uid) => itemsByUid.get(uid))
     .filter((entry): entry is Item => entry !== undefined)
     .slice(0, MAX_DROPDOWN_SUGGESTIONS);
 };

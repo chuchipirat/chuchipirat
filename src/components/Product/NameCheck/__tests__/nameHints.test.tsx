@@ -14,6 +14,7 @@ import userEvent from "@testing-library/user-event";
 import {NameHints, NameHintsProps} from "../nameHints";
 import {NameHint, NameHintKind} from "../../Matching/nameHint.types";
 import {
+  ItemDeactivationReason,
   MatchCandidate,
   MatchRule,
   MatchSource,
@@ -690,6 +691,77 @@ describe("NameHints: Handy", () => {
     expect(screen.getByText(COMBINATION_TEXT)).toBeInTheDocument();
     expect(
       screen.queryByRole("button", {name: DETAIL_TITLE}),
+    ).not.toBeInTheDocument();
+  });
+});
+
+/* =====================================================================
+// Alias und Ersatz eines deaktivierten Namens
+// ===================================================================== */
+describe("NameHints: Alias und Ersatz", () => {
+  test("Alias-Karte mit «… verwenden», ruft den Callback mit dem Ziel", async () => {
+    const {props} = renderHints({
+      enteredName: "Philadelphia",
+      hints: [hint(NameHintKind.ALIAS, {suggestions: [match("Frischkäse")]})],
+    });
+
+    expect(screen.getByText("Heisst bei uns anders")).toBeInTheDocument();
+    expect(
+      screen.getByText("«Philadelphia» heisst bei uns «Frischkäse».", {
+        exact: false,
+      }),
+    ).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", {name: "Frischkäse verwenden"}),
+    );
+
+    expect(props.onUseSuggestion).toHaveBeenCalledWith(candidate("Frischkäse"));
+  });
+
+  test("deaktiviert mit Ersatz: Button für den Ersatz", async () => {
+    const {props} = renderHints({
+      enteredName: "Philadelphia",
+      hints: [
+        hint(NameHintKind.DEACTIVATED_PRODUCT, {
+          blocking: true,
+          suggestions: [match("Frischkäse")],
+          deactivation: {
+            reason: ItemDeactivationReason.BRAND,
+            note: null,
+            replacementUid: "product-Frischkäse",
+          },
+        }),
+      ],
+    });
+
+    await userEvent.click(
+      screen.getByRole("button", {name: "Frischkäse verwenden"}),
+    );
+
+    expect(props.onUseSuggestion).toHaveBeenCalledWith(candidate("Frischkäse"));
+  });
+
+  test("deaktiviert ohne Ersatz: kein Button", () => {
+    renderHints({
+      enteredName: "Zimt alt",
+      hints: [hint(NameHintKind.DEACTIVATED_PRODUCT, {blocking: true})],
+    });
+
+    expect(
+      screen.queryByRole("button", {name: /verwenden/}),
+    ).not.toBeInTheDocument();
+  });
+
+  test("beim Umbenennen (ohne Callback) auch beim Alias kein Button", () => {
+    renderHints({
+      enteredName: "Philadelphia",
+      onUseSuggestion: undefined,
+      hints: [hint(NameHintKind.ALIAS, {suggestions: [match("Frischkäse")]})],
+    });
+
+    expect(
+      screen.queryByRole("button", {name: /verwenden/}),
     ).not.toBeInTheDocument();
   });
 });

@@ -11,7 +11,11 @@ import {act, renderHook} from "@testing-library/react";
 import {SAVED_RULES} from "../../NameRules/__mocks__/nameRules.mock";
 import {buildNameHints} from "../../Matching/buildNameHints";
 import {NameHintKind} from "../../Matching/nameHint.types";
-import {MatchRule} from "../../Matching/productMatching.types";
+import {
+  ItemAliasSource,
+  ItemDeactivationReason,
+  MatchRule,
+} from "../../Matching/productMatching.types";
 import {createEmptyProduct, Product} from "../../product.types";
 import {createEmptyMaterial, Material} from "../../../Material/material.types";
 
@@ -21,10 +25,12 @@ const mockGetDeactivatedProducts = jest.fn();
 const mockGetAllProducts = jest.fn();
 const mockGetDeactivatedMaterials = jest.fn();
 const mockGetAllMaterials = jest.fn();
+const mockGetAllAliases = jest.fn();
 // Stabile Instanz wie im echten Context
 const mockDatabase = {
   productNameWords: {getAllNameWords: mockGetAllNameWords},
   productSynonyms: {getAllSynonyms: mockGetAllSynonyms},
+  itemAliases: {getAllAliases: mockGetAllAliases},
   products: {
     getDeactivatedProducts: mockGetDeactivatedProducts,
     getAllProducts: mockGetAllProducts,
@@ -85,8 +91,39 @@ const PRODUCTS: Product[] = [
   product("p-zimt", "Zimt"),
 ];
 const MATERIALS: Material[] = [material("m-alufolie", "Alufolie")];
-const DEACTIVATED_PRODUCTS = [{uid: "p-zimt-alt", name: "Zimt alt"}];
-const DEACTIVATED_MATERIALS = [{uid: "m-folie-alt", name: "Folie alt"}];
+const DEACTIVATED_PRODUCTS = [
+  {
+    uid: "p-zimt-alt",
+    name: "Zimt alt",
+    deactivation: {
+      reason: ItemDeactivationReason.OTHER,
+      note: null,
+      replacementUid: null,
+    },
+  },
+];
+const DEACTIVATED_MATERIALS = [
+  {
+    uid: "m-folie-alt",
+    name: "Folie alt",
+    deactivation: {
+      reason: ItemDeactivationReason.OTHER,
+      note: null,
+      replacementUid: null,
+    },
+  },
+];
+/** «Möhren» ist ein Alias von Karotten (kein Synonym in den Testregeln). */
+const ALIASES = [
+  {
+    uid: "alias-1",
+    itemType: "product" as const,
+    itemUid: "p-karotten",
+    name: "Möhren",
+    source: ItemAliasSource.MERGE,
+    createdAt: "2026-12-09T10:00:00Z",
+  },
+];
 
 /** Fehler, den `captureUnexpectedError` nicht als Netzwerkfehler ausfiltert. */
 const LOAD_ERROR = new Error("Laden fehlgeschlagen");
@@ -145,7 +182,9 @@ beforeEach(() => {
     mockGetAllProducts,
     mockGetDeactivatedMaterials,
     mockGetAllMaterials,
+    mockGetAllAliases,
   ].forEach((mock) => mock.mockReset());
+  mockGetAllAliases.mockResolvedValue(ALIASES);
   mockGetAllNameWords.mockResolvedValue(SAVED_RULES.nameWords);
   mockGetAllSynonyms.mockResolvedValue(SAVED_RULES.synonyms);
   mockGetDeactivatedProducts.mockResolvedValue(DEACTIVATED_PRODUCTS);
@@ -187,6 +226,13 @@ describe("useNameCheckContext: erst beim Öffnen", () => {
     expect(mockGetAllSynonyms).toHaveBeenCalledTimes(1);
     expect(mockGetDeactivatedProducts).toHaveBeenCalledTimes(1);
     expect(mockGetDeactivatedMaterials).toHaveBeenCalledTimes(1);
+  });
+
+  test("beim Öffnen lädt er auch die Aliasse", async () => {
+    renderNameCheck({products: PRODUCTS, materials: MATERIALS, isActive: true});
+    await finishPreparing();
+
+    expect(mockGetAllAliases).toHaveBeenCalledTimes(1);
   });
 
   test("zeigt «wird vorbereitet», bevor der Index gebaut wird", async () => {
@@ -262,7 +308,13 @@ describe("useNameCheckContext: Inhalt", () => {
     const index = result.current.checkBase?.index;
 
     expect(index?.findExact("Zimt alt")).toEqual([
-      {uid: "p-zimt-alt", name: "Zimt alt", source: "product", usable: false},
+      {
+        uid: "p-zimt-alt",
+        name: "Zimt alt",
+        source: "product",
+        usable: false,
+        deactivation: DEACTIVATED_PRODUCTS[0].deactivation,
+      },
     ]);
     expect(index?.findExact("folie ALT")).toEqual([
       {
@@ -270,6 +322,7 @@ describe("useNameCheckContext: Inhalt", () => {
         name: "Folie alt",
         source: "material",
         usable: false,
+        deactivation: DEACTIVATED_MATERIALS[0].deactivation,
       },
     ]);
   });
@@ -330,6 +383,46 @@ describe("useNameCheckContext: Inhalt", () => {
 /* =====================================================================
 // Einmal laden, bei Änderung neu bauen
 // ===================================================================== */
+describe("useNameCheckContext: Aliasse und Ersatz", () => {
+  test("ein Alias gibt die Alias-Karte mit dem Ziel", async () => {
+    const {result} = renderNameCheck({
+      products: PRODUCTS,
+      materials: MATERIALS,
+      isActive: true,
+    });
+    await finishPreparing();
+
+    const [aliasHint] = productHints(result.current.checkBase, "Möhren");
+    expect(aliasHint.kind).toBe(NameHintKind.ALIAS);
+    expect(aliasHint.suggestions[0].candidate.name).toBe("Karotten");
+  });
+
+  test("ein deaktivierter gleicher Name schlägt seinen Ersatz vor", async () => {
+    mockGetDeactivatedProducts.mockResolvedValue([
+      {
+        ...DEACTIVATED_PRODUCTS[0],
+        deactivation: {
+          ...DEACTIVATED_PRODUCTS[0].deactivation,
+          replacementUid: "p-zimt",
+        },
+      },
+    ]);
+    const {result} = renderNameCheck({
+      products: PRODUCTS,
+      materials: MATERIALS,
+      isActive: true,
+    });
+    await finishPreparing();
+
+    const [deactivatedHint] = productHints(
+      result.current.checkBase,
+      "Zimt alt",
+    );
+    expect(deactivatedHint.kind).toBe(NameHintKind.DEACTIVATED_PRODUCT);
+    expect(deactivatedHint.suggestions[0].candidate.name).toBe("Zimt");
+  });
+});
+
 describe("useNameCheckContext: Zwischenspeicher", () => {
   test("erneutes Öffnen mit gleichen Listen lädt und baut nicht neu", async () => {
     const props = {products: PRODUCTS, materials: MATERIALS};

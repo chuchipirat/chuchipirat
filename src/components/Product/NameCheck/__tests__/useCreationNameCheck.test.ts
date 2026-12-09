@@ -29,10 +29,12 @@ const mockGetAllProducts = jest.fn();
 const mockGetDeactivatedMaterials = jest.fn();
 const mockGetAllMaterials = jest.fn();
 const mockLogCreation = jest.fn();
+const mockGetAllAliases = jest.fn();
 // Stabile Instanz wie im echten Context
 const mockDatabase = {
   productNameWords: {getAllNameWords: mockGetAllNameWords},
   productSynonyms: {getAllSynonyms: mockGetAllSynonyms},
+  itemAliases: {getAllAliases: mockGetAllAliases},
   products: {
     getDeactivatedProducts: mockGetDeactivatedProducts,
     getAllProducts: mockGetAllProducts,
@@ -125,6 +127,7 @@ beforeEach(() => {
   mockGetAllProducts.mockResolvedValue(PRODUCTS);
   mockGetAllMaterials.mockResolvedValue(MATERIALS);
   mockLogCreation.mockResolvedValue(undefined);
+  mockGetAllAliases.mockResolvedValue([]);
 });
 
 /* =====================================================================

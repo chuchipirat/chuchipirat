@@ -62,6 +62,7 @@ const mockGetAllSynonyms = jest.fn();
 const mockGetDeactivatedProducts = jest.fn();
 const mockGetDeactivatedMaterials = jest.fn();
 const mockGetAllMaterials = jest.fn();
+const mockGetAllAliases = jest.fn();
 const mockDatabase = {
   products: {
     insertProduct: mockInsertProduct,
@@ -73,6 +74,7 @@ const mockDatabase = {
   },
   productNameWords: {getAllNameWords: mockGetAllNameWords},
   productSynonyms: {getAllSynonyms: mockGetAllSynonyms},
+  itemAliases: {getAllAliases: mockGetAllAliases},
   feeds: {
     insertFeed: mockInsertFeed,
   },
@@ -159,6 +161,7 @@ const mockNameCheckSources = () => {
   mockGetDeactivatedProducts.mockResolvedValue([]);
   mockGetDeactivatedMaterials.mockResolvedValue([]);
   mockGetAllMaterials.mockResolvedValue([]);
+  mockGetAllAliases.mockResolvedValue([]);
 };
 
 /** Lade-Methoden, die nie antworten: Die Prüfung bleibt in Vorbereitung. */
@@ -169,6 +172,7 @@ const mockNameCheckSourcesPending = () => {
   mockGetDeactivatedProducts.mockImplementation(neverResolves);
   mockGetDeactivatedMaterials.mockImplementation(neverResolves);
   mockGetAllMaterials.mockImplementation(neverResolves);
+  mockGetAllAliases.mockImplementation(neverResolves);
 };
 
 /* ===================================================================
@@ -513,6 +517,37 @@ describe("DialogProduct — CREATE", () => {
     });
     expect(handleOk.mock.calls[0][0].uid).toBe("new-uid-1");
     expect(handleOk.mock.calls[0][0].name).toBe("Avocado");
+  });
+
+  test("Alias: eigene Karte, «Verwenden» wählt das Ziel, Button bleibt «Trotzdem erstellen»", async () => {
+    mockGetAllAliases.mockResolvedValue([
+      {
+        uid: "alias-1",
+        itemType: "product",
+        itemUid: "prod-1",
+        name: "Paradeiser",
+        source: "merge",
+        createdAt: "2026-12-09T10:00:00Z",
+      },
+    ]);
+    const {handleChooseExisting} = renderCreateDialog({
+      productName: "Paradeiser",
+    });
+
+    expect(
+      await screen.findByText("Heisst bei uns anders"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {name: /^trotzdem erstellen$/i}),
+    ).toBeEnabled();
+
+    await userEvent.click(
+      screen.getByRole("button", {name: "Tomaten verwenden"}),
+    );
+
+    expect(handleChooseExisting).toHaveBeenCalledWith(
+      expect.objectContaining({uid: "prod-1", name: "Tomaten"}),
+    );
   });
 
   test("mit der Prüfung der Seite: Hinweise sofort, nichts selbst geladen", async () => {
