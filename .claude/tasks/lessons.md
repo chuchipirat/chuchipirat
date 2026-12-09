@@ -183,3 +183,11 @@ Der Nutzer antwortete auf meinen Vorschlag `buildReminderGreeting` mit «No» un
 
 - **Fehler:** Die «Deep Dive»-Erklärung zu Schritt 2 (`toMatchCandidates`) packte vier Änderungen, zwei Designfragen, Testtabelle und Stolperfallen in eine Nachricht. Nutzer: «i dont get it. lets do step by step».
 - **Regel:** Ein Schritt mit mehreren Änderungen wird in Teilschritte zerlegt (2a, 2b, …), jeder mit einem Ziel in einem Satz, «Was du tust» als nummerierte Liste und einer Prüfung mit erwartetem Testbild (welcher Test grün/rot und warum). Erst den nächsten Teilschritt zeigen, wenn der Nutzer den vorherigen meldet. Vorher ein konkretes Ein-/Ausgabe-Beispiel des Ziels.
+
+## Rückblick Epic 4 (2026-12-09, Product Matching)
+
+- **Lazy geladene Listen:** Der Plan für den Material-Dialog nahm an, der Menüplan habe die Produkte schon; sie kamen erst später (B1, nur im Browser gesehen). **Regel:** Im Plan pro Aufrufer nachlesen, wann die übergebene Liste geladen wird, und den Fall «noch leer» als Test oder Browser-Schritt aufnehmen.
+- **Eigene Regeln beim Planen anwenden:** `secondaryAction` für einen Button vorgegeben, obwohl die Checkliste UI das seit Epic 3 verbietet. **Regel:** Vor jedem UI-Plan die Checkliste UI durchgehen und die betroffenen Punkte im Plan nennen.
+- **Probe-Skripte:** In zsh teilt `$FILES` nicht auf (kumulierte Proben, später leere Ergebnisse); macOS-bash 3 kennt keine assoziativen Arrays. **Regel:** Proben in `bash` mit Arrays (`"${T[@]}"`) und `case` statt `declare -A`; jede Probe muss eine «Tests:»-Zeile liefern, leer heisst «Skript kaputt», nicht «grün». Nach `git checkout --detach` zeigt `HEAD` auf den Commit, nicht mehr auf den Branch.
+- **Versionen von Regeln:** `MATCHING_RULES_VERSION` im Plan erhöht, obwohl die Version nie live war (Nutzer hat es beanstandet). **Regel:** Versionen, die ins Protokoll oder in die DB gehen, erst nach einem Release erhöhen; vorher prüfen, was auf PROD tatsächlich steht.
+- **Formatieren:** Selbst `prettier --write` auf vorher unsaubere Dateien laufen lassen. **Regel:** Vor dem Schreiben in eine bestehende Datei prüfen, ob sie sauber war; sonst nur die eigenen Zeilen formatieren.

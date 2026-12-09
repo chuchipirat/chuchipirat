@@ -97,8 +97,20 @@ Allgemein, jedes Paket:
       Speichern `tsc` laufen lassen, bevor es weitergeht
 - [ ] Keine Importe aus `__mocks__`/Tests in Produktivcode; nach dem Speichern den Import-Block
       ansehen (der Editor importiert beim Tippen eines Namens gern eine gleichnamige Mock-Datei)
-- [ ] `npm run format:changed:check` grün (prüft alle seit `HEAD` geänderten Dateien; der Editor
-      formatiert beim Speichern oft nur die geänderten Zeilen)
+- [ ] `npm run format:changed:check`: neue und vorher saubere Dateien müssen sauber sein. Vorher
+      unsaubere Dateien erscheinen trotzdem in der Liste; **nie** `format:changed` oder
+      `prettier --write` darauf (ganze Datei = Rauschen), sondern `git diff` lesen: jede geänderte
+      Zeile gehört zum Paket. Ob eine Datei vorher sauber war:
+      `git show HEAD:<datei> | npx prettier --stdin-filepath <datei> --check`
+- [ ] Aufräumen gehört zum Paket: nach dem Entfernen `grep -rn` nach den alten Namen (Typ,
+      Methode, Text) ist leer; steht über gelöschtem Code ein Kommentar, prüfen, ob er zu ihm
+      oder zur nächsten Methode gehört
+- [ ] Zwei gleichartige Werte (Zweige eines Ternärs, zwei Texte, zwei Props, zwei Callbacks):
+      jede Zuordnung gegen ihren Namen lesen; spiegelbildlich rote Tests heissen fast immer
+      «vertauscht»
+- [ ] Bedingungen vergleichen einen Zustand mit der Konstante (`dialogType === Mode.CREATE`),
+      nie die Konstante allein (`Mode.CREATE ? …` ist immer wahr); Eingaben nicht durch eine feste
+      Konstante ersetzen (`LABEL[diet]`, nicht `LABEL[Diet.Vegan]`)
 - [ ] Ändert sich der Wortlaut in der Oberfläche, die Bezeichner im Code im selben Schritt
       mitziehen (Funktionen, Typen, Text-Konstanten)
 
@@ -150,6 +162,8 @@ UI/Komponenten:
 - [ ] Nach rein optischen Änderungen die Tests des Bauteils laufen lassen (Buttons verlieren
       beim Umbauen gern `type="submit"` oder `disabled`)
 - [ ] Ergebnis- und Vergleichsansichten: vor dem Plan ein Mockup (Desktop und Handy)
+- [ ] Buttons nennen die Aktion (`BUTTON_*` aus `buttons.ts`, z.B. «Erstellen», «Speichern»),
+      nie «OK»
 
 Tests:
 
@@ -158,7 +172,8 @@ Tests:
 - [ ] Realtime/Callbacks: Callback aus dem Mock lesen und selbst aufrufen
 - [ ] Mutationsprobe gemacht: Code absichtlich kaputt → Test wird rot
 - [ ] Vorab geschriebene Tests nie an den Code anpassen; scheint ein Test falsch, im Review melden
-- [ ] Jeder Wert eines Entscheidungs-/Ergebnis-Enums hat mindestens einen Test
+- [ ] Jeder Wert eines Entscheidungs-/Ergebnis-Enums hat mindestens einen Test; auch bei «bleibt
+      unverändert» jeden Eingabewert prüfen (`test.each`), nicht nur den naheliegenden
 - [ ] Sortierung: Testdaten so wählen, dass jede Stufe der nächsttieferen widerspricht (sonst
       bleibt «Stufe weg» grün, weil z.B. alphabetisch zufällig dieselbe Reihenfolge ergibt)
 - [ ] Algorithmen (Abstand, Index, Zwischenspeicher): zusätzlich gegen eine einfache Referenz
