@@ -11,8 +11,11 @@ import {ADD as TEXT_ADD} from "../../../constants/text";
 
 /** Gruppe, in der ein Eintrag im Dropdown steht. */
 export enum DropdownGroup {
+  /** Treffer des normalen Filters. */
   MATCH = "match",
+  /** Vorschlag der Abgleich-Logik. */
   SUGGESTION = "suggestion",
+  /** Eintrag «… hinzufügen». */
   ADD = "add",
 }
 
@@ -30,8 +33,8 @@ export type DropdownOption<Item extends DropdownItem> = Item & {
   dropdownGroup?: DropdownGroup;
 };
 
-/** Eintrag mit seiner Gruppe; ohne Gruppe, solange MUI noch nicht gefiltert hat. */
-export type BuildDropdownOptionsParams<Item> = {
+/** Eingaben von `buildDropdownOptions`. */
+export type BuildDropdownOptionsParams<Item extends DropdownItem> = {
   /** Treffer des normalen Filters (Teilstring), ohne «hinzufügen». */
   filtered: Item[];
   /** Alle Einträge des Dropdowns; nur aus ihnen kommen Vorschläge. */
@@ -61,8 +64,8 @@ export const hasSameName = (
   inputValue: string,
   items: DropdownItem[],
 ): boolean => {
-  const normalizeInput = normalizeName(inputValue);
-  return items.some((entry) => normalizeName(entry.name) === normalizeInput);
+  const normalizedInput = normalizeName(inputValue);
+  return items.some((entry) => normalizeName(entry.name) === normalizedInput);
 };
 
 /**
@@ -84,19 +87,20 @@ const inGroup = <Item extends DropdownItem>(
  * @param inputValue Eingabe im Feld.
  * @returns Sortierte Kopie; sonst bleibt die Reihenfolge des Filters.
  */
-const startWithFirst = <Item extends DropdownItem>(
+const startsWithFirst = <Item extends DropdownItem>(
   filtered: Item[],
   inputValue: string,
 ): Item[] => {
-  const prefix = inputValue.toLocaleLowerCase();
-  const startWithInput = (entry: Item) =>
-    entry.name.toLocaleLowerCase().startsWith(prefix);
+  const prefix = inputValue.toLowerCase();
+  const startsWithInput = (entry: Item) =>
+    entry.name.toLowerCase().startsWith(prefix);
 
   return [
-    ...filtered.filter(startWithInput),
-    ...filtered.filter((entry) => !startWithInput(entry)),
+    ...filtered.filter(startsWithInput),
+    ...filtered.filter((entry) => !startsWithInput(entry)),
   ];
 };
+
 /**
  * Sucht Vorschläge der Abgleich-Logik, die nicht schon als Treffer stehen.
  *
@@ -111,13 +115,13 @@ const findSuggestions = <Item extends DropdownItem>(
   {filtered, items, inputValue}: BuildDropdownOptionsParams<Item>,
   checkBase: NameCheckBase,
 ): Item[] => {
-  const itemByUid = new Map(items.map((entry) => [entry.uid, entry]));
+  const itemsByUid = new Map(items.map((entry) => [entry.uid, entry]));
   const shownUids = new Set(filtered.map((entry) => entry.uid));
 
   return checkBase.index
     .findMatches(analyzeName(inputValue, checkBase.vocabulary))
     .filter((match) => !shownUids.has(match.candidate.uid))
-    .map((match) => itemByUid.get(match.candidate.uid))
+    .map((match) => itemsByUid.get(match.candidate.uid))
     .filter((entry): entry is Item => entry !== undefined)
     .slice(0, MAX_DROPDOWN_SUGGESTIONS);
 };
@@ -143,7 +147,7 @@ export const buildDropdownOptions = <Item extends DropdownItem>(
   const {filtered, items, inputValue, checkBase, createAddOption} = params;
   const hasInput = inputValue.trim() !== "";
 
-  const matches = startWithFirst(filtered, inputValue).map((entry) =>
+  const matches = startsWithFirst(filtered, inputValue).map((entry) =>
     inGroup(entry, DropdownGroup.MATCH),
   );
   const suggestions =
@@ -163,6 +167,7 @@ export const buildDropdownOptions = <Item extends DropdownItem>(
 
   return [...matches, ...suggestions, ...addOption];
 };
+
 /**
  * Entfernt die Gruppe wieder, bevor ein Eintrag die Komponente verlässt.
  *
