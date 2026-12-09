@@ -102,6 +102,7 @@ import {
   itemsDomainToMaterialListItems,
 } from "./materialListAdapter";
 import {CreationOrigin} from "../../Product/CreationLog/creationLog.types";
+import {useNameCheckContext} from "../../Product/NameCheck/useNameCheckContext";
 
 enum ReducerActions {
   SHOW_LOADING,
@@ -956,6 +957,12 @@ const DialogHandleMaterial = ({
   onMaterialCreate: onMaterialCreateSuper,
 }: DialogHandleMaterialProps) => {
   const theme = useTheme();
+  // Eine Prüfung für Dropdown und Anlegen-Dialog; Produkte lädt sie selbst.
+  // Beim Ändern ist das Dropdown gesperrt, dann braucht es keine.
+  const nameCheck = useNameCheckContext({
+    materials,
+    isActive: dialogOpen && !editMode,
+  });
 
   const [dialogValues, setDialogValues] = React.useState(
     DIALOG_VALUES_INITIAL_STATE,
@@ -1076,6 +1083,7 @@ const DialogHandleMaterial = ({
                 componentKey=""
                 material={dialogValues.material}
                 materials={materials}
+                checkBase={nameCheck.checkBase}
                 disabled={editMode}
                 onChange={onChangeMaterial}
                 error={dialogValidation}
@@ -1109,6 +1117,7 @@ const DialogHandleMaterial = ({
         materialType={materialAddPopupValues.type}
         materialUsable={materialAddPopupValues.usable}
         materials={materials}
+        sharedNameCheck={nameCheck}
         origin={CreationOrigin.MATERIAL_LIST}
         dialogType={MaterialDialog.CREATE}
         dialogOpen={materialAddPopupValues.popUpOpen}

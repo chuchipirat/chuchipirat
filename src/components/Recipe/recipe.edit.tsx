@@ -163,6 +163,8 @@ import {
   POSTGRES_NUMERIC_12_4_MAX,
 } from "../../constants/defaultValues";
 import {CreationOrigin} from "../Product/CreationLog/creationLog.types";
+import {useNameCheckContext} from "../Product/NameCheck/useNameCheckContext";
+import {NameCheckBase} from "../Product/NameCheck/nameCheck.types";
 /* ===================================================================
 // ======================== globale Funktionen =======================
 // =================================================================== */
@@ -852,6 +854,12 @@ const RecipeEdit = ({
   const navigationValuesContext = useContext(NavigationValuesContext);
 
   const [state, dispatch] = useReducer(recipesReducer, inititialState);
+  // Eine Prüfung für alle Dropdowns und beide Anlegen-Dialoge der Seite
+  const nameCheck = useNameCheckContext({
+    products: state.products,
+    materials: state.materials,
+    isActive: true,
+  });
   const [tagAddDialogOpen, setTagAddDialogOpen] = useState(false);
   const [triggeredIngredientUid, setTriggeredIngredientUid] = useState("");
   const [positionMenuSelectedItem, setPositionMenuSelectedItem] =
@@ -1824,6 +1832,7 @@ const RecipeEdit = ({
               recipe={state.recipe}
               units={state.units}
               products={state.products}
+              checkBase={nameCheck.checkBase}
               onChangeField={onChangeField}
               onChangeIngredient={onChangeIngredient}
               onDragAndDropUpdate={onDragAndDropUpdate}
@@ -1844,6 +1853,7 @@ const RecipeEdit = ({
             <RecipeMaterials
               recipe={state.recipe}
               materials={state.materials}
+              checkBase={nameCheck.checkBase}
               onChange={onChangeMaterial}
               onDragAndDropUpdate={onDragAndDropUpdate}
               onPositionMoreClick={onPositionMoreClick}
@@ -1883,6 +1893,7 @@ const RecipeEdit = ({
         handleChooseExisting={onChooseExistingProductToAdd}
         products={state.products}
         materials={state.materials}
+        sharedNameCheck={nameCheck}
         units={state.units}
         departments={state.departments}
         origin={CreationOrigin.RECIPE}
@@ -1895,6 +1906,7 @@ const RecipeEdit = ({
         materialUsable={materialAddPopupValues.usable}
         materials={state.materials}
         products={state.products}
+        sharedNameCheck={nameCheck}
         origin={CreationOrigin.RECIPE}
         dialogType={MaterialDialog.CREATE}
         dialogOpen={materialAddPopupValues.popUpOpen}
@@ -2290,6 +2302,8 @@ interface RecipeIngredientsProps {
   recipe: Recipe;
   units: Unit[];
   products: Product[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   onChangeField: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onChangeIngredient: (
     event: React.ChangeEvent<HTMLInputElement>,
@@ -2308,6 +2322,7 @@ const RecipeIngredients = ({
   recipe,
   units,
   products,
+  checkBase,
   onChangeField,
   onChangeIngredient,
   onDragAndDropUpdate,
@@ -2497,6 +2512,7 @@ const RecipeIngredients = ({
                       recipe={recipe}
                       units={units}
                       products={products}
+                      checkBase={checkBase}
                       gridSize={gridSize}
                       showScaleFactors={showScaleFactors}
                       onChangeIngredient={onChangeIngredient}
@@ -2522,6 +2538,8 @@ interface IngredientListEntryProps {
   recipe: Recipe;
   units: Unit[];
   products: Product[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   gridSize: GridSizeColums;
   showScaleFactors: boolean;
   onChangeIngredient: (event: React.ChangeEvent<HTMLInputElement>) => void;
@@ -2533,6 +2551,7 @@ const IngredientListEntry = ({
   recipe,
   units,
   products,
+  checkBase,
   gridSize,
   showScaleFactors,
   onChangeIngredient,
@@ -2658,6 +2677,7 @@ const IngredientListEntry = ({
           ingredient={ingredient as Ingredient}
           units={units}
           products={products}
+          checkBase={checkBase}
           gridSize={gridSize}
           showScaleFactors={showScaleFactors}
           onChangeIngredient={onChangeIngredient}
@@ -2680,6 +2700,8 @@ interface IngredientPositionProps {
   ingredient: Ingredient;
   units: Unit[];
   products: Product[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   showScaleFactors: boolean;
   gridSize: GridSizeColums;
   onChangeIngredient: (
@@ -2694,6 +2716,7 @@ const IngredientPosition = ({
   ingredient,
   units,
   products,
+  checkBase,
   showScaleFactors,
   gridSize,
   onChangeIngredient,
@@ -2798,6 +2821,7 @@ const IngredientPosition = ({
             componentKey={ingredient.uid}
             product={ingredient.product}
             products={products}
+            checkBase={checkBase}
             onChange={onChangeIngredient}
           />
         </Grid>
@@ -3224,6 +3248,8 @@ const PreparationStepPosition = ({
 interface RecipeMaterialsProps {
   recipe: Recipe;
   materials: Material[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   onChange: (
     event: React.ChangeEvent<HTMLInputElement>,
     newValue?: string | Material,
@@ -3240,6 +3266,7 @@ interface RecipeMaterialsProps {
 const RecipeMaterials = ({
   recipe,
   materials,
+  checkBase,
   onChange,
   onDragAndDropUpdate,
   onPositionMoreClick,
@@ -3389,6 +3416,7 @@ const RecipeMaterials = ({
                     key={"material_" + materialUid}
                     material={material}
                     materials={materials}
+                    checkBase={checkBase}
                     index={index}
                     onChange={onChange}
                     onPositionMoreClick={onPositionMoreClick}
@@ -3408,6 +3436,8 @@ const RecipeMaterials = ({
 interface MaterialListEntryProps {
   material: RecipeMaterialPosition;
   materials: Material[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   index: number;
   onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onPositionMoreClick: (event: React.MouseEvent<HTMLElement>) => void;
@@ -3415,6 +3445,7 @@ interface MaterialListEntryProps {
 const MaterialListEntry = ({
   material,
   materials,
+  checkBase,
   index,
   onChange,
   onPositionMoreClick,
@@ -3525,6 +3556,7 @@ const MaterialListEntry = ({
         key={material.uid}
         material={material}
         materials={materials}
+        checkBase={checkBase}
         onChangeMaterial={onChange}
       />
       {closestEdge && (
@@ -3542,12 +3574,15 @@ interface MaterialPositionProps {
   position: number;
   material: RecipeMaterialPosition;
   materials: Material[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   onChangeMaterial: (event: React.ChangeEvent<HTMLInputElement>) => void;
 }
 const MaterialPosition = ({
   position,
   material,
   materials,
+  checkBase,
   onChangeMaterial,
 }: MaterialPositionProps) => {
   const classes = useCustomStyles();
@@ -3601,6 +3636,7 @@ const MaterialPosition = ({
               componentKey={material.uid}
               material={material.material}
               materials={materials}
+              checkBase={checkBase}
               disabled={false}
               onChange={onChangeMaterial}
             />

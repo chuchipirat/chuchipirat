@@ -67,6 +67,7 @@ import {
   QUANTITY_TOO_LARGE as TEXT_QUANTITY_TOO_LARGE,
 } from "../../../constants/text";
 import {CreationOrigin} from "../../Product/CreationLog/creationLog.types";
+import {useNameCheckContext} from "../../Product/NameCheck/useNameCheckContext";
 
 /**
  * Props für den DialogGoods-Komponenten.
@@ -146,6 +147,8 @@ export const DialogGoods = ({
   onProductCreate: onProductCreateSuper,
 }: DialogGoodsProps) => {
   const theme = useTheme();
+  // Eine Prüfung für beide Dropdowns und beide Anlegen-Dialoge
+  const nameCheck = useNameCheckContext({products, materials, isActive: open});
   const [dialogValues, setDialogValues] = useState<DialogGoodsValues>(
     DIALOG_VALUES_INITIAL_STATE,
   );
@@ -405,9 +408,7 @@ export const DialogGoods = ({
     // Eingabe) — vor der Übergabe in eine echte Zahl umwandeln, damit nie
     // ein leerer String beim Speichern in der numeric-Spalte landet.
     const parsedQuantity = parseFloat(`${dialogValues.quantity}`);
-    const sanitizedQuantity = Number.isNaN(parsedQuantity)
-      ? 0
-      : parsedQuantity;
+    const sanitizedQuantity = Number.isNaN(parsedQuantity) ? 0 : parsedQuantity;
 
     onOkSuper({
       planMode: dialogValues.planMode,
@@ -501,6 +502,7 @@ export const DialogGoods = ({
                       : createEmptyProduct()
                   }
                   products={products}
+                  checkBase={nameCheck.checkBase}
                   onChange={onChangeField}
                   label={TEXT_PRODUCT}
                 />
@@ -514,6 +516,7 @@ export const DialogGoods = ({
                       : ({} as Material)
                   }
                   materials={materials}
+                  checkBase={nameCheck.checkBase}
                   onChange={onChangeField}
                 />
               )}
@@ -578,6 +581,7 @@ export const DialogGoods = ({
         materialUsable={materialAddPopupValues.usable}
         materials={materials}
         products={products}
+        sharedNameCheck={nameCheck}
         origin={CreationOrigin.MENUPLAN}
         dialogType={MaterialDialog.CREATE}
         dialogOpen={materialAddPopupValues.popUpOpen}
@@ -598,6 +602,7 @@ export const DialogGoods = ({
         handleChooseExisting={onProductChooseExisting}
         products={products}
         materials={materials}
+        sharedNameCheck={nameCheck}
         units={units}
         departments={departments}
         origin={CreationOrigin.MENUPLAN}
@@ -605,4 +610,4 @@ export const DialogGoods = ({
       />
     </React.Fragment>
   );
-};
+};;;
