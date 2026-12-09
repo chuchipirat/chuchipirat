@@ -16,6 +16,9 @@ import {formatCount} from "../../utils/numberUtils";
 // ===================================================================== */
 export const NAME_CHECK_PREPARING = "Prüfung wird vorbereitet …";
 
+/** Überschrift der Vorschläge im Dropdown, wenn es wenige Treffer gibt. */
+export const NAME_CHECK_DID_YOU_MEAN = "Meinst du …?";
+
 /* =====================================================================
 // Gleicher Name (blockiert)
 // ===================================================================== */
