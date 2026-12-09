@@ -5,6 +5,17 @@
 import {toMatchCandidates} from "../toMatchCandidates";
 import {createEmptyProduct, Product} from "../../product.types";
 import {createEmptyMaterial, Material} from "../../../Material/material.types";
+import {
+  ItemDeactivation,
+  ItemDeactivationReason,
+} from "../../Matching/productMatching.types";
+
+/** Deaktivierung ohne Grund-Details; für den Index zählt nur, dass sie deaktiviert sind. */
+const OTHER: ItemDeactivation = {
+  reason: ItemDeactivationReason.OTHER,
+  note: null,
+  replacementUid: null,
+};
 
 const product = (uid: string, name: string, usable = true): Product => ({
   ...createEmptyProduct(),
@@ -64,8 +75,10 @@ describe("toMatchCandidates", () => {
       [product("p-zimt", "Zimt")],
       [material("m-alufolie", "Alufolie")],
       {
-        products: [{uid: "p-zimt-alt", name: "Zimt alt"}],
-        materials: [{uid: "m-folie-alt", name: "Folie alt"}],
+        products: [{uid: "p-zimt-alt", name: "Zimt alt", deactivation: OTHER}],
+        materials: [
+          {uid: "m-folie-alt", name: "Folie alt", deactivation: OTHER},
+        ],
       },
     );
 
@@ -89,8 +102,12 @@ describe("toMatchCandidates", () => {
       [product("p-zimt-alt", "Zimt alt", false)],
       [material("m-folie-alt", "Folie alt", false)],
       {
-        products: [{uid: "p-zimt-alt", name: "Zimt (alter Name)"}],
-        materials: [{uid: "m-folie-alt", name: "Folie (alter Name)"}],
+        products: [
+          {uid: "p-zimt-alt", name: "Zimt (alter Name)", deactivation: OTHER},
+        ],
+        materials: [
+          {uid: "m-folie-alt", name: "Folie (alter Name)", deactivation: OTHER},
+        ],
       },
     );
 

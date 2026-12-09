@@ -118,6 +118,34 @@ export type DeactivatedItem = {
   uid: string;
   /** Name in Originalschreibweise. */
   name: string;
+  /** Warum der Eintrag deaktiviert ist und was stattdessen. */
+  deactivation: ItemDeactivation;
+};
+
+/** Grund, warum ein Produkt oder Material deaktiviert wurde (DB-ENUM `item_deactivation_reason`). */
+export enum ItemDeactivationReason {
+  BRAND = "brand",
+  NOT_A_PRODUCT = "not_a_product",
+  MATERIAL = "material",
+  COMBINATION = "combination",
+  OTHER = "other",
+}
+
+/** Herkunft eines Alias (DB-ENUM `item_alias_source`). */
+export enum ItemAliasSource {
+  MERGE = "merge",
+  RENAME = "rename",
+  MANUAL = "manual",
+}
+
+/** Was ein Admin beim Deaktivieren festhält. */
+export type ItemDeactivation = {
+  /** Grund. */
+  reason: ItemDeactivationReason;
+  /** Hinweistext für alle, die den Namen eingeben; `null` ohne. */
+  note: string | null;
+  /** ID des Ersatz-Eintrags derselben Liste; `null` ohne. */
+  replacementUid: string | null;
 };
 
 /** Alles, was die Logik neben dem Bestand braucht; austauschbar für den Regel-Tester. */

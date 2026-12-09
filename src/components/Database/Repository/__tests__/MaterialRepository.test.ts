@@ -12,6 +12,7 @@ import {
 import {STORAGE_OBJECT_PROPERTY} from "../../../Shared/sessionStorageHandler.class";
 import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
+import {ItemDeactivationReason} from "../../../Product/Matching/productMatching.types";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
 jest.mock("../../../Shared/sessionStorageHandler.class", () => {
@@ -43,6 +44,9 @@ const testRow: MaterialRow = {
   updated_by: "45e3ab65-7c56-4f0d-8a39-6db543c43dd7",
   qa_checked: false,
   qa_checked_at: null,
+  deactivation_reason: null,
+  deactivation_note: null,
+  replacement_material_id: null,
 };
 
 const testRow2: MaterialRow = {
@@ -57,6 +61,18 @@ const testRow2: MaterialRow = {
   updated_by: "45e3ab65-7c56-4f0d-8a39-6db543c43dd7",
   qa_checked: false,
   qa_checked_at: null,
+  deactivation_reason: ItemDeactivationReason.NOT_A_PRODUCT,
+  deactivation_note: null,
+  replacement_material_id: "mat-uuid-001",
+};
+
+/** Deaktivierungs-Spalten des Müllsacks wie in `testRow2`. */
+const BAG_DEACTIVATION_COLUMNS = {
+  id: testRow2.id,
+  name: testRow2.name,
+  deactivation_reason: testRow2.deactivation_reason,
+  deactivation_note: testRow2.deactivation_note,
+  replacement_material_id: testRow2.replacement_material_id,
 };
 
 const testDomain: MaterialDomain = {
@@ -66,6 +82,7 @@ const testDomain: MaterialDomain = {
   usable: true,
   qaChecked: false,
   qaCheckedAt: null,
+  deactivation: null,
 };
 
 const authUser = {uid: "auth-uuid-123"} as AuthUser;
@@ -201,17 +218,58 @@ describe("MaterialRepository", () => {
   /* ------------------------------------------
   // getDeactivatedMaterials()
   // ------------------------------------------ */
+  describe("Deaktivierung", () => {
+    test("toDomain(): aktiv ohne, deaktiviert mit Deaktivierung", () => {
+      expect(repo.toDomain(testRow).deactivation).toBeNull();
+      expect(repo.toDomain(testRow2).deactivation).toEqual({
+        reason: ItemDeactivationReason.NOT_A_PRODUCT,
+        note: null,
+        replacementUid: "mat-uuid-001",
+      });
+    });
+
+    test("toRow(): ohne Angabe bleiben die Spalten weg", () => {
+      const row = repo.toRow({...testDomain, deactivation: undefined});
+
+      expect(row).not.toHaveProperty("deactivation_reason");
+      expect(row).not.toHaveProperty("replacement_material_id");
+    });
+
+    test("toRow(): Deaktivierung in die Material-Spalte", () => {
+      const row = repo.toRow({
+        ...testDomain,
+        usable: false,
+        deactivation: {
+          reason: ItemDeactivationReason.BRAND,
+          note: "Marke",
+          replacementUid: "mat-uuid-009",
+        },
+      });
+
+      expect(row).toEqual(
+        expect.objectContaining({
+          deactivation_reason: "brand",
+          deactivation_note: "Marke",
+          replacement_material_id: "mat-uuid-009",
+        }),
+      );
+      expect(row).not.toHaveProperty("replacement_product_id");
+    });
+  });
+
   describe("getDeactivatedMaterials()", () => {
-    test("lädt nur ID und Name der deaktivierten Materialien, nach Name", async () => {
+    test("lädt ID, Name und Deaktivierung der deaktivierten Materialien, nach Name", async () => {
       supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
-        data: [{id: testRow2.id, name: testRow2.name}],
+        data: [BAG_DEACTIVATION_COLUMNS],
         error: null,
       });
 
       await repo.getDeactivatedMaterials();
 
       expect(supabaseMock.client.from).toHaveBeenCalledWith("materials");
-      expect(supabaseMock.queryMock.select).toHaveBeenCalledWith("id, name");
+      expect(supabaseMock.queryMock.select).toHaveBeenCalledWith(
+        "id, name, deactivation_reason, deactivation_note, replacement_material_id",
+      );
       expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("usable", false);
       expect(supabaseMock.queryMock.order).toHaveBeenCalledWith("name", {
         ascending: true,
@@ -219,15 +277,25 @@ describe("MaterialRepository", () => {
       expect(supabaseMock.queryMock.range).toHaveBeenCalledWith(0, 999);
     });
 
-    test("liefert uid und Name, sonst nichts", async () => {
+    test("liefert uid, Name und Deaktivierung, sonst nichts", async () => {
       supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
-        data: [{id: testRow2.id, name: testRow2.name}],
+        data: [BAG_DEACTIVATION_COLUMNS],
         error: null,
       });
 
       const result = await repo.getDeactivatedMaterials();
 
-      expect(result).toEqual([{uid: "mat-uuid-002", name: "Müllsack"}]);
+      expect(result).toEqual([
+        {
+          uid: "mat-uuid-002",
+          name: "Müllsack",
+          deactivation: {
+            reason: ItemDeactivationReason.NOT_A_PRODUCT,
+            note: null,
+            replacementUid: "mat-uuid-001",
+          },
+        },
+      ]);
     });
 
     test("lädt eine zweite Seite nach, wenn die erste voll ist", async () => {

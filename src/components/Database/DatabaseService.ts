@@ -37,6 +37,7 @@ import {MailLogRepository} from "./Repository/MailLogRepository";
 import {ExpenseStorageRepository} from "./Repository/ExpenseStorageRepository";
 import {ItemCreationLogRepository} from "./Repository/ItemCreationLogRepository";
 import {ProductNameWordRepository} from "./Repository/ProductNameWordRepository";
+import {ItemAliasRepository} from "./Repository/ItemAliasRepository";
 /* =====================================================================
 // DatabaseService — Zentraler Einstiegspunkt für Datenbankzugriff
 // Bündelt alle Repository-Instanzen und den AuthService.
@@ -62,6 +63,7 @@ import {ProductNameWordRepository} from "./Repository/ProductNameWordRepository"
  * @property products - Repository für Produkte
  * @property productSynonyms - Repository für Produkt-Synonyme
  * @property productNameWords - Repository für Wortliste für den Namensabgleich
+ * @property itemAliases - Repository für Aliasse von Produkten und Materialien
  * @property itemCreationLogs - Repository für das Anlegen-Protokoll (Produkte und Materialien)
  * @property unitConversionBasic - Repository für Standard-Einheitenumrechnungen
  * @property unitConversionProducts - Repository für produktspezifische Einheitenumrechnungen
@@ -99,6 +101,7 @@ export class DatabaseService {
   products: ProductRepository;
   productSynonyms: ProductSynonymRepository;
   productNameWords: ProductNameWordRepository;
+  itemAliases: ItemAliasRepository;
   itemCreationLogs: ItemCreationLogRepository;
   unitConversionBasic: UnitConversionBasicRepository;
   unitConversionProducts: UnitConversionProductRepository;
@@ -142,6 +145,7 @@ export class DatabaseService {
     this.products = new ProductRepository();
     this.productSynonyms = new ProductSynonymRepository();
     this.productNameWords = new ProductNameWordRepository();
+    this.itemAliases = new ItemAliasRepository();
     this.itemCreationLogs = new ItemCreationLogRepository();
     this.unitConversionBasic = new UnitConversionBasicRepository();
     this.unitConversionProducts = new UnitConversionProductRepository();

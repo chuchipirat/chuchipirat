@@ -13,6 +13,7 @@ import {
 import {STORAGE_OBJECT_PROPERTY} from "../../../Shared/sessionStorageHandler.class";
 import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
+import {ItemDeactivationReason} from "../../../Product/Matching/productMatching.types";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
 jest.mock("../../../Shared/sessionStorageHandler.class", () => {
@@ -44,6 +45,9 @@ const testRow: ProductRow = {
   usable: true,
   qa_checked: false,
   qa_checked_at: null,
+  deactivation_reason: null,
+  deactivation_note: null,
+  replacement_product_id: null,
   created_at: "2026-01-01T00:00:00Z",
   created_by: "45e3ab65-7c56-4f0d-8a39-6db543c43dd7",
   updated_at: "2026-01-01T00:00:00Z",
@@ -68,6 +72,9 @@ const testRow2: ProductRow = {
   usable: false,
   qa_checked: false,
   qa_checked_at: null,
+  deactivation_reason: ItemDeactivationReason.BRAND,
+  deactivation_note: "Marke",
+  replacement_product_id: "prod-uuid-001",
   created_at: "2026-02-01T00:00:00Z",
   created_by: "45e3ab65-7c56-4f0d-8a39-6db543c43dd7",
   updated_at: "2026-02-01T00:00:00Z",
@@ -84,9 +91,19 @@ const testDomain: ProductDomain = {
   usable: true,
   qaChecked: false,
   qaCheckedAt: null,
+  deactivation: null,
 };
 
 const authUser = {uid: "auth-uuid-123"} as AuthUser;
+
+/** Deaktivierungs-Spalten eines Milch-Eintrags wie in `testRow2`. */
+const MILK_DEACTIVATION_COLUMNS = {
+  id: testRow2.id,
+  name: testRow2.name,
+  deactivation_reason: testRow2.deactivation_reason,
+  deactivation_note: testRow2.deactivation_note,
+  replacement_product_id: testRow2.replacement_product_id,
+};
 
 /* =====================================================================
 // Tests
@@ -287,19 +304,78 @@ describe("ProductRepository", () => {
   });
 
   /* ------------------------------------------
+  // Deaktivierung in toRow() / toDomain()
+  // ------------------------------------------ */
+  describe("Deaktivierung", () => {
+    test("toDomain(): aktive Zeile hat keine Deaktivierung", () => {
+      expect(repo.toDomain(testRow).deactivation).toBeNull();
+    });
+
+    test("toDomain(): deaktivierte Zeile mit Grund, Text und Ersatz", () => {
+      expect(repo.toDomain(testRow2).deactivation).toEqual({
+        reason: ItemDeactivationReason.BRAND,
+        note: "Marke",
+        replacementUid: "prod-uuid-001",
+      });
+    });
+
+    test("toRow(): ohne Angabe bleiben die Spalten weg (DB behält ihre Werte)", () => {
+      const row = repo.toRow({...testDomain, deactivation: undefined});
+
+      expect(row).not.toHaveProperty("deactivation_reason");
+      expect(row).not.toHaveProperty("deactivation_note");
+      expect(row).not.toHaveProperty("replacement_product_id");
+    });
+
+    test("toRow(): aktiv (null) leert alle drei Spalten", () => {
+      expect(repo.toRow({...testDomain, deactivation: null})).toEqual(
+        expect.objectContaining({
+          deactivation_reason: null,
+          deactivation_note: null,
+          replacement_product_id: null,
+        }),
+      );
+    });
+
+    test("toRow(): Deaktivierung setzt alle drei Spalten", () => {
+      const row = repo.toRow({
+        ...testDomain,
+        usable: false,
+        deactivation: {
+          reason: ItemDeactivationReason.COMBINATION,
+          note: null,
+          replacementUid: "prod-uuid-009",
+        },
+      });
+
+      expect(row).toEqual(
+        expect.objectContaining({
+          usable: false,
+          deactivation_reason: "combination",
+          deactivation_note: null,
+          replacement_product_id: "prod-uuid-009",
+        }),
+      );
+      expect(row).not.toHaveProperty("replacement_material_id");
+    });
+  });
+
+  /* ------------------------------------------
   // getDeactivatedProducts()
   // ------------------------------------------ */
   describe("getDeactivatedProducts()", () => {
-    test("lädt nur ID und Name der deaktivierten Produkte, nach Name", async () => {
+    test("lädt ID, Name und Deaktivierung der deaktivierten Produkte, nach Name", async () => {
       supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
-        data: [{id: testRow2.id, name: testRow2.name}],
+        data: [MILK_DEACTIVATION_COLUMNS],
         error: null,
       });
 
       await repo.getDeactivatedProducts();
 
       expect(supabaseMock.client.from).toHaveBeenCalledWith("products");
-      expect(supabaseMock.queryMock.select).toHaveBeenCalledWith("id, name");
+      expect(supabaseMock.queryMock.select).toHaveBeenCalledWith(
+        "id, name, deactivation_reason, deactivation_note, replacement_product_id",
+      );
       expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("usable", false);
       expect(supabaseMock.queryMock.order).toHaveBeenCalledWith("name", {
         ascending: true,
@@ -307,15 +383,47 @@ describe("ProductRepository", () => {
       expect(supabaseMock.queryMock.range).toHaveBeenCalledWith(0, 999);
     });
 
-    test("liefert uid und Name, sonst nichts", async () => {
+    test("liefert uid, Name und Deaktivierung, sonst nichts", async () => {
       supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
-        data: [{id: testRow2.id, name: testRow2.name}],
+        data: [MILK_DEACTIVATION_COLUMNS],
         error: null,
       });
 
       const result = await repo.getDeactivatedProducts();
 
-      expect(result).toEqual([{uid: "prod-uuid-002", name: "Milch"}]);
+      expect(result).toEqual([
+        {
+          uid: "prod-uuid-002",
+          name: "Milch",
+          deactivation: {
+            reason: ItemDeactivationReason.BRAND,
+            note: "Marke",
+            replacementUid: "prod-uuid-001",
+          },
+        },
+      ]);
+    });
+
+    test("ohne Grund in der Zeile gilt «anderes»", async () => {
+      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+        data: [
+          {
+            ...MILK_DEACTIVATION_COLUMNS,
+            deactivation_reason: null,
+            deactivation_note: null,
+            replacement_product_id: null,
+          },
+        ],
+        error: null,
+      });
+
+      const [deactivated] = await repo.getDeactivatedProducts();
+
+      expect(deactivated.deactivation).toEqual({
+        reason: ItemDeactivationReason.OTHER,
+        note: null,
+        replacementUid: null,
+      });
     });
 
     test("lädt eine zweite Seite nach, wenn die erste voll ist", async () => {

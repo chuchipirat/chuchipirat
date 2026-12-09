@@ -21,7 +21,16 @@ import {
   DIET_FROM_DB,
   DIET_TO_DB,
 } from "../../../constants/enumMappings";
-import {DeactivatedItem} from "../../Product/Matching/productMatching.types";
+import {
+  DeactivatedItem,
+  ItemDeactivation,
+  ItemDeactivationReason,
+} from "../../Product/Matching/productMatching.types";
+import {
+  toDeactivation,
+  toDeactivationColumns,
+  toDeactivationOfDeactivated,
+} from "./deactivationMapping";
 
 /* =====================================================================
 // DB-Zeilenstruktur (snake_case, entspricht den Postgres-Spalten)
@@ -38,6 +47,11 @@ import {DeactivatedItem} from "../../Product/Matching/productMatching.types";
  * @param allergens - Allergene als Postgres-ENUM-Array ('lactose' | 'gluten')
  * @param diet - Diätklassifikation als Postgres-ENUM ('meat' | 'vegetarian' | 'vegan')
  * @param usable - Ob das Produkt aktiv ist
+ * @param qa_checked - Produkt ist QS geprüft
+ * @param qa_checked_at - Timestamp der QS Freigabe
+ * @param deactivation_reason - Grund der Deaktivierung; nur bei deaktivierten Produkten gesetzt
+ * @param deactivation_note - Hinweistext zur Deaktivierung oder `null`
+ * @param replacement_product_id - Ersatz-Produkt oder `null`
  * @param created_at - Erstellungszeitpunkt
  * @param created_by - UID des Erstellers
  * @param updated_at - Zeitpunkt der letzten Änderung
@@ -56,6 +70,9 @@ export interface ProductRow {
   usable: boolean;
   qa_checked: boolean;
   qa_checked_at: string | null;
+  deactivation_reason: ItemDeactivationReason | null;
+  deactivation_note: string | null;
+  replacement_product_id: string | null;
   created_at: string;
   created_by: string | null;
   updated_at: string;
@@ -71,7 +88,17 @@ type DeactivatedProductRow = {
   id: string;
   /** Name in Originalschreibweise. */
   name: string;
+  /** Grund; dank Trigger nie leer bei deaktivierten Einträgen. */
+  deactivation_reason: ItemDeactivationReason | null;
+  /** Hinweistext oder `null`. */
+  deactivation_note: string | null;
+  /** Ersatz oder `null`. */
+  replacement_product_id: string | null;
 };
+
+/** Spalten, die für deaktivierte Produkte geladen werden. */
+const DEACTIVATED_PRODUCT_COLUMNS =
+  "id, name, deactivation_reason, deactivation_note, replacement_product_id";
 
 /**
  * Erweiterte Zeile mit JOIN-Daten von departments.
@@ -106,6 +133,7 @@ export interface ProductDomain {
   usable: boolean;
   qaChecked: boolean;
   qaCheckedAt: string | null;
+  deactivation?: ItemDeactivation | null;
 }
 
 /**
@@ -159,6 +187,7 @@ export class ProductRepository extends BaseRepository<
       usable: domain.usable,
       qa_checked: domain.qaChecked ?? false,
       qa_checked_at: domain.qaCheckedAt ?? null,
+      ...toDeactivationColumns(domain.deactivation, "replacement_product_id"),
     };
   }
 
@@ -194,6 +223,11 @@ export class ProductRepository extends BaseRepository<
       usable: row.usable,
       qaChecked: row.qa_checked ?? false,
       qaCheckedAt: row.qa_checked_at ?? null,
+      deactivation: toDeactivation({
+        deactivation_reason: row.deactivation_reason,
+        deactivation_note: row.deactivation_note,
+        replacement_uid: row.replacement_product_id,
+      }),
     };
   }
 
@@ -264,7 +298,7 @@ export class ProductRepository extends BaseRepository<
   ): Promise<DeactivatedProductRow[]> {
     const query = this.client
       .from(this.tableName)
-      .select("id, name")
+      .select(DEACTIVATED_PRODUCT_COLUMNS)
       .eq("usable", false)
       .order("name", {ascending: true})
       .order("id", {ascending: true})
@@ -335,6 +369,11 @@ export class ProductRepository extends BaseRepository<
     return rows.map((productRow) => ({
       uid: productRow.id,
       name: productRow.name,
+      deactivation: toDeactivationOfDeactivated(
+        productRow.deactivation_reason,
+        productRow.deactivation_note,
+        productRow.replacement_product_id,
+      ),
     }));
   }
 
