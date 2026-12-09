@@ -57,8 +57,8 @@ import {
   PRODUCT_IN_USE_WARNING as TEXT_PRODUCT_IN_USE_WARNING,
   PRODUCT_NOT_IN_USE as TEXT_PRODUCT_NOT_IN_USE,
   NAME_RULES_TITLE as TEXT_NAME_RULES_TITLE,
-  SIMILARITY as TEXT_SIMILARITY,
-  SYNONYM_MATCH as TEXT_SYNONYM_MATCH,
+  DUPLICATE_PAIR_DETAIL as TEXT_DUPLICATE_PAIR_DETAIL,
+  CHECK_WHERE_USED as TEXT_CHECK_WHERE_USED,
 } from "../../constants/text";
 import {Role as Roles} from "../../constants/roles";
 
@@ -121,7 +121,6 @@ import {DialogWhereUsedProduct} from "./dialogWhereUsedProduct";
 import {detectProductIssues} from "./productQaUtils";
 import {ReducerActions} from "./useProductsQa";
 import {WhereUsedResultPanel} from "../Admin/whereUsedResultPanel";
-import {CHECK_WHERE_USED as TEXT_CHECK_WHERE_USED} from "../../constants/text/productQa";
 import {trackEvent, getAnalyticsRole} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
 import {useDebouncedValue} from "../../hooks/useDebouncedValue";
@@ -130,6 +129,7 @@ import {
   toGridRowSelection,
 } from "../Shared/dataGridSelection";
 import {CreationOrigin} from "./CreationLog/creationLog.types";
+import {DuplicatePair} from "./Matching/findDuplicatePairs";
 
 /** Verzögerung bevor eine erfolglose Suche als Analytics-Event getrackt wird. */
 const SEARCH_ANALYTICS_DEBOUNCE_MS = 600;
@@ -410,7 +410,7 @@ const ProductsPage = () => {
           onSelectionChange={hook.onSelectionChange}
           selectedProductUids={state.selectedProductUids}
           authUser={authUser}
-          similarProducts={state.similarProducts}
+          duplicatePairs={state.duplicatePairs}
           onOpenMergeDialog={openMergeDialog}
           onClearDuplicates={hook.onClearDuplicates}
           onDismissDuplicate={hook.onDismissDuplicate}
@@ -588,14 +588,7 @@ interface ProductsTableProps {
   onSelectionChange: (uids: string[]) => void;
   selectedProductUids: string[];
   authUser: AuthUser;
-  similarProducts: {
-    product_a_id: string;
-    product_a_name: string;
-    product_b_id: string;
-    product_b_name: string;
-    similarity: number;
-    match_type: string;
-  }[];
+  duplicatePairs: DuplicatePair[];
   onOpenMergeDialog: (sourceUid: string, targetUid: string) => void;
   onClearDuplicates: () => void;
   onDismissDuplicate: (productAId: string, productBId: string) => void;
@@ -639,7 +632,7 @@ const ProductsTable = ({
   onSelectionChange,
   selectedProductUids,
   authUser,
-  similarProducts,
+  duplicatePairs,
   onOpenMergeDialog,
   onClearDuplicates,
   onDismissDuplicate,
@@ -1242,9 +1235,9 @@ const ProductsTable = ({
       />
 
       {/* Duplikate-Panel */}
-      {similarProducts.length > 0 && (
+      {duplicatePairs.length > 0 && (
         <DuplicatesPanel
-          similarProducts={similarProducts}
+          duplicatePairs={duplicatePairs}
           onOpenMergeDialog={onOpenMergeDialog}
           onClearDuplicates={onClearDuplicates}
           onDismissDuplicate={onDismissDuplicate}
@@ -1339,14 +1332,7 @@ const ProductsTable = ({
  * Props für das Duplikate-Panel.
  */
 interface DuplicatesPanelProps {
-  similarProducts: {
-    product_a_id: string;
-    product_a_name: string;
-    product_b_id: string;
-    product_b_name: string;
-    similarity: number;
-    match_type: string;
-  }[];
+  duplicatePairs: DuplicatePair[];
   onOpenMergeDialog: (sourceUid: string, targetUid: string) => void;
   onClearDuplicates: () => void;
   onDismissDuplicate: (productAId: string, productBId: string) => void;
@@ -1356,7 +1342,7 @@ interface DuplicatesPanelProps {
  * Panel zur Anzeige erkannter Duplikate mit Merge- und Bestätigungs-Button pro Paar.
  */
 const DuplicatesPanel = ({
-  similarProducts,
+  duplicatePairs,
   onOpenMergeDialog,
   onClearDuplicates,
   onDismissDuplicate,
@@ -1374,7 +1360,7 @@ const DuplicatesPanel = ({
         >
           <Typography variant="h6">
             <FindReplaceIcon sx={{verticalAlign: "middle", marginRight: 1}} />
-            {similarProducts.length} ähnliche Paare gefunden
+            {duplicatePairs.length} ähnliche Paare gefunden
           </Typography>
           <IconButton onClick={onClearDuplicates} size="small">
             ✕
@@ -1386,9 +1372,9 @@ const DuplicatesPanel = ({
             overflow: "auto",
           }}
         >
-          {similarProducts.map((pair) => (
+          {duplicatePairs.map((pair) => (
             <Box
-              key={`${pair.product_a_id}-${pair.product_b_id}`}
+              key={`${pair.productA.uid}-${pair.productB.uid}`}
               sx={{
                 display: "flex",
                 alignItems: "center",
@@ -1400,8 +1386,8 @@ const DuplicatesPanel = ({
             >
               <Box sx={{flex: 1}}>
                 <Typography variant="body2">
-                  <strong>{pair.product_a_name}</strong> ↔{" "}
-                  <strong>{pair.product_b_name}</strong>
+                  <strong>{pair.productA.name}</strong> ↔{" "}
+                  <strong>{pair.productB.name}</strong>
                 </Typography>
                 <Typography
                   variant="caption"
@@ -1409,9 +1395,7 @@ const DuplicatesPanel = ({
                     color: "text.secondary",
                   }}
                 >
-                  {pair.match_type === "synonym"
-                    ? TEXT_SYNONYM_MATCH
-                    : `${TEXT_SIMILARITY}: ${(pair.similarity * 100).toFixed(0)}%`}
+                  {TEXT_DUPLICATE_PAIR_DETAIL(pair.rule, pair.score)}
                 </Typography>
               </Box>
               <Box sx={{display: "flex", gap: 0.5}}>
@@ -1420,7 +1404,7 @@ const DuplicatesPanel = ({
                     size="small"
                     color="primary"
                     onClick={() =>
-                      onOpenMergeDialog(pair.product_a_id, pair.product_b_id)
+                      onOpenMergeDialog(pair.productA.uid, pair.productB.uid)
                     }
                   >
                     <CachedIcon fontSize="small" />
@@ -1431,7 +1415,7 @@ const DuplicatesPanel = ({
                     size="small"
                     color="success"
                     onClick={() =>
-                      onDismissDuplicate(pair.product_a_id, pair.product_b_id)
+                      onDismissDuplicate(pair.productA.uid, pair.productB.uid)
                     }
                   >
                     <CheckCircleOutlineIcon fontSize="small" />

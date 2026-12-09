@@ -10,7 +10,6 @@ import React from "react";
 import * as Sentry from "@sentry/react";
 
 import {Product, Allergen, Diet} from "./product.types";
-import {SimilarProductPair} from "../Database/Repository/ProductRepository";
 import {MergeProductsResult} from "../Database/Repository/AdminOperationsRepository";
 import Department from "../Department/department.class";
 import {Unit} from "../Unit/unit.class";
@@ -22,7 +21,13 @@ import {
   NO_NEWEST_PRODUCTS_FOUND as TEXT_NO_NEWEST_PRODUCTS_FOUND,
   PRODUCT_CONVERTED_TO_MATERIAL as TEXT_PRODUCT_CONVERTED_TO_MATERIAL,
 } from "../../constants/text";
-import {DELETE_PRODUCT_SUCCESS as TEXT_DELETE_PRODUCT_SUCCESS} from "../../constants/text/productQa";
+import {
+  SEARCHING_DUPLICATES as TEXT_SEARCHING_DUPLICATES,
+  DELETE_PRODUCT_SUCCESS as TEXT_DELETE_PRODUCT_SUCCESS,
+  SIMILAR_PAIRS_FOUND as TEXT_SIMILAR_PAIRS_FOUND,
+} from "../../constants/text/productQa";
+import {DuplicatePair} from "./Matching/findDuplicatePairs";
+import {findProductDuplicates} from "./findProductDuplicates";
 
 /* ===================================================================
 // ======================== Reducer-Typen ============================
@@ -99,7 +104,7 @@ export type ReducerAction =
   // Neue QA-Actions
   | {type: ReducerActions.QA_TOGGLE; payload: {uid: string; checked: boolean}}
   | {type: ReducerActions.BULK_UPDATE; payload: Product[]}
-  | {type: ReducerActions.DUPLICATES_LOADED; payload: SimilarProductPair[]}
+  | {type: ReducerActions.DUPLICATES_LOADED; payload: DuplicatePair[]}
   | {type: ReducerActions.DUPLICATES_CLEARED}
   | {
       type: ReducerActions.PRODUCTS_MERGED;
@@ -128,7 +133,7 @@ export type State = {
   };
   snackbar: SnackbarState;
   // Neue QA-Felder
-  similarProducts: SimilarProductPair[];
+  duplicatePairs: DuplicatePair[];
   selectedProductUids: string[];
   issueFlags: ProductIssue[];
 };
@@ -147,7 +152,7 @@ export const initialState: State = {
     departments: false,
   },
   snackbar: {open: false, severity: "success", message: ""},
-  similarProducts: [],
+  duplicatePairs: [],
   selectedProductUids: [],
   issueFlags: [],
 };
@@ -339,24 +344,24 @@ export const productsReducer = (state: State, action: ReducerAction): State => {
       return {...state, products: updatedProducts, changedUids};
     }
     case ReducerActions.DUPLICATES_LOADED:
-      return {...state, similarProducts: action.payload};
+      return {...state, duplicatePairs: action.payload};
     case ReducerActions.DUPLICATES_CLEARED:
-      return {...state, similarProducts: []};
+      return {...state, duplicatePairs: []};
     case ReducerActions.PRODUCTS_MERGED: {
       // Quellprodukt aus der Liste entfernen nach Merge
       const filteredProducts = state.products.filter(
         (product) => product.uid !== action.payload.sourceProductUid,
       );
       // Duplikate-Liste bereinigen (Paare mit dem entfernten Produkt)
-      const filteredSimilar = state.similarProducts.filter(
+      const filteredPairs = state.duplicatePairs.filter(
         (pair) =>
-          pair.product_a_id !== action.payload.sourceProductUid &&
-          pair.product_b_id !== action.payload.sourceProductUid,
+          pair.productA.uid !== action.payload.sourceProductUid &&
+          pair.productB.uid !== action.payload.sourceProductUid,
       );
       return {
         ...state,
         products: filteredProducts,
-        similarProducts: filteredSimilar,
+        duplicatePairs: filteredPairs,
         selectedProductUids: [],
         snackbar: {
           open: true,
@@ -374,11 +379,13 @@ export const productsReducer = (state: State, action: ReducerAction): State => {
       const {productAId, productBId} = action.payload;
       return {
         ...state,
-        similarProducts: state.similarProducts.filter(
+        duplicatePairs: state.duplicatePairs.filter(
           (pair) =>
             !(
-              (pair.product_a_id === productAId && pair.product_b_id === productBId) ||
-              (pair.product_a_id === productBId && pair.product_b_id === productAId)
+              (pair.productA.uid === productAId &&
+                pair.productB.uid === productBId) ||
+              (pair.productA.uid === productBId &&
+                pair.productB.uid === productAId)
             ),
         ),
       };
@@ -705,29 +712,39 @@ export const useProductsQa = (): UseProductsQaReturn => {
   /* ------------------------------------------
   // Duplikaterkennung
   // ------------------------------------------ */
-  const onFindDuplicates = () => {
+  const onFindDuplicates = async () => {
     dispatch({
       type: ReducerActions.SNACKBAR_SHOW,
-      payload: {severity: "info", message: "Duplikate werden gesucht..."},
+      payload: {severity: "info", message: TEXT_SEARCHING_DUPLICATES},
     });
-    database.adminOps
-      .findSimilarProducts(0.3)
-      .then((result) => {
-        dispatch({type: ReducerActions.DUPLICATES_LOADED, payload: result});
-        dispatch({
-          type: ReducerActions.SNACKBAR_SHOW,
-          payload: {
-            severity: "success",
-            message: `${result.length} ähnliche Paare gefunden.`,
-          },
-        });
-      })
-      .catch((error) => {
-        Sentry.captureException(error, {
-          extra: {context: "Duplikaterkennung"},
-        });
-        dispatch({type: ReducerActions.GENERIC_ERROR, payload: error as Error});
+    try {
+      const [nameWords, synonyms, dismissals] = await Promise.all([
+        database.productNameWords.getAllNameWords(),
+        database.productSynonyms.getAllSynonyms(),
+        database.adminOps.getDuplicateDismissals(),
+      ]);
+      const pairs = findProductDuplicates(state.products, {
+        nameWords,
+        synonyms,
+        dismissals,
       });
+      dispatch({type: ReducerActions.DUPLICATES_LOADED, payload: pairs});
+      dispatch({
+        type: ReducerActions.SNACKBAR_SHOW,
+        payload: {
+          severity: "success",
+          message: TEXT_SIMILAR_PAIRS_FOUND(pairs.length),
+        },
+      });
+    } catch (error) {
+      Sentry.captureException(error, {
+        extra: {context: "Duplikaterkennung"},
+      });
+      dispatch({
+        type: ReducerActions.GENERIC_ERROR,
+        payload: error as Error,
+      });
+    }
   };
 
   const onClearDuplicates = () => {

@@ -109,25 +109,6 @@ export interface ProductDomain {
 }
 
 /**
- * Ergebnis-Typ für ein ähnliches Produktpaar aus der Duplikaterkennung.
- *
- * @param product_a_id - ID des ersten Produkts
- * @param product_a_name - Name des ersten Produkts
- * @param product_b_id - ID des zweiten Produkts
- * @param product_b_name - Name des zweiten Produkts
- * @param similarity - Ähnlichkeitswert (0..1)
- * @param match_type - Art des Treffers ('trigram' oder 'synonym')
- */
-export interface SimilarProductPair {
-  product_a_id: string;
-  product_a_name: string;
-  product_b_id: string;
-  product_b_name: string;
-  similarity: number;
-  match_type: "trigram" | "synonym";
-}
-
-/**
  * Optionen für getAllProducts().
  *
  * @param onlyUsable - Nur aktive Produkte laden
@@ -415,29 +396,6 @@ export class ProductRepository extends BaseRepository<
   }
 
   /**
-   * Speichert alle Produkte per Upsert.
-   *
-   * @param products - Array der zu speichernden Produkte
-   * @param _authUser - Der angemeldete Benutzer (für Audit-Zwecke, wird von DB-Triggern gesetzt)
-   */
-  /**
-   * Sucht ähnliche Produkte mittels pg_trgm-Ähnlichkeit und Synonym-Tabelle.
-   * Ruft die Postgres-RPC-Funktion `find_similar_products` auf.
-   *
-   * @param threshold - Minimaler Ähnlichkeitswert (0..1, Standard: 0.3)
-   * @returns Array ähnlicher Produktpaare, sortiert nach Ähnlichkeit absteigend
-   */
-  async findSimilarProducts(
-    threshold: number = 0.3,
-  ): Promise<SimilarProductPair[]> {
-    const {data, error} = await this.client.rpc("find_similar_products", {
-      similarity_threshold: threshold,
-    });
-    if (error) throw error;
-    return (data as SimilarProductPair[]) ?? [];
-  }
-
-  /**
    * Löscht ein Produkt aus der Datenbank.
    *
    * @param productId - Die ID des zu löschenden Produkts
@@ -446,6 +404,12 @@ export class ProductRepository extends BaseRepository<
     await this.remove(productId);
   }
 
+  /**
+   * Speichert alle Produkte per Upsert.
+   *
+   * @param products - Array der zu speichernden Produkte
+   * @param _authUser - Der angemeldete Benutzer (für Audit-Zwecke, wird von DB-Triggern gesetzt)
+   */
   async saveAllProducts(
     products: ProductDomain[],
     _authUser: AuthUser,

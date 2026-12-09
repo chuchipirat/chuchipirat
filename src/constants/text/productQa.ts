@@ -27,7 +27,6 @@ export const FIND_DUPLICATES = "Duplikate suchen";
 export const SIMILAR_PAIRS_FOUND = (count: number) =>
   `${count} ähnliche Paare gefunden.`;
 export const SEARCHING_DUPLICATES = "Duplikate werden gesucht...";
-export const SIMILARITY = "Ähnlichkeit";
 
 /** Regel, über die ein Paar gefunden wurde, kurz für die Zeile unter den Namen. */
 export const DUPLICATE_RULE: Record<MatchRule, string> = {
@@ -49,7 +48,6 @@ export const DUPLICATE_RULE: Record<MatchRule, string> = {
  */
 export const DUPLICATE_PAIR_DETAIL = (rule: MatchRule, score: number): string =>
   `${DUPLICATE_RULE[rule]} · ${Math.round(score * 100)} %`;
-export const SYNONYM_MATCH = "Synonym-Treffer";
 
 /* =====================================================================
 // Merge

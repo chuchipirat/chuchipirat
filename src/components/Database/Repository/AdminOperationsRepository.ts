@@ -11,7 +11,6 @@
  */
 import {SupabaseClient} from "@supabase/supabase-js";
 import {supabase} from "../supabaseClient";
-import {SimilarProductPair} from "./ProductRepository";
 import {ALLERGEN_TO_DB, DIET_TO_DB} from "../../../constants/enumMappings";
 import {parseLocalDate} from "../../../utils/dateUtils";
 import {DismissedPair} from "../../Product/Matching/findDuplicatePairs";
@@ -283,31 +282,6 @@ export class AdminOperationsRepository {
   }
 
   /**
-   * Ermittelt alle Stellen, an denen ein Produkt, Material oder Rezept
-   * referenziert wird.
-   *
-   * @param itemId ID des gesuchten Elements.
-   * @param itemType Typ des Elements: 'product', 'material' oder 'recipe'.
-   * @returns Array mit Fundstelleneinträgen.
-   * @throws {Error} Wenn das RPC fehlschlägt.
-   */
-  /**
-   * Sucht ähnliche Produkte mittels pg_trgm und Synonym-Tabelle.
-   *
-   * @param threshold - Minimaler Ähnlichkeitswert (0..1, Standard: 0.3)
-   * @returns Array ähnlicher Produktpaare
-   */
-  async findSimilarProducts(
-    threshold: number = 0.3,
-  ): Promise<SimilarProductPair[]> {
-    const {data, error} = await this.client.rpc("find_similar_products", {
-      similarity_threshold: threshold,
-    });
-    if (error) throw new Error(error.message);
-    return (data as SimilarProductPair[]) ?? [];
-  }
-
-  /**
    * Liest alle Paare, die als «kein Duplikat» bestätigt sind.
    *
    * Nur die beiden IDs; mehr braucht die Duplikat-Suche nicht.
@@ -424,6 +398,15 @@ export class AdminOperationsRepository {
     }));
   }
 
+  /**
+   * Ermittelt alle Stellen, an denen ein Produkt, Material oder Rezept
+   * referenziert wird.
+   *
+   * @param itemId ID des gesuchten Elements.
+   * @param itemType Typ des Elements: 'product', 'material' oder 'recipe'.
+   * @returns Array mit Fundstelleneinträgen.
+   * @throws {Error} Wenn das RPC fehlschlägt.
+   */
   async whereUsed(
     itemId: string,
     itemType: "product" | "material" | "recipe"
