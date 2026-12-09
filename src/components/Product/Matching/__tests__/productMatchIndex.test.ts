@@ -256,6 +256,35 @@ describe("ProductMatchIndex: findMatches, Auswahl und Reihenfolge", () => {
     ]);
   });
 
+  test("bei gleichem Score geht der genaue Treffer dem Wortstamm vor", () => {
+    // «Tomate» käme alphabetisch zuerst; beide Wörter wiegen gleich viel
+    const singularAndPlural = indexFor([
+      {uid: "a", name: "Tomate", source: "product", usable: true},
+      {uid: "b", name: "Tomaten", source: "product", usable: true},
+    ]);
+
+    expect(matchedNames(singularAndPlural, "Tomaten")).toEqual([
+      "Tomaten",
+      "Tomate",
+    ]);
+    expect(matchedNames(singularAndPlural, "Tomate")).toEqual([
+      "Tomate",
+      "Tomaten",
+    ]);
+  });
+
+  test("gleiche Eigenschaften gehen der Regel vor", () => {
+    const withProperty = indexFor([
+      {uid: "a", name: "Tomaten", source: "product", usable: true},
+      {uid: "b", name: "Tomate, vegan", source: "product", usable: true},
+    ]);
+
+    expect(matchedNames(withProperty, "Tomaten, vegan")).toEqual([
+      "Tomate, vegan",
+      "Tomaten",
+    ]);
+  });
+
   test("deaktivierte Einträge werden nicht vorgeschlagen", () => {
     const withDeactivated = indexFor([
       {uid: "alt", name: "Zimt", source: "product", usable: false},

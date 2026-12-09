@@ -40,6 +40,23 @@ type WordPair = {
 const RULE_ORDER = Object.values(MatchRule);
 
 /**
+ * Vergleicht zwei Regeln nach ihrer Stärke, für `sort`.
+ *
+ * Gleich gewichtete Regeln sind nicht gleich gut: Ein genau gleiches Wort
+ * passt besser als derselbe Wortstamm oder ein Synonym.
+ *
+ * @param ruleA Erste Regel.
+ * @param ruleB Zweite Regel.
+ * @returns Negativ, wenn `ruleA` stärker ist als `ruleB`.
+ * @example
+ * compareRuleStrength(MatchRule.EXACT, MatchRule.STEM) // < 0
+ */
+export const compareRuleStrength = (
+  ruleA: MatchRule,
+  ruleB: MatchRule,
+): number => RULE_ORDER.indexOf(ruleA) - RULE_ORDER.indexOf(ruleB);
+
+/**
  * Bildet zu jedem Kernwort die Vergleichsform.
  *
  * Einmal pro Name aufrufen, nicht pro Vergleich: `canonicalWord` geht bei
@@ -130,8 +147,7 @@ const pickBestPairs = (pairs: WordPair[]): WordPair[] => {
   const strongestFirst = [...pairs].sort(
     (pairA, pairB) =>
       pairB.comparison.weight - pairA.comparison.weight ||
-      RULE_ORDER.indexOf(pairA.comparison.rule) -
-        RULE_ORDER.indexOf(pairB.comparison.rule),
+      compareRuleStrength(pairA.comparison.rule, pairB.comparison.rule),
   );
 
   const usedQueryPositions = new Set<number>();

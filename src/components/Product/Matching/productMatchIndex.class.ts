@@ -13,7 +13,13 @@ import {
   NameWordKind,
   ProductMatch,
 } from "./productMatching.types";
-import {MatchScore, MatchWord, scoreMatch, toMatchWords} from "./scoreMatch";
+import {
+  compareRuleStrength,
+  MatchScore,
+  MatchWord,
+  scoreMatch,
+  toMatchWords,
+} from "./scoreMatch";
 import {WordIndex} from "./wordIndex.class";
 
 /** Ein Name eines Kandidaten, einmal zerlegt; mit Einzahl hat ein Kandidat zwei. */
@@ -66,7 +72,8 @@ const namesOf = (candidate: MatchCandidate): string[] => {
 
 /**
  * Sortiert bewertete Einträge: höherer Score, dann gleiche Eigenschaften wie
- * die Anfrage, dann früheres Wort der Anfrage, dann Name.
+ * die Anfrage, dann stärkere Regel (gleiches Wort vor Wortstamm), dann
+ * früheres Wort der Anfrage, dann Name.
  *
  * @param scoredEntries Bewertete Einträge.
  * @param queryPropertyKey Eigenschaften der Anfrage aus `propertyKeyOf`.
@@ -81,6 +88,7 @@ const sortByRelevance = (
       scoredB.matchScore.score - scoredA.matchScore.score ||
       Number(scoredB.entry.propertyKey === queryPropertyKey) -
         Number(scoredA.entry.propertyKey === queryPropertyKey) ||
+      compareRuleStrength(scoredA.matchScore.rule, scoredB.matchScore.rule) ||
       scoredA.matchScore.firstQueryPosition -
         scoredB.matchScore.firstQueryPosition ||
       scoredA.entry.candidate.name.localeCompare(

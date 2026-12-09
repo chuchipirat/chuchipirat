@@ -219,6 +219,24 @@ describe("buildNameHints: gleicher Name", () => {
   });
 });
 
+describe("buildNameHints: andere Liste", () => {
+  test("der gleiche Name steht vor der Einzahl", () => {
+    const hints = hintsFor(
+      "Tomaten",
+      [product("Tomate"), product("Tomaten")],
+      "material",
+    );
+
+    expect(suggestedNames(hintOfKind(hints, NameHintKind.OTHER_LIST))).toEqual([
+      "Tomaten",
+      "Tomate",
+    ]);
+    expect(hintOfKind(hints, NameHintKind.OTHER_LIST)).toEqual(
+      expect.objectContaining({rule: MatchRule.EXACT, score: 1}),
+    );
+  });
+});
+
 /* =====================================================================
 // Treffer
 // ===================================================================== */
