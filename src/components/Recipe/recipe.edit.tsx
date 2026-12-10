@@ -1340,6 +1340,8 @@ const RecipeEdit = ({
       const preparedRecipe = Recipe.prepareSave({
         recipe: state.recipe,
         products: state.products,
+        // Für eine Meldung mit Grund und Ersatz, falls ein Produkt deaktiviert ist
+        deactivatedProducts: nameCheck.deactivatedProducts,
       });
 
       // In RecipeDomain konvertieren und in der DB speichern

@@ -20,6 +20,37 @@ export const SHOPPING_UNIT_INFO = "Für die Einheit «Stück» Feld leer lassen"
 export const ERROR_PRODUCT_UNKNOWN = (productName: string) =>
   `Das Produkt «${productName}» ist nicht mehr verfügbar. ` +
   "Bitte ersetze die Zutat durch ein anderes Produkt.";
+/**
+ * Meldung beim Speichern eines Rezepts mit einem deaktivierten Produkt, mit
+ * dem, was der Admin beim Deaktivieren festgehalten hat.
+ *
+ * @example
+ * ERROR_PRODUCT_DEACTIVATED("Philadelphia", {reasonLabel: "Marke", replacementName: "Frischkäse"})
+ * // "Das Produkt «Philadelphia» ist nicht mehr verfügbar (Grund: Marke). Ersetze die Zutat durch «Frischkäse»."
+ */
+export const ERROR_PRODUCT_DEACTIVATED = (
+  productName: string,
+  {
+    reasonLabel,
+    note,
+    replacementName,
+  }: {
+    reasonLabel?: string | null;
+    note?: string | null;
+    replacementName?: string | null;
+  },
+): string =>
+  [
+    `Das Produkt «${productName}» ist nicht mehr verfügbar${
+      reasonLabel ? ` (Grund: ${reasonLabel})` : ""
+    }.`,
+    note,
+    replacementName
+      ? `Ersetze die Zutat durch «${replacementName}».`
+      : "Bitte ersetze die Zutat durch ein anderes Produkt.",
+  ]
+    .filter(Boolean)
+    .join(" ");
 export const ERROR_PRODUCT_WITH_THIS_NAME_ALREADY_EXISTS =
   "Es existiert bereits ein Produkt mit diesen Namen. Bitte wähle das gewünschte Produkt aus dem Dropdown aus.";
 export const ERROR_MATERIAL_WITH_THIS_NAME_ALREADY_EXISTS =

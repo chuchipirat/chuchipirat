@@ -423,6 +423,21 @@ describe("useNameCheckContext: Aliasse und Ersatz", () => {
   });
 });
 
+describe("useNameCheckContext: deaktivierte Produkte für die Seite", () => {
+  test("liefert die geladenen deaktivierten Produkte mit Grund und Ersatz", async () => {
+    const {result} = renderNameCheck({
+      products: PRODUCTS,
+      materials: MATERIALS,
+      isActive: true,
+    });
+    expect(result.current.deactivatedProducts).toEqual([]);
+
+    await finishPreparing();
+
+    expect(result.current.deactivatedProducts).toEqual(DEACTIVATED_PRODUCTS);
+  });
+});
+
 describe("useNameCheckContext: Zwischenspeicher", () => {
   test("erneutes Öffnen mit gleichen Listen lädt und baut nicht neu", async () => {
     const props = {products: PRODUCTS, materials: MATERIALS};

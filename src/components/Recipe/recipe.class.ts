@@ -17,6 +17,10 @@ import type {RecipeDomain} from "../Database/Repository/RecipeRepository";
 import type {RecipeIngredientDomain} from "../Database/Repository/RecipeIngredientRepository";
 import type {RecipePreparationStepDomain} from "../Database/Repository/RecipePreparationStepRepository";
 import type {RecipeMaterialDomain} from "../Database/Repository/RecipeMaterialRepository";
+import {
+  DeactivatedItem,
+  ItemDeactivationReason,
+} from "../Product/Matching/productMatching.types";
 
 /* =====================================================================
 // Öffentliche Typen und Schnittstellen
@@ -220,10 +224,14 @@ interface AddTag {
 interface PrepareSave {
   recipe: Recipe;
   products: Product[];
+  /** Deaktivierte Produkte mit Grund und Ersatz, für eine genauere Meldung. */
+  deactivatedProducts?: DeactivatedItem[];
 }
 interface DefineDietProperties {
   recipe: Recipe;
   products: Product[];
+  /** Deaktivierte Produkte mit Grund und Ersatz, für eine genauere Meldung. */
+  deactivatedProducts?: DeactivatedItem[];
 }
 interface DefinePositionSectionAdjusted {
   uid: string;
@@ -693,7 +701,9 @@ export default class Recipe {
         !position.material.uid &&
         (position.quantity || position.material.name)
       ) {
-        throw new FieldValidationError(TEXT.ERROR_POS_WITHOUT_MATERIAL(counter));
+        throw new FieldValidationError(
+          TEXT.ERROR_POS_WITHOUT_MATERIAL(counter),
+        );
       }
     });
   }
@@ -710,7 +720,7 @@ export default class Recipe {
    * @returns Bereinigtes und validiertes Rezept.
    * @throws {FieldValidationError} Wenn die Validierung fehlschlägt.
    */
-  static prepareSave({recipe, products}: PrepareSave) {
+  static prepareSave({recipe, products, deactivatedProducts}: PrepareSave) {
     // Zuerst gegen order/entries-Desync reparieren (siehe
     // `repairPositionStructure`) — sonst stürzen die folgenden Bereinigungs-
     // und Validierungsschritte bei einem verwaisten order-Eintrag ab
@@ -745,6 +755,7 @@ export default class Recipe {
     recipe.dietProperties = Recipe.defineDietProperties({
       recipe: recipe,
       products: products,
+      deactivatedProducts: deactivatedProducts,
     });
 
     // Nochmals prüfen ob alles ok (wirft FieldValidationError — Nutzer-Hinweis,
@@ -789,6 +800,40 @@ export default class Recipe {
   // Diät-Eigenschaften bestimmen
   // ===================================================================== */
   /**
+   * Meldung für eine Zutat, deren Produkt nicht (mehr) in der aktiven Liste ist.
+   *
+   * Ist das Produkt deaktiviert und bekannt, nennt sie Grund («anderes» nicht),
+   * Hinweistext und Ersatz (nur wenn er aktiv in der Liste steht).
+   *
+   * @param product Produkt der Zutat (ID und Name).
+   * @param products Aktive Produkte.
+   * @param deactivatedProducts Deaktivierte Produkte mit Grund und Ersatz.
+   * @returns Text für den Nutzer-Hinweis.
+   */
+  static missingProductMessage(
+    product: {uid: string; name: string},
+    products: Product[],
+    deactivatedProducts: DeactivatedItem[],
+  ): string {
+    const deactivated = deactivatedProducts.find(
+      (item) => item.uid === product.uid,
+    );
+    if (!deactivated) return TEXT.ERROR_PRODUCT_UNKNOWN(product.name);
+
+    const {reason, note, replacementUid} = deactivated.deactivation;
+    return TEXT.ERROR_PRODUCT_DEACTIVATED(product.name, {
+      reasonLabel:
+        reason === ItemDeactivationReason.OTHER
+          ? null
+          : TEXT.DEACTIVATION_REASON_LABEL[reason],
+      note,
+      replacementName: products.find(
+        (candidate) => candidate.uid === replacementUid,
+      )?.name,
+    });
+  }
+
+  /**
    * Berechnet die Diät-Eigenschaften (Diättyp, Allergene) des Rezepts
    * aus den verwendeten Produkten.
    *
@@ -798,7 +843,11 @@ export default class Recipe {
    * @throws {FieldValidationError} Wenn ein Produkt aus der Zutat nicht in der
    *   Produktliste gefunden wird (z.B. inzwischen deaktiviert) — Nutzer-Hinweis.
    */
-  static defineDietProperties({recipe, products}: DefineDietProperties) {
+  static defineDietProperties({
+    recipe,
+    products,
+    deactivatedProducts = [],
+  }: DefineDietProperties) {
     // HINT: diese Funktion muss auch in der Cloud-FX nachgeführt werden
     const dietProperties = {allergens: [], diet: Diet.Vegan} as DietProperties;
 
@@ -817,7 +866,11 @@ export default class Recipe {
           // von einem Admin deaktiviert, während Rezepte es noch verwenden.
           // Nutzer-Hinweis, kein App-Fehler → nicht an Sentry (CHUCHIPIRAT-J0).
           throw new FieldValidationError(
-            TEXT.ERROR_PRODUCT_UNKNOWN(ingredient.product.name),
+            Recipe.missingProductMessage(
+              ingredient.product,
+              products,
+              deactivatedProducts,
+            ),
           );
         }
 
@@ -1207,7 +1260,10 @@ export default class Recipe {
    * @param portionsToScale - Zielportionenzahl.
    * @returns Skalierte Materialien nach Positions-UID.
    */
-  static scaleMaterials = ({recipe, portionsToScale}: Scale): ScaledMaterials => {
+  static scaleMaterials = ({
+    recipe,
+    portionsToScale,
+  }: Scale): ScaledMaterials => {
     const scaledMaterials: ScaledMaterials = {};
 
     Object.values(recipe.materials.entries).forEach((material) => {
@@ -1283,8 +1339,8 @@ export default class Recipe {
         variantName: header.variantProperties.variantName,
         eventUid: header.variantProperties.eventUid,
         originalRecipeUid: header.variantProperties.originalRecipeUid,
-        originalRecipeType:
-          header.variantProperties.originalRecipeType as RecipeType,
+        originalRecipeType: header.variantProperties
+          .originalRecipeType as RecipeType,
         originalRecipeCreator:
           header.variantProperties.originalRecipeCreatorUid,
       };
@@ -1306,7 +1362,10 @@ export default class Recipe {
         recipe.ingredients.entries[uid] = {
           uid,
           posType: PositionType.ingredient,
-          product: {uid: ingredientRow.productId ?? "", name: ingredientRow.productName ?? ""},
+          product: {
+            uid: ingredientRow.productId ?? "",
+            name: ingredientRow.productName ?? "",
+          },
           quantity: ingredientRow.quantity,
           unit: ingredientRow.unit ?? "",
           detail: ingredientRow.detail,
@@ -1354,7 +1413,10 @@ export default class Recipe {
       const uid = materialRow.uid;
       recipe.materials.entries[uid] = {
         uid,
-        material: {uid: materialRow.materialId ?? "", name: materialRow.materialName ?? ""},
+        material: {
+          uid: materialRow.materialId ?? "",
+          name: materialRow.materialName ?? "",
+        },
         quantity: materialRow.quantity,
       } as RecipeMaterialPosition;
       recipe.materials.order.push(uid);

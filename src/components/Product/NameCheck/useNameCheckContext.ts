@@ -38,6 +38,8 @@ export type UseNameCheckContextReturn = {
   isPreparing: boolean;
   /** `true`, wenn beim letzten Laden mindestens eine Quelle fehlschlug. */
   hasLoadError: boolean;
+  /** Geladene deaktivierte Produkte (z.B. für die Meldung beim Speichern eines Rezepts). */
+  deactivatedProducts: DeactivatedItem[];
 };
 
 /**
@@ -64,6 +66,9 @@ type NameCheckSources = {
   /** Aliasse beider Listen. */
   aliases?: ItemAliasDomain[];
 };
+
+/** Stabile leere Liste, solange nichts geladen ist (kein neues Array pro Render). */
+const NO_DEACTIVATED_PRODUCTS: DeactivatedItem[] = [];
 
 /** Name einer Quelle, z.B. `"synonyms"`. */
 type NameCheckSourceKey = keyof NameCheckSources;
@@ -374,5 +379,6 @@ export const useNameCheckContext = ({
     checkBase,
     isPreparing,
     hasLoadError,
+    deactivatedProducts: sources.deactivatedProducts ?? NO_DEACTIVATED_PRODUCTS,
   };
 };
