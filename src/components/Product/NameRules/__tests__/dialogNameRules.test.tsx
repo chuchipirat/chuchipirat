@@ -59,6 +59,15 @@ jest.mock("../useRuleTester", () => ({
   useRuleTester: (params: UseRuleTesterParams) => mockUseRuleTester(params),
 }));
 
+// Aliasse laden selbst aus der DB; hier zählt nur, dass der Tab sie zeigt
+const mockUseItemAliases = jest.fn();
+jest.mock("../useItemAliases", () => ({
+  useItemAliases: () => mockUseItemAliases(),
+}));
+jest.mock("../../../Session/authUserContext", () => ({
+  useAuthUser: () => ({uid: "admin-1"}),
+}));
+
 import {DialogNameRules} from "../dialogNameRules";
 
 const PRODUCTS: Product[] = [
@@ -142,6 +151,15 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockEditor = createEditor();
   mockUseRuleTester.mockReturnValue(IDLE_TESTER);
+  mockUseItemAliases.mockReturnValue({
+    aliases: [],
+    materials: [],
+    isLoading: false,
+    hasLoadError: false,
+    hasSaveError: false,
+    addAlias: jest.fn(),
+    deleteAlias: jest.fn(),
+  });
 });
 
 /* =====================================================================
@@ -627,5 +645,38 @@ describe("DialogNameRules: offene Eingabe", () => {
     await userEvent.click(button(BUTTON_DISCARD));
 
     expect(screen.getByLabelText(NAME_WORD_FIELD_WORD)).toHaveValue("");
+  });
+});
+
+describe("DialogNameRules: Tab «Aliasse»", () => {
+  beforeEach(() => {
+    mockEditor = createEditor();
+    mockUseRuleTester.mockReturnValue(IDLE_TESTER);
+    mockUseItemAliases.mockReturnValue({
+      aliases: [
+        {
+          uid: "alias-1",
+          itemType: "product",
+          itemUid: "p-zimt",
+          name: "Cannelle",
+          source: "manual",
+          createdAt: "2026-12-09T10:00:00Z",
+        },
+      ],
+      materials: [],
+      isLoading: false,
+      hasLoadError: false,
+      hasSaveError: false,
+      addAlias: jest.fn(),
+      deleteAlias: jest.fn(),
+    });
+  });
+
+  test("Tab mit Anzahl; zeigt die Aliasse", async () => {
+    renderDialog();
+
+    await userEvent.click(screen.getByRole("tab", {name: "Aliasse (1)"}));
+
+    expect(screen.getByText("Cannelle → Zimt")).toBeInTheDocument();
   });
 });

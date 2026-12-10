@@ -79,10 +79,10 @@ import {CreateButtonState} from "./NameCheck/nameHintDisplay";
 import {useCustomStyles} from "../../constants/styles";
 import {LockOutlined} from "@mui/icons-material";
 import {useCreationNameCheck} from "./NameCheck/useCreationNameCheck";
-import {resolvePropertyConflict} from "./NameCheck/propertyConflict";
-import {SharedNameCheck} from "./NameCheck/nameCheck.types";
 import {useDeactivationRequest} from "./Deactivation/useDeactivationRequest";
 import {DialogDeactivateItem} from "./Deactivation/dialogDeactivateItem";
+import {SharedNameCheck} from "./NameCheck/nameCheck.types";
+import {resolvePropertyConflict} from "./NameCheck/propertyConflict";
 
 /* ===================================================================
 // ======================== globale Funktionen =======================

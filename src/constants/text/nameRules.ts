@@ -5,6 +5,8 @@
  */
 import {NameHintKind} from "../../components/Product/Matching/nameHint.types";
 import {
+  ItemAliasSource,
+  MatchSource,
   NameProperty,
   NameWordKind,
 } from "../../components/Product/Matching/productMatching.types";
@@ -16,6 +18,7 @@ import {
   SynonymProblem,
 } from "../../components/Product/NameRules/nameRules.types";
 import {formatCount} from "../../utils/numberUtils";
+import {AliasProblem} from "../../components/Product/NameRules/aliasValidation";
 
 /* =====================================================================
 // Dialog: Rahmen und Fusszeile
@@ -24,6 +27,7 @@ export const NAME_RULES_TITLE = "Wortliste und Synonyme";
 export const NAME_RULES_TAB_WORDS = "Wortliste";
 export const NAME_RULES_TAB_SYNONYMS = "Synonyme";
 export const NAME_RULES_TAB_TESTER = "Testen";
+export const NAME_RULES_TAB_ALIASES = "Aliasse";
 
 /**
  * Beschriftung mit Anzahl, für Tabs und Gruppen der Wortliste.
@@ -316,4 +320,43 @@ export const RULE_TESTER_DUPLICATES_SUMMARY = (
   const removedPart =
     removed === 1 ? "1 fällt weg" : `${formatCount(removed)} fallen weg`;
   return `Mit deinen Änderungen: ${addedDuplicates(added)}, ${removedPart}.`;
+};
+
+/* ------------------------------------------
+// Tab «Aliasse»
+// ------------------------------------------ */
+export const ALIAS_FIELD_NAME = "Alias";
+export const ALIAS_FIELD_TARGET = "Produkt";
+export const ALIAS_ADD = "Hinzufügen";
+export const ALIAS_DELETE = (name: string): string => `«${name}» löschen`;
+export const ALIAS_EMPTY =
+  "Noch keine Aliasse. Sie entstehen beim Zusammenführen und Umbenennen oder hier von Hand.";
+export const ALIAS_LOAD_ERROR = "Die Aliasse konnten nicht geladen werden.";
+export const ALIAS_SAVE_ERROR = "Nicht gespeichert. Versuche es nochmals.";
+export const ALIAS_UNKNOWN_TARGET = "(unbekannt)";
+
+/** Herkunft eines Alias in der Liste. */
+export const ALIAS_SOURCE: Record<ItemAliasSource, string> = {
+  [ItemAliasSource.MERGE]: "Zusammengeführt",
+  [ItemAliasSource.RENAME]: "Umbenannt",
+  [ItemAliasSource.MANUAL]: "Von Hand",
+};
+
+/** Liste des Ziels in der Liste. */
+export const ALIAS_LIST: Record<MatchSource, string> = {
+  product: "Produkt",
+  material: "Material",
+};
+
+/** Zweite Zeile eines Alias: Liste und Herkunft. */
+export const ALIAS_ROW_DETAIL = (list: string, source: string): string =>
+  `${list} · ${source}`;
+
+/** Fehler am Feld beim Hinzufügen. */
+export const ALIAS_PROBLEM: Record<AliasProblem, string> = {
+  [AliasProblem.EMPTY]: "Gib einen Alias ein.",
+  [AliasProblem.TOO_LONG]: "Höchstens 200 Zeichen.",
+  [AliasProblem.NO_TARGET]: "Wähle das Produkt, zu dem der Alias führt.",
+  [AliasProblem.ALREADY_ALIAS]: "Diesen Alias gibt es schon.",
+  [AliasProblem.ACTIVE_NAME]: "So heisst schon ein Produkt.",
 };

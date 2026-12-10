@@ -51,7 +51,7 @@ export const NAME_CHECK_DEACTIVATED_TITLE = (target: MatchSource): string =>
   target === "product"
     ? "Dieses Produkt ist deaktiviert"
     : "Dieses Material ist deaktiviert";
-    
+
 /** Bezeichnung eines Deaktivierungsgrunds, im Hinweis und im Dialog «Deaktivieren». */
 export const DEACTIVATION_REASON_LABEL: Record<ItemDeactivationReason, string> =
   {

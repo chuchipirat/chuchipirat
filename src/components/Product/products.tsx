@@ -117,6 +117,9 @@ import {ProductsQaFilterBar} from "./productsQaFilterBar";
 import {ProductsQaBulkActions} from "./productsQaBulkActions";
 import {DialogMergeProducts} from "./dialogMergeProducts";
 import {DialogNameRules} from "./NameRules/dialogNameRules";
+import {useDeactivationRequest} from "./Deactivation/useDeactivationRequest";
+import {DialogDeactivateItem} from "./Deactivation/dialogDeactivateItem";
+import {DuplicatePair} from "./Matching/findDuplicatePairs";
 import {DialogWhereUsedProduct} from "./dialogWhereUsedProduct";
 import {detectProductIssues} from "./productQaUtils";
 import {ReducerActions} from "./useProductsQa";
@@ -129,9 +132,7 @@ import {
   toGridRowSelection,
 } from "../Shared/dataGridSelection";
 import {CreationOrigin} from "./CreationLog/creationLog.types";
-import {DuplicatePair} from "./Matching/findDuplicatePairs";
-import {useDeactivationRequest} from "./Deactivation/useDeactivationRequest";
-import {DialogDeactivateItem} from "./Deactivation/dialogDeactivateItem";
+import {DialogRenameAliases} from "./Rename/dialogRenameAliases";
 
 /** Verzögerung bevor eine erfolglose Suche als Analytics-Event getrackt wird. */
 const SEARCH_ANALYTICS_DEBOUNCE_MS = 600;
@@ -347,7 +348,7 @@ const ProductsPage = () => {
       <ProductsButtonRow
         editMode={editMode}
         onEdit={hook.onEditClick}
-        onSave={hook.onSave}
+        onSave={hook.renameConfirmation.requestSave}
         onCancel={hook.onCancelClick}
         onLoadNewestProducts={hook.loadNewestProducts}
         onFindDuplicates={hook.onFindDuplicates}
@@ -436,6 +437,14 @@ const ProductsPage = () => {
           onMerge={hook.onMergeProducts}
         />
       )}
+
+      {/* Rückfrage «Alte Namen als Alias behalten?» */}
+      <DialogRenameAliases
+        renames={hook.renameConfirmation.pendingRenames}
+        target="product"
+        onConfirm={hook.renameConfirmation.confirm}
+        onCancel={hook.renameConfirmation.cancel}
+      />
 
       {/* Dialog «Wortliste und Synonyme» */}
       {nameRulesDialogOpen && (
@@ -1336,7 +1345,7 @@ const ProductsTable = ({
       />
     </React.Fragment>
   );
-};;;
+};
 
 /* ===================================================================
 // ===================== Duplikate-Panel =============================

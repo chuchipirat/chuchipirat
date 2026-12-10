@@ -118,7 +118,6 @@ export const useCreationNameCheck = ({
     materials,
     isActive: dialogOpen && sharedNameCheck === undefined,
   });
-
   const {checkBase} = sharedNameCheck ?? ownNameCheck;
   const isPreparing = dialogOpen && checkBase === null;
 

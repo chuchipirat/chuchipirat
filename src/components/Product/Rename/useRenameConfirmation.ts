@@ -105,7 +105,7 @@ export const useRenameConfirmation = ({
     const skipped = (await Promise.all(kept.map(keepOldName))).filter(
       (oldName): oldName is string => oldName !== null,
     );
-    if (skipped.length === 0) onAliasesSkipped(skipped);
+    if (skipped.length > 0) onAliasesSkipped(skipped);
   };
 
   const cancel = () => setPendingRenames([]);

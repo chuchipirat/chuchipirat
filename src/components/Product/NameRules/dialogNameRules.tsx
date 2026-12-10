@@ -37,6 +37,7 @@ import {
   BUTTON_DISCARD as TEXT_BUTTON_DISCARD,
   BUTTON_KEEP_EDITING as TEXT_BUTTON_KEEP_EDITING,
   NAME_RULES_TAB_TESTER as TEXT_NAME_RULES_TAB_TESTER,
+  NAME_RULES_TAB_ALIASES as TEXT_NAME_RULES_TAB_ALIASES,
 } from "../../../constants/text";
 import {SaveResultAlert} from "./saveResultAlert";
 import {SynonymsTab} from "./synonymsTab";
@@ -46,6 +47,9 @@ import {NameWordsTab} from "./nameWordsTab";
 import {Product} from "../product.types";
 import {useRuleTester} from "./useRuleTester";
 import {RuleTesterTab} from "./ruleTesterTab";
+import {AliasesTab} from "./aliasesTab";
+import {useItemAliases} from "./useItemAliases";
+import {useAuthUser} from "../../Session/authUserContext";
 
 /** Eigenschaften von `DialogNameRules`. */
 type DialogNameRulesProps = {
@@ -62,6 +66,7 @@ enum NameRulesTab {
   WORDS = "words",
   SYNONYMS = "synonyms",
   TESTER = "tester",
+  ALIASES = "aliases",
 }
 
 /**
@@ -83,6 +88,7 @@ export const DialogNameRules = ({
   onClose,
 }: DialogNameRulesProps) => {
   const editor = useNameRulesEditor();
+  const itemAliases = useItemAliases(products, useAuthUser());
   const tester = useRuleTester({
     products,
     saved: editor.saved,
@@ -197,6 +203,13 @@ export const DialogNameRules = ({
             )}
           />
           <Tab value={NameRulesTab.TESTER} label={TEXT_NAME_RULES_TAB_TESTER} />
+          <Tab
+            value={NameRulesTab.ALIASES}
+            label={TEXT_NAME_RULES_LABEL_WITH_COUNT(
+              TEXT_NAME_RULES_TAB_ALIASES,
+              itemAliases.aliases.length,
+            )}
+          />
         </Tabs>
         {editor.hasLoadError && (
           <Alert severity="error" sx={classes.nameRulesAlert}>
@@ -227,6 +240,10 @@ export const DialogNameRules = ({
             isDisabled={isDisabled}
             form={synonymForm}
           />
+        )}
+        {/* Aliasse laden und speichern selbst, ohne Entwurf */}
+        {activeTab === NameRulesTab.ALIASES && (
+          <AliasesTab aliases={itemAliases} products={products} />
         )}
         {isContentShown && activeTab === NameRulesTab.TESTER && (
           <RuleTesterTab
