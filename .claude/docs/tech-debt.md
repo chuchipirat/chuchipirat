@@ -209,6 +209,9 @@ Dateien mit >1'000 LOC, die in kleinere Einheiten aufgeteilt werden sollten. Än
 
 ## UX/UI Improvements
 
+- **Bearbeiten-Dialog Produkt mit Button «OK»** — `src/components/Product/dialogProduct.tsx`: Der Bestätigen-Button heisst «OK» statt die Aktion zu nennen (Checkliste «Buttons nennen die Aktion», `BUTTON_*` aus `buttons.ts`, z.B. «Speichern» im Bearbeiten-Modus, «Erstellen» beim Anlegen). Tests des Dialogs suchen den Button teils über den Namen, beim Umbenennen mitziehen.
+  **Priorität:** tief · **Komplexität:** klein
+
 - **Drag-and-Drop Tastatur-Zugänglichkeit** — `src/components/Event/Menuplan/useMenuplanDragDrop.ts` implementiert Maus-DnD, aber Tastatur-Zugänglichkeit fehlt. Keyboard-Drag-Support für Accessibility-Compliance hinzufügen.
   **Priorität:** mittel · **Komplexität:** mittel
 

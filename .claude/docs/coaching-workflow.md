@@ -94,9 +94,14 @@ Allgemein, jedes Paket:
 - [ ] `git status` durchgesehen: nur Dateien des Pakets, kein Formatter-Rauschen, keine Reste
 - [ ] Dateinamen == Hauptexport; JSDoc-`@example` zeigt existierende Methodennamen
 - [ ] Editor formatiert beim Speichern mit Prettier (nicht dem TypeScript-Formatter); nach dem
-      Speichern `tsc` laufen lassen, bevor es weitergeht
+      Speichern `tsc` laufen lassen, bevor es weitergeht. `;;` oder `};` ohne `;` im Diff
+      heisst «falscher Formatter»
 - [ ] Keine Importe aus `__mocks__`/Tests in Produktivcode; nach dem Speichern den Import-Block
       ansehen (der Editor importiert beim Tippen eines Namens gern eine gleichnamige Mock-Datei)
+- [ ] Named Imports (`import {AuthUser} from …`); der Auto-Import des Editors wählt gern den
+      Default-Export
+- [ ] Warum-Kommentare nie ersatzlos löschen; beim Vergleich mit der Referenz Kommentare mitlesen.
+      Prop-Kommentare in `@param` verschieben ist in Ordnung, solange der Inhalt bleibt
 - [ ] `npm run format:changed:check`: neue und vorher saubere Dateien müssen sauber sein. Vorher
       unsaubere Dateien erscheinen trotzdem in der Liste; **nie** `format:changed` oder
       `prettier --write` darauf (ganze Datei = Rauschen), sondern `git diff` lesen: jede geänderte
@@ -199,5 +204,17 @@ Migrationen:
 - [ ] Nach `REVOKE ALL … FROM anon, authenticated` nur die nötigen Rechte `GRANT`en, nie `GRANT ALL`
       (sonst bleibt z.B. `TRUNCATE` offen)
 - [ ] Gleiche Längengrenzen für gleichartige Textspalten; die Client-Prüfung spiegelt jeden `CHECK`
+- [ ] Neue Spalten, die andere Personen sehen: jede Policy der Tabelle (INSERT, UPDATE, DELETE)
+      gegen die neuen Felder lesen, nicht nur den Weg der Oberfläche (z.B. darf nicht jede Person
+      einen schon deaktivierten Eintrag mit eigenem Hinweistext anlegen)
+- [ ] Zu jedem Prüfskript ein Rückbau-Skript in `checks/`, damit die Kette auch nach dem lokalen
+      Anwenden in einer Transaktion neu läuft
 
 UI-Pakete zusätzlich: im Browser auf Desktop und Handy angesehen (`ui-review`).
+
+Abschluss jedes Epics:
+
+- [ ] `prettier --check` über alle Dateien des Epics (`git diff --name-only <Basis> HEAD`):
+      vorher saubere Dateien müssen sauber sein (`format:changed:check` sieht nur Ungecommittetes)
+- [ ] `fixup!`-Commits: Rebase-Basis = ältestes Ziel `~1`; danach ist
+      `git log --oneline <Basis>..HEAD | grep fixup!` leer
