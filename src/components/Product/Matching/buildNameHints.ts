@@ -222,7 +222,6 @@ const aliasHints = (aliasTargets: MatchCandidate[]): NameHint[] =>
         },
       ];
 
-
 /**
  * Bestimmt, unter welchem Hinweis ein Treffer erscheint.
  *

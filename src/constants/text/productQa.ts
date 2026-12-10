@@ -1,7 +1,6 @@
 /**
  * UI-Textkonstanten für die Produkt-Qualitätssicherung (QA).
  */
-
 import {MatchRule} from "../../components/Product/Matching/productMatching.types";
 
 /* =====================================================================

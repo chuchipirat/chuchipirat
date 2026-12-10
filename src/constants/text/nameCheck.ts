@@ -51,6 +51,7 @@ export const NAME_CHECK_DEACTIVATED_TITLE = (target: MatchSource): string =>
   target === "product"
     ? "Dieses Produkt ist deaktiviert"
     : "Dieses Material ist deaktiviert";
+    
 /** Bezeichnung eines Deaktivierungsgrunds, im Hinweis und im Dialog «Deaktivieren». */
 export const DEACTIVATION_REASON_LABEL: Record<ItemDeactivationReason, string> =
   {
@@ -118,6 +119,27 @@ export const DEACTIVATE_CONFIRM = "Deaktivieren";
 
 /** Höchstlänge des Hinweistexts, wie der CHECK in der DB. */
 export const DEACTIVATION_NOTE_MAX_LENGTH = 300;
+
+/* =====================================================================
+// Rückfrage beim Speichern umbenannter Einträge (Admin)
+// ===================================================================== */
+export const RENAME_ALIAS_TITLE = "Alte Namen als Alias behalten?";
+
+/** Erklärung der Rückfrage. */
+export const RENAME_ALIAS_INTRO = (target: MatchSource): string =>
+  target === "product"
+    ? "Wer einen alten Namen eingibt, landet beim umbenannten Produkt. Bei einer reinen Korrektur eines Tippfehlers abwählen."
+    : "Wer einen alten Namen eingibt, landet beim umbenannten Material. Bei einer reinen Korrektur eines Tippfehlers abwählen.";
+
+/** Beschriftung je Umbenennung. */
+export const RENAME_ALIAS_ROW = (oldName: string, newName: string): string =>
+  `«${oldName}» → «${newName}»`;
+
+/** Meldung, wenn alte Namen nicht Alias werden konnten. */
+export const RENAME_ALIAS_SKIPPED = (oldNames: string[]): string =>
+  `Gespeichert. Nicht als Alias übernommen, weil der Name schon vergeben ist: ${oldNames
+    .map((oldName) => `«${oldName}»`)
+    .join(", ")}.`;
 
 /* =====================================================================
 // Alias

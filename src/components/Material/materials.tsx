@@ -66,6 +66,9 @@ import {ButtonRow} from "../Shared/buttonRow";
 import {DialogMaterial, MaterialDialog} from "./dialogMaterial";
 import {useDeactivationRequest} from "../Product/Deactivation/useDeactivationRequest";
 import {DialogDeactivateItem} from "../Product/Deactivation/dialogDeactivateItem";
+import {DialogRenameAliases} from "../Product/Rename/dialogRenameAliases";
+import {useRenameConfirmation} from "../Product/Rename/useRenameConfirmation";
+import {RENAME_ALIAS_SKIPPED as TEXT_RENAME_ALIAS_SKIPPED} from "../../constants/text/nameCheck";
 import {AlertMessage} from "../Shared/AlertMessage";
 import {MaterialsQaBulkActions} from "./materialsQaBulkActions";
 
@@ -122,6 +125,7 @@ enum ReducerActions {
   MATERIALS_SAVED,
   MATERIALS_EDIT_CANCELLED,
   SNACKBAR_CLOSE,
+  SNACKBAR_SHOW,
   GENERIC_ERROR,
   MATERIAL_DELETED,
   ISSUE_FLAGS_LOADED,
@@ -142,6 +146,10 @@ type ReducerAction =
   | {type: ReducerActions.MATERIALS_SAVED}
   | {type: ReducerActions.MATERIALS_EDIT_CANCELLED; payload: Material[]}
   | {type: ReducerActions.SNACKBAR_CLOSE}
+  | {
+      type: ReducerActions.SNACKBAR_SHOW;
+      payload: {severity: SnackbarState["severity"]; message: string};
+    }
   | {type: ReducerActions.GENERIC_ERROR; payload: Error}
   | {type: ReducerActions.MATERIAL_DELETED; payload: Material}
   | {type: ReducerActions.ISSUE_FLAGS_LOADED; payload: MaterialIssue[]}
@@ -233,6 +241,9 @@ const materialsReducer = (state: State, action: ReducerAction): State => {
 
     case ReducerActions.SNACKBAR_CLOSE:
       return {...state, snackbar: {...state.snackbar, open: false}};
+
+    case ReducerActions.SNACKBAR_SHOW:
+      return {...state, snackbar: {open: true, ...action.payload}};
 
     case ReducerActions.GENERIC_ERROR:
       return {...state, error: action.payload, isLoading: false};
@@ -412,6 +423,24 @@ const MaterialPage = () => {
     }
   }, [state.materials]);
 
+  // Umbenannte Materialien: vor dem Speichern fragen, ob der alte Name Alias bleibt
+  const renameConfirmation = useRenameConfirmation({
+    itemType: "material",
+    authUser,
+    getSnapshot: () => materialsSnapshot.current,
+    // Erst beim Klick aufgerufen, darum auch vor dem frühen return ok
+    getChangedItems: () => changedMaterials(),
+    saveChanges: () => onSave(),
+    onAliasesSkipped: (oldNames) =>
+      dispatch({
+        type: ReducerActions.SNACKBAR_SHOW,
+        payload: {
+          severity: "warning",
+          message: TEXT_RENAME_ALIAS_SKIPPED(oldNames),
+        },
+      }),
+  });
+
   if (!authUser) {
     return null;
   }
@@ -441,19 +470,22 @@ const MaterialPage = () => {
   /* ------------------------------------------
   // Nur geänderte Materialien speichern
   // ------------------------------------------ */
-  const onSave = async () => {
-    const changedMaterials = state.materials.filter((material) =>
-      state.changedUids.has(material.uid),
-    );
-    if (changedMaterials.length === 0) return;
+  const changedMaterials = () =>
+    state.materials.filter((material) => state.changedUids.has(material.uid));
+
+  const onSave = async (): Promise<boolean> => {
+    const materialsToSave = changedMaterials();
+    if (materialsToSave.length === 0) return true;
 
     try {
-      for (const material of changedMaterials) {
+      for (const material of materialsToSave) {
         await database.materials.updateMaterial(material, authUser);
       }
       dispatch({type: ReducerActions.MATERIALS_SAVED});
+      return true;
     } catch (error) {
       dispatch({type: ReducerActions.GENERIC_ERROR, payload: error as Error});
+      return false;
     }
   };
 
@@ -673,7 +705,7 @@ const MaterialPage = () => {
       <MaterialsButtonRow
         editMode={editMode}
         onEdit={onEditClick}
-        onSave={onSave}
+        onSave={renameConfirmation.requestSave}
         onCancel={onCancelClick}
         authUser={authUser}
       />
@@ -732,6 +764,12 @@ const MaterialPage = () => {
           severity={state.snackbar.severity}
           snackbarOpen={state.snackbar.open}
           handleClose={handleSnackbarClose}
+        />
+        <DialogRenameAliases
+          renames={renameConfirmation.pendingRenames}
+          target="material"
+          onConfirm={renameConfirmation.confirm}
+          onCancel={renameConfirmation.cancel}
         />
       </Container>
 

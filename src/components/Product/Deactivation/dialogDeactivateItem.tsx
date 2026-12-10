@@ -5,23 +5,24 @@
 
 import React, {useEffect, useState} from "react";
 import {
+  Autocomplete,
+  Button,
   Dialog,
+  DialogActions,
   DialogContent,
   DialogTitle,
+  FormControl,
+  FormControlLabel,
+  FormLabel,
+  Radio,
+  RadioGroup,
+  Stack,
+  TextField,
   Typography,
   useMediaQuery,
   useTheme,
-  Stack,
-  FormControl,
-  FormLabel,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
-  TextField,
-  Autocomplete,
-  DialogActions,
-  Button,
 } from "@mui/material";
+
 import {
   ItemDeactivation,
   ItemDeactivationReason,
@@ -91,6 +92,7 @@ export const DialogDeactivateItem = ({
     null,
   );
 
+  // Bei jedem Öffnen leer beginnen; der Dialog bleibt oft gemountet
   useEffect(() => {
     if (!open) return;
     setReason(null);

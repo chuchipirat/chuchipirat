@@ -1,10 +1,10 @@
 /**
  * Abwählen von «Nutzbar» fragt erst nach dem Grund; Anwählen gilt sofort.
  */
-
 import {useState} from "react";
 import {ItemDeactivation} from "../Matching/productMatching.types";
 
+/** Was ein Eintrag mindestens hat, damit er deaktiviert werden kann. */
 type DeactivatableItem = {
   usable: boolean;
   deactivation?: ItemDeactivation | null;

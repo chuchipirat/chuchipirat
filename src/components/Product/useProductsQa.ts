@@ -12,6 +12,10 @@ import * as Sentry from "@sentry/react";
 import {Product, Allergen, Diet} from "./product.types";
 import {DuplicatePair} from "./Matching/findDuplicatePairs";
 import {findProductDuplicates} from "./findProductDuplicates";
+import {
+  useRenameConfirmation,
+  UseRenameConfirmationReturn,
+} from "./Rename/useRenameConfirmation";
 import {MergeProductsResult} from "../Database/Repository/AdminOperationsRepository";
 import Department from "../Department/department.class";
 import {Unit} from "../Unit/unit.class";
@@ -27,7 +31,8 @@ import {
   DELETE_PRODUCT_SUCCESS as TEXT_DELETE_PRODUCT_SUCCESS,
   SEARCHING_DUPLICATES as TEXT_SEARCHING_DUPLICATES,
   SIMILAR_PAIRS_FOUND as TEXT_SIMILAR_PAIRS_FOUND,
-} from "../../constants/text/productQa";
+  RENAME_ALIAS_SKIPPED as TEXT_RENAME_ALIAS_SKIPPED,
+} from "../../constants/text";
 
 /* ===================================================================
 // ======================== Reducer-Typen ============================
@@ -421,7 +426,10 @@ export type UseProductsQaReturn = {
   editMode: boolean;
   onEditClick: () => void;
   onCancelClick: () => void;
-  onSave: () => Promise<void>;
+  /** Speichert die geänderten Produkte; `true`, wenn nichts schiefging. */
+  onSave: () => Promise<boolean>;
+  /** Rückfrage «Alte Namen als Alias behalten?» vor dem Speichern. */
+  renameConfirmation: UseRenameConfirmationReturn;
   onProductChange: (product: Product) => void;
   loadNewestProducts: () => void;
   onConvertProductToMaterial: (product: Product) => void;
@@ -431,7 +439,10 @@ export type UseProductsQaReturn = {
   ) => void;
   // Neue QA-Handler
   onQaToggle: (uid: string, checked: boolean) => void;
-  onBulkDepartmentChange: (departmentUid: string, departmentName: string) => void;
+  onBulkDepartmentChange: (
+    departmentUid: string,
+    departmentName: string,
+  ) => void;
   onBulkDietChange: (diet: Diet) => void;
   onBulkQaCheck: () => void;
   onSelectionChange: (uids: string[]) => void;
@@ -568,15 +579,16 @@ export const useProductsQa = (): UseProductsQaReturn => {
   /* ------------------------------------------
   // Selektives Speichern (nur geänderte Produkte)
   // ------------------------------------------ */
-  const onSave = async () => {
-    const changedProducts = state.products.filter((product) =>
-      state.changedUids.has(product.uid),
-    );
-    if (changedProducts.length === 0) {
-      return;
+  const changedProducts = () =>
+    state.products.filter((product) => state.changedUids.has(product.uid));
+
+  const onSave = async (): Promise<boolean> => {
+    const productsToSave = changedProducts();
+    if (productsToSave.length === 0) {
+      return true;
     }
     try {
-      for (const product of changedProducts) {
+      for (const product of productsToSave) {
         // Product → ProductDomain: nameSingular mit Name belegen (Tech-Debt: Typ-Vereinheitlichung)
         await database.products.updateProduct(
           {...product, nameSingular: product.name},
@@ -585,14 +597,32 @@ export const useProductsQa = (): UseProductsQaReturn => {
       }
       dispatch({type: ReducerActions.PRODUCTS_SAVED});
       setEditMode(false);
+      return true;
     } catch (error) {
       dispatch({
         type: ReducerActions.GENERIC_ERROR,
         payload: error as Error,
       });
+      return false;
     }
   };
 
+  // Umbenannte Produkte: vor dem Speichern fragen, ob der alte Name Alias bleibt
+  const renameConfirmation = useRenameConfirmation({
+    itemType: "product",
+    authUser,
+    getSnapshot: () => productsSnapshot.current,
+    getChangedItems: changedProducts,
+    saveChanges: onSave,
+    onAliasesSkipped: (oldNames) =>
+      dispatch({
+        type: ReducerActions.SNACKBAR_SHOW,
+        payload: {
+          severity: "warning",
+          message: TEXT_RENAME_ALIAS_SKIPPED(oldNames),
+        },
+      }),
+  });
   /* ------------------------------------------
   // Produkt-Änderung
   // ------------------------------------------ */
@@ -817,6 +847,7 @@ export const useProductsQa = (): UseProductsQaReturn => {
     onEditClick,
     onCancelClick,
     onSave,
+    renameConfirmation,
     onProductChange,
     loadNewestProducts,
     onConvertProductToMaterial,

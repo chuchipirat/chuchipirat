@@ -15,8 +15,8 @@ import {LoggedNameHint, NameHint} from "../Matching/nameHint.types";
 import {useItemCreationLog} from "../CreationLog/useItemCreationLog";
 import {useNameCheckContext} from "./useNameCheckContext";
 import {useNameHints} from "./useNameHints";
-import {toLoggedNameHint} from "../CreationLog/toLoggedHint";
 import {SharedNameCheck} from "./nameCheck.types";
+import {toLoggedNameHint} from "../CreationLog/toLoggedHint";
 
 /** Eingaben von `useCreationNameCheck`. */
 export type UseCreationNameCheckParams = {
