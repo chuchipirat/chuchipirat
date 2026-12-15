@@ -22,15 +22,18 @@ const toNameWord = (nameWord: ProductNameWordDomain): NameWord => ({
  * Macht aus Wortliste und Synonymen die Regeln für die Abgleich-Logik.
  *
  * Gleich für den gespeicherten Stand und für einen Entwurf, damit der
- * Regel-Tester beide mit derselben Logik vergleichen kann.
+ * Regel-Tester beide mit derselben Logik vergleichen kann. Aliasse gehören
+ * nicht dazu: Sie hängen am Eintrag (`toMatchCandidates`), nicht an den Regeln.
  *
- * @param draft Wortliste und Synonyme.
+ * @param draft Wortliste und Synonyme; weitere Felder werden nicht gelesen.
  * @returns Regeln ohne uids und ohne `null`-Felder.
  * @example
  * const rules = toMatchingRules(draft);
  * const vocabulary = buildVocabulary(rules);
  */
-export const toMatchingRules = (draft: NameRulesDraft): MatchingRules => {
+export const toMatchingRules = (
+  draft: Pick<NameRulesDraft, "nameWords" | "synonyms">,
+): MatchingRules => {
   return {
     nameWords: draft.nameWords.map(toNameWord),
     synonyms: draft.synonyms.map((synonym) => ({

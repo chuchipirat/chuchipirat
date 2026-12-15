@@ -10,6 +10,8 @@ import * as Sentry from "@sentry/react";
 import {saveNameRulesChanges} from "../saveNameRulesChanges";
 import {NameRulesChanges, NameRulesSaveFailureReason} from "../nameRules.types";
 import {
+  ALU_ALIAS,
+  CANNELLE_ALIAS,
   COOP_WORD,
   GEMAHLEN_WORD,
   RUEEBLI_SYNONYM,
@@ -17,7 +19,10 @@ import {
   VEGAN_WORD,
   ZIBELE_SYNONYM,
 } from "../__mocks__/nameRules.mock";
-import {NameWordKind} from "../../Matching/productMatching.types";
+import {
+  ItemAliasSource,
+  NameWordKind,
+} from "../../Matching/productMatching.types";
 import {DatabaseService} from "../../../Database/DatabaseService";
 import {AuthUser} from "../../../Session/authUser.class";
 
@@ -34,6 +39,8 @@ const mockUpdateNameWord = jest.fn();
 const mockInsertNameWord = jest.fn();
 const mockDeleteSynonym = jest.fn();
 const mockInsertSynonym = jest.fn();
+const mockDeleteAlias = jest.fn();
+const mockInsertAlias = jest.fn();
 
 const database = {
   productNameWords: {
@@ -44,6 +51,10 @@ const database = {
   productSynonyms: {
     deleteSynonym: mockDeleteSynonym,
     insertSynonym: mockInsertSynonym,
+  },
+  itemAliases: {
+    deleteAlias: mockDeleteAlias,
+    insertAlias: mockInsertAlias,
   },
 } as unknown as DatabaseService;
 
@@ -65,6 +76,8 @@ const NO_CHANGES: NameRulesChanges = {
   nameWordsToInsert: [],
   synonymsToDelete: [],
   synonymsToInsert: [],
+  aliasesToDelete: [],
+  aliasesToInsert: [],
 };
 
 const GEHACKT_WORD = {
@@ -79,6 +92,16 @@ const MOEHREN_SYNONYM = {
   uid: "neu-moehren",
   nameA: "Möhren",
   nameB: "Karotten",
+};
+
+/** Neuer Alias im Entwurf: vorläufige uid, noch ohne Datum. */
+const PHILI_ALIAS = {
+  uid: "neu-phili",
+  itemType: "product" as const,
+  itemUid: "p-frischkaese",
+  name: "Phili",
+  source: ItemAliasSource.MANUAL,
+  createdAt: "",
 };
 
 /** Speichert mit dem gespeicherten Stand aus den Testdaten. */
@@ -111,14 +134,23 @@ beforeEach(() => {
     callLog.push(`insertSynonym:${synonym.nameA}`);
     return {...synonym, uid: "db-id"};
   });
+  mockDeleteAlias.mockImplementation(async (uid: string) => {
+    callLog.push(`deleteAlias:${uid}`);
+  });
+  mockInsertAlias.mockImplementation(async (alias) => {
+    callLog.push(`insertAlias:${alias.name}`);
+    return {...alias, uid: "db-id", createdAt: "2026-12-14T10:00:00Z"};
+  });
 });
 
 /* =====================================================================
 // Reihenfolge und Aufrufe
 // ===================================================================== */
 describe("saveNameRulesChanges: Aufrufe", () => {
-  test("schreibt in der Reihenfolge Wörter löschen, ändern, einfügen, dann Synonyme löschen, einfügen", async () => {
+  test("schreibt in der Reihenfolge Wörter löschen, ändern, einfügen, Synonyme löschen, einfügen, Aliasse löschen, einfügen", async () => {
     await save({
+      aliasesToInsert: [PHILI_ALIAS],
+      aliasesToDelete: [ALU_ALIAS.uid],
       synonymsToInsert: [MOEHREN_SYNONYM],
       synonymsToDelete: [ZIBELE_SYNONYM.uid],
       nameWordsToInsert: [GEHACKT_WORD],
@@ -132,7 +164,35 @@ describe("saveNameRulesChanges: Aufrufe", () => {
       "insertNameWord:gehackt",
       "deleteSynonym:synonym-zibele",
       "insertSynonym:Möhren",
+      "deleteAlias:alias-alu",
+      "insertAlias:Phili",
     ]);
+  });
+
+  test("ein gelöschter Alias ist weg, bevor derselbe Name neu eingefügt wird", async () => {
+    await save({
+      aliasesToInsert: [{...CANNELLE_ALIAS, uid: "neu-cannelle"}],
+      aliasesToDelete: [CANNELLE_ALIAS.uid],
+    });
+
+    expect(callLog).toStrictEqual([
+      "deleteAlias:alias-cannelle",
+      "insertAlias:Cannelle",
+    ]);
+  });
+
+  test("fügt einen Alias ohne vorläufige uid und ohne Datum ein", async () => {
+    await save({aliasesToInsert: [PHILI_ALIAS]});
+
+    expect(mockInsertAlias).toHaveBeenCalledWith(
+      {
+        itemType: "product",
+        itemUid: "p-frischkaese",
+        name: "Phili",
+        source: ItemAliasSource.MANUAL,
+      },
+      authUser,
+    );
   });
 
   test("ein gelöschtes Wort ist weg, bevor dasselbe Wort neu eingefügt wird", async () => {
@@ -225,6 +285,18 @@ describe("saveNameRulesChanges: Fehler", () => {
     expect(failures).toStrictEqual([]);
   });
 
+  test("ein Alias, den es schon gibt oder der wie ein aktiver Eintrag heisst (23505), gilt als vorhanden", async () => {
+    // Die DB meldet beides mit demselben Code (eindeutiger Index, Kollisions-Trigger)
+    mockInsertAlias.mockRejectedValueOnce(UNIQUE_VIOLATION);
+
+    const failures = await save({aliasesToInsert: [PHILI_ALIAS]});
+
+    expect(failures).toStrictEqual([
+      {label: "Phili", reason: NameRulesSaveFailureReason.ALREADY_EXISTS},
+    ]);
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+
   test.each([
     [UNIQUE_VIOLATION, NameRulesSaveFailureReason.ALREADY_EXISTS],
     [RLS_VIOLATION, NameRulesSaveFailureReason.NOT_ALLOWED],
@@ -278,6 +350,20 @@ describe("saveNameRulesChanges: Namen", () => {
     mockInsertNameWord.mockImplementation(reject);
     mockDeleteSynonym.mockImplementation(reject);
     mockInsertSynonym.mockImplementation(reject);
+    mockDeleteAlias.mockImplementation(reject);
+    mockInsertAlias.mockImplementation(reject);
+  });
+
+  test("ein Alias heisst wie er geschrieben ist, beim Löschen wie gespeichert", async () => {
+    const failures = await save({
+      aliasesToDelete: [ALU_ALIAS.uid],
+      aliasesToInsert: [PHILI_ALIAS],
+    });
+
+    expect(failures.map((failure) => failure.label)).toStrictEqual([
+      "Alu",
+      "Phili",
+    ]);
   });
 
   test("ein gelöschtes Wort heisst wie im gespeicherten Stand", async () => {

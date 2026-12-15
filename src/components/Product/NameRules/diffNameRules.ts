@@ -1,5 +1,6 @@
 import {ProductNameWordDomain} from "../../Database/Repository/ProductNameWordRepository";
 import {ProductSynonymDomain} from "../../Database/Repository/ProductSynonymRepository";
+import {ItemAliasDomain} from "../../Database/Repository/ItemAliasRepository";
 import {NameRulesChanges, NameRulesDraft} from "./nameRules.types";
 
 /** Änderungen an der Wortliste, Teil von `NameRulesChanges`. */
@@ -12,6 +13,12 @@ type NameWordChanges = Pick<
 type SynonymChanges = Pick<
   NameRulesChanges,
   "synonymsToDelete" | "synonymsToInsert"
+>;
+
+/** Änderungen an den Aliassen, Teil von `NameRulesChanges`. */
+type AliasChanges = Pick<
+  NameRulesChanges,
+  "aliasesToDelete" | "aliasesToInsert"
 >;
 
 /**
@@ -123,6 +130,32 @@ const diffSynonyms = (
 };
 
 /**
+ * Vergleicht die Aliasse des Entwurfs mit den gespeicherten.
+ *
+ * Aliasse werden nie geändert, nur gelöscht oder neu angelegt: Gelöscht ist,
+ * was im Entwurf fehlt; neu, was im gespeicherten Stand keine gleiche `uid` hat.
+ *
+ * @param saved Gespeicherte Aliasse.
+ * @param draft Aliasse im Entwurf.
+ * @returns Zu löschende uids (Reihenfolge gespeichert) und neue Aliasse
+ * (Reihenfolge Entwurf).
+ */
+const diffAliases = (
+  saved: ItemAliasDomain[],
+  draft: ItemAliasDomain[],
+): AliasChanges => {
+  const savedUids = new Set(saved.map((alias) => alias.uid));
+  const draftUids = new Set(draft.map((alias) => alias.uid));
+
+  return {
+    aliasesToDelete: saved
+      .filter((alias) => !draftUids.has(alias.uid))
+      .map((alias) => alias.uid),
+    aliasesToInsert: draft.filter((alias) => !savedUids.has(alias.uid)),
+  };
+};
+
+/**
  * Ermittelt, welche Schreibaufrufe den Entwurf speichern.
  *
  * Rein: erzeugt keine IDs und verändert weder Entwurf noch gespeicherten
@@ -131,7 +164,7 @@ const diffSynonyms = (
  *
  * @param saved Stand, wie er aus der Datenbank geladen wurde.
  * @param draft Entwurf im Dialog; neue Einträge tragen eine vorläufige `uid`.
- * @returns Zu löschende, zu ändernde und neue Wörter und Synonyme.
+ * @returns Zu löschende, zu ändernde und neue Wörter, Synonyme und Aliasse.
  * @example
  * diffNameRules(saved, {...saved, nameWords: [...saved.nameWords, gehackt]})
  * // {nameWordsToInsert: [gehackt], alle übrigen Listen leer}
@@ -142,6 +175,7 @@ export const diffNameRules = (
 ): NameRulesChanges => ({
   ...diffNameWords(saved.nameWords, draft.nameWords),
   ...diffSynonyms(saved.synonyms, draft.synonyms),
+  ...diffAliases(saved.aliases, draft.aliases),
 });
 
 /**
@@ -152,7 +186,7 @@ export const diffNameRules = (
  * Listen).
  *
  * @param changes Ergebnis von `diffNameRules`.
- * @returns Anzahl neuer, geänderter und gelöschter Einträge.
+ * @returns Anzahl neuer, geänderter und gelöschter Einträge aller drei Listen.
  * @example
  * countEntryChanges(diffNameRules(saved, draftWithOneEditedSynonym)) // 1
  */
@@ -165,6 +199,8 @@ export const countEntryChanges = (changes: NameRulesChanges): number => {
     changes.nameWordsToDelete.length +
     changes.nameWordsToUpdate.length +
     changes.nameWordsToInsert.length +
-    changedSynonymUids.size
+    changedSynonymUids.size +
+    changes.aliasesToDelete.length +
+    changes.aliasesToInsert.length
   );
 };

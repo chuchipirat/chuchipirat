@@ -21,7 +21,7 @@ export enum EntryStatus {
  * eingefügt wird; es gilt trotzdem als «geändert», wenn seine uid schon
  * gespeichert ist.
  *
- * @param uid uid des Worts oder Synonyms.
+ * @param uid uid des Worts, Synonyms oder Alias.
  * @param changes Ergebnis von `diffNameRules`.
  * @param saved Gespeicherter Stand, um neue von geänderten Synonymen zu trennen.
  * @returns `EntryStatus` oder `null`, wenn der Eintrag unverändert ist.
@@ -45,6 +45,11 @@ export const getEntryStatus = (
     if (saved.synonyms.some((synonym) => synonym.uid === uid)) {
       return EntryStatus.CHANGED;
     }
+    return EntryStatus.NEW;
+  }
+
+  // Aliasse werden nie geändert, nur neu angelegt
+  if (changes.aliasesToInsert.some((alias) => alias.uid === uid)) {
     return EntryStatus.NEW;
   }
 

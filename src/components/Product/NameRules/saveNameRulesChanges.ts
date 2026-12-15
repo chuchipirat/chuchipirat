@@ -1,5 +1,5 @@
 /**
- * Schreibt die Änderungen eines Entwurfs von Wortliste und Synonymen.
+ * Schreibt die Änderungen eines Entwurfs von Wortliste, Synonymen und Aliassen.
  *
  * Kein React: alles läuft über die übergebene Datenbank, darum ohne Rendern
  * testbar. Die Aufrufe laufen einzeln und der Reihe nach; ein gescheiterter
@@ -8,6 +8,7 @@
 import {DatabaseService} from "../../Database/DatabaseService";
 import {ProductNameWordDomain} from "../../Database/Repository/ProductNameWordRepository";
 import {ProductSynonymDomain} from "../../Database/Repository/ProductSynonymRepository";
+import {ItemAliasDomain} from "../../Database/Repository/ItemAliasRepository";
 import {AuthUser} from "../../Session/authUser.class";
 import {
   captureUnexpectedError,
@@ -29,7 +30,7 @@ type SaveNameRulesParams = {
   changes: NameRulesChanges;
   /** Stand beim Laden; liefert die Namen der gelöschten Einträge. */
   saved: NameRulesDraft;
-  /** Datenbank mit den Repositories für Wortliste und Synonyme. */
+  /** Datenbank mit den Repositories für Wortliste, Synonyme und Aliasse. */
   database: DatabaseService;
   /** Angemeldete Person für Einfügen und Ändern. */
   authUser: AuthUser;
@@ -135,6 +136,24 @@ const toSavedSynonymLabel = (
 };
 
 /**
+ * Sucht den Namen eines gelöschten Alias im gespeicherten Stand.
+ *
+ * @param aliasUid uid des Alias.
+ * @param saved Stand beim Laden.
+ * @returns Der Alias; die uid, falls er dort fehlt.
+ */
+const toSavedAliasLabel = (aliasUid: string, saved: NameRulesDraft): string =>
+  saved.aliases.find((alias) => alias.uid === aliasUid)?.name ?? aliasUid;
+
+/**
+ * Bildet den Namen eines Alias für die Meldung.
+ *
+ * @param alias Alias aus dem Entwurf.
+ * @returns Der Alias in Originalschreibweise.
+ */
+const toAliasLabel = (alias: ItemAliasDomain): string => alias.name;
+
+/**
  * Schreibt die Einträge einer Liste einzeln und der Reihe nach.
  *
  * @param entries Einträge, z.B. zu löschende uids oder neue Wörter.
@@ -227,8 +246,36 @@ const saveSynonymChanges = async (
 };
 
 /**
+ * Schreibt die Änderungen an den Aliassen: löschen, dann einfügen.
+ *
+ * @param params Änderungen, gespeicherter Stand, Datenbank, Person.
+ * @param failures Liste der gescheiterten Einträge; wird ergänzt.
+ */
+const saveAliasChanges = async (
+  {changes, saved, database, authUser}: SaveNameRulesParams,
+  failures: NameRulesSaveFailure[],
+): Promise<void> => {
+  const repository = database.itemAliases;
+
+  await writeEach(
+    changes.aliasesToDelete,
+    (aliasUid) => toSavedAliasLabel(aliasUid, saved),
+    (aliasUid) => repository.deleteAlias(aliasUid),
+    failures,
+  );
+  // Ohne vorläufige uid und Datum, beides setzt die Datenbank
+  await writeEach(
+    changes.aliasesToInsert,
+    toAliasLabel,
+    ({itemType, itemUid, name, source}) =>
+      repository.insertAlias({itemType, itemUid, name, source}, authUser),
+    failures,
+  );
+};
+
+/**
  * Speichert einen Entwurf: Wörter löschen, ändern, einfügen, dann Synonyme
- * löschen und einfügen.
+ * löschen und einfügen, dann Aliasse löschen und einfügen.
  *
  * Wirft nie. Jeder Aufruf läuft für sich; was scheitert, kommt mit Namen und
  * Grund zurück, der Rest wird trotzdem geschrieben.
@@ -249,5 +296,6 @@ export const saveNameRulesChanges = async (
   const failures: NameRulesSaveFailure[] = [];
   await saveNameWordChanges(params, failures);
   await saveSynonymChanges(params, failures);
+  await saveAliasChanges(params, failures);
   return failures;
 };

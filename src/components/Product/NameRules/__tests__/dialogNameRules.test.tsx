@@ -267,7 +267,7 @@ describe("DialogNameRules: Rahmen", () => {
 
   test("Ladefehler zeigt weder Formular noch eine scheinbar leere Liste", () => {
     mockEditor = createEditor(
-      {nameWords: [], synonyms: []},
+      {nameWords: [], synonyms: [], aliases: []},
       {hasLoadError: true},
     );
 
@@ -281,7 +281,7 @@ describe("DialogNameRules: Rahmen", () => {
 
   test("Ladefehler zeigt auch im Tab «Synonyme» kein Formular", async () => {
     mockEditor = createEditor(
-      {nameWords: [], synonyms: []},
+      {nameWords: [], synonyms: [], aliases: []},
       {hasLoadError: true},
     );
     renderDialog();

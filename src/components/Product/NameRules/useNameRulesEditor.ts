@@ -1,6 +1,7 @@
 /**
- * Zustand des Dialogs «Wortliste und Synonyme»: lädt den gespeicherten Stand,
- * sammelt Änderungen in einem Entwurf und speichert sie.
+ * Zustand des Dialogs «Wortliste und Synonyme»: lädt den gespeicherten Stand
+ * (Wortliste, Synonyme, Aliasse), sammelt Änderungen in einem Entwurf und
+ * speichert sie.
  *
  * Der Entwurf teilt nie Arrays mit dem gespeicherten Stand. Sonst würde eine
  * Änderung beide treffen, und `diffNameRules` fände keinen Unterschied mehr.
@@ -70,7 +71,7 @@ export type UseNameRulesEditorReturn = NameRulesDraftActions & {
   save: () => Promise<void>;
 };
 
-const EMPTY_RULES: NameRulesDraft = {nameWords: [], synonyms: []};
+const EMPTY_RULES: NameRulesDraft = {nameWords: [], synonyms: [], aliases: []};
 
 /**
  * Kopiert die Listen, damit Entwurf und gespeicherter Stand keine Arrays teilen.
@@ -81,10 +82,11 @@ const EMPTY_RULES: NameRulesDraft = {nameWords: [], synonyms: []};
 const copyRules = (rules: NameRulesDraft): NameRulesDraft => ({
   nameWords: [...rules.nameWords],
   synonyms: [...rules.synonyms],
+  aliases: [...rules.aliases],
 });
 
 /**
- * Zählt die Schreibaufrufe über alle fünf Listen.
+ * Zählt die Schreibaufrufe über alle Listen.
  *
  * @param changes Ergebnis von `diffNameRules`.
  * @returns Summe der Listenlängen.
@@ -118,9 +120,9 @@ const removeByUid = <Entry extends {uid: string}>(
 ): Entry[] => entries.filter((entry) => entry.uid !== uid);
 
 /**
- * Lädt Wörter und Synonyme parallel und setzt Stand und Entwurf.
+ * Lädt Wörter, Synonyme und Aliasse parallel und setzt Stand und Entwurf.
  *
- * @param database Datenbank mit beiden Repositories.
+ * @param database Datenbank mit den drei Repositories.
  * @returns Stand, Entwurf mit Setter, Ladezustand und `load` zum Neuladen.
  */
 const useNameRulesLoading = (database: DatabaseService) => {
@@ -132,12 +134,13 @@ const useNameRulesLoading = (database: DatabaseService) => {
   const load = useCallback(async () => {
     setIsLoading(true);
     try {
-      const [nameWords, synonyms] = await Promise.all([
+      const [nameWords, synonyms, aliases] = await Promise.all([
         database.productNameWords.getAllNameWords(),
         database.productSynonyms.getAllSynonyms(),
+        database.itemAliases.getAllAliases(),
       ]);
-      setSaved({nameWords, synonyms});
-      setDraft(copyRules({nameWords, synonyms}));
+      setSaved({nameWords, synonyms, aliases});
+      setDraft(copyRules({nameWords, synonyms, aliases}));
       setHasLoadError(false);
     } catch (error) {
       captureUnexpectedError(error, {context: "Wortliste laden"});
@@ -270,7 +273,8 @@ const useNameRulesSaving = ({
 };
 
 /**
- * Lädt Wortliste und Synonyme und verwaltet den Entwurf des Pflege-Dialogs.
+ * Lädt Wortliste, Synonyme und Aliasse und verwaltet den Entwurf des
+ * Pflege-Dialogs.
  *
  * Nach dem Speichern wird immer neu geladen, auch wenn Einträge gescheitert
  * sind: Dann zeigt der Dialog, was wirklich in der Datenbank steht, auch

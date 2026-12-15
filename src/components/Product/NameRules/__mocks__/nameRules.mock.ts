@@ -4,7 +4,12 @@
  */
 import {ProductNameWordDomain} from "../../../Database/Repository/ProductNameWordRepository";
 import {ProductSynonymDomain} from "../../../Database/Repository/ProductSynonymRepository";
-import {NameProperty, NameWordKind} from "../../Matching/productMatching.types";
+import {ItemAliasDomain} from "../../../Database/Repository/ItemAliasRepository";
+import {
+  ItemAliasSource,
+  NameProperty,
+  NameWordKind,
+} from "../../Matching/productMatching.types";
 import {NameRulesDraft} from "../nameRules.types";
 
 export const VEGAN_WORD: ProductNameWordDomain = {
@@ -51,8 +56,27 @@ export const ZIBELE_SYNONYM: ProductSynonymDomain = {
   nameB: "Zwiebeln",
 };
 
+export const CANNELLE_ALIAS: ItemAliasDomain = {
+  uid: "alias-cannelle",
+  itemType: "product",
+  itemUid: "p-zimt",
+  name: "Cannelle",
+  source: ItemAliasSource.MANUAL,
+  createdAt: "2026-12-01T10:00:00Z",
+};
+
+export const ALU_ALIAS: ItemAliasDomain = {
+  uid: "alias-alu",
+  itemType: "material",
+  itemUid: "m-alufolie",
+  name: "Alu",
+  source: ItemAliasSource.MERGE,
+  createdAt: "2026-12-02T10:00:00Z",
+};
+
 /** Stand, wie er aus der Datenbank geladen wurde. */
 export const SAVED_RULES: NameRulesDraft = {
   nameWords: [VEGAN_WORD, PHILADELPHIA_WORD, COOP_WORD, GEMAHLEN_WORD],
   synonyms: [RUEEBLI_SYNONYM, ZIBELE_SYNONYM],
+  aliases: [CANNELLE_ALIAS, ALU_ALIAS],
 };

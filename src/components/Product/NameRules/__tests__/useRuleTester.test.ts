@@ -83,6 +83,7 @@ const DRAFT: NameRulesDraft = {
     },
   ],
   synonyms: [ZIBELE_SYNONYM],
+  aliases: SAVED_RULES.aliases,
 };
 
 type HookProps = {

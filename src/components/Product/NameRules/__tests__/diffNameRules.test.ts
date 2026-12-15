@@ -3,11 +3,14 @@
  *
  * Neu ist, was im gespeicherten Stand keine gleiche uid hat; gelöscht, was
  * im Entwurf fehlt. Ein Wort wird nur geändert, wenn sich ein Feld wirklich
- * unterscheidet; ein geändertes Synonym ist löschen + einfügen.
+ * unterscheidet; ein geändertes Synonym ist löschen + einfügen. Aliasse
+ * werden nie geändert, nur gelöscht oder eingefügt.
  */
 import {countEntryChanges, diffNameRules} from "../diffNameRules";
 import {NameRulesChanges, NameRulesDraft} from "../nameRules.types";
 import {
+  ALU_ALIAS,
+  CANNELLE_ALIAS,
   COOP_WORD,
   GEMAHLEN_WORD,
   PHILADELPHIA_WORD,
@@ -17,7 +20,11 @@ import {
   ZIBELE_SYNONYM,
 } from "../__mocks__/nameRules.mock";
 import {ProductNameWordDomain} from "../../../Database/Repository/ProductNameWordRepository";
-import {NameWordKind} from "../../Matching/productMatching.types";
+import {
+  ItemAliasSource,
+  NameWordKind,
+} from "../../Matching/productMatching.types";
+import {ItemAliasDomain} from "../../../Database/Repository/ItemAliasRepository";
 
 const NO_CHANGES: NameRulesChanges = {
   nameWordsToDelete: [],
@@ -25,6 +32,18 @@ const NO_CHANGES: NameRulesChanges = {
   nameWordsToInsert: [],
   synonymsToDelete: [],
   synonymsToInsert: [],
+  aliasesToDelete: [],
+  aliasesToInsert: [],
+};
+
+/** Neuer Alias im Entwurf, mit vorläufiger uid und noch ohne Datum. */
+const philiAlias: ItemAliasDomain = {
+  uid: "new-phili",
+  itemType: "product",
+  itemUid: "p-frischkaese",
+  name: "Phili",
+  source: ItemAliasSource.MANUAL,
+  createdAt: "",
 };
 
 const gehacktWord: ProductNameWordDomain = {
@@ -162,6 +181,7 @@ describe("diffNameRules", () => {
     const draft: NameRulesDraft = {
       nameWords: [second, VEGAN_WORD, gehacktWord],
       synonyms: [],
+      aliases: SAVED_RULES.aliases,
     };
 
     const changes = diffNameRules(SAVED_RULES, draft);
@@ -180,13 +200,78 @@ describe("diffNameRules", () => {
 
   test("verändert weder Entwurf noch gespeicherten Stand", () => {
     const saved = structuredClone(SAVED_RULES);
-    const draft: NameRulesDraft = {nameWords: [gehacktWord], synonyms: []};
+    const draft: NameRulesDraft = {
+      nameWords: [gehacktWord],
+      synonyms: [],
+      aliases: [philiAlias],
+    };
     const draftBefore = structuredClone(draft);
 
     diffNameRules(saved, draft);
 
     expect(saved).toStrictEqual(SAVED_RULES);
     expect(draft).toStrictEqual(draftBefore);
+  });
+});
+
+describe("diffNameRules: Aliasse", () => {
+  test("ein neuer Alias wird eingefügt", () => {
+    const draft: NameRulesDraft = {
+      ...SAVED_RULES,
+      aliases: [...SAVED_RULES.aliases, philiAlias],
+    };
+
+    expect(diffNameRules(SAVED_RULES, draft)).toEqual({
+      ...NO_CHANGES,
+      aliasesToInsert: [philiAlias],
+    });
+  });
+
+  test("ein fehlender Alias wird gelöscht (über seine uid)", () => {
+    const draft: NameRulesDraft = {...SAVED_RULES, aliases: [ALU_ALIAS]};
+
+    expect(diffNameRules(SAVED_RULES, draft)).toEqual({
+      ...NO_CHANGES,
+      aliasesToDelete: [CANNELLE_ALIAS.uid],
+    });
+  });
+
+  test("ein kopierter, unveränderter Alias ist keine Änderung", () => {
+    const draft: NameRulesDraft = {
+      ...SAVED_RULES,
+      aliases: SAVED_RULES.aliases.map((alias) => ({...alias})),
+    };
+
+    expect(diffNameRules(SAVED_RULES, draft)).toEqual(NO_CHANGES);
+  });
+
+  test("gelöscht und mit gleichem Namen neu angelegt: löschen und einfügen", () => {
+    const newCannelle = {...CANNELLE_ALIAS, uid: "new-cannelle", createdAt: ""};
+    const draft: NameRulesDraft = {
+      ...SAVED_RULES,
+      aliases: [ALU_ALIAS, newCannelle],
+    };
+
+    const changes = diffNameRules(SAVED_RULES, draft);
+
+    expect(changes.aliasesToDelete).toEqual([CANNELLE_ALIAS.uid]);
+    expect(changes.aliasesToInsert).toEqual([newCannelle]);
+  });
+
+  test("Reihenfolge: Einfügen wie im Entwurf, Löschen wie im gespeicherten Stand", () => {
+    const second = {...philiAlias, uid: "new-2", name: "Frischi"};
+    const draft: NameRulesDraft = {
+      ...SAVED_RULES,
+      aliases: [second, philiAlias],
+    };
+
+    const changes = diffNameRules(SAVED_RULES, draft);
+
+    expect(changes.aliasesToInsert).toEqual([second, philiAlias]);
+    expect(changes.aliasesToDelete).toEqual([
+      CANNELLE_ALIAS.uid,
+      ALU_ALIAS.uid,
+    ]);
   });
 });
 
@@ -215,7 +300,14 @@ describe("countEntryChanges", () => {
         ...SAVED_RULES.synonyms,
         {uid: "neu-apfel", nameA: "Apfel", nameB: "Öpfel"},
       ],
+      aliases: SAVED_RULES.aliases,
     };
+
+    expect(countEntryChanges(diffNameRules(SAVED_RULES, draft))).toBe(2);
+  });
+
+  test("zählt neue und gelöschte Aliasse je einmal", () => {
+    const draft = {...SAVED_RULES, aliases: [ALU_ALIAS, philiAlias]};
 
     expect(countEntryChanges(diffNameRules(SAVED_RULES, draft))).toBe(2);
   });

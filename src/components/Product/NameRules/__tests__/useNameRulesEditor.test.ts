@@ -1,5 +1,5 @@
 /**
- * Tests für useNameRulesEditor: lädt Wortliste und Synonyme, sammelt
+ * Tests für useNameRulesEditor: lädt Wortliste, Synonyme und Aliasse, sammelt
  * Änderungen in einem Entwurf und speichert sie.
  *
  * Das Speichern selbst ist gemockt (eigene Tests in
@@ -20,11 +20,13 @@ import {AnalyticsEvent} from "../../../Analytics/analyticsEvents";
 
 const mockGetAllNameWords = jest.fn();
 const mockGetAllSynonyms = jest.fn();
+const mockGetAllAliases = jest.fn();
 
 // Stabile Instanzen wie im echten Context
 const mockDatabase = {
   productNameWords: {getAllNameWords: mockGetAllNameWords},
   productSynonyms: {getAllSynonyms: mockGetAllSynonyms},
+  itemAliases: {getAllAliases: mockGetAllAliases},
 };
 jest.mock("../../../Database/DatabaseContext", () => ({
   useDatabase: () => mockDatabase,
@@ -87,6 +89,7 @@ beforeEach(() => {
   });
   mockGetAllNameWords.mockResolvedValue(SAVED_RULES.nameWords);
   mockGetAllSynonyms.mockResolvedValue(SAVED_RULES.synonyms);
+  mockGetAllAliases.mockResolvedValue(SAVED_RULES.aliases);
   mockSaveNameRulesChanges.mockResolvedValue([]);
 });
 
@@ -98,7 +101,7 @@ afterEach(() => {
 // Laden
 // ===================================================================== */
 describe("useNameRulesEditor: Laden", () => {
-  test("lädt beim Mount Wörter und Synonyme; Entwurf = gespeicherter Stand", async () => {
+  test("lädt beim Mount Wörter, Synonyme und Aliasse; Entwurf = gespeicherter Stand", async () => {
     const {result} = renderHook(() => useNameRulesEditor());
 
     expect(result.current.isLoading).toBe(true);
@@ -106,10 +109,24 @@ describe("useNameRulesEditor: Laden", () => {
 
     expect(mockGetAllNameWords).toHaveBeenCalledTimes(1);
     expect(mockGetAllSynonyms).toHaveBeenCalledTimes(1);
+    expect(mockGetAllAliases).toHaveBeenCalledTimes(1);
     expect(result.current.saved).toStrictEqual(SAVED_RULES);
     expect(result.current.draft).toStrictEqual(SAVED_RULES);
     expect(result.current.changeCount).toBe(0);
     expect(result.current.hasLoadError).toBe(false);
+  });
+
+  test("Entwurf und gespeicherter Stand teilen keine Alias-Liste", async () => {
+    const {result} = await renderLoadedEditor();
+
+    expect(result.current.draft.aliases).not.toBe(result.current.saved.aliases);
+  });
+
+  test("scheitern nur die Aliasse, gilt das Laden als gescheitert", async () => {
+    mockGetAllAliases.mockRejectedValueOnce(new Error("kaputt"));
+    const {result} = await renderLoadedEditor();
+
+    expect(result.current.hasLoadError).toBe(true);
   });
 
   test("Ladefehler setzt hasLoadError, Speichern ruft nichts auf", async () => {

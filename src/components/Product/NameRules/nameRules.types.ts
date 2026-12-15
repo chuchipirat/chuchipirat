@@ -7,13 +7,16 @@
  */
 import {ProductNameWordDomain} from "../../Database/Repository/ProductNameWordRepository";
 import {ProductSynonymDomain} from "../../Database/Repository/ProductSynonymRepository";
+import {ItemAliasDomain} from "../../Database/Repository/ItemAliasRepository";
 
-/** Wortliste und Synonyme; gleich für gespeicherten Stand und Entwurf. */
+/** Wortliste, Synonyme und Aliasse; gleich für gespeicherten Stand und Entwurf. */
 export type NameRulesDraft = {
   /** Einträge der Wortliste, neue mit vorläufiger `uid`. */
   nameWords: ProductNameWordDomain[];
   /** Synonympaare, neue mit vorläufiger `uid`. */
   synonyms: ProductSynonymDomain[];
+  /** Aliasse beider Listen, neue mit vorläufiger `uid`. */
+  aliases: ItemAliasDomain[];
 };
 
 /**
@@ -33,6 +36,10 @@ export type NameRulesChanges = {
   synonymsToDelete: string[];
   /** Neue und geänderte Synonyme. */
   synonymsToInsert: ProductSynonymDomain[];
+  /** uids der Aliasse, die im Entwurf fehlen. */
+  aliasesToDelete: string[];
+  /** Neue Aliasse; ändern gibt es nicht (löschen und neu anlegen). */
+  aliasesToInsert: ItemAliasDomain[];
 };
 
 /** Grund, warum ein Wort so nicht gespeichert werden kann (wie die CHECKs der DB). */
@@ -75,7 +82,7 @@ export enum NameRulesSaveFailureReason {
 
 /** Ein Eintrag, der beim Speichern nicht geschrieben werden konnte. */
 export type NameRulesSaveFailure = {
-  /** Name für die Meldung: das Wort oder «Name A ↔ Name B». */
+  /** Name für die Meldung: das Wort, «Name A ↔ Name B» oder der Alias. */
   label: string;
   /** Warum der Eintrag gescheitert ist. */
   reason: NameRulesSaveFailureReason;
