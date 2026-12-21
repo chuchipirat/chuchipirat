@@ -13,6 +13,7 @@ import {useDatabase} from "../../Database/DatabaseContext";
 import {DatabaseService} from "../../Database/DatabaseService";
 import {ProductNameWordDomain} from "../../Database/Repository/ProductNameWordRepository";
 import {ProductSynonymDomain} from "../../Database/Repository/ProductSynonymRepository";
+import {NewItemAlias} from "../../Database/Repository/ItemAliasRepository";
 import {useAuthUser} from "../../Session/authUserContext";
 import {captureUnexpectedError} from "../../../utils/errorUtils";
 import {countEntryChanges, diffNameRules} from "./diffNameRules";
@@ -43,6 +44,10 @@ export type NameRulesDraftActions = {
   replaceSynonym: (synonym: ProductSynonymDomain) => void;
   /** Entfernt das Synonym mit dieser uid. */
   removeSynonym: (synonymUid: string) => void;
+  /** Hängt einen neuen Alias an; vorläufige uid vergibt der Hook, das Datum die DB. */
+  addAlias: (alias: NewItemAlias) => void;
+  /** Entfernt den Alias mit dieser uid. */
+  removeAlias: (aliasUid: string) => void;
   /** Setzt den Entwurf auf den gespeicherten Stand zurück. */
   discardChanges: () => void;
 };
@@ -211,6 +216,19 @@ const useDraftActions = (
         updateDraft((draft) => ({
           ...draft,
           synonyms: removeByUid(draft.synonyms, synonymUid),
+        })),
+      addAlias: (alias) =>
+        updateDraft((draft) => ({
+          ...draft,
+          aliases: [
+            ...draft.aliases,
+            {...alias, uid: crypto.randomUUID(), createdAt: ""},
+          ],
+        })),
+      removeAlias: (aliasUid) =>
+        updateDraft((draft) => ({
+          ...draft,
+          aliases: removeByUid(draft.aliases, aliasUid),
         })),
       discardChanges: () => updateDraft(() => copyRules(saved)),
     };

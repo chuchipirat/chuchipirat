@@ -7,12 +7,16 @@
  */
 import {act, renderHook, waitFor} from "@testing-library/react";
 import {
+  CANNELLE_ALIAS,
   RUEEBLI_SYNONYM,
   SAVED_RULES,
   ZIBELE_SYNONYM,
 } from "../__mocks__/nameRules.mock";
 import {NameRulesDraft, ResultChange} from "../nameRules.types";
-import {NameWordKind} from "../../Matching/productMatching.types";
+import {
+  ItemAliasSource,
+  NameWordKind,
+} from "../../Matching/productMatching.types";
 import {NameHintKind} from "../../Matching/nameHint.types";
 import {createEmptyProduct, Product} from "../../product.types";
 import {createEmptyMaterial, Material} from "../../../Material/material.types";
@@ -84,6 +88,16 @@ const DRAFT: NameRulesDraft = {
   ],
   synonyms: [ZIBELE_SYNONYM],
   aliases: SAVED_RULES.aliases,
+};
+
+/** Neuer Alias im Entwurf: «Rüebli» führt zu «Karotten». */
+const RUEEBLI_ALIAS = {
+  uid: "neu-rueebli",
+  itemType: "product" as const,
+  itemUid: "p-karotten",
+  name: "Rüebli",
+  source: ItemAliasSource.MANUAL,
+  createdAt: "",
 };
 
 type HookProps = {
@@ -190,6 +204,71 @@ describe("useRuleTester: Name testen", () => {
     });
     expect(result.current.isCalculating).toBe(false);
     expect(result.current.nameResult).not.toBeNull();
+  });
+});
+
+/* =====================================================================
+// Aliasse
+// ===================================================================== */
+describe("useRuleTester: Aliasse", () => {
+  /** Art der Hinweise einer Seite mit ihrer Markierung. */
+  const kindsWithChange = (
+    comparedHints: {hint: {kind: NameHintKind}; change: ResultChange | null}[],
+  ) => comparedHints.map(({hint, change}) => [hint.kind, change]);
+
+  test("ein neuer Alias im Entwurf ergibt rechts einen neuen Alias-Hinweis", async () => {
+    // Ohne das Produkt «Rüebli»: Ein gleicher Name ginge dem Alias vor
+    const {result} = renderTester({
+      products: PRODUCTS.filter((item) => item.uid !== "p-rueebli"),
+      draft: {...SAVED_RULES, aliases: [...SAVED_RULES.aliases, RUEEBLI_ALIAS]},
+    });
+
+    await act(() => result.current.testName("Rüebli"));
+
+    const comparison = result.current.nameResult?.comparison;
+    expect(kindsWithChange(comparison?.draft ?? [])).toContainEqual([
+      NameHintKind.ALIAS,
+      ResultChange.ADDED,
+    ]);
+    expect(
+      comparison?.saved.some(({hint}) => hint.kind === NameHintKind.ALIAS),
+    ).toBe(false);
+  });
+
+  test("ein im Entwurf gelöschter Alias fällt links als wegfallend auf", async () => {
+    const {result} = renderTester({
+      draft: {...SAVED_RULES, aliases: []},
+    });
+
+    await act(() => result.current.testName(CANNELLE_ALIAS.name));
+
+    const comparison = result.current.nameResult?.comparison;
+    expect(kindsWithChange(comparison?.saved ?? [])).toContainEqual([
+      NameHintKind.ALIAS,
+      ResultChange.REMOVED,
+    ]);
+    expect(
+      comparison?.draft.some(({hint}) => hint.kind === NameHintKind.ALIAS),
+    ).toBe(false);
+  });
+
+  test("Duplikat-Suche: ein neuer Alias im Entwurf ergibt ein neues Paar", async () => {
+    // Ohne Synonym sind «Karotten» und «Rüebli» kein Paar, erst der Alias verbindet sie
+    const withoutSynonyms = {...SAVED_RULES, synonyms: []};
+    const {result} = renderTester({
+      saved: withoutSynonyms,
+      draft: {
+        ...withoutSynonyms,
+        aliases: [...withoutSynonyms.aliases, RUEEBLI_ALIAS],
+      },
+    });
+
+    await act(() => result.current.searchDuplicates());
+
+    expect(
+      result.current.duplicateResult?.comparison.added.map(pairNames),
+    ).toEqual([["Karotten", "Rüebli"]]);
+    expect(result.current.duplicateResult?.comparison.removed).toEqual([]);
   });
 });
 

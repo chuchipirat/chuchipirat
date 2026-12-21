@@ -121,6 +121,8 @@ const createEditor = (
     addSynonym: jest.fn(),
     replaceSynonym: jest.fn(),
     removeSynonym: jest.fn(),
+    addAlias: jest.fn(),
+    removeAlias: jest.fn(),
     discardChanges: jest.fn(),
     ...overrides,
   };

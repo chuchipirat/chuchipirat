@@ -7,6 +7,8 @@
  */
 import {act, renderHook, waitFor} from "@testing-library/react";
 import {
+  ALU_ALIAS,
+  CANNELLE_ALIAS,
   COOP_WORD,
   GEMAHLEN_WORD,
   RUEEBLI_SYNONYM,
@@ -15,7 +17,10 @@ import {
   ZIBELE_SYNONYM,
 } from "../__mocks__/nameRules.mock";
 import {NameRulesSaveFailureReason} from "../nameRules.types";
-import {NameWordKind} from "../../Matching/productMatching.types";
+import {
+  ItemAliasSource,
+  NameWordKind,
+} from "../../Matching/productMatching.types";
 import {AnalyticsEvent} from "../../../Analytics/analyticsEvents";
 
 const mockGetAllNameWords = jest.fn();
@@ -64,6 +69,13 @@ const GEHACKT_INPUT = {
 };
 
 const MOEHREN_INPUT = {nameA: "Möhren", nameB: "Karotten"};
+
+const PHILI_INPUT = {
+  itemType: "product" as const,
+  itemUid: "p-frischkaese",
+  name: "Phili",
+  source: ItemAliasSource.MANUAL,
+};
 
 /** Stand nach dem Speichern, wie ihn das Neuladen liefert. */
 const RELOADED_WORDS = [
@@ -213,6 +225,29 @@ describe("useNameRulesEditor: Entwurf", () => {
       {...MOEHREN_INPUT, uid: "uuid-1"},
     ]);
     expect(result.current.saved.synonyms).toStrictEqual(SAVED_RULES.synonyms);
+  });
+
+  test("addAlias hängt den Alias mit neuer uid und leerem Datum an, removeAlias entfernt", async () => {
+    const {result} = await renderLoadedEditor();
+
+    act(() => result.current.addAlias(PHILI_INPUT));
+    act(() => result.current.removeAlias(ALU_ALIAS.uid));
+
+    expect(result.current.draft.aliases).toStrictEqual([
+      CANNELLE_ALIAS,
+      {...PHILI_INPUT, uid: "uuid-1", createdAt: ""},
+    ]);
+    expect(result.current.saved.aliases).toStrictEqual(SAVED_RULES.aliases);
+    expect(result.current.entryChangeCount).toBe(2);
+  });
+
+  test("discardChanges bringt einen gelöschten Alias zurück", async () => {
+    const {result} = await renderLoadedEditor();
+    act(() => result.current.removeAlias(CANNELLE_ALIAS.uid));
+
+    act(() => result.current.discardChanges());
+
+    expect(result.current.draft.aliases).toStrictEqual(SAVED_RULES.aliases);
   });
 
   test("changeCount zählt alle fünf Listen zusammen", async () => {

@@ -1,6 +1,7 @@
 /**
  * Regel-Tester: rechnet dieselbe Frage einmal mit den gespeicherten Regeln und
- * einmal mit dem Entwurf und vergleicht die Ergebnisse.
+ * einmal mit dem Entwurf und vergleicht die Ergebnisse. Zu den Regeln zählen
+ * auch die Aliasse; sie hängen an den Einträgen des Index.
  */
 import {useRef, useState} from "react";
 import {Product} from "../product.types";
@@ -88,8 +89,13 @@ type CalculatedDuplicates = {
   testedDraft: NameRulesDraft;
 };
 
-/** Wörterbuch und Index eines Regel-Stands, wie die Abgleich-Logik sie braucht. */
-type MatchingContext = {vocabulary: NameVocabulary; index: ProductMatchIndex};
+/** Wörterbuch, Index und Einträge eines Regel-Stands, wie die Abgleich-Logik sie braucht. */
+type MatchingContext = {
+  vocabulary: NameVocabulary;
+  index: ProductMatchIndex;
+  /** Produkte und Materialien mit den Aliassen dieses Regel-Stands. */
+  candidates: MatchCandidate[];
+};
 
 /** Gespeicherter Index samt dem Stand, aus dem er gebaut wurde. */
 type SavedContextCache = {
@@ -100,27 +106,40 @@ type SavedContextCache = {
 
 /** Alles, was ein Klick zum Rechnen braucht. */
 type PreparedContexts = {
-  /** Produkte und Materialien, wie der Index sie erwartet. */
-  candidates: MatchCandidate[];
-  /** Wörterbuch und Index der gespeicherten Regeln. */
+  /** Wörterbuch, Index und Einträge der gespeicherten Regeln. */
   savedContext: MatchingContext;
-  /** Wörterbuch und Index des Entwurfs. */
+  /** Wörterbuch, Index und Einträge des Entwurfs. */
   draftContext: MatchingContext;
 };
 
 /**
  * Baut Wörterbuch und Index für einen Regel-Stand.
  *
- * @param rules Gespeicherte Regeln oder Entwurf.
- * @param candidates Produkte und Materialien für den Index.
- * @returns Wörterbuch und Index.
+ * Die Einträge entstehen pro Regel-Stand neu, weil jeder seine eigenen
+ * Aliasse an die Produkte und Materialien hängt.
+ *
+ * @param rules Gespeicherte Regeln oder Entwurf, mit Aliassen.
+ * @param products Alle Produkte.
+ * @param materials Alle Materialien; leer, wenn sie nicht geladen werden konnten.
+ * @returns Wörterbuch, Index und Einträge.
  */
 const buildMatchingContext = (
   rules: NameRulesDraft,
-  candidates: MatchCandidate[],
+  products: Product[],
+  materials: Material[],
 ): MatchingContext => {
+  const candidates = toMatchCandidates(
+    products,
+    materials,
+    undefined,
+    rules.aliases,
+  );
   const vocabulary = buildVocabulary(toMatchingRules(rules));
-  return {vocabulary, index: new ProductMatchIndex(candidates, vocabulary)};
+  return {
+    vocabulary,
+    index: new ProductMatchIndex(candidates, vocabulary),
+    candidates,
+  };
 };
 
 /**
@@ -176,7 +195,7 @@ export const useRuleTester = ({
   };
 
   /** Liefert den gespeicherten Index, neu gebaut nur bei neuen Regeln oder Produkten. */
-  const getSavedContext = (candidates: MatchCandidate[]): MatchingContext => {
+  const getSavedContext = (materials: Material[]): MatchingContext => {
     const cache = savedContextRef.current;
     // Gleicher Stand wie beim letzten Aufbau: Index wiederverwenden
     if (
@@ -187,7 +206,8 @@ export const useRuleTester = ({
       return cache.context;
     }
 
-    const context = buildMatchingContext(saved, candidates);
+    // Materialien kommen nur einmal, sie gehören darum nicht zum Schlüssel
+    const context = buildMatchingContext(saved, products, materials);
     savedContextRef.current = {context, products, saved};
     return context;
   };
@@ -201,11 +221,9 @@ export const useRuleTester = ({
     // Erst rendern lassen, sonst erscheint die Ladeanzeige nie: der Aufbau blockiert
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    const candidates = toMatchCandidates(products, materials);
     return {
-      candidates,
-      savedContext: getSavedContext(candidates),
-      draftContext: buildMatchingContext(draft, candidates),
+      savedContext: getSavedContext(materials),
+      draftContext: buildMatchingContext(draft, products, materials),
     };
   };
 
@@ -240,16 +258,16 @@ export const useRuleTester = ({
 
   const searchDuplicates = async (): Promise<void> => {
     try {
-      const {candidates, savedContext, draftContext} = await prepareContexts();
+      const {savedContext, draftContext} = await prepareContexts();
 
       const savedPairs = findDuplicatePairs(
-        candidates,
+        savedContext.candidates,
         savedContext.index,
         savedContext.vocabulary,
         NO_DISMISSALS,
       );
       const draftPairs = findDuplicatePairs(
-        candidates,
+        draftContext.candidates,
         draftContext.index,
         draftContext.vocabulary,
         NO_DISMISSALS,
