@@ -27,6 +27,8 @@ type StatisticsTableProps = {
   columns: string[];
   /** Zeilen mit gleich vielen Zellen wie Spalten. */
   rows: StatisticsTableRow[];
+  /** `true` (Standard): ausser der ersten Spalte rechtsbündige Zahlen. */
+  hasNumberColumns?: boolean;
 };
 
 // Die erste Spalte bleibt beim Scrollen stehen und braucht darum einen
@@ -49,7 +51,9 @@ export const StatisticsTable = ({
   explanation,
   columns,
   rows,
+  hasNumberColumns = true,
 }: StatisticsTableProps) => {
+  const valueAlign = hasNumberColumns ? "right" : "left";
   const titleId = useId();
   if (rows.length === 0) return null;
 
@@ -68,7 +72,7 @@ export const StatisticsTable = ({
               {columns.map((column, index) => (
                 <TableCell
                   key={column}
-                  align={index === 0 ? "left" : "right"}
+                  align={index === 0 ? "left" : valueAlign}
                   sx={index === 0 ? STICKY_CELL : undefined}
                 >
                   {column}
@@ -92,8 +96,9 @@ export const StatisticsTable = ({
                   ) : (
                     <TableCell
                       key={columns[index]}
-                      align="right"
-                      sx={{whiteSpace: "nowrap"}}
+                      align={valueAlign}
+                      // Zahlen nicht umbrechen; Text darf (Details der Historie)
+                      sx={hasNumberColumns ? {whiteSpace: "nowrap"} : undefined}
                     >
                       {cell}
                     </TableCell>

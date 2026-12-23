@@ -6,6 +6,7 @@
 import {StatisticsPeriod} from "../../components/Admin/ProductMatching/statisticsPeriod";
 import {ItemLogTable} from "../../components/Product/CreationLog/creationStats.types";
 import {formatCount} from "../../utils/numberUtils";
+import {ItemDecisionEvent} from "../../components/Product/Matching/productMatching.types";
 
 /* =====================================================================
 // Seite und Kachel in /system
@@ -105,3 +106,52 @@ export const STATISTICS_CHART_EXPLANATION =
 export const STATISTICS_CHART_CREATED = "Trotzdem angelegt";
 export const STATISTICS_CHART_TAKEN = "Vorschlag übernommen";
 export const STATISTICS_CHART_CANCELLED = "Abgebrochen";
+
+/* =====================================================================
+// Tabs und Historie
+// ===================================================================== */
+export const STATISTICS_TAB_ANALYSIS = "Auswertung";
+export const STATISTICS_TAB_HISTORY = "Historie";
+export const DECISION_LOG_TITLE = "Entscheide der Admins";
+export const DECISION_LOG_EXPLANATION =
+  "Zusammenführen, Umbenennen, Deaktivieren und Prüfen von Produkten und Materialien, die neusten zuerst.";
+export const DECISION_LOG_EMPTY =
+  "Im gewählten Zeitraum gibt es keine Entscheide.";
+export const DECISION_LOG_LOAD_ERROR =
+  "Die Historie konnte nicht geladen werden.";
+export const DECISION_LOG_COLUMN_DATE = "Datum";
+export const DECISION_LOG_COLUMN_EVENT = "Entscheid";
+export const DECISION_LOG_COLUMN_LIST = "Liste";
+export const DECISION_LOG_COLUMN_ITEM = "Eintrag";
+export const DECISION_LOG_COLUMN_DETAILS = "Details";
+export const DECISION_LOG_LIST_PRODUCT = "Produkt";
+export const DECISION_LOG_LIST_MATERIAL = "Material";
+
+/** Hinweis, wenn nicht alle Entscheide des Zeitraums gezeigt werden. */
+export const DECISION_LOG_HAS_MORE = (limit: number): string =>
+  `Es gibt mehr Entscheide, gezeigt werden die neusten ${formatCount(limit)}.`;
+
+/** Name des Entscheids in der Historie. */
+export const DECISION_LOG_EVENT: Record<ItemDecisionEvent, string> = {
+  [ItemDecisionEvent.MERGED]: "Zusammengeführt",
+  [ItemDecisionEvent.RENAMED]: "Umbenannt",
+  [ItemDecisionEvent.DEACTIVATED]: "Deaktiviert",
+  [ItemDecisionEvent.REACTIVATED]: "Wieder aktiviert",
+  [ItemDecisionEvent.QA_CHECKED]: "Geprüft",
+  [ItemDecisionEvent.CONFIRMED_DIFFERENT]: "Als verschieden bestätigt",
+};
+
+/** Details beim Zusammenführen. */
+export const DECISION_LOG_MERGED_INTO = (target: string): string =>
+  `In «${target}»`;
+/** Details beim Umbenennen. */
+export const DECISION_LOG_RENAMED = (before: string, after: string): string =>
+  `«${before}» → «${after}»`;
+/** Details bei «als verschieden bestätigt». */
+export const DECISION_LOG_DIFFERENT_FROM = (target: string): string =>
+  `Nicht dasselbe wie «${target}»`;
+/** Details beim Deaktivieren mit Hinweistext. */
+export const DECISION_LOG_DEACTIVATED_WITH_NOTE = (
+  reason: string,
+  note: string,
+): string => `${reason}: ${note}`;

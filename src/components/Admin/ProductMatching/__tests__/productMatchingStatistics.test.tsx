@@ -17,12 +17,19 @@ import {
 } from "../../../Product/CreationLog/creationStats.types";
 import {NameHintKind} from "../../../Product/Matching/nameHint.types";
 import {UseCreationStatisticsReturn} from "../useCreationStatistics";
+import {UseDecisionLogsReturn} from "../useDecisionLogs";
+import {ItemDecisionEvent} from "../../../Product/Matching/productMatching.types";
 import {StatisticsPeriod} from "../statisticsPeriod";
 
 const mockUseCreationStatistics = jest.fn();
 jest.mock("../useCreationStatistics", () => ({
   useCreationStatistics: (period: StatisticsPeriod) =>
     mockUseCreationStatistics(period),
+}));
+const mockUseDecisionLogs = jest.fn();
+jest.mock("../useDecisionLogs", () => ({
+  DECISION_LOG_LIMIT: 200,
+  useDecisionLogs: (period: StatisticsPeriod) => mockUseDecisionLogs(period),
 }));
 jest.mock("../../../Shared/pageTitle", () => ({
   PageTitle: ({title}: {title: string}) => <h1>{title}</h1>,
@@ -95,9 +102,37 @@ const tile = (title: string) => {
   return within(card as HTMLElement);
 };
 
+const HISTORY: UseDecisionLogsReturn = {
+  logs: [
+    {
+      uid: "log-1",
+      event: ItemDecisionEvent.MERGED,
+      itemType: "product",
+      itemUid: "p-rahm",
+      itemName: "Rahm",
+      nameBefore: null,
+      nameAfter: null,
+      targetItemUid: "p-vollrahm",
+      targetName: "Vollrahm",
+      deactivationReason: null,
+      deactivationNote: null,
+      replacementItemUid: null,
+      createdAt: "2026-12-15T12:00:00Z",
+    },
+  ],
+  hasMore: false,
+  isLoading: false,
+  hasLoadError: false,
+};
+
+/** Öffnet den Tab «Historie». */
+const openHistory = async (user: ReturnType<typeof userEvent.setup>) =>
+  user.click(screen.getByRole("tab", {name: "Historie"}));
+
 beforeEach(() => {
   jest.clearAllMocks();
   mockUseCreationStatistics.mockReturnValue(loaded());
+  mockUseDecisionLogs.mockReturnValue(HISTORY);
 });
 
 describe("ProductMatchingStatisticsPage", () => {
@@ -308,5 +343,115 @@ describe("ProductMatchingStatisticsPage", () => {
       screen.getByText("Im gewählten Zeitraum wurde nichts angelegt."),
     ).toBeInTheDocument();
     expect(screen.queryByText("Vorgänge")).not.toBeInTheDocument();
+  });
+});
+
+describe("ProductMatchingStatisticsPage – Historie", () => {
+  test("lädt die Historie erst, wenn der Tab offen ist", async () => {
+    const user = userEvent.setup();
+    render(<ProductMatchingStatisticsPage />);
+    expect(mockUseDecisionLogs).not.toHaveBeenCalled();
+
+    await openHistory(user);
+
+    expect(mockUseDecisionLogs).toHaveBeenCalledWith(
+      StatisticsPeriod.LAST_12_MONTHS,
+    );
+    const table = within(
+      screen.getByRole("table", {name: "Entscheide der Admins"}),
+    );
+    expect(table.getByText("In «Vollrahm»")).toBeInTheDocument();
+    expect(screen.queryByText("Vorgänge")).not.toBeInTheDocument();
+    // Alle Entscheide des Zeitraums gezeigt: kein Hinweis
+    expect(
+      screen.queryByText(/Es gibt mehr Entscheide/),
+    ).not.toBeInTheDocument();
+  });
+
+  test("in der Historie nur der Zeitraum als Filter", async () => {
+    const user = userEvent.setup();
+    render(<ProductMatchingStatisticsPage />);
+
+    await openHistory(user);
+
+    expect(
+      screen.getByRole("combobox", {name: "Zeitraum"}),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("switch", {name: "Admin-Seiten mitzählen"}),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {name: "Materialien"}),
+    ).not.toBeInTheDocument();
+  });
+
+  test("der Zeitraum gilt für beide Tabs", async () => {
+    const user = userEvent.setup();
+    render(<ProductMatchingStatisticsPage />);
+    await user.click(screen.getByRole("combobox", {name: "Zeitraum"}));
+    await user.click(screen.getByRole("option", {name: "Letzte 30 Tage"}));
+
+    await openHistory(user);
+
+    expect(mockUseDecisionLogs).toHaveBeenLastCalledWith(
+      StatisticsPeriod.LAST_30_DAYS,
+    );
+  });
+
+  test("zurück in der Auswertung ist der Filter noch gesetzt", async () => {
+    const user = userEvent.setup();
+    render(<ProductMatchingStatisticsPage />);
+    await user.click(screen.getByRole("button", {name: "Materialien"}));
+
+    await openHistory(user);
+    await user.click(screen.getByRole("tab", {name: "Auswertung"}));
+
+    expect(
+      screen.getByRole("button", {name: "Materialien", pressed: true}),
+    ).toBeInTheDocument();
+    expect(tile("Vorgänge").getByText("1")).toBeInTheDocument();
+  });
+
+  test("Hinweis, wenn es mehr Entscheide gibt", async () => {
+    mockUseDecisionLogs.mockReturnValue({...HISTORY, hasMore: true});
+    const user = userEvent.setup();
+    render(<ProductMatchingStatisticsPage />);
+
+    await openHistory(user);
+
+    expect(
+      screen.getByText(
+        "Es gibt mehr Entscheide, gezeigt werden die neusten 200.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  test("ohne Entscheide ein Hinweis statt Tabelle", async () => {
+    mockUseDecisionLogs.mockReturnValue({...HISTORY, logs: []});
+    const user = userEvent.setup();
+    render(<ProductMatchingStatisticsPage />);
+
+    await openHistory(user);
+
+    expect(
+      screen.getByText("Im gewählten Zeitraum gibt es keine Entscheide."),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  test("ein Ladefehler zeigt die Meldung der Historie", async () => {
+    mockUseDecisionLogs.mockReturnValue({
+      ...HISTORY,
+      logs: [],
+      hasLoadError: true,
+    });
+    const user = userEvent.setup();
+    render(<ProductMatchingStatisticsPage />);
+
+    await openHistory(user);
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Die Historie konnte nicht geladen werden.",
+    );
   });
 });

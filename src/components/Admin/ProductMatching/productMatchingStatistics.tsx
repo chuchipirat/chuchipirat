@@ -1,35 +1,31 @@
 /**
- * Admin-Seite «Produkterkennung»: Wirken die Hinweise beim Anlegen?
+ * Admin-Seite «Produkterkennung»: Wirken die Hinweise beim Anlegen? Und was
+ * haben die Admins entschieden?
  */
-import React, {useMemo, useState} from "react";
-import {
-  Alert,
-  Box,
-  CircularProgress,
-  Container,
-  Stack,
-  Typography,
-} from "@mui/material";
+import React, {useState} from "react";
+import {Container, Stack, Tab, Tabs} from "@mui/material";
 
 import {PageTitle} from "../../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "../system";
 import {useCustomStyles} from "../../../constants/styles";
-import {
-  CreationStatsFilter,
-  summarizeCreationStats,
-} from "../../Product/CreationLog/summarizeCreationStats";
-import {CreationStatisticsTables} from "./creationStatisticsTables";
-import {DecisionShareChart} from "./decisionShareChart";
-import {CreationStatisticsTiles} from "./creationStatisticsTiles";
+import {CreationStatsFilter} from "../../Product/CreationLog/summarizeCreationStats";
+import {CreationAnalysis} from "./creationAnalysis";
+import {DecisionLogTab} from "./decisionLogTab";
 import {StatisticsFilterBar} from "./statisticsFilterBar";
 import {DEFAULT_STATISTICS_PERIOD, StatisticsPeriod} from "./statisticsPeriod";
 import {useCreationStatistics} from "./useCreationStatistics";
 import {
   PRODUCT_MATCHING_STATISTICS as TEXT_PRODUCT_MATCHING_STATISTICS,
   PRODUCT_MATCHING_STATISTICS_DESCRIPTION as TEXT_PRODUCT_MATCHING_STATISTICS_DESCRIPTION,
-  STATISTICS_EMPTY as TEXT_STATISTICS_EMPTY,
-  STATISTICS_LOAD_ERROR as TEXT_STATISTICS_LOAD_ERROR,
+  STATISTICS_TAB_ANALYSIS as TEXT_STATISTICS_TAB_ANALYSIS,
+  STATISTICS_TAB_HISTORY as TEXT_STATISTICS_TAB_HISTORY,
 } from "../../../constants/text";
+
+/** Tabs der Seite. */
+export enum StatisticsTab {
+  ANALYSIS = "analysis",
+  HISTORY = "history",
+}
 
 /** Filter beim Öffnen: beide Listen, ohne Admin-Seiten (Admins kennen die Regeln). */
 const DEFAULT_FILTER: CreationStatsFilter = {
@@ -38,24 +34,24 @@ const DEFAULT_FILTER: CreationStatsFilter = {
 };
 
 /**
- * Zeigt Filter und Kennzahlen der Auswertung.
+ * Zeigt Tabs, Filter und den Inhalt des offenen Tabs.
  *
- * Nur der Zeitraum lädt neu; Liste und Herkunft rechnen aus den geladenen
- * Gruppen.
+ * Der Zeitraum gilt für beide Tabs. Die Auswertung lädt die Seite selbst,
+ * damit sie beim Zurückwechseln nicht neu lädt; die Historie lädt erst, wenn
+ * ihr Tab offen ist. Liste und Herkunft rechnen nur neu und gibt es nur in
+ * der Auswertung (alle Entscheide der Historie stammen von Admins).
  *
  * @returns Seite.
  */
 export const ProductMatchingStatisticsPage = () => {
   const classes = useCustomStyles();
+  const [tab, setTab] = useState<StatisticsTab>(StatisticsTab.ANALYSIS);
   const [period, setPeriod] = useState<StatisticsPeriod>(
     DEFAULT_STATISTICS_PERIOD,
   );
   const [filter, setFilter] = useState<CreationStatsFilter>(DEFAULT_FILTER);
   const statistics = useCreationStatistics(period);
-  const summary = useMemo(
-    () => summarizeCreationStats(statistics.groups, filter),
-    [statistics.groups, filter],
-  );
+  const isAnalysis = tab === StatisticsTab.ANALYSIS;
 
   return (
     <>
@@ -66,67 +62,34 @@ export const ProductMatchingStatisticsPage = () => {
       />
       <Container sx={classes.container} component="main" maxWidth="lg">
         <Stack spacing={3}>
+          <Tabs
+            value={tab}
+            onChange={(_event, value: StatisticsTab) => setTab(value)}
+            variant="fullWidth"
+          >
+            <Tab
+              value={StatisticsTab.ANALYSIS}
+              label={TEXT_STATISTICS_TAB_ANALYSIS}
+            />
+            <Tab
+              value={StatisticsTab.HISTORY}
+              label={TEXT_STATISTICS_TAB_HISTORY}
+            />
+          </Tabs>
           <StatisticsFilterBar
             period={period}
             filter={filter}
             onPeriodChange={setPeriod}
             onFilterChange={setFilter}
+            showCountFilters={isAnalysis}
           />
-          <StatisticsContent
-            isLoading={statistics.isLoading}
-            hasLoadError={statistics.hasLoadError}
-            isEmpty={summary.totals.total === 0}
-          >
-            <Stack spacing={4}>
-              <CreationStatisticsTiles
-                summary={summary}
-                sizes={statistics.sizes}
-              />
-              <DecisionShareChart summaries={summary.byHintKind} />
-              <CreationStatisticsTables summary={summary} />
-            </Stack>
-          </StatisticsContent>
+          {isAnalysis ? (
+            <CreationAnalysis statistics={statistics} filter={filter} />
+          ) : (
+            <DecisionLogTab period={period} />
+          )}
         </Stack>
       </Container>
     </>
   );
-};
-
-/** Eigenschaften von `StatisticsContent`. */
-type StatisticsContentProps = {
-  isLoading: boolean;
-  hasLoadError: boolean;
-  isEmpty: boolean;
-  /** Inhalt, wenn es etwas zu zeigen gibt. */
-  children: React.ReactNode;
-};
-
-/**
- * Wählt zwischen Laden, Fehler, leerem Zeitraum und Inhalt.
- *
- * @param props Siehe `StatisticsContentProps`.
- * @returns Genau einen der vier Zustände.
- */
-const StatisticsContent = ({
-  isLoading,
-  hasLoadError,
-  isEmpty,
-  children,
-}: StatisticsContentProps) => {
-  if (isLoading) {
-    return (
-      <Box sx={{display: "flex", justifyContent: "center", p: 4}}>
-        <CircularProgress />
-      </Box>
-    );
-  }
-  if (hasLoadError) {
-    return <Alert severity="error">{TEXT_STATISTICS_LOAD_ERROR}</Alert>;
-  }
-  if (isEmpty) {
-    return (
-      <Typography color="text.secondary">{TEXT_STATISTICS_EMPTY}</Typography>
-    );
-  }
-  return <>{children}</>;
 };

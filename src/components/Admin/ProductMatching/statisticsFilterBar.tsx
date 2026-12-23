@@ -40,12 +40,15 @@ type StatisticsFilterBarProps = {
   onPeriodChange: (period: StatisticsPeriod) => void;
   /** Neue Liste oder Herkunft (rechnet nur neu). */
   onFilterChange: (filter: CreationStatsFilter) => void;
+  /** `false` blendet Liste und Herkunft aus (Historie). */
+  showCountFilters: boolean;
 };
 
 const PERIOD_FIELD_ID = "statistics-period";
 
 /**
- * Zeigt die drei Filter in einer Zeile, auf dem Handy untereinander.
+ * Zeigt die Filter in einer Zeile, auf dem Handy untereinander. Liste und
+ * Herkunft nur mit `showCountFilters`.
  *
  * @param props Siehe `StatisticsFilterBarProps`.
  * @returns Filterzeile.
@@ -55,6 +58,7 @@ export const StatisticsFilterBar = ({
   filter,
   onPeriodChange,
   onFilterChange,
+  showCountFilters,
 }: StatisticsFilterBarProps) => (
   <Stack
     direction={{xs: "column", sm: "row"}}
@@ -81,6 +85,26 @@ export const StatisticsFilterBar = ({
         ))}
       </Select>
     </FormControl>
+    {showCountFilters && (
+      <CountFilters filter={filter} onFilterChange={onFilterChange} />
+    )}
+  </Stack>
+);
+
+/** Eigenschaften von `CountFilters`. */
+type CountFiltersProps = Pick<
+  StatisticsFilterBarProps,
+  "filter" | "onFilterChange"
+>;
+
+/**
+ * Umschalter für die Liste und Schalter für die Admin-Seiten.
+ *
+ * @param props Siehe `CountFiltersProps`.
+ * @returns Beide Filter nebeneinander.
+ */
+const CountFilters = ({filter, onFilterChange}: CountFiltersProps) => (
+  <>
     <ToggleButtonGroup
       exclusive
       size="small"
@@ -117,5 +141,5 @@ export const StatisticsFilterBar = ({
       }
       label={TEXT_STATISTICS_INCLUDE_ADMIN}
     />
-  </Stack>
+  </>
 );
