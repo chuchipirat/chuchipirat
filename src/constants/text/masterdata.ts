@@ -70,6 +70,24 @@ export const ITEM_NAME_TAKEN_MEANWHILE = (
 ): string =>
   `${ITEM_WITH_ARTICLE[itemType]} mit diesem Namen wurde gerade angelegt. Lade die Seite neu und wähle es aus der Liste.`;
 
+/**
+ * Titel des Dialogs, wenn sich ein Produkt oder Material nicht löschen lässt.
+ *
+ * @example
+ * ITEM_IN_USE_TITLE("Zimt") // "«Zimt» wird noch verwendet"
+ */
+export const ITEM_IN_USE_TITLE = (name: string): string =>
+  `«${name}» wird noch verwendet`;
+
+/**
+ * Erklärung, warum sich ein Eintrag nicht löschen lässt, mit dem Ausweg.
+ * Auch die Übersetzung der DB-Meldung, falls er inzwischen verwendet wird.
+ */
+export const ITEM_IN_USE_TEXT = (itemType: "product" | "material"): string =>
+  itemType === "product"
+    ? "Ein Produkt lässt sich erst löschen, wenn es nirgends mehr vorkommt. Führe es mit einem anderen Produkt zusammen oder deaktiviere es."
+    : "Ein Material lässt sich erst löschen, wenn es nirgends mehr vorkommt. Führe es mit einem anderen Material zusammen oder deaktiviere es.";
+
 /** Meldung beim Umbenennen oder Umwandeln auf einen bestehenden Namen. */
 export const ITEM_NAME_EXISTS = (itemType: "product" | "material"): string =>
   `${ITEM_WITH_ARTICLE[itemType]} mit diesem Namen gibt es schon. Führe die beiden zusammen oder wähle einen anderen Namen.`;

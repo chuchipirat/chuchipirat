@@ -108,8 +108,9 @@ export const DELETE_PRODUCT_CONFIRM = (name: string) =>
   `Produkt «${name}» wirklich löschen?`;
 export const DELETE_PRODUCT_SUCCESS = (name: string) =>
   `Produkt «${name}» wurde gelöscht.`;
-export const PRODUCT_IN_USE_WARNING =
-  "Dieses Produkt wird an folgenden Stellen verwendet. Bei einer Löschung gehen diese Referenzen verloren:";
+/** Hinweis im Löschen-Dialog, wenn nur Umrechnungen am Produkt hängen. */
+export const PRODUCT_CONVERSIONS_DELETED =
+  "Diese Umrechnungen werden mitgelöscht:";
 export const PRODUCT_NOT_IN_USE =
   "Dieses Produkt wird nirgends verwendet und kann bedenkenlos gelöscht werden.";
 

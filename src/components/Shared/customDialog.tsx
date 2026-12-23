@@ -28,6 +28,7 @@ const CustomDialog = () => {
             buttonTextConfirm={dialogState.buttonTextConfirm}
             buttonTextCancel={dialogState.buttonTextCancel}
             destructive={dialogState.destructive}
+            hideCancel={dialogState.hideCancel}
             onConfirm={onConfirm}
             onCancel={onCancel}
           />

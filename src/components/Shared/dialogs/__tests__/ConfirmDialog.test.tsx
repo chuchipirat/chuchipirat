@@ -81,4 +81,26 @@ describe("ConfirmDialog", () => {
       );
     });
   });
+
+  describe("nur ein Button", () => {
+    test("hideCancel: kein Abbrechen, der Button bestätigt", async () => {
+      const onConfirm = jest.fn();
+      render(
+        <ConfirmDialog
+          visible
+          title="«Zimt» wird noch verwendet"
+          text="Erst zusammenführen."
+          buttonTextConfirm="Schliessen"
+          buttonTextCancel="Abbrechen"
+          hideCancel
+          onConfirm={onConfirm}
+          onCancel={jest.fn()}
+        />,
+      );
+
+      expect(screen.getAllByRole("button")).toHaveLength(1);
+      await userEvent.click(screen.getByRole("button", {name: "Schliessen"}));
+      expect(onConfirm).toHaveBeenCalledTimes(1);
+    });
+  });
 });
