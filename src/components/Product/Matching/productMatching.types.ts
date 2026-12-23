@@ -135,6 +135,16 @@ export enum ItemDeactivationReason {
   OTHER = "other",
 }
 
+/** Art eines Admin-Entscheids in der Historie (DB-ENUM `item_decision_event`). */
+export enum ItemDecisionEvent {
+  MERGED = "merged",
+  RENAMED = "renamed",
+  DEACTIVATED = "deactivated",
+  REACTIVATED = "reactivated",
+  QA_CHECKED = "qa_checked",
+  CONFIRMED_DIFFERENT = "confirmed_different",
+}
+
 /** Herkunft eines Alias (DB-ENUM `item_alias_source`). */
 export enum ItemAliasSource {
   MERGE = "merge",

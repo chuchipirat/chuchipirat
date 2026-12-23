@@ -3,6 +3,12 @@ import {
   ItemCreationLogDomain,
   ItemCreationLogRow,
 } from "../../Product/CreationLog/creationLog.types";
+import {
+  CreationStatsGroup,
+  CreationStatsGroupRow,
+  ItemLogSize,
+  ItemLogSizeRow,
+} from "../../Product/CreationLog/creationStats.types";
 import {BaseRepository} from "./BaseRepository";
 import {
   STORAGE_OBJECT_PROPERTY,
@@ -12,8 +18,9 @@ import {
 /**
  * Repository für das Anlegen-Protokoll (`item_creation_logs`).
  *
- * Kann nur einfügen. Nur Admins dürfen die Tabelle lesen, darum liest das
- * Repository die eingefügte Zeile nie zurück und cacht nichts.
+ * Schreibt Vorgänge, ohne die Zeile zurückzulesen: Nur Admins dürfen die
+ * Tabelle lesen. Admins lesen keine einzelnen Zeilen, sondern die in der DB
+ * gezählte Auswertung. Nichts wird gecacht.
  *
  * @example
  * await Database.itemCreationLogs.logCreation(entry);
@@ -101,5 +108,51 @@ export class ItemCreationLogRepository extends BaseRepository<
     const {error} = await this.client.from(this.tableName).insert(row);
 
     if (error) throw error;
+  }
+
+  /**
+   * Lädt die gezählten Anlegen-Vorgänge für die Auswertung (nur Admins).
+   *
+   * @param from Erster Zeitpunkt; `null` für alle Vorgänge.
+   * @returns Gruppen gleicher Vorgänge, nach Regelversion sortiert; leer ohne Vorgänge.
+   * @throws {PostgrestError} Wenn die DB ablehnt, z.B. `42501` ohne Admin-Recht.
+   * @example
+   * const groups = await database.itemCreationLogs.getCreationStats(null);
+   */
+  async getCreationStats(from: Date | null): Promise<CreationStatsGroup[]> {
+    const {data, error} = await this.client.rpc("get_item_creation_stats", {
+      p_from: from?.toISOString() ?? null,
+    });
+    if (error) throw error;
+
+    return ((data ?? []) as CreationStatsGroupRow[]).map((row) => ({
+      rulesVersion: row.rules_version,
+      itemType: row.item_type,
+      isAdminOrigin: row.is_admin_origin,
+      decision: row.decision,
+      hintKinds: row.hint_kinds,
+      laterMerged: row.later_merged,
+      laterDeleted: row.later_deleted,
+      logCount: row.log_count,
+    }));
+  }
+
+  /**
+   * Lädt Zeilenzahl und Speicher der beiden Protokolle (nur Admins).
+   *
+   * @returns Je ein Eintrag für Anlegen-Protokoll und Historie.
+   * @throws {PostgrestError} Wenn die DB ablehnt, z.B. `42501` ohne Admin-Recht.
+   * @example
+   * const sizes = await database.itemCreationLogs.getLogSizes();
+   */
+  async getLogSizes(): Promise<ItemLogSize[]> {
+    const {data, error} = await this.client.rpc("get_item_log_sizes");
+    if (error) throw error;
+
+    return ((data ?? []) as ItemLogSizeRow[]).map((row) => ({
+      table: row.table_name,
+      rowCount: row.row_count,
+      totalBytes: row.total_bytes,
+    }));
   }
 }
