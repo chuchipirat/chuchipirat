@@ -10,7 +10,7 @@ import {formatCount} from "../../utils/numberUtils";
 /* =====================================================================
 // Seite und Kachel in /system
 // ===================================================================== */
-export const PRODUCT_MATCHING_STATISTICS = "Produkterkennung";
+export const PRODUCT_MATCHING_STATISTICS = "Item-Matching";
 export const PRODUCT_MATCHING_STATISTICS_DESCRIPTION =
   "Wirken die Hinweise beim Anlegen?";
 
@@ -70,3 +70,28 @@ export const STATISTICS_LOG_SIZE_ROW = (
   rowCount: number,
   size: string,
 ): string => `${table}: ${formatCount(rowCount)} Zeilen, ${size}`;
+
+/* =====================================================================
+// Tabellen
+// ===================================================================== */
+export const STATISTICS_TABLE_HINT_KINDS = "Je Hinweis";
+export const STATISTICS_TABLE_HINT_KINDS_EXPLANATION =
+  "Ein Vorgang mit mehreren Hinweisen zählt bei jedem davon.";
+export const STATISTICS_TABLE_RULES_VERSIONS = "Je Regelversion";
+export const STATISTICS_TABLE_RULES_VERSIONS_EXPLANATION =
+  "Version 0 ist die Prüfung vor der Produkterkennung. Mit jeder Änderung an den Regeln steigt die Version.";
+export const STATISTICS_COLUMN_HINT_KIND = "Hinweis";
+export const STATISTICS_COLUMN_RULES_VERSION = "Version";
+export const STATISTICS_COLUMN_LOGS = "Vorgänge";
+export const STATISTICS_COLUMN_WITH_HINTS = "Mit Hinweis";
+export const STATISTICS_COLUMN_CREATED = "Angelegt";
+export const STATISTICS_COLUMN_TAKEN = "Übernommen";
+export const STATISTICS_COLUMN_CANCELLED = "Abgebrochen";
+export const STATISTICS_COLUMN_MERGED = "Später zusammengeführt";
+export const STATISTICS_COLUMN_DELETED = "Später gelöscht";
+
+/** Zelle «Anzahl (Anteil)». */
+export const STATISTICS_COUNT_WITH_SHARE = (
+  count: number,
+  share: string,
+): string => `${formatCount(count)} (${share})`;

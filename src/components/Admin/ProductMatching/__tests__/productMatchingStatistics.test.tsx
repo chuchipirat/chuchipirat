@@ -82,9 +82,18 @@ const loaded = (
   ...overrides,
 });
 
-/** Kachel mit diesem Titel (Titel und Werte stehen in derselben Karte). */
-const tile = (title: string) =>
-  within(screen.getByText(title).closest(".MuiCard-root") as HTMLElement);
+/**
+ * Kachel mit diesem Titel. Titel wie «Vorgänge» stehen auch als Spaltenkopf in
+ * den Tabellen, darum nur Treffer in einer Karte.
+ */
+const tile = (title: string) => {
+  const card = screen
+    .getAllByText(title)
+    .map((element) => element.closest(".MuiCard-root"))
+    .find((element) => element !== null);
+  if (!card) throw new Error(`Keine Kachel «${title}»`);
+  return within(card as HTMLElement);
+};
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -96,7 +105,7 @@ describe("ProductMatchingStatisticsPage", () => {
     render(<ProductMatchingStatisticsPage />);
 
     expect(
-      screen.getByRole("heading", {name: "Produkterkennung"}),
+      screen.getByRole("heading", {name: "Item-Matching"}),
     ).toBeInTheDocument();
     expect(mockUseCreationStatistics).toHaveBeenCalledWith(
       StatisticsPeriod.LAST_12_MONTHS,
@@ -187,6 +196,70 @@ describe("ProductMatchingStatisticsPage", () => {
     expect(mockUseCreationStatistics).toHaveBeenLastCalledWith(
       StatisticsPeriod.LAST_30_DAYS,
     );
+  });
+
+  test("zeigt die Tabelle je Hinweis mit Spalten und Zeilen", () => {
+    render(<ProductMatchingStatisticsPage />);
+
+    const table = within(screen.getByRole("table", {name: "Je Hinweis"}));
+    expect(
+      table.getAllByRole("columnheader").map((cell) => cell.textContent),
+    ).toEqual([
+      "Hinweis",
+      "Vorgänge",
+      "Angelegt",
+      "Übernommen",
+      "Abgebrochen",
+      "Später zusammengeführt",
+      "Später gelöscht",
+    ]);
+    // Häufigste Art zuerst; Ähnliche Produkte: 2 angelegt + 1 übernommen
+    expect(
+      table.getAllByRole("rowheader").map((cell) => cell.textContent),
+    ).toEqual(["Ähnliche Produkte", "Marke"]);
+    expect(
+      within(table.getByRole("row", {name: /Ähnliche Produkte/})).getByText(
+        "1 (33 %)",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  test("zeigt die Tabelle je Regelversion", () => {
+    render(<ProductMatchingStatisticsPage />);
+
+    const table = within(screen.getByRole("table", {name: "Je Regelversion"}));
+    expect(
+      table.getAllByRole("rowheader").map((cell) => cell.textContent),
+    ).toEqual(["1"]);
+    // 4 von 10 Vorgängen mit Hinweis
+    expect(table.getByText("4 (40 %)")).toBeInTheDocument();
+  });
+
+  test("ohne Hinweise fehlt die Tabelle je Hinweis", () => {
+    mockUseCreationStatistics.mockReturnValue(
+      loaded({groups: [group({logCount: 3})]}),
+    );
+
+    render(<ProductMatchingStatisticsPage />);
+
+    expect(
+      screen.queryByRole("table", {name: "Je Hinweis"}),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("table", {name: "Je Regelversion"}),
+    ).toBeInTheDocument();
+  });
+
+  test("der Filter wirkt auch auf die Tabellen", async () => {
+    const user = userEvent.setup();
+    render(<ProductMatchingStatisticsPage />);
+
+    await user.click(screen.getByRole("button", {name: "Materialien"}));
+
+    const table = within(screen.getByRole("table", {name: "Je Hinweis"}));
+    expect(
+      table.getAllByRole("rowheader").map((cell) => cell.textContent),
+    ).toEqual(["Marke"]);
   });
 
   test("während des Ladens keine Kacheln", () => {

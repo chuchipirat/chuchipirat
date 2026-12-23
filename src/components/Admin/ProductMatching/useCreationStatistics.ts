@@ -62,7 +62,7 @@ export const useCreationStatistics = (
       })
       .catch((error) => {
         if (!isCurrent) return;
-        captureUnexpectedError(error, {context: "Auswerung laden"});
+        captureUnexpectedError(error, {context: "Auswertung laden"});
         setHasLoadError(true);
       })
       .finally(() => isCurrent && setIsLoading(false));

@@ -18,6 +18,7 @@ import {
   CreationStatsFilter,
   summarizeCreationStats,
 } from "../../Product/CreationLog/summarizeCreationStats";
+import {CreationStatisticsTables} from "./creationStatisticsTables";
 import {CreationStatisticsTiles} from "./creationStatisticsTiles";
 import {StatisticsFilterBar} from "./statisticsFilterBar";
 import {DEFAULT_STATISTICS_PERIOD, StatisticsPeriod} from "./statisticsPeriod";
@@ -75,10 +76,13 @@ export const ProductMatchingStatisticsPage = () => {
             hasLoadError={statistics.hasLoadError}
             isEmpty={summary.totals.total === 0}
           >
-            <CreationStatisticsTiles
-              summary={summary}
-              sizes={statistics.sizes}
-            />
+            <Stack spacing={4}>
+              <CreationStatisticsTiles
+                summary={summary}
+                sizes={statistics.sizes}
+              />
+              <CreationStatisticsTables summary={summary} />
+            </Stack>
           </StatisticsContent>
         </Stack>
       </Container>
