@@ -53,7 +53,9 @@ import {
   NAME_CHECK_CREATE_ANYWAY as TEXT_NAME_CHECK_CREATE_ANYWAY,
   NAME_CHECK_BLOCKED_REASON as TEXT_NAME_CHECK_BLOCKED_REASON,
   NAME_CHECK_BLOCKED_REASON_EDIT as TEXT_NAME_CHECK_BLOCKED_REASON_EDIT,
+  ITEM_NAME_TAKEN_MEANWHILE as TEXT_ITEM_NAME_TAKEN_MEANWHILE,
 } from "../../constants/text";
+import {isUniqueViolationError} from "../../utils/errorUtils";
 import Department from "../Department/department.class";
 import {Unit, UnitDimension} from "../Unit/unit.class";
 import AuthUser from "../Session/authUser.class";
@@ -498,6 +500,18 @@ const DialogProduct = ({
             setProductPopUpValues({...PRODUCT_POP_UP_VALUES_INITIAL_STATE});
           })
           .catch((error) => {
+            if (isUniqueViolationError(error)) {
+              // Gleicher Name, inzwischen von jemand anderem angelegt: Die
+              // geladene Liste kennt ihn noch nicht, erst die DB lehnt ab
+              setValidation((current) => ({
+                ...current,
+                name: {
+                  hasError: true,
+                  errorText: TEXT_ITEM_NAME_TAKEN_MEANWHILE("product"),
+                },
+              }));
+              return;
+            }
             Sentry.captureException(error, {
               extra: {context: "Produkt anlegen"},
             });

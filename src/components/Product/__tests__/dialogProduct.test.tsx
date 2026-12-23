@@ -14,6 +14,7 @@ import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
 import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
+import * as Sentry from "@sentry/react";
 
 import {DialogProduct, ProductDialog} from "../dialogProduct";
 import {Allergen, Diet} from "../product.types";
@@ -578,6 +579,40 @@ describe("DialogProduct — CREATE", () => {
     });
     expect(handleOk.mock.calls[0][0].uid).toBe("new-uid-1");
     expect(handleOk.mock.calls[0][0].name).toBe("Avocado");
+  });
+
+  test("gleicher Name inzwischen angelegt: Hinweis am Namen, kein Sentry", async () => {
+    // Die geladene Liste kennt «Avocado» nicht, erst die DB lehnt ab
+    mockInsertProduct.mockRejectedValue({
+      code: "23505",
+      details: "Key (normalize_name(name))=(zimt) already exists.",
+      hint: null,
+      message:
+        'duplicate key value violates unique constraint "products_name_normalized_key"',
+    });
+    const handleOk = jest.fn();
+    renderCreateDialog({handleOk});
+    await waitForCheck();
+
+    await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
+
+    expect(
+      await screen.findByText(
+        "Ein Produkt mit diesem Namen wurde gerade angelegt. Lade die Seite neu und wähle es aus der Liste.",
+      ),
+    ).toBeInTheDocument();
+    expect(handleOk).not.toHaveBeenCalled();
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+
+  test("anderer Fehler beim Anlegen geht an Sentry", async () => {
+    mockInsertProduct.mockRejectedValue(new Error("Netzwerk weg"));
+    renderCreateDialog();
+    await waitForCheck();
+
+    await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
+
+    await waitFor(() => expect(Sentry.captureException).toHaveBeenCalled());
   });
 
   test("Alias: eigene Karte, «Verwenden» wählt das Ziel, Button bleibt «Trotzdem erstellen»", async () => {

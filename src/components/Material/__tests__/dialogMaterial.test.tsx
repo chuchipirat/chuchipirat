@@ -497,6 +497,32 @@ describe("DialogMaterial — CREATE", () => {
     });
   });
 
+  test("gleicher Name inzwischen angelegt: Hinweis am Namen, kein Sentry", async () => {
+    mockInsertMaterial.mockRejectedValueOnce({
+      code: "23505",
+      details: "Key (normalize_name(name))=(pfanne) already exists.",
+      hint: null,
+      message:
+        'duplicate key value violates unique constraint "materials_name_normalized_key"',
+    });
+    const handleOk = jest.fn();
+    renderCreateDialog({materialName: "Pfanne", handleOk});
+    await waitForCheck();
+    await userEvent.click(
+      screen.getByRole("radio", {name: /verbrauchsmaterial/i}),
+    );
+
+    await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
+
+    expect(
+      await screen.findByText(
+        "Ein Material mit diesem Namen wurde gerade angelegt. Lade die Seite neu und wähle es aus der Liste.",
+      ),
+    ).toBeInTheDocument();
+    expect(handleOk).not.toHaveBeenCalled();
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+
   test("Erfolgreiches Anlegen ruft insertMaterial und handleOk auf", async () => {
     const handleOk = jest.fn();
     const domainResult = {

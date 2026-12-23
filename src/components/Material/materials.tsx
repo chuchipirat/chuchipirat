@@ -94,7 +94,11 @@ import {
 } from "./materialsQaFilterBar";
 import {MergeMaterialsResult} from "../Database/Repository/AdminOperationsRepository";
 import {DialogMergeMaterials} from "./dialogMergeMaterials";
-import {isForeignKeyViolationError, toError} from "../../utils/errorUtils";
+import {
+  isForeignKeyViolationError,
+  isUniqueViolationError,
+  toError,
+} from "../../utils/errorUtils";
 import {DialogConvertMaterialToProduct} from "./dialogConvertMaterialToProduct";
 import {DialogWhereUsedMaterial} from "./dialogWhereUsedMaterial";
 import {WhereUsedResultPanel} from "../Admin/whereUsedResultPanel";
@@ -674,12 +678,15 @@ const MaterialPage = () => {
         payload: material,
       });
     } catch (error) {
-      Sentry.captureException(error, {
-        extra: {
-          context: "Material zu Produkt konvertieren",
-          materialUid: material.uid,
-        },
-      });
+      // Produkt mit gleichem Namen: Hinweis (übersetzt), kein Bug
+      if (!isUniqueViolationError(error)) {
+        Sentry.captureException(error, {
+          extra: {
+            context: "Material zu Produkt konvertieren",
+            materialUid: material.uid,
+          },
+        });
+      }
       dispatch({
         type: ReducerActions.GENERIC_ERROR,
         payload: error as Error,

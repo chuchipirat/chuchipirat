@@ -101,6 +101,7 @@ import {useAuthUser} from "../Session/authUserContext";
 import {
   captureUnexpectedError,
   isForeignKeyViolationError,
+  isUniqueViolationError,
   toError,
 } from "../../utils/errorUtils";
 import {useDatabase} from "../Database/DatabaseContext";
@@ -229,9 +230,12 @@ const ProductsPage = () => {
         // Ohne catch: keine Rückmeldung an den Nutzer und UnhandledRejection
         // in Sentry (CHUCHIPIRAT-FV)
         .catch((error) => {
-          captureUnexpectedError(error, {
-            context: "Produkt in Material umwandeln",
-          });
+          // Material mit gleichem Namen: Hinweis (übersetzt), kein Bug
+          if (!isUniqueViolationError(error)) {
+            captureUnexpectedError(error, {
+              context: "Produkt in Material umwandeln",
+            });
+          }
           hook.dispatch({
             type: ReducerActions.GENERIC_ERROR,
             payload: toError(error),

@@ -1,6 +1,7 @@
 import {
   SUPABASE_MESSAGES as TEXT_SUPABASE_MESSAGES,
   ERROR_SESSION_EXPIRED as TEXT_ERROR_SESSION_EXPIRED,
+  ITEM_NAME_EXISTS as TEXT_ITEM_NAME_EXISTS,
 } from "../../constants/text";
 
 /**
@@ -24,6 +25,15 @@ const SUPABASE_MESSAGE_PATTERNS: {
       /^For security purposes, you can only request this after (\d+) seconds?\.$/,
     translate: (match) =>
       `Aus Sicherheitsgründen kannst du dies erst nach ${match[1]} Sekunden erneut anfordern.`,
+  },
+  // Gleicher Name eines Produkts oder Materials beim Umbenennen oder
+  // Umwandeln (eindeutiger Index auf normalize_name). Erkannt am Namen des
+  // Index; andere eindeutige Indizes bleiben unübersetzt.
+  {
+    pattern:
+      /^duplicate key value violates unique constraint "(products|materials)_name_normalized_key"$/,
+    translate: (match) =>
+      TEXT_ITEM_NAME_EXISTS(match[1] === "products" ? "product" : "material"),
   },
   // Postgres-Fehler bei Überlauf einer integer/smallint/bigint-Spalte, z.B.
   // 'value "99999999999" is out of range for type integer'. Tritt auf, wenn

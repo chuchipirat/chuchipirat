@@ -45,7 +45,9 @@ import {
   NAME_CHECK_CREATE_ANYWAY,
   BUTTON_SAVE,
   NAME_CHECK_BLOCKED_REASON_EDIT,
+  ITEM_NAME_TAKEN_MEANWHILE as TEXT_ITEM_NAME_TAKEN_MEANWHILE,
 } from "../../constants/text";
+import {isUniqueViolationError} from "../../utils/errorUtils";
 
 import * as Sentry from "@sentry/react";
 import AuthUser from "../Session/authUser.class";
@@ -373,6 +375,17 @@ const DialogMaterial = ({
               });
             })
             .catch((error) => {
+              if (isUniqueViolationError(error)) {
+                // Gleicher Name, inzwischen von jemand anderem angelegt
+                setValidation((current) => ({
+                  ...current,
+                  name: {
+                    hasError: true,
+                    errorText: TEXT_ITEM_NAME_TAKEN_MEANWHILE("material"),
+                  },
+                }));
+                return;
+              }
               Sentry.captureException(error, {
                 extra: {context: "Material erstellen"},
               });

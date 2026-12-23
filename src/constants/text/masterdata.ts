@@ -55,6 +55,25 @@ export const ERROR_PRODUCT_WITH_THIS_NAME_ALREADY_EXISTS =
   "Es existiert bereits ein Produkt mit diesen Namen. Bitte wähle das gewünschte Produkt aus dem Dropdown aus.";
 export const ERROR_MATERIAL_WITH_THIS_NAME_ALREADY_EXISTS =
   "Es existiert bereits ein Material mit diesen Namen. Bitte wähle das gewünschte Produkt aus dem Dropdown aus.";
+/** «Produkt» oder «Material» als Subjekt einer Meldung. */
+const ITEM_WITH_ARTICLE: Record<"product" | "material", string> = {
+  product: "Ein Produkt",
+  material: "Ein Material",
+};
+
+/**
+ * Feldfehler im Anlegen-Dialog: Den Namen hat inzwischen jemand anderes
+ * angelegt, die geladene Liste kennt ihn noch nicht.
+ */
+export const ITEM_NAME_TAKEN_MEANWHILE = (
+  itemType: "product" | "material",
+): string =>
+  `${ITEM_WITH_ARTICLE[itemType]} mit diesem Namen wurde gerade angelegt. Lade die Seite neu und wähle es aus der Liste.`;
+
+/** Meldung beim Umbenennen oder Umwandeln auf einen bestehenden Namen. */
+export const ITEM_NAME_EXISTS = (itemType: "product" | "material"): string =>
+  `${ITEM_WITH_ARTICLE[itemType]} mit diesem Namen gibt es schon. Führe die beiden zusammen oder wähle einen anderen Namen.`;
+
 export const DIALOG_INFO_DIET_PROPERTIES =
   "Falls du nicht sicher bist, kann du die Checkboxen auch leer lassen. Unsere Community-Leader werden die Einstellungen gegenprüfen.";
 export const SHOW_ONLY_NEWEST_PRODUCTS = "Zeige nur Neuste Produkte";
