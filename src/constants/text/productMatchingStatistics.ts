@@ -95,3 +95,13 @@ export const STATISTICS_COUNT_WITH_SHARE = (
   count: number,
   share: string,
 ): string => `${formatCount(count)} (${share})`;
+
+/* =====================================================================
+// Diagramm
+// ===================================================================== */
+export const STATISTICS_CHART_TITLE = "Entscheid je Hinweis";
+export const STATISTICS_CHART_EXPLANATION =
+  "Anteil der Vorgänge mit diesem Hinweis. Die Anzahl steht in der Tabelle.";
+export const STATISTICS_CHART_CREATED = "Trotzdem angelegt";
+export const STATISTICS_CHART_TAKEN = "Vorschlag übernommen";
+export const STATISTICS_CHART_CANCELLED = "Abgebrochen";

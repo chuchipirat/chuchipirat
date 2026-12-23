@@ -248,6 +248,17 @@ describe("ProductMatchingStatisticsPage", () => {
     expect(
       screen.getByRole("table", {name: "Je Regelversion"}),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", {name: "Entscheid je Hinweis"}),
+    ).not.toBeInTheDocument();
+  });
+
+  test("zeigt das Diagramm, wenn es Hinweise gibt", () => {
+    render(<ProductMatchingStatisticsPage />);
+
+    expect(
+      screen.getByRole("heading", {name: "Entscheid je Hinweis"}),
+    ).toBeInTheDocument();
   });
 
   test("der Filter wirkt auch auf die Tabellen", async () => {

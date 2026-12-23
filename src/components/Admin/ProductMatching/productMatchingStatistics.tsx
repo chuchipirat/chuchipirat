@@ -19,6 +19,7 @@ import {
   summarizeCreationStats,
 } from "../../Product/CreationLog/summarizeCreationStats";
 import {CreationStatisticsTables} from "./creationStatisticsTables";
+import {DecisionShareChart} from "./decisionShareChart";
 import {CreationStatisticsTiles} from "./creationStatisticsTiles";
 import {StatisticsFilterBar} from "./statisticsFilterBar";
 import {DEFAULT_STATISTICS_PERIOD, StatisticsPeriod} from "./statisticsPeriod";
@@ -81,6 +82,7 @@ export const ProductMatchingStatisticsPage = () => {
                 summary={summary}
                 sizes={statistics.sizes}
               />
+              <DecisionShareChart summaries={summary.byHintKind} />
               <CreationStatisticsTables summary={summary} />
             </Stack>
           </StatisticsContent>
