@@ -2,7 +2,6 @@
  * Typen der Auswertung des Anlegen-Protokolls, wie sie die DB-Funktionen
  * `get_item_creation_stats` und `get_item_log_sizes` liefern.
  */
-
 import {NameHintKind} from "../Matching/nameHint.types";
 import {CreationDecision, CreationItemType} from "./creationLog.types";
 
