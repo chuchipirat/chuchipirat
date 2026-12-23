@@ -41,7 +41,6 @@ import {
  * @param id - Primärschlüssel (UUID als TEXT)
  * @param firebase_uid - Alte Firebase-UID für Migrationszuordnung
  * @param name - Name des Produkts (Plural)
- * @param name_singular - Name des Produkts (Singular)
  * @param department_id - FK auf departments.id
  * @param shopping_unit - FK auf units.key (Einkaufseinheit)
  * @param allergens - Allergene als Postgres-ENUM-Array ('lactose' | 'gluten')
@@ -62,7 +61,6 @@ export interface ProductRow {
   id: string;
   firebase_uid: string | null;
   name: string;
-  name_singular: string;
   department_id: string | null;
   shopping_unit: string | null;
   allergens: string[];
@@ -115,7 +113,6 @@ interface ProductRowWithDepartment extends ProductRow {
  *
  * @param uid - Eindeutige ID des Produkts (entspricht DB-Spalte id)
  * @param name - Name des Produkts (Plural)
- * @param nameSingular - Name des Produkts (Singular)
  * @param department - Abteilung mit uid und name
  * @param shoppingUnit - Einkaufseinheit (key)
  * @param dietProperties - Allergen- und Diäteigenschaften
@@ -126,7 +123,6 @@ interface ProductRowWithDepartment extends ProductRow {
 export interface ProductDomain {
   uid: string;
   name: string;
-  nameSingular: string;
   department: {uid: string; name: string};
   shoppingUnit: string;
   dietProperties: {allergens: number[]; diet: number};
@@ -173,7 +169,6 @@ export class ProductRepository extends BaseRepository<
   toRow(domain: ProductDomain): Partial<ProductRow> {
     return {
       name: domain.name,
-      name_singular: domain.nameSingular ?? "",
       department_id: domain.department?.uid || null,
       shopping_unit: domain.shoppingUnit || null,
       // Allergen.None (0) bedeutet kein Allergen → aus dem Array filtern,
@@ -206,7 +201,6 @@ export class ProductRepository extends BaseRepository<
     return {
       uid: row.id,
       name: row.name,
-      nameSingular: row.name_singular ?? "",
       department: {
         uid: row.department_id ?? "",
         name: rowWithDept.departments?.name ?? "",

@@ -58,19 +58,6 @@ export const propertyKeyOf = (analysis: NameAnalysis): string => {
 };
 
 /**
- * Namen, unter denen ein Kandidat gefunden wird.
- *
- * @param candidate Produkt oder Material.
- * @returns Name, dazu die Einzahl, wenn sie anders normalisiert ist.
- */
-const namesOf = (candidate: MatchCandidate): string[] => {
-  return candidate.nameSingular &&
-    normalizeName(candidate.nameSingular) !== normalizeName(candidate.name)
-    ? [candidate.name, candidate.nameSingular]
-    : [candidate.name];
-};
-
-/**
  * Sortiert bewertete Einträge: höherer Score, dann gleiche Eigenschaften wie
  * die Anfrage, dann stärkere Regel (gleiches Wort vor Wortstamm), dann
  * früheres Wort der Anfrage, dann Name.
@@ -125,10 +112,12 @@ export class ProductMatchIndex {
 
     candidates.forEach((candidate) => {
       this.candidatesByUid.set(candidate.uid, candidate);
-      namesOf(candidate).forEach((name) => {
-        this.addTo(this.candidatesByName, normalizeName(name), candidate);
-        this.addWords(candidate, name);
-      });
+      this.addTo(
+        this.candidatesByName,
+        normalizeName(candidate.name),
+        candidate,
+      );
+      this.addWords(candidate, candidate.name);
       // Ein Alias ist kein gleicher Name, führt aber über Ähnlichkeit hin
       (candidate.aliases ?? []).forEach((alias) => {
         this.addTo(this.candidatesByAlias, normalizeName(alias), candidate);
@@ -142,7 +131,7 @@ export class ProductMatchIndex {
    * Nimmt die Kernwörter eines Namens für die Ähnlichkeit auf.
    *
    * @param candidate Kandidat, zu dem der Name gehört.
-   * @param name Name, Einzahl oder Alias.
+   * @param name Name oder Alias.
    */
   private addWords(candidate: MatchCandidate, name: string): void {
     const analysis = analyzeName(name, this.vocabulary);

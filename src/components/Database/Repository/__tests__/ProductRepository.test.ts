@@ -37,7 +37,6 @@ const testRow: ProductRow = {
   id: "prod-uuid-001",
   firebase_uid: "fb-prod-001",
   name: "Tomaten",
-  name_singular: "Tomate",
   department_id: "dept-uuid-001",
   shopping_unit: "kg",
   allergens: [],
@@ -64,7 +63,6 @@ const testRow2: ProductRow = {
   id: "prod-uuid-002",
   firebase_uid: "fb-prod-002",
   name: "Milch",
-  name_singular: "Milch",
   department_id: "dept-uuid-002",
   shopping_unit: "l",
   allergens: ["lactose"],
@@ -84,7 +82,6 @@ const testRow2: ProductRow = {
 const testDomain: ProductDomain = {
   uid: "prod-uuid-001",
   name: "Tomaten",
-  nameSingular: "Tomate",
   department: {uid: "dept-uuid-001", name: "Gemüse"},
   shoppingUnit: "kg",
   dietProperties: {allergens: [], diet: 3},
@@ -136,7 +133,8 @@ describe("ProductRepository", () => {
     test("toRow(): Domain → DB-Zeile — flacht department und dietProperties ab", () => {
       const row = repo.toRow(testDomain);
       expect(row.name).toBe("Tomaten");
-      expect(row.name_singular).toBe("Tomate");
+      // Die Spalte gibt es nicht mehr; ein Feld im Insert liesse ihn scheitern
+      expect(row).not.toHaveProperty("name_singular");
       expect(row.department_id).toBe("dept-uuid-001");
       expect(row.shopping_unit).toBe("kg");
       expect(row.allergens).toEqual([]);
@@ -169,7 +167,7 @@ describe("ProductRepository", () => {
       const domain = repo.toDomain(testRow);
       expect(domain.uid).toBe(testRow.id);
       expect(domain.name).toBe("Tomaten");
-      expect(domain.nameSingular).toBe("Tomate");
+      expect(domain).not.toHaveProperty("nameSingular");
       expect(domain.department.uid).toBe("dept-uuid-001");
       // Ohne JOIN ist der department.name leer
       expect(domain.department.name).toBe("");
@@ -475,7 +473,6 @@ describe("ProductRepository", () => {
       const result = await repo.insertProduct(
         {
           name: "Tomaten",
-          nameSingular: "Tomate",
           department: {uid: "dept-uuid-001", name: "Gemüse"},
           shoppingUnit: "kg",
           dietProperties: {allergens: [], diet: 3},
@@ -501,7 +498,6 @@ describe("ProductRepository", () => {
         repo.insertProduct(
           {
             name: "Tomaten",
-            nameSingular: "Tomate",
             department: {uid: "dept-uuid-001", name: "Gemüse"},
             shoppingUnit: "kg",
             dietProperties: {allergens: [], diet: 3},
@@ -612,7 +608,6 @@ describe("ProductRepository", () => {
         {
           uid: "prod-uuid-002",
           name: "Milch",
-          nameSingular: "Milch",
           department: {uid: "dept-uuid-002", name: "Milchprodukte"},
           shoppingUnit: "l",
           dietProperties: {allergens: [1], diet: 2},

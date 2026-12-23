@@ -589,11 +589,7 @@ export const useProductsQa = (): UseProductsQaReturn => {
     }
     try {
       for (const product of productsToSave) {
-        // Product → ProductDomain: nameSingular mit Name belegen (Tech-Debt: Typ-Vereinheitlichung)
-        await database.products.updateProduct(
-          {...product, nameSingular: product.name},
-          authUser!,
-        );
+        await database.products.updateProduct(product, authUser!);
       }
       dispatch({type: ReducerActions.PRODUCTS_SAVED});
       setEditMode(false);

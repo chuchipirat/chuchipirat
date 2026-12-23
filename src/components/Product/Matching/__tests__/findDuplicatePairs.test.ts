@@ -80,10 +80,10 @@ describe("findDuplicatePairs: Paare", () => {
   });
 
   test("treffen beide Richtungen verschieden, zählt der höhere Score", () => {
-    // «Joghurt» findet die Einzahl des Joghurts mit 1, umgekehrt nur 0.67
+    // «Joghurt» findet den Alias des griechischen Joghurts mit 1, umgekehrt nur 0.67
     const greekYogurt: MatchCandidate = {
       ...product("Griechischer Joghurt"),
-      nameSingular: "Joghurt",
+      aliases: ["Joghurt"],
     };
     const [pair] = pairsFor([greekYogurt, product("Joghurt")]);
 

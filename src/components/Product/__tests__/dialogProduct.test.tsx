@@ -553,7 +553,6 @@ describe("DialogProduct — CREATE", () => {
     const insertedProduct = {
       uid: "new-uid-1",
       name: "Avocado",
-      nameSingular: "Avocado",
       department: {uid: "dept-1", name: "Gemüse"},
       shoppingUnit: "kg",
       dietProperties: {allergens: [], diet: Diet.Meat},
@@ -571,6 +570,7 @@ describe("DialogProduct — CREATE", () => {
     const callArgs = mockInsertProduct.mock.calls[0][0];
     expect(callArgs.name).toBe("Avocado");
     expect(callArgs.usable).toBe(true);
+    expect(callArgs).not.toHaveProperty("nameSingular");
 
     // handleOk wird asynchron nach insertProduct aufgerufen
     await waitFor(() => {
@@ -834,7 +834,6 @@ describe("DialogProduct — CREATE", () => {
 const insertedTomatoes = {
   uid: "new-uid-2",
   name: "Tomatem",
-  nameSingular: "Tomatem",
   department: {uid: "dept-1", name: "Gemüse"},
   shoppingUnit: "kg",
   dietProperties: {allergens: [], diet: Diet.Meat},

@@ -82,27 +82,6 @@ describe("ProductMatchIndex: findExact", () => {
 
     expect(indexFor([deactivated]).findExact("Zimt")).toEqual([deactivated]);
   });
-
-  test("findet über den Namen in der Einzahl, jeden Eintrag einmal", () => {
-    const eggs: MatchCandidate = {
-      uid: "eier",
-      name: "Eier",
-      nameSingular: "Ei",
-      source: "product",
-      usable: true,
-    };
-    const rice: MatchCandidate = {
-      uid: "reis",
-      name: "Reis",
-      nameSingular: "Reis",
-      source: "product",
-      usable: true,
-    };
-    const index = indexFor([eggs, rice]);
-
-    expect(index.findExact("Ei")).toEqual([eggs]);
-    expect(index.findExact("Reis")).toEqual([rice]);
-  });
 });
 
 /* =====================================================================
@@ -321,43 +300,6 @@ describe("ProductMatchIndex: findMatches, Auswahl und Reihenfolge", () => {
         }),
       }),
     ]);
-  });
-
-  test("findet über den Namen in der Einzahl, jeden Eintrag einmal", () => {
-    const singularIndex = indexFor([
-      {
-        uid: "eier",
-        name: "Eier",
-        nameSingular: "Ei",
-        source: "product",
-        usable: true,
-      },
-      {
-        uid: "tomaten",
-        name: "Tomaten",
-        nameSingular: "Tomate",
-        source: "product",
-        usable: true,
-      },
-    ]);
-
-    expect(matchedNames(singularIndex, "Ei")).toEqual(["Eier"]);
-    expect(matchedNames(singularIndex, "Tomaten")).toEqual(["Tomaten"]);
-  });
-
-  test("passen Name und Einzahl verschieden gut, zählt der bessere", () => {
-    const yogurt: MatchCandidate = {
-      uid: "joghurt",
-      name: "Griechischer Joghurt",
-      nameSingular: "Joghurt",
-      source: "product",
-      usable: true,
-    };
-    const [bestMatch] = indexFor([yogurt]).findMatches(
-      analyzeName("Griechischer Joghurt", vocabulary),
-    );
-
-    expect(bestMatch?.score).toBe(1);
   });
 
   test("excludeUid schliesst den Eintrag selbst aus", () => {

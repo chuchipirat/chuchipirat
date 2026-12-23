@@ -97,8 +97,6 @@ export type MatchCandidate = {
   uid: string;
   /** Name in Originalschreibweise. */
   name: string;
-  /** Name in der Einzahl, nur bei Produkten und nur, wenn gepflegt. */
-  nameSingular?: string;
   /** Andere Namen (Aliasse), die zu diesem Eintrag führen; fehlt ohne. */
   aliases?: string[];
   /** Nur bei deaktivierten: Grund, Hinweistext, Ersatz. */

@@ -456,8 +456,6 @@ const DialogProduct = ({
           .insertProduct(
             {
               name: productPopUpValues.name,
-              // Im Dialog gibt es kein separates Singular-Feld — Name wird übernommen
-              nameSingular: productPopUpValues.name,
               department: {
                 uid: productPopUpValues?.department?.uid ?? "",
                 name: productPopUpValues?.department?.name ?? "",
