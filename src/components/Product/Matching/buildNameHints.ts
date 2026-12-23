@@ -336,15 +336,20 @@ const matchHints = (
  * die passende Variante kommt zuerst («Philadelphia, vegan» →
  * «Frischkäse, vegan» vor «Frischkäse»).
  *
+ * Ziele eines Alias fehlen, die nennt schon die Alias-Karte. Sie fallen vor
+ * der Obergrenze weg, damit die Marke trotzdem bis zu fünf andere vorschlägt.
+ *
  * @param name Eingegebener Name, wie getippt.
  * @param listWord Gefundene Marke; ihr Wort steht so im Namen.
  * @param context Index, Vokabular und eigener Eintrag.
+ * @param aliasTargetUids Einträge, die schon die Alias-Karte vorschlägt.
  * @returns Höchstens `MAX_SUGGESTIONS` Treffer; leer ohne allgemeinen Begriff.
  */
 const brandSuggestions = (
   name: string,
   listWord: FoundListWord,
   context: NameCheckContext,
+  aliasTargetUids: Set<string>,
 ): ProductMatch[] => {
   if (!listWord.entry.genericTerm) {
     return [];
@@ -354,8 +359,28 @@ const brandSuggestions = (
 
   return context.index
     .findMatches(genericAnalysis, {excludeUid: context.excludeUid})
+    .filter((match) => !aliasTargetUids.has(match.candidate.uid))
     .slice(0, MAX_SUGGESTIONS);
 };
+
+/**
+ * Prüft, ob eine Marken-Karte nur wiederholen würde, was die Alias-Karte
+ * schon nennt: Es gibt eine Alias-Karte, und der Marke bleibt kein eigener
+ * Vorschlag.
+ *
+ * @param kind Art des Hinweises.
+ * @param suggestions Vorschläge der Marke, ohne Alias-Ziele.
+ * @param aliasTargets Ziele aus `findAliasTargets`.
+ * @returns `true`, wenn die Karte wegfallen soll.
+ */
+const repeatsAliasHint = (
+  kind: NameHintKind,
+  suggestions: ProductMatch[],
+  aliasTargets: MatchCandidate[],
+): boolean =>
+  kind === NameHintKind.BRAND &&
+  suggestions.length === 0 &&
+  aliasTargets.length > 0;
 
 /**
  * Bildet je gefundenem Wort der Wortliste einen Hinweis.
@@ -367,29 +392,39 @@ const brandSuggestions = (
  * Begriff. Die Zubereitung nennt zusätzlich den Namen ohne Zubereitung, die
  * Eigenschaft ihre Art aus der Wortliste (`vegan`, `lactose_free` …).
  *
+ * Eine Marken-Karte, die nur die Alias-Karte wiederholt, fällt weg.
+ *
  * @param name Eingegebener Name, wie getippt; für den Marken-Vorschlag.
  * @param analysis Zerlegter Name aus `analyzeName`.
  * @param context Index, Vokabular und eigener Eintrag; für den Marken-Vorschlag.
+ * @param aliasTargets Ziele aus `findAliasTargets`.
  * @returns Hinweise in der Reihenfolge der Wörter im Namen, ohne Füllwörter.
  */
 const wordHints = (
   name: string,
   analysis: NameAnalysis,
   context: NameCheckContext,
-): NameHint[] =>
-  analysis.listWords.flatMap((listWord): NameHint[] => {
+  aliasTargets: MatchCandidate[],
+): NameHint[] => {
+  const aliasTargetUids = new Set(aliasTargets.map((target) => target.uid));
+
+  return analysis.listWords.flatMap((listWord): NameHint[] => {
     const kind = HINT_KIND_BY_WORD_KIND[listWord.entry.kind];
     if (kind === null) {
+      return [];
+    }
+    const suggestions =
+      kind === NameHintKind.BRAND
+        ? brandSuggestions(name, listWord, context, aliasTargetUids)
+        : [];
+    if (repeatsAliasHint(kind, suggestions, aliasTargets)) {
       return [];
     }
     return [
       {
         kind,
         word: listWord.word,
-        suggestions:
-          kind === NameHintKind.BRAND
-            ? brandSuggestions(name, listWord, context)
-            : [],
+        suggestions,
         blocking: false,
         ...(kind === NameHintKind.DETAIL_WORD
           ? {replacementName: analysis.nameWithoutDetails}
@@ -400,6 +435,7 @@ const wordHints = (
       },
     ];
   });
+};
 
 /**
  * Bildet den Hinweis, dass der Name mehrere Produkte zusammenfasst.
@@ -454,7 +490,7 @@ export const buildNameHints = (
     ...aliasHints(aliasTargets),
     // Gleicher Name und Alias-Ziele zeigen schon ihre eigenen Karten
     ...matchHints(analysis, [...sameName, ...aliasTargets], context),
-    ...wordHints(name, analysis, context),
+    ...wordHints(name, analysis, context, aliasTargets),
     ...combinationHints(analysis),
   ];
 

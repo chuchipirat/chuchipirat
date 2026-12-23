@@ -38,7 +38,7 @@ export const useAliasMaterials = (): UseAliasMaterialsReturn => {
       .then(setMaterials)
       .catch((error) => {
         captureUnexpectedError(error, {
-          context: "Materialien für Aliase laden",
+          context: "Materialien für Aliasse laden",
         });
         setHasLoadError(true);
       });

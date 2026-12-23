@@ -543,6 +543,75 @@ describe("buildNameHints: Alias", () => {
     expect(hintOfKind(hints, NameHintKind.EXACT_PRODUCT)).toBeDefined();
     expect(hintOfKind(hints, NameHintKind.ALIAS)).toBeUndefined();
   });
+  // «Philadelphia» ist im Testbestand auch eine Marke mit allgemeinem Begriff «Frischkäse»
+  describe("zusammen mit einer Marke", () => {
+    test("die Marken-Karte fällt weg, wenn sie nur das Alias-Ziel vorschlagen würde", () => {
+      const hints = hintsFor("Philadelphia", withAlias);
+
+      expect(hintOfKind(hints, NameHintKind.ALIAS)).toBeDefined();
+      expect(hintOfKind(hints, NameHintKind.BRAND)).toBeUndefined();
+    });
+
+    test("schlägt die Marke weitere Einträge vor, bleibt sie, ohne das Alias-Ziel", () => {
+      const hints = hintsFor("Philadelphia", [
+        ...withAlias,
+        product("Frischkäse Kräuter"),
+      ]);
+
+      expect(suggestedNames(hintOfKind(hints, NameHintKind.BRAND))).toEqual([
+        "Frischkäse Kräuter",
+      ]);
+      expect(suggestedNames(hintOfKind(hints, NameHintKind.ALIAS))).toEqual([
+        "Frischkäse",
+      ]);
+    });
+
+    test("das Alias-Ziel kostet keinen der fünf Plätze der Marke", () => {
+      const variants = [
+        "Frischkäse Alpen",
+        "Frischkäse Berg",
+        "Frischkäse Doppelrahm",
+        "Frischkäse Kräuter",
+        "Frischkäse Knoblauch",
+        "Frischkäse Pfeffer",
+      ].map(product);
+
+      const brand = hintOfKind(
+        hintsFor("Philadelphia", [frischkaese, ...variants]),
+        NameHintKind.BRAND,
+      );
+
+      expect(brand?.suggestions).toHaveLength(MAX_SUGGESTIONS);
+      expect(suggestedNames(brand)).not.toContain("Frischkäse");
+    });
+
+    test("eine Marke ohne allgemeinen Begriff fällt neben der Alias-Karte weg", () => {
+      // «Vaya» ist eine Marke ohne allgemeinen Begriff: nichts Eigenes zu sagen
+      const hints = hintsFor("Vaya", [
+        {...product("Bohnensalz"), aliases: ["Vaya"]},
+      ]);
+
+      expect(hintOfKind(hints, NameHintKind.ALIAS)).toBeDefined();
+      expect(hintOfKind(hints, NameHintKind.BRAND)).toBeUndefined();
+    });
+
+    test("ohne Alias-Karte bleibt die Marken-Karte mit ihrem Vorschlag", () => {
+      const hints = hintsFor("Philadelphia", [
+        product("Frischkäse"),
+        product("Zimt"),
+      ]);
+
+      expect(suggestedNames(hintOfKind(hints, NameHintKind.BRAND))).toEqual([
+        "Frischkäse",
+      ]);
+    });
+
+    test("ein Alias der anderen Liste blendet die Marken-Karte nicht aus", () => {
+      const hints = hintsFor("Philadelphia", withAlias, "material");
+
+      expect(hintOfKind(hints, NameHintKind.BRAND)).toBeDefined();
+    });
+  });
 });
 
 /* =====================================================================
