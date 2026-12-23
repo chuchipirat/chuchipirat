@@ -114,6 +114,11 @@ const CronJobs = lazy(() => import("../Admin/CronJobs/cronJobs"));
 const DeployReadiness = lazy(
   () => import("../Admin/DeployReadiness/deployReadiness"),
 );
+const ProductMatchingStatistics = lazy(() =>
+  import("../Admin/ProductMatching/productMatchingStatistics").then(
+    (module) => ({default: module.ProductMatchingStatisticsPage}),
+  ),
+);
 const DonationGoals = lazy(() =>
   import("../Admin/DonationGoals/donationGoals").then((module) => ({default: module.DonationGoalsPage}))
 );
@@ -502,6 +507,12 @@ const routeConfig: RouteDefinition[] = [
   {
     path: ROUTES.SYSTEM_DEPLOY_READINESS,
     component: DeployReadiness,
+    guard: isAdmin,
+    layout: {showGoBackFab: true, showFooter: true},
+  },
+  {
+    path: ROUTES.SYSTEM_PRODUCT_MATCHING,
+    component: ProductMatchingStatistics,
     guard: isAdmin,
     layout: {showGoBackFab: true, showFooter: true},
   },

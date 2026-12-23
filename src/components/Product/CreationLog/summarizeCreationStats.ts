@@ -138,16 +138,16 @@ const matchesFilter = (
 const summarizeByHintKind = (
   groups: CreationStatsGroup[],
 ): HintKindSummary[] => {
-  const countByKind = new Map<NameHintKind, DecisionCounts>();
+  const countsByKind = new Map<NameHintKind, DecisionCounts>();
   groups.forEach((group) =>
     group.hintKinds.forEach((kind) =>
-      countByKind.set(
+      countsByKind.set(
         kind,
-        addGroup(countByKind.get(kind) ?? emptyCounts(), group),
+        addGroup(countsByKind.get(kind) ?? emptyCounts(), group),
       ),
     ),
   );
-  return [...countByKind.entries()]
+  return [...countsByKind.entries()]
     .map(([kind, counts]) => ({kind, counts}))
     .sort(
       (rowA, rowB) =>
