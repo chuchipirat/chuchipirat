@@ -1,9 +1,10 @@
 /**
  * Tests für findAliasProblem: dieselben Regeln wie die DB, vor dem Speichern.
+ * Die Prüfung kennt nur die Einträge der gewählten Liste.
  */
 import {AliasProblem, findAliasProblem} from "../aliasValidation";
 
-const PRODUCTS = [
+const ITEMS = [
   {name: "Zimt", usable: true},
   {name: "Zimt alt", usable: false},
 ];
@@ -13,7 +14,7 @@ const check = (name: string, targetUid: string | null = "p-1") =>
     name,
     targetUid,
     aliasNames: ["Philadelphia"],
-    products: PRODUCTS,
+    items: ITEMS,
   });
 
 describe("findAliasProblem", () => {
@@ -33,6 +34,17 @@ describe("findAliasProblem", () => {
 
   test("Name eines deaktivierten Produkts ist erlaubt", () => {
     expect(check("Zimt alt")).toBeNull();
+  });
+
+  test("Name eines Eintrags der anderen Liste ist erlaubt (nur die gewählte Liste zählt)", () => {
+    const problem = findAliasProblem({
+      name: "Alufolie",
+      targetUid: "p-1",
+      aliasNames: [],
+      items: [{name: "Zimt", usable: true}],
+    });
+
+    expect(problem).toBeNull();
   });
 
   test("200 Zeichen sind erlaubt, gezählt ohne Rand-Leerzeichen", () => {

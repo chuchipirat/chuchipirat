@@ -15,9 +15,18 @@ import {NameRulesDraft, NameRulesSaveFailureReason} from "../nameRules.types";
 import {UseNameRulesEditorReturn} from "../useNameRulesEditor";
 import {UseRuleTesterParams, UseRuleTesterReturn} from "../useRuleTester";
 import {createEmptyProduct, Product} from "../../product.types";
-import {RUEEBLI_SYNONYM, SAVED_RULES} from "../__mocks__/nameRules.mock";
 import {
+  ALU_ALIAS,
+  CANNELLE_ALIAS,
+  RUEEBLI_SYNONYM,
+  SAVED_RULES,
+} from "../__mocks__/nameRules.mock";
+import {createEmptyMaterial} from "../../../Material/material.types";
+import {
+  ALIAS_EMPTY,
+  ALIAS_FIELD_NAME,
   NAME_RULES_CHANGE_COUNT,
+  NAME_RULES_DELETE_ENTRY,
   NAME_RULES_DISCARD_QUESTION,
   NAME_RULES_LOAD_ERROR,
   NAME_RULES_PENDING_INPUT_IN_TABS,
@@ -26,6 +35,7 @@ import {
   NAME_RULES_SAVE_FAILURE_REASON,
   NAME_RULES_SAVE_SUCCESS,
   NAME_RULES_LABEL_WITH_COUNT,
+  NAME_RULES_TAB_ALIASES,
   NAME_RULES_TAB_SYNONYMS,
   NAME_RULES_TAB_TESTER,
   NAME_RULES_TAB_WORDS,
@@ -38,6 +48,7 @@ import {
   RULE_TESTER_NAME_FIELD,
 } from "../../../../constants/text/nameRules";
 import {
+  BUTTON_ADD,
   BUTTON_CLOSE,
   BUTTON_DISCARD,
   BUTTON_KEEP_EDITING,
@@ -59,19 +70,16 @@ jest.mock("../useRuleTester", () => ({
   useRuleTester: (params: UseRuleTesterParams) => mockUseRuleTester(params),
 }));
 
-// Aliasse laden selbst aus der DB; hier zählt nur, dass der Tab sie zeigt
-const mockUseItemAliases = jest.fn();
-jest.mock("../useItemAliases", () => ({
-  useItemAliases: () => mockUseItemAliases(),
-}));
-jest.mock("../../../Session/authUserContext", () => ({
-  useAuthUser: () => ({uid: "admin-1"}),
+// Materialien laden selbst aus der DB; hier zählt nur, dass der Tab sie bekommt
+const mockUseAliasMaterials = jest.fn();
+jest.mock("../useAliasMaterials", () => ({
+  useAliasMaterials: () => mockUseAliasMaterials(),
 }));
 
 import {DialogNameRules} from "../dialogNameRules";
 
 const PRODUCTS: Product[] = [
-  {...createEmptyProduct(), uid: "p-zimt", name: "Zimt"},
+  {...createEmptyProduct(), uid: "p-zimt", name: "Zimt", usable: true},
 ];
 
 const IDLE_TESTER: UseRuleTesterReturn = {
@@ -153,15 +161,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockEditor = createEditor();
   mockUseRuleTester.mockReturnValue(IDLE_TESTER);
-  mockUseItemAliases.mockReturnValue({
-    aliases: [],
-    materials: [],
-    isLoading: false,
-    hasLoadError: false,
-    hasSaveError: false,
-    addAlias: jest.fn(),
-    deleteAlias: jest.fn(),
-  });
+  mockUseAliasMaterials.mockReturnValue({materials: [], hasLoadError: false});
 });
 
 /* =====================================================================
@@ -651,34 +651,105 @@ describe("DialogNameRules: offene Eingabe", () => {
 });
 
 describe("DialogNameRules: Tab «Aliasse»", () => {
-  beforeEach(() => {
-    mockEditor = createEditor();
-    mockUseRuleTester.mockReturnValue(IDLE_TESTER);
-    mockUseItemAliases.mockReturnValue({
-      aliases: [
+  /** Wechselt in den Tab «Aliasse»; der Name enthält die Anzahl. */
+  const openAliasesTab = () =>
+    userEvent.click(
+      screen.getByRole("tab", {
+        name: new RegExp(`^${NAME_RULES_TAB_ALIASES}`),
+      }),
+    );
+
+  test("Tab mit Anzahl aus dem Entwurf; zeigt die Aliasse mit ihren Zielen", async () => {
+    mockUseAliasMaterials.mockReturnValue({
+      materials: [
         {
-          uid: "alias-1",
-          itemType: "product",
-          itemUid: "p-zimt",
-          name: "Cannelle",
-          source: "manual",
-          createdAt: "2026-12-09T10:00:00Z",
+          ...createEmptyMaterial(),
+          uid: ALU_ALIAS.itemUid,
+          name: "Alufolie",
+          usable: true,
         },
       ],
-      materials: [],
-      isLoading: false,
       hasLoadError: false,
-      hasSaveError: false,
-      addAlias: jest.fn(),
-      deleteAlias: jest.fn(),
     });
-  });
-
-  test("Tab mit Anzahl; zeigt die Aliasse", async () => {
+    mockEditor = createEditor({...SAVED_RULES, aliases: [ALU_ALIAS]});
     renderDialog();
 
-    await userEvent.click(screen.getByRole("tab", {name: "Aliasse (1)"}));
+    await userEvent.click(
+      screen.getByRole("tab", {
+        name: NAME_RULES_LABEL_WITH_COUNT(NAME_RULES_TAB_ALIASES, 1),
+      }),
+    );
 
-    expect(screen.getByText("Cannelle → Zimt")).toBeInTheDocument();
+    expect(screen.getByText("Alu → Alufolie")).toBeInTheDocument();
+  });
+
+  test("Hinzufügen und Löschen gehen in den Entwurf", async () => {
+    const addAlias = jest.fn();
+    const removeAlias = jest.fn();
+    mockEditor = createEditor(SAVED_RULES, {addAlias, removeAlias});
+    renderDialog();
+    await openAliasesTab();
+
+    await userEvent.type(
+      screen.getByRole("textbox", {name: ALIAS_FIELD_NAME}),
+      "Kaneel",
+    );
+    await userEvent.click(screen.getByRole("combobox", {name: "Produkt"}));
+    await userEvent.click(await screen.findByRole("option", {name: "Zimt"}));
+    await userEvent.click(button(BUTTON_ADD));
+    await userEvent.click(button(NAME_RULES_DELETE_ENTRY(CANNELLE_ALIAS.name)));
+
+    expect(addAlias).toHaveBeenCalledWith(
+      expect.objectContaining({name: "Kaneel", itemUid: "p-zimt"}),
+    );
+    expect(removeAlias).toHaveBeenCalledWith(CANNELLE_ALIAS.uid);
+  });
+
+  test("ohne geladene Regeln zeigt der Tab nichts, auch keine leere Liste", async () => {
+    mockEditor = createEditor(
+      {nameWords: [], synonyms: [], aliases: []},
+      {hasLoadError: true},
+    );
+    renderDialog();
+
+    await openAliasesTab();
+
+    expect(screen.queryByText(ALIAS_EMPTY)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("textbox", {name: ALIAS_FIELD_NAME}),
+    ).not.toBeInTheDocument();
+  });
+
+  test("eine offene Eingabe nennt den Tab in der Fusszeile und sperrt Speichern", async () => {
+    mockEditor = createEditor(DRAFT_WITH_ONE_CHANGE);
+    renderDialog();
+    await openAliasesTab();
+
+    await userEvent.type(
+      screen.getByRole("textbox", {name: ALIAS_FIELD_NAME}),
+      "Kaneel",
+    );
+
+    expect(
+      screen.getByText(
+        NAME_RULES_PENDING_INPUT_IN_TABS([NAME_RULES_TAB_ALIASES]),
+      ),
+    ).toBeInTheDocument();
+    expect(button(BUTTON_SAVE)).toBeDisabled();
+  });
+
+  test("Verwerfen leert auch das Alias-Formular", async () => {
+    renderDialog();
+    await openAliasesTab();
+    await userEvent.type(
+      screen.getByRole("textbox", {name: ALIAS_FIELD_NAME}),
+      "Kaneel",
+    );
+
+    await userEvent.click(button(BUTTON_DISCARD));
+
+    expect(screen.getByRole("textbox", {name: ALIAS_FIELD_NAME})).toHaveValue(
+      "",
+    );
   });
 });

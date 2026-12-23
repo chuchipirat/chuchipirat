@@ -48,8 +48,8 @@ import {Product} from "../product.types";
 import {useRuleTester} from "./useRuleTester";
 import {RuleTesterTab} from "./ruleTesterTab";
 import {AliasesTab} from "./aliasesTab";
-import {useItemAliases} from "./useItemAliases";
-import {useAuthUser} from "../../Session/authUserContext";
+import {useAliasForm} from "./useAliasForm";
+import {useAliasMaterials} from "./useAliasMaterials";
 
 /** Eigenschaften von `DialogNameRules`. */
 type DialogNameRulesProps = {
@@ -70,13 +70,14 @@ enum NameRulesTab {
 }
 
 /**
- * Lädt Wortliste und Synonyme, zeigt sie in Tabs und speichert den Entwurf.
+ * Lädt Wortliste, Synonyme und Aliasse, zeigt sie in Tabs und speichert den
+ * Entwurf.
  *
  * Der Dialog soll nur gerendert werden, solange er offen ist: Beim Einhängen
  * lädt der Hook den aktuellen Stand, beim Aushängen fällt der Entwurf weg.
  *
  * @param props.open Dialog sichtbar.
- * @param props.products Alle Produkte für den Regel-Tester.
+ * @param props.products Alle Produkte für den Regel-Tester und die Ziele der Aliasse.
  * @param props.onClose Schliesst den Dialog.
  * @returns Dialog.
  * @example
@@ -88,7 +89,7 @@ export const DialogNameRules = ({
   onClose,
 }: DialogNameRulesProps) => {
   const editor = useNameRulesEditor();
-  const itemAliases = useItemAliases(products, useAuthUser());
+  const aliasMaterials = useAliasMaterials();
   const tester = useRuleTester({
     products,
     saved: editor.saved,
@@ -108,6 +109,14 @@ export const DialogNameRules = ({
     onRemove: editor.removeNameWord,
   });
 
+  const aliasForm = useAliasForm({
+    draft: editor.draft,
+    products,
+    materials: aliasMaterials.materials,
+    onAdd: editor.addAlias,
+    onRemove: editor.removeAlias,
+  });
+
   const [activeTab, setActiveTab] = useState<NameRulesTab>(NameRulesTab.WORDS);
 
   const [isConfirmingDiscard, setIsConfirmingDiscard] =
@@ -116,6 +125,7 @@ export const DialogNameRules = ({
   const pendingTabNames = getPendingTabNames(
     nameWordForm.hasPendingInput,
     synonymForm.hasPendingInput,
+    aliasForm.hasPendingInput,
   );
   // Offene Eingabe würde beim Speichern oder Schliessen still verloren gehen
   const hasPendingInput = pendingTabNames.length > 0;
@@ -160,6 +170,7 @@ export const DialogNameRules = ({
     editor.discardChanges();
     synonymForm.reset();
     nameWordForm.reset();
+    aliasForm.reset();
   };
 
   const handleConfirmDiscard = () => {
@@ -207,7 +218,7 @@ export const DialogNameRules = ({
             value={NameRulesTab.ALIASES}
             label={TEXT_NAME_RULES_LABEL_WITH_COUNT(
               TEXT_NAME_RULES_TAB_ALIASES,
-              itemAliases.aliases.length,
+              editor.draft.aliases.length,
             )}
           />
         </Tabs>
@@ -241,9 +252,17 @@ export const DialogNameRules = ({
             form={synonymForm}
           />
         )}
-        {/* Aliasse laden und speichern selbst, ohne Entwurf */}
-        {activeTab === NameRulesTab.ALIASES && (
-          <AliasesTab aliases={itemAliases} products={products} />
+        {isContentShown && activeTab === NameRulesTab.ALIASES && (
+          <AliasesTab
+            draft={editor.draft}
+            saved={editor.saved}
+            changes={editor.changes}
+            isDisabled={isDisabled}
+            form={aliasForm}
+            products={products}
+            materials={aliasMaterials.materials}
+            hasMaterialLoadError={aliasMaterials.hasLoadError}
+          />
         )}
         {isContentShown && activeTab === NameRulesTab.TESTER && (
           <RuleTesterTab
@@ -286,17 +305,20 @@ export const DialogNameRules = ({
  *
  * @param isWordInputPending Offene Eingabe im Tab «Wortliste».
  * @param isSynonymInputPending Offene Eingabe im Tab «Synonyme».
+ * @param isAliasInputPending Offene Eingabe im Tab «Aliasse».
  * @returns Tab-Namen in der Reihenfolge der Tabs; leer, wenn nichts offen ist.
  * @example
- * getPendingTabNames(true, false) // ["Wortliste"]
+ * getPendingTabNames(true, false, true) // ["Wortliste", "Aliasse"]
  */
 const getPendingTabNames = (
   isWordInputPending: boolean,
   isSynonymInputPending: boolean,
+  isAliasInputPending: boolean,
 ): string[] => {
   const pendingTabNames: string[] = [];
   if (isWordInputPending) pendingTabNames.push(TEXT_NAME_RULES_TAB_WORDS);
   if (isSynonymInputPending) pendingTabNames.push(TEXT_NAME_RULES_TAB_SYNONYMS);
+  if (isAliasInputPending) pendingTabNames.push(TEXT_NAME_RULES_TAB_ALIASES);
   return pendingTabNames;
 };
 

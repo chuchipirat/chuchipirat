@@ -277,6 +277,31 @@ export const getNameRulesStyles = (theme: Theme) => {
     },
 
     /* =====================================================================
+    // Tab «Aliasse»
+    // ===================================================================== */
+    // Liste und Formular stehen untereinander; Alias und Ziel teilen sich die Breite
+    aliasForm: {
+      display: "flex",
+      flexDirection: "column",
+      gap: theme.spacing(1.5),
+      paddingTop: theme.spacing(1), // sonst schneidet der Dialog das Label des fokussierten Felds ab
+    },
+    aliasFormFields: {
+      display: "grid",
+      gridTemplateColumns: `1fr 1fr ${actionsColumnWidth}`,
+      alignItems: "start",
+      columnGap,
+      [mobile]: {
+        gridTemplateColumns: "1fr",
+        rowGap: theme.spacing(2),
+      },
+    },
+    aliasFormActions: {
+      ...formActions,
+      [mobile]: formActionsMobile,
+    },
+
+    /* =====================================================================
     // Tab «Testen»: Rahmen und Formular
     // ===================================================================== */
     // Abstände über `gap` statt Margins: Hinweise erscheinen und verschwinden,

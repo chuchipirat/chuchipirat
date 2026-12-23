@@ -21,29 +21,30 @@ export type AliasCheck = {
   name: string;
   /** Gewähltes Produkt; `null` ohne Wahl. */
   targetUid: string | null;
-  /** Bestehende Produkt-Aliasse (nur Name nötig). */
+  /** Bestehende Aliasse der gewählten Liste (nur Name nötig). */
   aliasNames: string[];
-  /** Produkte der Seite; aktive Namen sind als Alias verboten. */
-  products: {name: string; usable: boolean}[];
+  /** Einträge der gewählten Liste; aktive Namen sind als Alias verboten. */
+  items: {name: string; usable: boolean}[];
 };
 
 /**
- * Sucht das erste Problem eines neuen Produkt-Alias.
+ * Sucht das erste Problem eines neuen Alias, für Produkte wie Materialien.
  *
  * Gleiche Reihenfolge wie die Felder: Name, Ziel, dann Kollisionen nach
- * `normalizeName` (die DB vergleicht über `normalize_name`).
+ * `normalizeName` (die DB vergleicht über `normalize_name`). Geprüft wird nur
+ * die gewählte Liste, weil die DB Aliasse und Namen je Liste eindeutig hält.
  *
  * @param check Siehe `AliasCheck`.
  * @returns Problem oder `null`, wenn der Alias gespeichert werden kann.
  * @example
- * findAliasProblem({name: "Zimt", targetUid: "p-1", aliasNames: [], products: [{name: "Zimt", usable: true}]})
+ * findAliasProblem({name: "Zimt", targetUid: "p-1", aliasNames: [], items: [{name: "Zimt", usable: true}]})
  * // AliasProblem.ACTIVE_NAME
  */
 export const findAliasProblem = ({
   name,
   targetUid,
   aliasNames,
-  products,
+  items,
 }: AliasCheck): AliasProblem | null => {
   const trimmed = name.trim();
   if (trimmed === "") return AliasProblem.EMPTY;
@@ -55,9 +56,7 @@ export const findAliasProblem = ({
     return AliasProblem.ALREADY_ALIAS;
   }
   if (
-    products.some(
-      (product) => product.usable && normalizeName(product.name) === normalized,
-    )
+    items.some((item) => item.usable && normalizeName(item.name) === normalized)
   ) {
     return AliasProblem.ACTIVE_NAME;
   }

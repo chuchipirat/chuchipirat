@@ -325,14 +325,14 @@ export const RULE_TESTER_DUPLICATES_SUMMARY = (
 /* ------------------------------------------
 // Tab «Aliasse»
 // ------------------------------------------ */
+export const ALIAS_EXPLANATION =
+  "Andere Namen, die zu einem Produkt oder Material führen, zum Beispiel Cannelle zu Zimt. Bei der Produkterkennung zählt ein Alias wie der Name.";
+export const ALIAS_FIELD_LIST = "Liste";
 export const ALIAS_FIELD_NAME = "Alias";
-export const ALIAS_FIELD_TARGET = "Produkt";
-export const ALIAS_ADD = "Hinzufügen";
-export const ALIAS_DELETE = (name: string): string => `«${name}» löschen`;
 export const ALIAS_EMPTY =
   "Noch keine Aliasse. Sie entstehen beim Zusammenführen und Umbenennen oder hier von Hand.";
-export const ALIAS_LOAD_ERROR = "Die Aliasse konnten nicht geladen werden.";
-export const ALIAS_SAVE_ERROR = "Nicht gespeichert. Versuche es nochmals.";
+export const ALIAS_MATERIALS_LOAD_ERROR =
+  "Die Materialien konnten nicht geladen werden. Material-Aliasse zeigen darum kein Ziel.";
 export const ALIAS_UNKNOWN_TARGET = "(unbekannt)";
 
 /** Herkunft eines Alias in der Liste. */
@@ -352,11 +352,25 @@ export const ALIAS_LIST: Record<MatchSource, string> = {
 export const ALIAS_ROW_DETAIL = (list: string, source: string): string =>
   `${list} · ${source}`;
 
-/** Fehler am Feld beim Hinzufügen. */
-export const ALIAS_PROBLEM: Record<AliasProblem, string> = {
-  [AliasProblem.EMPTY]: "Gib einen Alias ein.",
-  [AliasProblem.TOO_LONG]: "Höchstens 200 Zeichen.",
-  [AliasProblem.NO_TARGET]: "Wähle das Produkt, zu dem der Alias führt.",
-  [AliasProblem.ALREADY_ALIAS]: "Diesen Alias gibt es schon.",
-  [AliasProblem.ACTIVE_NAME]: "So heisst schon ein Produkt.",
+/**
+ * Fehler am Feld beim Hinzufügen; Ziel und aktiver Name nennen die gewählte
+ * Liste («das Produkt», «das Material»).
+ *
+ * @param problem Problem aus `findAliasProblem`.
+ * @param itemType Gewählte Liste.
+ * @returns Text für das Feld.
+ */
+export const ALIAS_PROBLEM = (
+  problem: AliasProblem,
+  itemType: MatchSource,
+): string => {
+  const list = ALIAS_LIST[itemType];
+  const texts: Record<AliasProblem, string> = {
+    [AliasProblem.EMPTY]: "Gib einen Alias ein.",
+    [AliasProblem.TOO_LONG]: "Höchstens 200 Zeichen.",
+    [AliasProblem.NO_TARGET]: `Wähle das ${list}, zu dem der Alias führt.`,
+    [AliasProblem.ALREADY_ALIAS]: "Diesen Alias gibt es schon.",
+    [AliasProblem.ACTIVE_NAME]: `So heisst schon ein ${list}.`,
+  };
+  return texts[problem];
 };
