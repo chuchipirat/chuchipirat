@@ -1,32 +1,36 @@
 /**
  * Farben der drei Entscheide im Diagramm «Entscheid je Hinweis».
  */
-import {indigo, orange, teal} from "@mui/material/colors";
+import {cyan, grey, orange} from "@mui/material/colors";
 
 import {DecisionShareKey} from "./decisionShareSeries";
+
+/** Mittelgrau für «Abgebrochen» im hellen Modus; keine MUI-Stufe passt. */
+const CANCELLED_GREY_LIGHT = "#8c8c8c";
 
 /**
  * Feste Farbe je Entscheid und Modus; die Farbe hängt am Entscheid, nicht an
  * der Position, damit ein Filter nichts umfärbt.
  *
- * Eigene Stufen statt `getChartCategoryColors`: Die drei Segmente liegen
- * direkt nebeneinander, und die Kategorienfarben im dunklen Modus sind dafür
- * zu hell und zu ähnlich (Türkis neben Indigo). Diese Stufen bestehen den
- * Paletten-Check des dataviz-Skills für alle Paare, hell auf #ffffff und
- * dunkel auf #121212 und #1e1e1e (geprüft 2026-12-15).
+ * Die Farbe folgt der Bedeutung:
+ * - «Vorschlag übernommen» ist das gewünschte Ergebnis: Teal wie die
+ *   Primary-Farbe der App (fest, auch auf TEST, wo Primary violett ist).
+ * - «Trotzdem angelegt» ist der Fall, den man beobachten will: Orange wie
+ *   bei den Workflow-Chips. Bewusst kein Rot, das gehört zu Fehlern.
+ * - «Abgebrochen» ist weder gut noch schlecht: Grau.
  */
 export const DECISION_SHARE_COLORS: Record<
   "light" | "dark",
   Record<DecisionShareKey, string>
 > = {
   light: {
-    created: teal[500],
-    suggestionTaken: orange[900],
-    cancelled: indigo[400],
+    suggestionTaken: cyan[900],
+    created: orange[900],
+    cancelled: CANCELLED_GREY_LIGHT,
   },
   dark: {
-    created: teal[400],
-    suggestionTaken: orange[800],
-    cancelled: indigo[300],
+    suggestionTaken: cyan[500],
+    created: orange[400],
+    cancelled: grey[600],
   },
 };
