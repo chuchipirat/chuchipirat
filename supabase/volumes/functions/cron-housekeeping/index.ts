@@ -17,16 +17,20 @@
  *
  * Anonymisieren (Zeilen bleiben, nur die Person fällt weg):
  *   - Protokolle der Produkterkennung (item_creation_logs,
- *     item_decision_logs) älter als 2 Jahre: `created_by` → NULL über die
+ *     item_decision_logs) älter als 2 Jahre: `created_by` → NULL, im
+ *     Schnappschuss fallen `created_by` und `updated_by` weg; über die
  *     DB-Funktion `anonymize_item_logs`, die nur service_role ausführen darf.
  *     Versprochen in der Datenschutzerklärung, Abschnitt 4.4.
- * 
+ *
  * Erfordert die Umgebungsvariablen:
  *   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
  *   SENTRY_DSN (optional, für Sentry Crons Monitoring)
  */
 import {serve} from "https://deno.land/std@0.177.1/http/server.ts";
-import {createClient, SupabaseClient} from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  createClient,
+  SupabaseClient,
+} from "https://esm.sh/@supabase/supabase-js@2";
 import {
   CORS_HEADERS,
   errorResponse,
