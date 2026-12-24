@@ -117,11 +117,11 @@ const deletableText = (
 };
 
 /**
-+ * Hinweis mit der Liste der Fundstellen darunter.
-+ *
-+ * @param text - Hinweis über der Liste.
-+ * @param references - Anzuzeigende Fundstellen.
-+ */
+ * Hinweis mit der Liste der Fundstellen darunter.
+ *
+ * @param text - Hinweis über der Liste.
+ * @param references - Anzuzeigende Fundstellen.
+ */
 const ReferenceText = ({
   text,
   references,
