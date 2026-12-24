@@ -95,6 +95,10 @@ const PageTitle = ({
             variant="h2"
             align="center"
             color="textPrimary"
+            // Lange zusammengesetzte Wörter (zum Beispiel «Produkterkennung»)
+            // sind in dieser Grösse breiter als ein Handy: trennen statt
+            // überlaufen (Silbentrennung über `lang="de"` in index.html)
+            sx={{hyphens: "auto", overflowWrap: "break-word"}}
           >
             {title}
           </Typography>

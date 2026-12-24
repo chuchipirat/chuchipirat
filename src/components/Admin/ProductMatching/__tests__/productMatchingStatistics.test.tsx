@@ -140,7 +140,7 @@ describe("ProductMatchingStatisticsPage", () => {
     render(<ProductMatchingStatisticsPage />);
 
     expect(
-      screen.getByRole("heading", {name: "Item-Matching"}),
+      screen.getByRole("heading", {name: "Produkterkennung"}),
     ).toBeInTheDocument();
     expect(mockUseCreationStatistics).toHaveBeenCalledWith(
       StatisticsPeriod.LAST_12_MONTHS,

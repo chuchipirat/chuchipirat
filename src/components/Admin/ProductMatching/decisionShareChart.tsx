@@ -17,8 +17,11 @@ import {
 const BAR_ROW_HEIGHT = 40;
 /** Platz für Legende und Prozent-Achse, in Pixeln. */
 const CHART_CHROME_HEIGHT = 90;
-/** Breite der Achse mit den Namen der Hinweis-Arten, in Pixeln. */
-const KIND_AXIS_WIDTH = 150;
+/**
+ * Breite der Achse mit den Namen der Hinweis-Arten, in Pixeln. Reicht für den
+ * längsten Namen («Gleicher Name, deaktiviert»), sonst wird er abgeschnitten.
+ */
+const KIND_AXIS_WIDTH = 180;
 
 /**
  * Formatiert einen Anteil in Prozent für Achse und Tooltip.

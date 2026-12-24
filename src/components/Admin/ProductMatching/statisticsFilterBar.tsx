@@ -63,7 +63,10 @@ export const StatisticsFilterBar = ({
   <Stack
     direction={{xs: "column", sm: "row"}}
     spacing={2}
-    sx={{alignItems: {sm: "center"}}}
+    useFlexGap
+    // Umbrechen statt überlaufen: Auf schmalen Bildschirmen passen die drei
+    // Filter nicht nebeneinander, die Seite würde sonst seitlich scrollen
+    sx={{alignItems: {sm: "center"}, flexWrap: "wrap"}}
   >
     <FormControl size="small" sx={{minWidth: 200}}>
       <InputLabel id={`${PERIOD_FIELD_ID}-label`}>

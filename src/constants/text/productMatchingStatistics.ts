@@ -11,7 +11,7 @@ import {ItemDecisionEvent} from "../../components/Product/Matching/productMatchi
 /* =====================================================================
 // Seite und Kachel in /system
 // ===================================================================== */
-export const PRODUCT_MATCHING_STATISTICS = "Item-Matching";
+export const PRODUCT_MATCHING_STATISTICS = "Produkterkennung";
 export const PRODUCT_MATCHING_STATISTICS_DESCRIPTION =
   "Wirken die Hinweise beim Anlegen?";
 
