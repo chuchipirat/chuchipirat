@@ -21,7 +21,8 @@ import {
 import {SwapHoriz as SwapHorizIcon} from "@mui/icons-material";
 import {Product} from "./product.types";
 import {MergeProductsResult} from "../Database/Repository/AdminOperationsRepository";
-import {useDatabase} from "../Database/DatabaseContext";
+import {ReferenceCount, useReferenceCounts} from "../Shared/useReferenceCounts";
+import {ReferenceCountLine} from "../Shared/referenceCountLine";
 import {DIET_TYPES as TEXT_DIET_TYPES} from "../../constants/text";
 import {
   MERGE_PRODUCTS,
@@ -66,36 +67,19 @@ export const DialogMergeProducts = ({
   targetProductUid,
   onMerge,
 }: DialogMergeProductsProps) => {
-  const database = useDatabase();
   const [sourceUid, setSourceUid] = React.useState(sourceProductUid);
   const [targetUid, setTargetUid] = React.useState(targetProductUid);
   const [isLoading, setIsLoading] = React.useState(false);
   const [mergeResult, setMergeResult] =
     React.useState<MergeProductsResult | null>(null);
-  const [referenceCountA, setReferenceCountA] = React.useState<number | null>(
-    null,
-  );
-  const [referenceCountB, setReferenceCountB] = React.useState<number | null>(
-    null,
-  );
 
   const productA = products.find((product) => product.uid === sourceUid);
   const productB = products.find((product) => product.uid === targetUid);
 
-  // Referenzen laden
-  React.useEffect(() => {
-    if (open && sourceUid && targetUid) {
-      database.adminOps
-        .whereUsed(sourceUid, "product")
-        .then((entries) => setReferenceCountA(entries.length))
-        .catch(() => setReferenceCountA(null));
-
-      database.adminOps
-        .whereUsed(targetUid, "product")
-        .then((entries) => setReferenceCountB(entries.length))
-        .catch(() => setReferenceCountB(null));
-    }
-  }, [open, sourceUid, targetUid]);
+  const getReferenceCount = useReferenceCounts(
+    [sourceUid, targetUid],
+    "product",
+  );
 
   const handleSwap = () => {
     setSourceUid(targetUid);
@@ -117,7 +101,7 @@ export const DialogMergeProducts = ({
   const renderProductDetails = (
     product: Product | undefined,
     role: string,
-    refCount: number | null,
+    referenceCount: ReferenceCount,
   ) => {
     if (!product) {
       return <Typography color="error">Produkt nicht gefunden</Typography>;
@@ -164,16 +148,10 @@ export const DialogMergeProducts = ({
         >
           Nutzbar: {product.usable ? "Ja" : "Nein"}
         </Typography>
-        {refCount !== null && (
-          <Typography
-            variant="body2"
-            sx={{
-              color: "text.secondary",
-            }}
-          >
-            {MERGE_REFERENCES_LABEL}: {refCount}
-          </Typography>
-        )}
+        <ReferenceCountLine
+          label={MERGE_REFERENCES_LABEL}
+          referenceCount={referenceCount}
+        />
       </Box>
     );
   };
@@ -187,9 +165,9 @@ export const DialogMergeProducts = ({
             {MERGE_SUCCESS}
             <br />
             Rezeptzutaten: {mergeResult.recipe_ingredients},
-            Einkaufslisteneinträge: {mergeResult.shopping_list_items},
-            Menüplan: {mergeResult.menue_products},
-            Umrechnungen: {mergeResult.unit_conversions}
+            Einkaufslisteneinträge: {mergeResult.shopping_list_items}, Menüplan:{" "}
+            {mergeResult.menue_products}, Umrechnungen:{" "}
+            {mergeResult.unit_conversions}
           </Alert>
         ) : (
           <>
@@ -204,13 +182,13 @@ export const DialogMergeProducts = ({
               {renderProductDetails(
                 productA,
                 MERGE_SOURCE,
-                referenceCountA,
+                getReferenceCount(sourceUid),
               )}
               <Divider orientation="vertical" flexItem />
               {renderProductDetails(
                 productB,
                 MERGE_TARGET,
-                referenceCountB,
+                getReferenceCount(targetUid),
               )}
             </Box>
 
@@ -243,9 +221,7 @@ export const DialogMergeProducts = ({
             color="error"
             onClick={handleMerge}
             disabled={isLoading || !productA || !productB}
-            startIcon={
-              isLoading ? <CircularProgress size={16} /> : undefined
-            }
+            startIcon={isLoading ? <CircularProgress size={16} /> : undefined}
           >
             {MERGE_CONFIRM}
           </Button>
