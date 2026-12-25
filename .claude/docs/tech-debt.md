@@ -416,3 +416,5 @@ Aufgefallen bei der Umstellung von Jest auf Vitest (#271). Die Tests wurden dabe
   **Priorität:** tief · **Komplexität:** klein
 - **Coverage-Zahlen nicht mit Jest vergleichbar** — Seit der Umstellung misst v8 statt istanbul. Stand 2026-12-25 (gleiche Tests): Statements 68.9 → 64.1 %, Branches 54.9 → 54.3 %, Functions 62.9 → 63.2 %, Lines 69.2 → 64.8 %. Neue Basislinie ist der Vitest-Wert.
   **Priorität:** tief · **Komplexität:** klein
+- **Vitest langsamer als Jest** (`vite.config.ts`) — Gleiche 335 Dateien: lokal ca. 75–80 s statt 52 s, CI-Job «Tests» 6:48 min statt ca. 3 min. Gut die Hälfte der Zeit ist Modul-Import (MUI und Co. werden pro Testdatei neu ausgewertet). `deps.optimizer` (client/ssr) und `pool: "threads"` bringen nichts Messbares. Grösster Hebel wäre `isolate: false` (Vitest schätzt ca. 19 s weniger), teilt aber Modulzustand zwischen Testdateien; vorher prüfen, welche Tests auf frische Module angewiesen sind. Alternative: CI auf mehrere Shards (`--shard`) verteilen.
+  **Priorität:** tief · **Komplexität:** mittel
