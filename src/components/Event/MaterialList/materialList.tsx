@@ -252,7 +252,15 @@ const EventMaterialListPage = ({
   const highlightTimeoutRef = React.useRef<
     ReturnType<typeof setTimeout> | undefined
   >(undefined);
-  const realtime = useRealtimeConnectionStatus();
+  // Nur die Funktionen sind stabil, das Objekt ist bei jedem Render neu:
+  // als Dependency würde es den Channel bei jedem Render neu aufbauen.
+  const {
+    overallStatus: realtimeStatus,
+    register: registerRealtime,
+    unregister: unregisterRealtime,
+    setStatus: setRealtimeStatus,
+    retryAll: retryRealtime,
+  } = useRealtimeConnectionStatus();
 
   const [recipeDrawerData, setRecipeDrawerData] =
     React.useState<RecipeDrawerData>(createRecipeDrawerDataInitialValues);
@@ -410,19 +418,21 @@ const EventMaterialListPage = ({
             extra: {context: "Realtime materiallistitems subscription"},
           });
         },
-        (status) => realtime.setStatus("materiallistitems", status),
+        (status) => setRealtimeStatus("materiallistitems", status),
       );
-    realtime.register("materiallistitems", reconnect);
+    registerRealtime("materiallistitems", reconnect);
 
     return () => {
       unsubscribe();
-      realtime.unregister("materiallistitems");
+      unregisterRealtime("materiallistitems");
     };
   }, [
     materialListIdsKey,
     event.uid,
     database,
-    realtime,
+    setRealtimeStatus,
+    registerRealtime,
+    unregisterRealtime,
     state.selectedListItem,
     onMaterialListUpdate,
     saveInProgressRef,
@@ -508,8 +518,8 @@ const EventMaterialListPage = ({
   return (
     <Stack spacing={2}>
       <RealtimeStatusBanner
-        status={realtime.overallStatus}
-        onRetry={realtime.retryAll}
+        status={realtimeStatus}
+        onRetry={retryRealtime}
       />
       {state.isError && (
         <AlertMessage
