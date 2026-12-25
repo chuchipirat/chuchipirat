@@ -71,6 +71,25 @@ NameRules/
 
 Do the split as a pure move (`git mv` + updated imports, no behaviour change) in its own commit, for example `refactor(product): NameRules nach Tabs gliedern`. Don't restructure folders you are not working in; move them when a story touches them anyway.
 
+## File Names
+
+| Kind of file                           | Name                                  | Example                                      |
+| -------------------------------------- | ------------------------------------- | -------------------------------------------- |
+| Component                              | camelCase, export PascalCase          | `dialogProduct.tsx` → `DialogProduct`        |
+| Hook                                   | `use` + PascalCase, one hook per file | `useSynonymForm.ts`                          |
+| Function or utility                    | camelCase, named after its export     | `toHintRows.ts` → `toHintRows`               |
+| Class whose file holds only that class | exactly the class name                | `ProductRepository.ts`, `DatabaseService.ts` |
+| Domain service                         | `<entity>.class.ts`                   | `recipe.class.ts`                            |
+
+- **One main export per file**, and the file is named after it (apart from case for components).
+- **Topic first, role second** (`synonymForm.tsx`, `synonymListItem.tsx`, `useSynonymForm.ts`), so related files sit next to each other in the explorer. The established `dialog<Thing>.tsx` for dialogs stays.
+- **Only these dot suffixes**, each with a fixed meaning: `.class.ts` (domain service), `.types.ts`, `.reducer.ts`, `.styles.ts`, `.mock.ts` (in `__mocks__/`), `.test.ts` / `.test.tsx` (in `__tests__/`). No other dots in file names (`menuplan.menucard.tsx` → `menuCard.tsx`).
+
+Existing files that don't follow this:
+
+- **Dot names** (`menuplan.menucard.tsx`, `menuplan.headerRow.tsx`, …): rename when you work in that folder, as part of the pure-move commit described above.
+- **PascalCase component files** (`Home.tsx`, `AlertMessage.tsx`, …): leave them. Only the case would change, and a case-only rename is error-prone on macOS (case-insensitive file system, while CI on Linux is case-sensitive).
+
 ## Repository Architecture
 
 The Supabase persistence layer follows this structure:

@@ -46,11 +46,13 @@ Three environments: **DEV / TEST / PROD**.
 
 ## Naming
 
-- Components: PascalCase (`MenuPlanCard.tsx`)
+- Component files: camelCase, the component itself PascalCase (`menuPlanCard.tsx` → `MenuPlanCard`)
 - Hooks: camelCase with `use` prefix (`useMenuPlan.ts`)
 - Utilities: camelCase (`formatQuantity.ts`)
+- Classes alone in their file: file named exactly like the class (`ProductRepository.ts`)
 - Constants: UPPER_SNAKE_CASE
-- Files match their primary export name
+- Files match their primary export name; topic first, role second (`synonymForm.tsx`, `useSynonymForm.ts`)
+- Dot suffixes only `.class.ts`, `.types.ts`, `.reducer.ts`, `.styles.ts`, `.mock.ts`, `.test.ts(x)`; details and folder size in `.claude/docs/architecture.md`
 - **No single-letter or cryptic variable names** — not even in arrow functions, lambdas, or short callbacks. Use descriptive names (e.g. `material` not `m`, `recipe` not `r`).
 
 ## Anti-Patterns (Fehler, die nicht wiederholt werden dürfen)
