@@ -35,6 +35,25 @@ import {Utils} from "../../Shared/utils.class";
 /** Abteilungsname für Non-Food-Artikel (Materialien). */
 const NON_FOOD_DEPARTMENT_NAME = "NON FOOD";
 
+/**
+ * Prüft, ob Materialien in die Liste gehören: Sie landen immer in der
+ * Abteilung «NON FOOD». Fehlt diese Abteilung oder wurde nicht nach
+ * Abteilungen gefiltert, gehören sie dazu.
+ *
+ * @param departments Alle Abteilungen.
+ * @param selectedDepartments Für die Liste gewählte Abteilungen.
+ * @returns `true`, wenn Materialien in die Liste gehören.
+ */
+const isNonFoodSelected = (
+  departments: Department[],
+  selectedDepartments: Department["uid"][] | undefined,
+): boolean => {
+  const nonFood = departments.find(
+    (department) => department.name.toUpperCase() === NON_FOOD_DEPARTMENT_NAME,
+  );
+  return !nonFood || !selectedDepartments || selectedDepartments.includes(nonFood.uid);
+};
+
 /** Platzhalter-Abteilung für Items ohne zuweisbare Abteilung. */
 const UNASSIGNED_DEPARTMENT: Department = {
   uid: "NotIdentifiable",
@@ -127,6 +146,39 @@ export interface ShoppingListTrace {
 }
 
 
+/**
+ * Produkt oder Material aus Rezept oder Menüplan, das beim Erstellen der
+ * Liste nicht geladen war und darum fehlt.
+ *
+ * Meist ist es inzwischen deaktiviert, seltener wurde es erst nach dem Öffnen
+ * des Anlasses angelegt. Ohne Hinweis würden die Köch*innen es nicht einkaufen.
+ */
+export type MissingListItem = {
+  /** ID des Produkts bzw. Materials. */
+  uid: string;
+  /** Name, wie ihn Rezept oder Menüplan gespeichert haben. */
+  name: string;
+  /** Produkt (`food`) oder Material. */
+  itemType: ItemType.food | ItemType.material;
+  /** Rezepte, in denen der Eintrag vorkommt, ohne Doppelte. */
+  recipeNames: string[];
+  /** `true`, wenn der Eintrag direkt im Menüplan steht. */
+  inMenuplan: boolean;
+};
+
+/** Sammelt fehlende Einträge; Schlüssel aus Art und ID, damit jeder nur einmal erscheint. */
+type MissingListItems = Map<string, MissingListItem>;
+
+/** Ergebnis der Listengenerierung. */
+export type CreatedShoppingList = {
+  /** Die generierte Liste. */
+  shoppingList: ShoppingList;
+  /** Herkunft jeder Position. */
+  trace: ShoppingListTrace;
+  /** Einträge, die nicht übernommen werden konnten, sortiert nach Name. */
+  missingItems: MissingListItem[];
+};
+
 interface CreateNewListParams {
   selectedMenues: Menue["uid"][];
   selectedDepartments: Department["uid"][];
@@ -194,23 +246,27 @@ export class ShoppingList {
    * Menüplan-Produkte und -Materialien hinzu, und baut parallel
    * eine Trace-Map auf.
    *
+   * Produkte und Materialien, die nicht geladen sind (meist deaktiviert),
+   * fehlen in der Liste und werden in `missingItems` gemeldet.
+   *
    * @param params - Ausgewählte Menüs, vorgeladene Rezepte, Stammdaten
-   * @returns Generierte ShoppingList und Trace-Map
-   * @throws {FieldValidationError} Wenn keine Produkte/Materialien gefunden
-   *   wurden — Nutzer-Hinweis, wird nicht an Sentry gemeldet.
+   * @returns Generierte ShoppingList, Trace-Map und fehlende Einträge
+   * @throws {FieldValidationError} Wenn die Auswahl weder Produkte noch
+   *   Materialien enthält — Nutzer-Hinweis, wird nicht an Sentry gemeldet.
+   *   Fehlen nur Einträge, entsteht eine leere Liste; die fehlenden Einträge
+   *   erklären dann, warum.
    */
-  static createNewList(params: CreateNewListParams): {
-    shoppingList: ShoppingList;
-    trace: ShoppingListTrace;
-  } {
+  static createNewList(params: CreateNewListParams): CreatedShoppingList {
     const shoppingList = {list: {}, uid: ""} as ShoppingList;
     let trace = {} as ShoppingListTrace;
     let itemCounter = 0;
+    const missingItems: MissingListItems = new Map();
 
     // 1. Zutaten aus Rezepten hinzufügen
     const ingredientResult = ShoppingList.addIngredientsFromRecipes({
       shoppingList,
       trace,
+      missingItems,
       ...params,
     });
     trace = ingredientResult.trace;
@@ -220,6 +276,7 @@ export class ShoppingList {
     const productResult = ShoppingList.addProductsFromMenuplan({
       shoppingList,
       trace,
+      missingItems,
       ...params,
     });
     trace = productResult.trace;
@@ -229,16 +286,60 @@ export class ShoppingList {
     const materialResult = ShoppingList.addMaterialsFromMenuplan({
       shoppingList,
       trace,
+      missingItems,
       ...params,
     });
     trace = materialResult.trace;
     itemCounter += materialResult.itemCount;
 
-    if (itemCounter === 0) {
+    if (itemCounter === 0 && missingItems.size === 0) {
       throw new FieldValidationError(TEXT_ERROR_NO_RECIPE_PRODUCT_MATERIAL_FOUND);
     }
 
-    return {shoppingList, trace};
+    return {
+      shoppingList,
+      trace,
+      missingItems: [...missingItems.values()].sort((itemA, itemB) =>
+        itemA.name.localeCompare(itemB.name, "de"),
+      ),
+    };
+  }
+  /**
+   * Merkt sich einen Eintrag, der nicht geladen ist. Kommt er mehrfach vor,
+   * werden nur die Fundorte ergänzt.
+   *
+   * @param params.missingItems Sammlung, wird ergänzt.
+   * @param params.recipeName Rezept, in dem der Eintrag vorkommt; ohne
+   *   steht er direkt im Menüplan.
+   */
+  private static noteMissingItem({
+    missingItems,
+    uid,
+    name,
+    itemType,
+    recipeName,
+  }: {
+    missingItems: MissingListItems;
+    uid: string;
+    name: string;
+    itemType: MissingListItem["itemType"];
+    recipeName?: string;
+  }): void {
+    const key = `${itemType}:${uid}`;
+    const missingItem = missingItems.get(key) ?? {
+      uid,
+      name,
+      itemType,
+      recipeNames: [],
+      inMenuplan: false,
+    };
+
+    if (recipeName === undefined) {
+      missingItem.inMenuplan = true;
+    } else if (!missingItem.recipeNames.includes(recipeName)) {
+      missingItem.recipeNames.push(recipeName);
+    }
+    missingItems.set(key, missingItem);
   }
   /**
    * Skaliert Rezept-Zutaten auf geplante Portionen und fügt sie zur Liste hinzu.
@@ -246,6 +347,7 @@ export class ShoppingList {
   private static addIngredientsFromRecipes(params: {
     shoppingList: ShoppingList;
     trace: ShoppingListTrace;
+    missingItems: MissingListItems;
     selectedMenues: Menue["uid"][];
     selectedDepartments: Department["uid"][];
     menueplan: MenuplanData;
@@ -258,7 +360,7 @@ export class ShoppingList {
     unitConversionProducts: UnitConversionProducts;
   }): {trace: ShoppingListTrace; itemCount: number} {
     const {
-      shoppingList, selectedMenues, selectedDepartments, menueplan,
+      shoppingList, missingItems, selectedMenues, selectedDepartments, menueplan,
       recipes, products, materials, departments, units,
       unitConversionBasic, unitConversionProducts,
     } = params;
@@ -299,8 +401,17 @@ export class ShoppingList {
         Object.values(scaledIngredients).forEach((ingredient: Ingredient) => {
           const product = products.find((p) => p.uid === ingredient.product.uid);
           // Produkt nicht (mehr) geladen — z.B. inzwischen deaktiviert oder
-          // nach dem Laden der Produktliste erstellt → überspringen
-          if (!product) return;
+          // nach dem Laden der Produktliste erstellt → melden statt still weglassen
+          if (!product) {
+            ShoppingList.noteMissingItem({
+              missingItems,
+              uid: ingredient.product.uid,
+              name: ingredient.product.name,
+              itemType: ItemType.food,
+              recipeName: mealRecipe.recipe.name,
+            });
+            return;
+          }
           const department = departments.find(
             (d) => d.uid === product.department.uid,
           );
@@ -343,8 +454,20 @@ export class ShoppingList {
           const material = materials.find(
             (m) => m.uid === recipeMaterial.material.uid,
           );
-          // Material nicht (mehr) geladen → überspringen
-          if (!material) return;
+          // Material nicht (mehr) geladen → melden statt still weglassen,
+          // sofern Materialien überhaupt in diese Liste gehören
+          if (!material) {
+            if (isNonFoodSelected(departments, selectedDepartments)) {
+              ShoppingList.noteMissingItem({
+                missingItems,
+                uid: recipeMaterial.material.uid,
+                name: recipeMaterial.material.name,
+                itemType: ItemType.material,
+                recipeName: mealRecipe.recipe.name,
+              });
+            }
+            return;
+          }
           const department = departments.find(
             (d) => d.name.toUpperCase() === NON_FOOD_DEPARTMENT_NAME,
           );
@@ -388,13 +511,14 @@ export class ShoppingList {
   private static addProductsFromMenuplan(params: {
     shoppingList: ShoppingList;
     trace: ShoppingListTrace;
+    missingItems: MissingListItems;
     selectedMenues: Menue["uid"][];
     selectedDepartments: Department["uid"][];
     menueplan: MenuplanData;
     products: Product[];
     departments: Department[];
   }): {trace: ShoppingListTrace; itemCount: number} {
-    const {shoppingList, selectedMenues, selectedDepartments, menueplan, products, departments} = params;
+    const {shoppingList, missingItems, selectedMenues, selectedDepartments, menueplan, products, departments} = params;
     let {trace} = params;
     let itemCount = 0;
 
@@ -402,8 +526,16 @@ export class ShoppingList {
       menueplan.menues[menueUid].productOrder.forEach((productMenuUid) => {
         const menuPlanProductEntry = menueplan.products[productMenuUid];
         const product = products.find((p) => p.uid === menuPlanProductEntry.productUid);
-        // Produkt nicht (mehr) geladen → überspringen
-        if (!product) return;
+        // Produkt nicht (mehr) geladen → melden statt still weglassen
+        if (!product) {
+          ShoppingList.noteMissingItem({
+            missingItems,
+            uid: menuPlanProductEntry.productUid,
+            name: menuPlanProductEntry.productName,
+            itemType: ItemType.food,
+          });
+          return;
+        }
         const department = departments.find((d) => d.uid === product.department.uid);
 
         if (!department || selectedDepartments.includes(department.uid)) {
@@ -438,13 +570,14 @@ export class ShoppingList {
   private static addMaterialsFromMenuplan(params: {
     shoppingList: ShoppingList;
     trace: ShoppingListTrace;
+    missingItems: MissingListItems;
     selectedMenues: Menue["uid"][];
     selectedDepartments: Department["uid"][];
     menueplan: MenuplanData;
     materials: Material[];
     departments: Department[];
   }): {trace: ShoppingListTrace; itemCount: number} {
-    const {shoppingList, selectedMenues, selectedDepartments, menueplan, materials, departments} = params;
+    const {shoppingList, missingItems, selectedMenues, selectedDepartments, menueplan, materials, departments} = params;
     let {trace} = params;
     let itemCount = 0;
 
@@ -452,17 +585,30 @@ export class ShoppingList {
       menueplan.menues[menueUid].materialOrder.forEach((materialMenuUid) => {
         const menuPlanMaterialEntry = menueplan.materials[materialMenuUid];
         const material = materials.find((m) => m.uid === menuPlanMaterialEntry.materialUid);
+        // Material nicht (mehr) geladen → melden statt still weglassen,
+        // sofern Materialien überhaupt in diese Liste gehören
+        if (!material) {
+          if (isNonFoodSelected(departments, selectedDepartments)) {
+            ShoppingList.noteMissingItem({
+              missingItems,
+              uid: menuPlanMaterialEntry.materialUid,
+              name: menuPlanMaterialEntry.materialName,
+              itemType: ItemType.material,
+            });
+          }
+          return;
+        }
         const department = departments.find(
           (d) => d.name.toUpperCase() === NON_FOOD_DEPARTMENT_NAME,
         );
 
         if (
           (!department || selectedDepartments.includes(department.uid)) &&
-          material?.type === MaterialType.consumable
+          material.type === MaterialType.consumable
         ) {
           ShoppingList.addItem({
             shoppingListReference: shoppingList,
-            item: material!,
+            item: material,
             quantity: menuPlanMaterialEntry.totalQuantity,
             unit: menuPlanMaterialEntry.unit,
             department,
@@ -472,7 +618,7 @@ export class ShoppingList {
 
           trace = ShoppingList.addTraceEntry({
             trace,
-            item: material!,
+            item: material,
             menueUid,
             recipe: {} as {uid: string; name: string},
             quantity: menuPlanMaterialEntry.totalQuantity,

@@ -84,3 +84,61 @@ export const DIALOG_SUBTITLE_SELECT_DEPARTMENT =
   "Wähle die Abteilungen, die für die Generierung der Einkaufsliste berücksichtigt werden sollen.";
 export const NO_DEPARTMENTS_MARKED = "Keine Abteilungen ausgewählt";
 export const QUANTITY = "Menge";
+
+/* =====================================================================
+// Einkaufsliste: Einträge, die nicht mehr verfügbar sind
+// ===================================================================== */
+export const MISSING_LIST_ITEMS_TITLE = "Nicht mehr verfügbar";
+export const MISSING_LIST_ITEMS_INTRO =
+  "Diese Produkte und Materialien aus den gewählten Menüs sind nicht mehr verfügbar und darum nicht in der Einkaufsliste:";
+/**
+ * Wo ein fehlender Eintrag vorkommt.
+ *
+ * @example
+ * MISSING_LIST_ITEM_SOURCES(["Cheesecake", "Tiramisu"], true)
+ * // "Rezepte «Cheesecake», «Tiramisu» und direkt im Menüplan"
+ */
+export const MISSING_LIST_ITEM_SOURCES = (
+  recipeNames: string[],
+  inMenuplan: boolean,
+): string =>
+  [
+    recipeNames.length === 1 ? `Rezept «${recipeNames[0]}»` : null,
+    recipeNames.length > 1
+      ? `Rezepte ${recipeNames.map((recipeName) => `«${recipeName}»`).join(", ")}`
+      : null,
+    inMenuplan ? "direkt im Menüplan" : null,
+  ]
+    .filter(Boolean)
+    .join(" und ");
+/**
+ * Stand eines deaktivierten Eintrags, mit dem, was der Admin festgehalten hat.
+ *
+ * @example
+ * MISSING_LIST_ITEM_DEACTIVATED({reasonLabel: "Marke", replacementName: "Frischkäse"})
+ * // "Deaktiviert (Grund: Marke). Ersatz: «Frischkäse»."
+ */
+export const MISSING_LIST_ITEM_DEACTIVATED = ({
+  reasonLabel,
+  note,
+  replacementName,
+}: {
+  reasonLabel?: string | null;
+  note?: string | null;
+  replacementName?: string | null;
+}): string =>
+  [
+    `Deaktiviert${reasonLabel ? ` (Grund: ${reasonLabel})` : ""}.`,
+    note,
+    replacementName ? `Ersatz: «${replacementName}».` : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
+export const MISSING_LIST_ITEM_NOT_LOADED =
+  "Neu angelegt, nachdem du den Anlass geöffnet hast.";
+export const MISSING_LIST_ITEMS_REPLACE =
+  "Ersetze die deaktivierten Einträge im Rezept oder im Menüplan und aktualisiere danach die Einkaufsliste.";
+export const MISSING_LIST_ITEMS_RELOAD =
+  "Lade die Seite neu und aktualisiere danach die Einkaufsliste, damit die neu angelegten Einträge dazukommen.";
+export const MISSING_LIST_ITEMS_CHECK =
+  "Prüfe die Rezepte und den Menüplan und aktualisiere danach die Einkaufsliste.";
