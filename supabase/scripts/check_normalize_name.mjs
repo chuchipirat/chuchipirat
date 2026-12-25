@@ -3,7 +3,7 @@
  * `NORMALIZATION_CASES` dasselbe liefert wie `normalizeName` in TypeScript.
  *
  * Beide Seiten müssen gleich normalisieren, sonst behandelt ein eindeutiger
- * Index in der DB zwei Namen anders als die App. Jest prüft die TS-Seite mit
+ * Index in der DB zwei Namen anders als die App. Vitest prüft die TS-Seite mit
  * derselben Liste; dieses Skript erzeugt die Prüfung für die SQL-Seite.
  *
  * Gibt ein SQL-Skript auf stdout aus. Es liest nur und bricht beim ersten

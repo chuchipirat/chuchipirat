@@ -2,7 +2,7 @@
  * Hilfen für den Aufräum-Job: Personenbezug in den Protokollen der
  * Produkterkennung nach zwei Jahren entfernen (Datenschutzerklärung 4.4).
  *
- * Bewusst ohne Deno-Importe, damit Jest die Funktionen testen kann.
+ * Bewusst ohne Deno-Importe, damit Vitest die Funktionen testen kann.
  */
 
 /** Nach so vielen Jahren verliert ein Protokolleintrag die Person. */

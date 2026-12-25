@@ -5,7 +5,7 @@
  * samt ihrem Entscheid. Teil B sind Randfälle. Jede Testdatei der Logik nimmt
  * sich daraus, was sie braucht; Testnamen nennen den Fall, nicht eine Nummer.
  *
- * Liegt in `__mocks__`, weil Jest jede Datei in `__tests__` als Testsuite
+ * Liegt in `__mocks__`, weil Vitest jede Datei in `__tests__` als Testsuite
  * ausführt.
  */
 import {NameHintKind} from "../nameHint.types";

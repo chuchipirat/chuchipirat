@@ -9,7 +9,7 @@
  * auf den Empfänger zugeschnittenen Newsletter-Abmelde-Link enthält.
  *
  * Eigenständiges, von Deno-spezifischen Imports freies Modul (analog zu
- * chunkArray.ts/fetchAllRows.ts), damit es direkt per Jest testbar ist.
+ * chunkArray.ts/fetchAllRows.ts), damit es direkt per Vitest testbar ist.
  *
  * @example
  * import { personalize } from "../_shared/personalize.ts";
