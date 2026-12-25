@@ -64,6 +64,13 @@ const mockMaterials = [
 /**
  * Rendert die MaterialPage mit allen noetigen Providern.
  */
+/**
+ * Zeitlimit für Tests, die den ganzen Ablauf Bearbeiten → Deaktivieren-Dialog
+ * → Speichern klicken. Lokal dauert das gut 2 s, auf dem langsameren
+ * CI-Runner über die 5 s von Jest.
+ */
+const FULL_FLOW_TIMEOUT_MS = 15_000;
+
 const renderMaterialPage = () => {
   return render(
     <MemoryRouter initialEntries={["/materials"]}>
@@ -195,6 +202,6 @@ describe("MaterialPage", () => {
           mockAuthUser
         );
       });
-    });
+    }, FULL_FLOW_TIMEOUT_MS);
   });
 });
