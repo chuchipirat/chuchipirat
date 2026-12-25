@@ -12,8 +12,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {PasswordStrengthMeter} from "../passwordStrengthMeter";
 
 /** Zufälliges Passwort, das zxcvbn sicher als «Stark» bewertet. */

@@ -1,6 +1,5 @@
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {ThemeProvider, createTheme} from "@mui/material/styles";
 
@@ -8,7 +7,7 @@ import {HeroSection} from "../HeroSection";
 
 const theme = createTheme();
 
-const renderHero = (onSignIn = jest.fn(), onSignUp = jest.fn()) => {
+const renderHero = (onSignIn = vi.fn(), onSignUp = vi.fn()) => {
   return {
     onSignIn,
     onSignUp,

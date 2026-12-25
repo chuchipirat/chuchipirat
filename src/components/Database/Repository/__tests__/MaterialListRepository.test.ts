@@ -17,25 +17,23 @@ import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import * as Sentry from "@sentry/react";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual(
-    "../../../Shared/sessionStorageHandler.class",
-  );
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
 
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
-  addBreadcrumb: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
+  addBreadcrumb: vi.fn(),
 }));
 
 /* =====================================================================
@@ -131,7 +129,7 @@ describe("MaterialListRepository", () => {
   let queryMock: ReturnType<typeof createSupabaseMock>["queryMock"];
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     ({client, queryMock} = createSupabaseMock());
     repo = new MaterialListRepository();
     (repo as any).client = client;
@@ -288,7 +286,7 @@ describe("MaterialListRepository", () => {
       });
       // insert() für die Items — zweiter from()-Aufruf
       const itemQueryMock = {
-        insert: jest.fn().mockResolvedValue({data: null, error: null}),
+        insert: vi.fn().mockResolvedValue({data: null, error: null}),
       };
       client.from
         .mockReturnValueOnce(queryMock) // event_material_lists
@@ -562,11 +560,11 @@ describe("MaterialListRepository", () => {
   // ===================================================================== */
   describe("subscribeToLists", () => {
     it("should create channel and return unsubscribe function", () => {
-      const onData = jest.fn();
-      const onError = jest.fn();
+      const onData = vi.fn();
+      const onError = vi.fn();
       const mockChannel = {
-        on: jest.fn().mockReturnThis(),
-        subscribe: jest.fn().mockReturnThis(),
+        on: vi.fn().mockReturnThis(),
+        subscribe: vi.fn().mockReturnThis(),
       };
       client.channel.mockReturnValue(mockChannel);
 
@@ -593,14 +591,14 @@ describe("MaterialListRepository", () => {
     });
 
     it("sollte nach CHANNEL_ERROR automatisch einen neuen Channel aufbauen (Reconnect)", () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       try {
-        const onData = jest.fn();
-        const onError = jest.fn();
+        const onData = vi.fn();
+        const onError = vi.fn();
 
         const createMockChannel = () => ({
-          on: jest.fn().mockReturnThis(),
-          subscribe: jest.fn().mockReturnThis(),
+          on: vi.fn().mockReturnThis(),
+          subscribe: vi.fn().mockReturnThis(),
         });
         const channels: ReturnType<typeof createMockChannel>[] = [];
         client.channel.mockImplementation(() => {
@@ -621,7 +619,7 @@ describe("MaterialListRepository", () => {
         expect(channels).toHaveLength(1);
 
         // Nach dem Backoff (1s) wird tatsächlich neu verbunden
-        jest.advanceTimersByTime(1000);
+        vi.advanceTimersByTime(1000);
         expect(channels).toHaveLength(2);
         expect(client.channel).toHaveBeenLastCalledWith(
           `materiallists:${EVENT_ID}`,
@@ -632,20 +630,20 @@ describe("MaterialListRepository", () => {
         secondSubscribeCallback("SUBSCRIBED", undefined);
         expect(onError).not.toHaveBeenCalled();
       } finally {
-        jest.useRealTimers();
+        vi.useRealTimers();
       }
     });
 
     it("sollte onStatusChange('failed') erst nach Ausschöpfen aller Retries aufrufen (nicht onError)", () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       try {
-        const onData = jest.fn();
-        const onError = jest.fn();
-        const onStatusChange = jest.fn();
+        const onData = vi.fn();
+        const onError = vi.fn();
+        const onStatusChange = vi.fn();
 
         const createMockChannel = () => ({
-          on: jest.fn().mockReturnThis(),
-          subscribe: jest.fn().mockReturnThis(),
+          on: vi.fn().mockReturnThis(),
+          subscribe: vi.fn().mockReturnThis(),
         });
         const channels: ReturnType<typeof createMockChannel>[] = [];
         client.channel.mockImplementation(() => {
@@ -664,7 +662,7 @@ describe("MaterialListRepository", () => {
           const lastChannel = channels[channels.length - 1];
           const subscribeCallback = lastChannel.subscribe.mock.calls[0][0];
           subscribeCallback("CHANNEL_ERROR", new Error("boom"));
-          jest.advanceTimersByTime(delay);
+          vi.advanceTimersByTime(delay);
         }
 
         // 6. Fehlversuch (auf dem letzten der 5 Retry-Channels) — retryCount
@@ -679,7 +677,7 @@ describe("MaterialListRepository", () => {
         expect(onError).not.toHaveBeenCalled();
         expect(onStatusChange).toHaveBeenLastCalledWith("failed");
       } finally {
-        jest.useRealTimers();
+        vi.useRealTimers();
       }
     });
   });
@@ -689,11 +687,11 @@ describe("MaterialListRepository", () => {
   // ===================================================================== */
   describe("subscribeToListItems", () => {
     it("should create channel for items and return unsubscribe function", () => {
-      const onData = jest.fn();
-      const onError = jest.fn();
+      const onData = vi.fn();
+      const onError = vi.fn();
       const mockChannel = {
-        on: jest.fn().mockReturnThis(),
-        subscribe: jest.fn().mockReturnThis(),
+        on: vi.fn().mockReturnThis(),
+        subscribe: vi.fn().mockReturnThis(),
       };
       client.channel.mockReturnValue(mockChannel);
 

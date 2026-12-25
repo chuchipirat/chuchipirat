@@ -16,16 +16,16 @@ import {AuthUser} from "../../../Session/authUser.class";
 import {ItemDeactivationReason} from "../../../Product/Matching/productMatching.types";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual("../../../Shared/sessionStorageHandler.class");
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -204,7 +204,7 @@ describe("ProductRepository", () => {
   describe("getAllProducts()", () => {
     test("Lädt alle Produkte ohne Filter und ohne JOIN", async () => {
       const mockData = [testRow, testRow2];
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -231,7 +231,7 @@ describe("ProductRepository", () => {
       }));
       const secondPage = [testRow2];
 
-      supabaseMock.queryMock.range = jest
+      supabaseMock.queryMock.range = vi
         .fn()
         .mockResolvedValueOnce({data: fullPage, error: null})
         .mockResolvedValueOnce({data: secondPage, error: null});
@@ -245,7 +245,7 @@ describe("ProductRepository", () => {
 
     test("Verwendet departments-JOIN wenn withDepartmentName=true", async () => {
       const mockData = [testRowWithDept];
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -260,7 +260,7 @@ describe("ProductRepository", () => {
 
     test("Filtert auf usable=true wenn onlyUsable=true", async () => {
       const mockData = [testRow];
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -273,7 +273,7 @@ describe("ProductRepository", () => {
 
     test("Kombiniert onlyUsable und withDepartmentName", async () => {
       const mockData = [testRowWithDept];
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -290,7 +290,7 @@ describe("ProductRepository", () => {
     });
 
     test("Fehler bei getAllProducts() werfen", async () => {
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: null,
         error: {message: "Query failed"},
       });
@@ -363,7 +363,7 @@ describe("ProductRepository", () => {
   // ------------------------------------------ */
   describe("getDeactivatedProducts()", () => {
     test("lädt ID, Name und Deaktivierung der deaktivierten Produkte, nach Name", async () => {
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: [MILK_DEACTIVATION_COLUMNS],
         error: null,
       });
@@ -382,7 +382,7 @@ describe("ProductRepository", () => {
     });
 
     test("liefert uid, Name und Deaktivierung, sonst nichts", async () => {
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: [MILK_DEACTIVATION_COLUMNS],
         error: null,
       });
@@ -403,7 +403,7 @@ describe("ProductRepository", () => {
     });
 
     test("ohne Grund in der Zeile gilt «anderes»", async () => {
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: [
           {
             ...MILK_DEACTIVATION_COLUMNS,
@@ -429,7 +429,7 @@ describe("ProductRepository", () => {
         id: `prod-uuid-${index}`,
         name: `Produkt ${index}`,
       }));
-      supabaseMock.queryMock.range = jest
+      supabaseMock.queryMock.range = vi
         .fn()
         .mockResolvedValueOnce({data: fullPage, error: null})
         .mockResolvedValueOnce({
@@ -449,7 +449,7 @@ describe("ProductRepository", () => {
     });
 
     test("wirft den Fehler der Abfrage weiter", async () => {
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: null,
         error: {message: "Query failed"},
       });
@@ -516,7 +516,7 @@ describe("ProductRepository", () => {
   // ------------------------------------------ */
   describe("getRecentProductUids()", () => {
     test("Gibt UIDs der neuesten Produkte zurück", async () => {
-      supabaseMock.queryMock.gte = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.gte = vi.fn().mockResolvedValue({
         data: [{id: "prod-uuid-001"}, {id: "prod-uuid-002"}],
         error: null,
       });
@@ -532,7 +532,7 @@ describe("ProductRepository", () => {
     });
 
     test("Gibt leeres Array zurück wenn keine neuesten Produkte", async () => {
-      supabaseMock.queryMock.gte = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.gte = vi.fn().mockResolvedValue({
         data: [],
         error: null,
       });
@@ -543,7 +543,7 @@ describe("ProductRepository", () => {
     });
 
     test("Fehler bei getRecentProductUids() werfen", async () => {
-      supabaseMock.queryMock.gte = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.gte = vi.fn().mockResolvedValue({
         data: null,
         error: {message: "Query failed"},
       });

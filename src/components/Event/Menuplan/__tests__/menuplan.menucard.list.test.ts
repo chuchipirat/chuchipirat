@@ -7,11 +7,11 @@
  */
 
 // Transitive Abhängigkeiten mocken (Pfade relativ zum Test in __tests__/)
-jest.mock("../../../../constants/styles", () => () => ({}));
-jest.mock("../../../../constants/text", () =>
+vi.mock("../../../../constants/styles", () => ({useCustomStyles: () => ({})}));
+vi.mock("../../../../constants/text", () =>
   new Proxy({}, {get: () => ""})
 );
-jest.mock("../menuplan", () => ({
+vi.mock("../menuplan", () => ({
   MenuplanDragDropTypes: {
     MEALTYPE: "MEALTYPE",
     MENU: "MENU",
@@ -19,7 +19,7 @@ jest.mock("../menuplan", () => ({
     PRODUCT: "PRODUCT",
     MATERIAL: "MATERIAL",
   },
-  generatePlanedPortionsText: jest.fn(),
+  generatePlanedPortionsText: vi.fn(),
 }));
 
 import {MenuplanDragDropTypes} from "../menuplan.constants";

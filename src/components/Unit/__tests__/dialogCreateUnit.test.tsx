@@ -4,12 +4,12 @@
  * Prueft Rendering, Validierung (beide Felder gleichzeitig), Formular-Submit,
  * Reset nach Erstellen und Abbrechen sowie Enter-Key-Verhalten.
  */
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor, fireEvent} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {DialogCreateUnit} from "../dialogCreateUnit";
@@ -31,8 +31,8 @@ const getNameInput = () => document.getElementById("name") as HTMLInputElement;
 
 interface RenderOptions {
   dialogOpen?: boolean;
-  handleCreate?: jest.Mock;
-  handleClose?: jest.Mock;
+  handleCreate?: Mock;
+  handleClose?: Mock;
 }
 
 /**
@@ -44,8 +44,8 @@ interface RenderOptions {
 const renderDialog = (options: RenderOptions = {}) => {
   const {
     dialogOpen = true,
-    handleCreate = jest.fn(),
-    handleClose = jest.fn(),
+    handleCreate = vi.fn(),
+    handleClose = vi.fn(),
   } = options;
 
   render(
@@ -63,7 +63,7 @@ const renderDialog = (options: RenderOptions = {}) => {
 // ======================== Tests =====================================
 // =================================================================== */
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 describe("DialogCreateUnit", () => {
   test("Rendert Dialog-Inhalt wenn dialogOpen=true", () => {
@@ -85,7 +85,7 @@ describe("DialogCreateUnit", () => {
   });
 
   test("Zeigt Validierungsfehler fuer BEIDE Felder gleichzeitig wenn leer", async () => {
-    const handleCreate = jest.fn();
+    const handleCreate = vi.fn();
     renderDialog({handleCreate});
 
     // fireEvent.submit umgeht die native required-Validierung des Browsers,
@@ -103,7 +103,7 @@ describe("DialogCreateUnit", () => {
   });
 
   test("Ruft handleCreate mit korrekten Unit-Daten auf", async () => {
-    const handleCreate = jest.fn();
+    const handleCreate = vi.fn();
     renderDialog({handleCreate});
 
     // Felder ausfuellen
@@ -121,7 +121,7 @@ describe("DialogCreateUnit", () => {
   });
 
   test("Setzt Formularfelder nach erfolgreichem Erstellen zurueck", async () => {
-    const handleCreate = jest.fn();
+    const handleCreate = vi.fn();
     renderDialog({handleCreate});
 
     const keyInput = getKeyInput();
@@ -138,8 +138,8 @@ describe("DialogCreateUnit", () => {
   });
 
   test("Setzt Formular beim Abbrechen zurueck und ruft handleClose auf", async () => {
-    const handleCreate = jest.fn();
-    const handleClose = jest.fn();
+    const handleCreate = vi.fn();
+    const handleClose = vi.fn();
     renderDialog({handleCreate, handleClose});
 
     const keyInput = getKeyInput();
@@ -161,7 +161,7 @@ describe("DialogCreateUnit", () => {
   });
 
   test("Enter-Taste submitted das Formular", async () => {
-    const handleCreate = jest.fn();
+    const handleCreate = vi.fn();
     renderDialog({handleCreate});
 
     // Felder ausfuellen

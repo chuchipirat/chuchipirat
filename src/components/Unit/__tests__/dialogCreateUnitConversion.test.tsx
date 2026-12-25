@@ -5,12 +5,12 @@
  * bei leeren/ungueltigen Feldern und den handleCreate-Callback
  * mit korrektem UnitConversion-Objekt.
  */
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor, fireEvent} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {
@@ -28,7 +28,7 @@ import {Product} from "../../Product/product.types";
 const MOCK_UUID = "test-uuid-1234";
 beforeAll(() => {
   Object.defineProperty(globalThis.crypto, "randomUUID", {
-    value: jest.fn(() => MOCK_UUID),
+    value: vi.fn(() => MOCK_UUID),
     writable: true,
   });
 });
@@ -63,7 +63,7 @@ const mockProducts: Product[] = [
   },
 ];
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 /* ===================================================================
 // ======================== Render-Helper =============================
@@ -74,8 +74,8 @@ interface RenderOptions {
   unitConversionType?: UnitConversionType;
   units?: Unit[];
   products?: Product[];
-  handleCreate?: jest.Mock;
-  handleClose?: jest.Mock;
+  handleCreate?: Mock;
+  handleClose?: Mock;
 }
 
 /**
@@ -90,8 +90,8 @@ const renderDialog = (options: RenderOptions = {}) => {
     unitConversionType = UnitConversionType.BASIC,
     units = mockUnits,
     products = mockProducts,
-    handleCreate = jest.fn(),
-    handleClose = jest.fn(),
+    handleCreate = vi.fn(),
+    handleClose = vi.fn(),
   } = options;
 
   render(
@@ -135,7 +135,7 @@ describe("DialogCreateUnitConversion — BASIC", () => {
   });
 
   test("Zeigt Validierungsfehler bei leeren/ungueltigen Feldern", async () => {
-    const handleCreate = jest.fn();
+    const handleCreate = vi.fn();
     renderDialog({
       unitConversionType: UnitConversionType.BASIC,
       handleCreate,
@@ -161,7 +161,7 @@ describe("DialogCreateUnitConversion — BASIC", () => {
   });
 
   test("Ruft handleCreate mit korrektem UnitConversion-Objekt auf", async () => {
-    const handleCreate = jest.fn();
+    const handleCreate = vi.fn();
     renderDialog({
       unitConversionType: UnitConversionType.BASIC,
       handleCreate,
@@ -229,7 +229,7 @@ describe("DialogCreateUnitConversion — PRODUCT", () => {
   });
 
   test("Zeigt Produkt-Validierungsfehler bei PRODUCT-Typ", async () => {
-    const handleCreate = jest.fn();
+    const handleCreate = vi.fn();
     renderDialog({
       unitConversionType: UnitConversionType.PRODUCT,
       handleCreate,

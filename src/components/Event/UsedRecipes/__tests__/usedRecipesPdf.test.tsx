@@ -12,8 +12,8 @@
  */
 
 
-jest.mock("@react-pdf/renderer", () => {
-  const React = jest.requireActual("react");
+vi.mock("@react-pdf/renderer", async () => {
+  const React = (await vi.importActual<typeof import("react")>("react"));
   const createComponent = (name: string) =>
     React.forwardRef((props: any, _ref: any) =>
       React.createElement(name, props, props.children),
@@ -24,8 +24,8 @@ jest.mock("@react-pdf/renderer", () => {
     View: createComponent("View"),
     Text: createComponent("Text"),
     Font: {
-      register: jest.fn(),
-      registerEmojiSource: jest.fn(),
+      register: vi.fn(),
+      registerEmojiSource: vi.fn(),
     },
     StyleSheet: {
       create: <T extends Record<string, any>>(styles: T): T => styles,
@@ -33,12 +33,12 @@ jest.mock("@react-pdf/renderer", () => {
   };
 });
 
-jest.mock("@react-pdf/types", () => ({}));
-jest.mock("../../../Shared/pdfFontRegistration", () => {});
+vi.mock("@react-pdf/types", () => ({}));
+vi.mock("../../../Shared/pdfFontRegistration", () => ({}));
 
 // pdfComponents — minimale Stubs
-jest.mock("../../../Shared/pdfComponents", () => {
-  const React = jest.requireActual("react");
+vi.mock("../../../Shared/pdfComponents", async () => {
+  const React = (await vi.importActual<typeof import("react")>("react"));
   return {
     Header: (_props: any) =>
       React.createElement("Header", {"data-testid": "header", "data-text": _props.text}),
@@ -48,8 +48,8 @@ jest.mock("../../../Shared/pdfComponents", () => {
 });
 
 // recipePdf — minimale Stubs mit testbaren data-Attributen
-jest.mock("../../../Recipe/recipePdf", () => {
-  const React = jest.requireActual("react");
+vi.mock("../../../Recipe/recipePdf", async () => {
+  const React = (await vi.importActual<typeof import("react")>("react"));
   return {
     RecipeHeader: (props: any) =>
       React.createElement("RecipeHeader", {
@@ -80,11 +80,11 @@ jest.mock("../../../Recipe/recipePdf", () => {
 });
 
 // Recipe.scaleIngredients und scaleMaterials mocken
-const mockScaleIngredients = jest.fn().mockReturnValue({entries: {}, order: []});
-const mockScaleMaterials = jest.fn().mockReturnValue({entries: {}, order: []});
+const mockScaleIngredients = vi.fn().mockReturnValue({entries: {}, order: []});
+const mockScaleMaterials = vi.fn().mockReturnValue({entries: {}, order: []});
 
-jest.mock("../../../Recipe/recipe.class", () => {
-  const actual = jest.requireActual("../../../Recipe/recipe.class");
+vi.mock("../../../Recipe/recipe.class", async () => {
+  const actual = (await vi.importActual<typeof import("../../../Recipe/recipe.class")>("../../../Recipe/recipe.class"));
   // Klasse mit gemockten statischen Methoden
   class MockRecipe extends actual.default {}
   MockRecipe.scaleIngredients = (...args: any[]) =>

@@ -18,16 +18,16 @@ import {
 } from "../__mocks__/systemMessage.mock";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual("../../../Shared/sessionStorageHandler.class");
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -108,7 +108,7 @@ describe("SystemMessageRepository", () => {
     test("Lädt alle gültigen Meldungen (Standard: includeExpired=false)", async () => {
       const mockData = [systemMessageRow, systemMessageRow2];
       // findMany endet mit order() (kein limit, kein single) — order() muss thenable sein
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -129,7 +129,7 @@ describe("SystemMessageRepository", () => {
 
     test("Lädt alle Meldungen inklusive abgelaufener", async () => {
       const mockData = [systemMessageRow];
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -148,7 +148,7 @@ describe("SystemMessageRepository", () => {
   describe("getValidMessages()", () => {
     test("Ruft getMessages(false) auf", async () => {
       const mockData = [systemMessageRow];
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -253,7 +253,7 @@ describe("SystemMessageRepository", () => {
   describe("deleteMessage()", () => {
     test("Löscht eine Meldung anhand der UID", async () => {
       // delete().eq() gibt kein .single() zurück, daher muss die Kette thenable sein
-      supabaseMock.queryMock.eq = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.eq = vi.fn().mockResolvedValue({
         data: null,
         error: null,
       });
@@ -266,7 +266,7 @@ describe("SystemMessageRepository", () => {
     });
 
     test("Fehler bei deleteMessage() werfen", async () => {
-      supabaseMock.queryMock.eq = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.eq = vi.fn().mockResolvedValue({
         data: null,
         error: {message: "Delete failed"},
       });

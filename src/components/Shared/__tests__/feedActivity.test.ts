@@ -5,6 +5,7 @@
  * (transienter Netzfehler) wurde mehrfach als rohes "[object Object]" nach
  * Sentry gemeldet.
  */
+import type {Mock} from "vitest";
 import * as Sentry from "@sentry/react";
 
 import {postActivityFeed} from "../feedActivity";
@@ -12,8 +13,8 @@ import {FeedType} from "../feed.class";
 import type {DatabaseService} from "../../Database/DatabaseService";
 import type {AuthUser} from "../../Session/authUser.class";
 
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 /* =====================================================================
@@ -23,7 +24,7 @@ jest.mock("@sentry/react", () => ({
 const authUser = {uid: "user-1"} as AuthUser;
 
 /** Erzeugt einen DatabaseService-Mock, dessen insertFeed steuerbar ist. */
-const createDatabaseMock = (insertFeed: jest.Mock) =>
+const createDatabaseMock = (insertFeed: Mock) =>
   ({feeds: {insertFeed}} as unknown as DatabaseService);
 
 const baseFeed = {
@@ -36,7 +37,7 @@ const baseFeed = {
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 /* =====================================================================
@@ -45,7 +46,7 @@ beforeEach(() => {
 
 describe("postActivityFeed", () => {
   test("ruft insertFeed mit Feed und AuthUser auf", () => {
-    const insertFeed = jest.fn().mockResolvedValue({});
+    const insertFeed = vi.fn().mockResolvedValue({});
     const database = createDatabaseMock(insertFeed);
 
     postActivityFeed({database, feed: baseFeed, authUser, context: "Test"});
@@ -54,7 +55,7 @@ describe("postActivityFeed", () => {
   });
 
   test("meldet nichts an Sentry bei Erfolg", async () => {
-    const insertFeed = jest.fn().mockResolvedValue({});
+    const insertFeed = vi.fn().mockResolvedValue({});
     const database = createDatabaseMock(insertFeed);
 
     postActivityFeed({database, feed: baseFeed, authUser, context: "Test"});
@@ -64,7 +65,7 @@ describe("postActivityFeed", () => {
   });
 
   test("verschluckt einen vorübergehenden Netzfehler", async () => {
-    const insertFeed = jest.fn().mockRejectedValue({
+    const insertFeed = vi.fn().mockRejectedValue({
       code: "",
       details: "TypeError: Failed to fetch",
       hint: "",
@@ -79,7 +80,7 @@ describe("postActivityFeed", () => {
   });
 
   test("verschluckt einen abgelaufenen JWT (CHUCHIPIRAT-HG)", async () => {
-    const insertFeed = jest.fn().mockRejectedValue({
+    const insertFeed = vi.fn().mockRejectedValue({
       code: "PGRST303",
       details: null,
       hint: null,
@@ -100,7 +101,7 @@ describe("postActivityFeed", () => {
       hint: null,
       message: "duplicate key value violates unique constraint",
     };
-    const insertFeed = jest.fn().mockRejectedValue(supabaseError);
+    const insertFeed = vi.fn().mockRejectedValue(supabaseError);
     const database = createDatabaseMock(insertFeed);
 
     postActivityFeed({
@@ -112,7 +113,7 @@ describe("postActivityFeed", () => {
     await flush();
 
     expect(Sentry.captureException).toHaveBeenCalledTimes(1);
-    const [reportedError, options] = (Sentry.captureException as jest.Mock).mock
+    const [reportedError, options] = (Sentry.captureException as Mock).mock
       .calls[0];
     expect(reportedError).toBeInstanceOf(Error);
     expect(reportedError.message).toBe(

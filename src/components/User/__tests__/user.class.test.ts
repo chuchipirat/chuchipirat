@@ -12,8 +12,8 @@ import {UserPublicProfile} from "../user.public.profile.class";
 /* ------------------------------------------
 // imageResize Mock (Canvas ist in jsdom nicht verfügbar)
 // ------------------------------------------ */
-jest.mock("../../Shared/imageResize", () => ({
-  resizeImage: jest.fn().mockResolvedValue(new Blob(["resized"], {type: "image/jpeg"})),
+vi.mock("../../Shared/imageResize", () => ({
+  resizeImage: vi.fn().mockResolvedValue(new Blob(["resized"], {type: "image/jpeg"})),
 }));
 
 /* ------------------------------------------
@@ -39,22 +39,22 @@ const createMockAuthUser = (overrides?: Partial<AuthUser>): AuthUser => {
 
 const mockDatabase = {
   users: {
-    upsert: jest.fn(),
-    findOverview: jest.fn(),
-    registerSignIn: jest.fn(),
-    findByEmail: jest.fn(),
-    findById: jest.fn(),
-    findPublicProfile: jest.fn(),
-    findFullProfile: jest.fn(),
-    patch: jest.fn(),
+    upsert: vi.fn(),
+    findOverview: vi.fn(),
+    registerSignIn: vi.fn(),
+    findByEmail: vi.fn(),
+    findById: vi.fn(),
+    findPublicProfile: vi.fn(),
+    findFullProfile: vi.fn(),
+    patch: vi.fn(),
   },
   storage: {
     users: {
-      upload: jest.fn().mockResolvedValue({
+      upload: vi.fn().mockResolvedValue({
         path: "users/user-123.jpg",
         publicUrl: "https://cdn/users/user-123.jpg",
       }),
-      remove: jest.fn().mockResolvedValue(undefined),
+      remove: vi.fn().mockResolvedValue(undefined),
     },
   },
 };
@@ -63,7 +63,7 @@ const mockDatabase = {
 // Setup
 // ------------------------------------------ */
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 /* =====================================================================
@@ -530,7 +530,7 @@ describe("updateRoles()", () => {
 // ===================================================================== */
 describe("updateStats()", () => {
   test("Supabase incrementFoundBugs aufrufen", async () => {
-    const mockIncrementFoundBugs = jest.fn().mockResolvedValue(undefined);
+    const mockIncrementFoundBugs = vi.fn().mockResolvedValue(undefined);
     const dbWithIncrementFoundBugs = {
       ...mockDatabase,
       users: {
@@ -549,7 +549,7 @@ describe("updateStats()", () => {
   });
 
   test("Decrement-Wert korrekt weiterleiten", async () => {
-    const mockIncrementFoundBugs = jest.fn().mockResolvedValue(undefined);
+    const mockIncrementFoundBugs = vi.fn().mockResolvedValue(undefined);
     const dbWithIncrementFoundBugs = {
       ...mockDatabase,
       users: {

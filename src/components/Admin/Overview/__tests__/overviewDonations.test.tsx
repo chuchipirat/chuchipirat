@@ -17,7 +17,6 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 import {LocalizationProvider} from "@mui/x-date-pickers";
 import {AdapterDayjs} from "@mui/x-date-pickers/AdapterDayjs";
@@ -32,11 +31,11 @@ import {DONATION_TOTAL_THIS_YEAR} from "../../../../constants/text/donations";
 // ======================== Mocks =====================================
 // =================================================================== */
 
-jest.mock("../../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({})),
+vi.mock("../../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({})),
 }));
 
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => ({
     uid: "admin-uid",
     email: "admin@test.ch",
@@ -76,7 +75,7 @@ const createDonationMock = (
   ...overrides,
 });
 
-const mockGetAllDonations = jest.fn();
+const mockGetAllDonations = vi.fn();
 
 const mockDatabase: any = {
   donations: {getAllDonations: mockGetAllDonations},
@@ -104,7 +103,7 @@ const findTotalThisYearValue = async (): Promise<string> => {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 /* ===================================================================

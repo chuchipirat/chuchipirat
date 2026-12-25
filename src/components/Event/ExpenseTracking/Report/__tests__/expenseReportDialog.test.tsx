@@ -7,10 +7,9 @@
  * angemeldet ist aber Ben. So fällt auf, wenn die Vorauswahl die
  * angemeldete Person ignoriert und einfach die erste nimmt.
  */
+import type {Mock} from "vitest";
 import React from "react";
 import {act, fireEvent, render, screen, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {UserPaymentDetailsDomain} from "../../../../User/userPaymentDetails.types";
 import {Cook} from "../../../Event/event.class";
 import {ExpenseDomain, ExpensePayeeType} from "../../Expense/expense.types";
@@ -104,8 +103,8 @@ const makeProps = (
   // nichts hinterlegt: Formular sofort da, «Erstellen» nicht gesperrt
   ownPaymentDetails: null,
   ownAccountHolderName: "Ben Beispiel",
-  onCreate: jest.fn().mockResolvedValue(undefined),
-  onClose: jest.fn(),
+  onCreate: vi.fn().mockResolvedValue(undefined),
+  onClose: vi.fn(),
   ...overrides,
 });
 
@@ -131,7 +130,7 @@ const selectPayee = (optionName: string) => {
  * @returns Die übergebenen Optionen.
  */
 const createAndGetOptions = async (
-  onCreate: jest.Mock,
+  onCreate: Mock,
 ): Promise<ReportOptions> => {
   await act(async () => {
     fireEvent.click(screen.getByRole("button", {name: "Erstellen"}));
@@ -198,7 +197,7 @@ describe("ExpenseReportDialog: Auswahl", () => {
   });
 
   test("«Erstellen» übergibt die gewählten Optionen", async () => {
-    const onCreate = jest.fn().mockResolvedValue(undefined);
+    const onCreate = vi.fn().mockResolvedValue(undefined);
     render(<ExpenseReportDialog {...makeProps({onCreate})} />);
 
     selectPayee("Anna (3 Ausgaben)");
@@ -214,7 +213,7 @@ describe("ExpenseReportDialog: Auswahl", () => {
   });
 
   test("«Alle Personen» übergibt kind «all»", async () => {
-    const onCreate = jest.fn().mockResolvedValue(undefined);
+    const onCreate = vi.fn().mockResolvedValue(undefined);
     render(<ExpenseReportDialog {...makeProps({onCreate})} />);
 
     selectPayee("Alle Personen");
@@ -225,7 +224,7 @@ describe("ExpenseReportDialog: Auswahl", () => {
   });
 
   test("neue Person namens «all» ist eine Person, nicht «Alle Personen» (P9)", async () => {
-    const onCreate = jest.fn().mockResolvedValue(undefined);
+    const onCreate = vi.fn().mockResolvedValue(undefined);
     render(
       <ExpenseReportDialog
         {...makeProps({
@@ -245,7 +244,7 @@ describe("ExpenseReportDialog: Auswahl", () => {
   });
 
   test("gewählte Person verschwindet per Realtime: zurück zur Vorauswahl (P10)", async () => {
-    const onCreate = jest.fn().mockResolvedValue(undefined);
+    const onCreate = vi.fn().mockResolvedValue(undefined);
     const {rerender} = render(
       <ExpenseReportDialog {...makeProps({onCreate})} />,
     );
@@ -271,7 +270,7 @@ describe("ExpenseReportDialog: Auswahl", () => {
 describe("ExpenseReportDialog: Erstellen und Abbrechen", () => {
   test("während des Erstellens: Knöpfe deaktiviert, Fortschritt sichtbar", async () => {
     let finishCreate: () => void = () => {};
-    const onCreate = jest.fn(
+    const onCreate = vi.fn(
       () =>
         new Promise<void>((resolve) => {
           finishCreate = resolve;
@@ -295,7 +294,7 @@ describe("ExpenseReportDialog: Erstellen und Abbrechen", () => {
   });
 
   test("«Abbrechen» ruft onClose", () => {
-    const onClose = jest.fn();
+    const onClose = vi.fn();
     render(<ExpenseReportDialog {...makeProps({onClose})} />);
 
     fireEvent.click(screen.getByRole("button", {name: "Abbrechen"}));
@@ -344,7 +343,7 @@ describe("ExpenseReportDialog: Leerseiten für fehlende Belege", () => {
   });
 
   test("ausgeschaltet: onCreate bekommt includeMissingReceiptPages false", async () => {
-    const onCreate = jest.fn().mockResolvedValue(undefined);
+    const onCreate = vi.fn().mockResolvedValue(undefined);
     render(<ExpenseReportDialog {...makeProps({onCreate})} />);
 
     fireEvent.click(queryMissingReceiptPagesSwitch()!);
@@ -359,7 +358,7 @@ describe("ExpenseReportDialog: Fortschritt", () => {
   test("zeigt, was onCreate meldet, und verschwindet danach", async () => {
     let reportProgress: (progress: ReportProgress) => void = () => {};
     let finishCreate: () => void = () => {};
-    const onCreate = jest.fn(
+    const onCreate = vi.fn(
       (
         _options: ReportOptions,
         _refund: ReportRefund | null,
@@ -442,7 +441,7 @@ describe("ExpenseReportDialog: Rückerstattung an", () => {
    * @returns Die übergebene Rückerstattung.
    */
   const createAndGetRefund = async (
-    onCreate: jest.Mock,
+    onCreate: Mock,
   ): Promise<ReportRefund | null> => {
     await createAndGetOptions(onCreate);
     return onCreate.mock.calls[0][1];
@@ -453,7 +452,7 @@ describe("ExpenseReportDialog: Rückerstattung an", () => {
     screen.queryByRole("checkbox", {name: SAVE_LABEL});
 
   test("«Alle Personen» ohne eigene Ausgaben: kein Abschnitt, refund null", async () => {
-    const onCreate = jest.fn().mockResolvedValue(undefined);
+    const onCreate = vi.fn().mockResolvedValue(undefined);
     render(
       <ExpenseReportDialog
         {...makeProps({onCreate, authUserId: "user-zoe"})}
@@ -486,7 +485,7 @@ describe("ExpenseReportDialog: Rückerstattung an", () => {
   });
 
   test("«Alle Personen»: eigene Angaben ändern und speichern", async () => {
-    const onCreate = jest.fn().mockResolvedValue(undefined);
+    const onCreate = vi.fn().mockResolvedValue(undefined);
     render(<ExpenseReportDialog {...makeProps({onCreate})} />);
     selectPayee("Alle Personen");
     fillAllFields();
@@ -517,7 +516,7 @@ describe("ExpenseReportDialog: Rückerstattung an", () => {
   });
 
   test("«Alle Personen» mit Profil: refund mit den eigenen Angaben, ohne Speichern", async () => {
-    const onCreate = jest.fn().mockResolvedValue(undefined);
+    const onCreate = vi.fn().mockResolvedValue(undefined);
     render(
       <ExpenseReportDialog
         {...makeProps({onCreate, ownPaymentDetails: PROFILE_DETAILS})}
@@ -618,7 +617,7 @@ describe("ExpenseReportDialog: Rückerstattung an", () => {
   });
 
   test("ungültige IBAN: Fehler am Feld, onCreate nicht aufgerufen (F4)", async () => {
-    const onCreate = jest.fn().mockResolvedValue(undefined);
+    const onCreate = vi.fn().mockResolvedValue(undefined);
     render(<ExpenseReportDialog {...makeProps({onCreate})} />);
     typeInto("IBAN", "CH9300762011623852958");
 
@@ -634,7 +633,7 @@ describe("ExpenseReportDialog: Rückerstattung an", () => {
   });
 
   test("leere Felder sind erlaubt: onCreate mit leeren Angaben", async () => {
-    const onCreate = jest.fn().mockResolvedValue(undefined);
+    const onCreate = vi.fn().mockResolvedValue(undefined);
     render(<ExpenseReportDialog {...makeProps({onCreate})} />);
 
     expect(await createAndGetRefund(onCreate)).toEqual({
@@ -644,7 +643,7 @@ describe("ExpenseReportDialog: Rückerstattung an", () => {
   });
 
   test("refund: getrimmt, IBAN normalisiert, ohne userId", async () => {
-    const onCreate = jest.fn().mockResolvedValue(undefined);
+    const onCreate = vi.fn().mockResolvedValue(undefined);
     render(
       <ExpenseReportDialog
         {...makeProps({
@@ -678,7 +677,7 @@ describe("ExpenseReportDialog: Rückerstattung an", () => {
   });
 
   test("Checkbox angehakt: onCreate bekommt shouldSave true", async () => {
-    const onCreate = jest.fn().mockResolvedValue(undefined);
+    const onCreate = vi.fn().mockResolvedValue(undefined);
     render(<ExpenseReportDialog {...makeProps({onCreate})} />);
     fillAllFields();
 
@@ -691,7 +690,7 @@ describe("ExpenseReportDialog: Rückerstattung an", () => {
   });
 
   test("angehakt, dann wieder unvollständig: shouldSave false", async () => {
-    const onCreate = jest.fn().mockResolvedValue(undefined);
+    const onCreate = vi.fn().mockResolvedValue(undefined);
     render(<ExpenseReportDialog {...makeProps({onCreate})} />);
     fillAllFields();
     fireEvent.click(querySaveCheckbox()!);
@@ -733,15 +732,15 @@ describe("ExpenseReportDialog: Handy", () => {
    * @param isNarrow - Ob die Abfrage zutrifft.
    */
   const mockScreenWidth = (isNarrow: boolean) => {
-    window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: isNarrow,
       media: query,
       onchange: null,
-      addListener: jest.fn(),
-      removeListener: jest.fn(),
-      addEventListener: jest.fn(),
-      removeEventListener: jest.fn(),
-      dispatchEvent: jest.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
     }));
   };
 
@@ -767,7 +766,7 @@ describe("ExpenseReportDialog: Handy", () => {
 describe("ExpenseReportDialog: Fortschritt", () => {
   test("steht über den Knöpfen, nicht im scrollbaren Inhalt", () => {
     let reportProgress: (progress: ReportProgress) => void = () => {};
-    const onCreate = jest.fn(
+    const onCreate = vi.fn(
       (
         _options: ReportOptions,
         _refund: ReportRefund | null,

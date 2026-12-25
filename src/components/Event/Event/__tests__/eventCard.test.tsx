@@ -6,12 +6,10 @@
  */
 import React from "react";
 import {render, screen, fireEvent} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {EventCard, EventCardData} from "../eventCard";
 
 /** Mock: ImageRepository */
-jest.mock("../../../../constants/imageRepository", () => ({
+vi.mock("../../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({
       CARD_PLACEHOLDER_MEDIA: "test-placeholder.png",
@@ -31,7 +29,7 @@ const mockEvent: EventCardData = {
 describe("EventCard", () => {
   describe("countdown", () => {
     test("rendert kein Countdown-Badge ohne countdown-Prop", () => {
-      render(<EventCard event={mockEvent} onCardClick={jest.fn()} />);
+      render(<EventCard event={mockEvent} onCardClick={vi.fn()} />);
 
       expect(screen.queryByText(/In \d+ Tagen/)).not.toBeInTheDocument();
       expect(screen.queryByText("Heute")).not.toBeInTheDocument();
@@ -41,7 +39,7 @@ describe("EventCard", () => {
       render(
         <EventCard
           event={mockEvent}
-          onCardClick={jest.fn()}
+          onCardClick={vi.fn()}
           countdown={{label: "In 5 Tagen"}}
         />,
       );
@@ -52,13 +50,13 @@ describe("EventCard", () => {
 
   describe("weatherDays", () => {
     test("rendert keinen Wetterstreifen ohne weatherDays-Prop", () => {
-      render(<EventCard event={mockEvent} onCardClick={jest.fn()} />);
+      render(<EventCard event={mockEvent} onCardClick={vi.fn()} />);
       expect(screen.queryByText(/°\//)).not.toBeInTheDocument();
     });
 
     test("rendert keinen Wetterstreifen bei leerem weatherDays-Array", () => {
       render(
-        <EventCard event={mockEvent} onCardClick={jest.fn()} weatherDays={[]} />,
+        <EventCard event={mockEvent} onCardClick={vi.fn()} weatherDays={[]} />,
       );
       expect(screen.queryByText(/°\//)).not.toBeInTheDocument();
     });
@@ -67,7 +65,7 @@ describe("EventCard", () => {
       render(
         <EventCard
           event={mockEvent}
-          onCardClick={jest.fn()}
+          onCardClick={vi.fn()}
           weatherDays={[
             {date: "2026-08-03", iconLabel: "☀️", tempMax: 22.4, tempMin: 12.1},
             {date: "2026-08-04", iconLabel: "🌧️", tempMax: 15.2, tempMin: 8.3},
@@ -82,7 +80,7 @@ describe("EventCard", () => {
 
   describe("readiness", () => {
     test("rendert keine Checkliste ohne readiness-Prop", () => {
-      render(<EventCard event={mockEvent} onCardClick={jest.fn()} />);
+      render(<EventCard event={mockEvent} onCardClick={vi.fn()} />);
       expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
     });
 
@@ -90,10 +88,10 @@ describe("EventCard", () => {
       render(
         <EventCard
           event={mockEvent}
-          onCardClick={jest.fn()}
+          onCardClick={vi.fn()}
           readiness={[
-            {label: "Verwendete Rezepte", ready: true, onNavigate: jest.fn()},
-            {label: "Einkaufsliste", ready: false, onNavigate: jest.fn()},
+            {label: "Verwendete Rezepte", ready: true, onNavigate: vi.fn()},
+            {label: "Einkaufsliste", ready: false, onNavigate: vi.fn()},
           ]}
         />,
       );
@@ -109,8 +107,8 @@ describe("EventCard", () => {
     });
 
     test("klickt auf einen Checklisten-Eintrag ohne die Karte zu navigieren", () => {
-      const onNavigate = jest.fn();
-      const onCardClick = jest.fn();
+      const onNavigate = vi.fn();
+      const onCardClick = vi.fn();
 
       render(
         <EventCard

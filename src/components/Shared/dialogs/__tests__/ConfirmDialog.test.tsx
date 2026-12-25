@@ -1,6 +1,5 @@
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {buttonClasses} from "@mui/material/Button";
 import userEvent from "@testing-library/user-event";
 
@@ -17,8 +16,8 @@ import {ConfirmDialog} from "../ConfirmDialog";
  * @returns Die Mock-Callbacks für Bestätigen und Abbrechen.
  */
 const renderConfirmDialog = (destructive?: boolean) => {
-  const onConfirm = jest.fn();
-  const onCancel = jest.fn();
+  const onConfirm = vi.fn();
+  const onCancel = vi.fn();
   render(
     <ConfirmDialog
       visible
@@ -84,7 +83,7 @@ describe("ConfirmDialog", () => {
 
   describe("nur ein Button", () => {
     test("hideCancel: kein Abbrechen, der Button bestätigt", async () => {
-      const onConfirm = jest.fn();
+      const onConfirm = vi.fn();
       render(
         <ConfirmDialog
           visible
@@ -94,7 +93,7 @@ describe("ConfirmDialog", () => {
           buttonTextCancel="Abbrechen"
           hideCancel
           onConfirm={onConfirm}
-          onCancel={jest.fn()}
+          onCancel={vi.fn()}
         />,
       );
 

@@ -9,7 +9,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {UnitAutocomplete} from "../unitAutocomplete";
@@ -26,7 +25,7 @@ const mockUnits: Unit[] = [
   {key: "Stk", name: "Stück", dimension: UnitDimension.dimensionless},
 ];
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 /* ===================================================================
 // ======================== Tests =====================================
@@ -34,7 +33,7 @@ beforeEach(() => jest.clearAllMocks());
 
 describe("UnitAutocomplete", () => {
   test("Rendert mit korrektem Label", () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
 
     render(
       <UnitAutocomplete
@@ -49,7 +48,7 @@ describe("UnitAutocomplete", () => {
   });
 
   test("Zeigt Optionen und ruft onChange bei Auswahl auf", async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
 
     render(
       <UnitAutocomplete

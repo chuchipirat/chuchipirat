@@ -1,11 +1,10 @@
 // Polyfill fuer jsdom (react-router benoetigt TextEncoder/TextDecoder)
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 /* ===================================================================
 // ======================== Mock-Setup ================================
 // =================================================================== */
@@ -14,8 +13,8 @@ import "@testing-library/jest-dom";
  * Mock fuer AuthorizationGuard — rendert standardmaessig die Kinder durch.
  * Kann in einzelnen Tests ueberschrieben werden.
  */
-jest.mock("../authUserContext", () => ({
-  AuthorizationGuard: jest.fn(
+vi.mock("../authUserContext", () => ({
+  AuthorizationGuard: vi.fn(
     ({children}: {children: React.ReactNode}) => <>{children}</>,
   ),
 }));
@@ -23,8 +22,8 @@ jest.mock("../authUserContext", () => ({
 /**
  * Mock fuer EmailVerificationGuard — rendert standardmaessig die Kinder durch.
  */
-jest.mock("../emailVerificationGuard", () => ({
-  EmailVerificationGuard: jest.fn(
+vi.mock("../emailVerificationGuard", () => ({
+  EmailVerificationGuard: vi.fn(
     ({children}: {children: React.ReactNode}) => <>{children}</>,
   ),
 }));
@@ -40,7 +39,7 @@ import {AuthorizationGuard} from "../authUserContext";
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe("GuardedRoute", () => {
@@ -66,7 +65,7 @@ describe("GuardedRoute", () => {
    */
   test("Blockiert Kinder wenn AuthorizationGuard blockiert", () => {
     // AuthorizationGuard so ueberschreiben, dass er nichts rendert
-    (AuthorizationGuard as jest.Mock).mockImplementation(() => null);
+    (AuthorizationGuard as Mock).mockImplementation(() => null);
 
     const alwaysAllowCondition = () => true;
 

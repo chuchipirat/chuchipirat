@@ -25,7 +25,7 @@ const BRAND: ItemDeactivation = {
 };
 
 const renderRequest = () => {
-  const onChange = jest.fn();
+  const onChange = vi.fn();
   const view = renderHook(() => useDeactivationRequest<TestItem>(onChange));
   return {...view, onChange};
 };

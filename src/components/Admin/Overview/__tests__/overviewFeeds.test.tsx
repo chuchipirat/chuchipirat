@@ -11,7 +11,6 @@ import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import {render, screen, waitFor, within, fireEvent} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -21,8 +20,8 @@ import {FeedType} from "../../../Shared/feed.class";
 
 /* useCustomStyles liefert im Test nur leere Objekte –
    umgeht den import.meta.env-Fehler in utils.class.ts */
-jest.mock("../../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({
+vi.mock("../../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({
     container: {},
     backdrop: {},
     card: {},
@@ -39,7 +38,7 @@ jest.mock("../../../../constants/styles", () => ({
 // ======================== Mocks =====================================
 // =================================================================== */
 
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => ({
     uid: "admin-uid",
     email: "admin@test.ch",
@@ -49,9 +48,9 @@ jest.mock("../../../Session/authUserContext", () => ({
 
 
 /** Mock: useCustomDialog — simuliert den Bestätigungsdialog */
-const mockCustomDialog = jest.fn();
-jest.mock("../../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../../Shared/customDialogContext"),
+const mockCustomDialog = vi.fn();
+vi.mock("../../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<typeof import("../../../Shared/customDialogContext")>("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
@@ -123,9 +122,9 @@ const mockFeeds = [
 /* ------------------------------------------
 // Mock-Repository-Methoden
 // ------------------------------------------ */
-const mockGetAllFeeds = jest.fn();
-const mockDeleteFeed = jest.fn();
-const mockDeleteFeedsByAge = jest.fn();
+const mockGetAllFeeds = vi.fn();
+const mockDeleteFeed = vi.fn();
+const mockDeleteFeedsByAge = vi.fn();
 
 /** Mock-DatabaseService mit Feed-Repository. */
 const mockDatabase: any = {
@@ -147,7 +146,7 @@ const renderPage = () =>
   );
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetAllFeeds.mockResolvedValue([...mockFeeds]);
   mockDeleteFeed.mockResolvedValue(undefined);
   mockDeleteFeedsByAge.mockResolvedValue(2);

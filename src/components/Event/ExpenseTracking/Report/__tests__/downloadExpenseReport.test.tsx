@@ -11,26 +11,26 @@
  * ebenfalls: geprüft wird nur, was es als Props bekommt.
  * `ExpenseReport.build` läuft echt (reine Funktion).
  */
-jest.mock("../receiptLoader", () => ({
-  ...jest.requireActual("../receiptLoader"),
-  loadReceipts: jest.fn(),
+vi.mock("../receiptLoader", async () => ({
+  ...(await vi.importActual<typeof import("../receiptLoader")>("../receiptLoader")),
+  loadReceipts: vi.fn(),
 }));
-jest.mock("../embedPdfReceipts", () => ({embedPdfReceipts: jest.fn()}));
-jest.mock("../../../../Shared/pdfUtils", () => ({
-  generateAndDownloadPdf: jest.fn(),
+vi.mock("../embedPdfReceipts", () => ({embedPdfReceipts: vi.fn()}));
+vi.mock("../../../../Shared/pdfUtils", () => ({
+  generateAndDownloadPdf: vi.fn(),
 }));
-jest.mock("../expenseReportPdf", () => ({ExpenseReportPdf: () => null}));
-jest.mock("../reportPageCount", () => ({
-  countPdfPages: jest.fn(),
-  checkPageCount: jest.fn(),
+vi.mock("../expenseReportPdf", () => ({ExpenseReportPdf: () => null}));
+vi.mock("../reportPageCount", () => ({
+  countPdfPages: vi.fn(),
+  checkPageCount: vi.fn(),
 }));
 // Durchlauf 1 zeichnet mit `pdf(...)`; nur `toBlob().arrayBuffer()` wird gebraucht
-jest.mock("@react-pdf/renderer", () => ({
-  pdf: jest.fn(() => ({
+vi.mock("@react-pdf/renderer", () => ({
+  pdf: vi.fn(() => ({
     toBlob: async () => ({arrayBuffer: async () => new ArrayBuffer(4)}),
   })),
 }));
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 import React from "react";
 import * as Sentry from "@sentry/react";
@@ -52,11 +52,11 @@ import {EncryptedReceiptError, loadReceipts} from "../receiptLoader";
 import {checkPageCount, countPdfPages} from "../reportPageCount";
 import {pdf} from "@react-pdf/renderer";
 
-const mockedLoadReceipts = jest.mocked(loadReceipts);
-const mockedGenerateAndDownloadPdf = jest.mocked(generateAndDownloadPdf);
-const mockedEmbedPdfReceipts = jest.mocked(embedPdfReceipts);
-const mockedCountPdfPages = jest.mocked(countPdfPages);
-const mockedCheckPageCount = jest.mocked(checkPageCount);
+const mockedLoadReceipts = vi.mocked(loadReceipts);
+const mockedGenerateAndDownloadPdf = vi.mocked(generateAndDownloadPdf);
+const mockedEmbedPdfReceipts = vi.mocked(embedPdfReceipts);
+const mockedCountPdfPages = vi.mocked(countPdfPages);
+const mockedCheckPageCount = vi.mocked(checkPageCount);
 
 /** Seiten der Abrechnung ohne Belege, wie Durchlauf 1 sie zählt. */
 const REPORT_PAGE_COUNT = 2;
@@ -173,11 +173,11 @@ const OPTIONS: ReportOptions = {
 const runDownload = async (options: ReportOptions = OPTIONS) => {
   const authUser = new AuthUser();
   authUser.uid = "user-anna";
-  const getAttachmentUrl = jest.fn(
+  const getAttachmentUrl = vi.fn(
     async (attachmentPath: string) => `https://storage.test/${attachmentPath}`,
   );
-  const onProgress = jest.fn<void, [ReportProgress]>();
-  const onError = jest.fn();
+  const onProgress = vi.fn<(progress: ReportProgress) => void>();
+  const onError = vi.fn();
   const result = await downloadExpenseReport({
     expenses: EXPENSES,
     budgets: [BUDGET],
@@ -215,7 +215,7 @@ const allMissing = (receipt: LoadedReceipt["receipt"]): LoadedReceipt => ({
 });
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockLoadedReceipts(allMissing);
   mockedGenerateAndDownloadPdf.mockResolvedValue(true);
   mockedCountPdfPages.mockResolvedValue(REPORT_PAGE_COUNT);
@@ -274,7 +274,7 @@ describe("downloadExpenseReport: Zweidurchlauf (Story 7.5)", () => {
     await runDocumentFactory();
 
     expect(pdf).toHaveBeenCalledTimes(1);
-    const firstPass = propsOf(jest.mocked(pdf).mock.calls[0][0]);
+    const firstPass = propsOf(vi.mocked(pdf).mock.calls[0][0]);
     expect(firstPass.loadedReceipts).toEqual([]);
     // Platzhalter gleicher Breite für die Spalte «Beleg»
     expect([...firstPass.receiptStartPages.keys()]).toEqual([1, 2]);
@@ -482,7 +482,7 @@ describe("downloadExpenseReport: Rückerstattung an (Story 7.4)", () => {
 
     const sentryContext = JSON.stringify([
       mockedGenerateAndDownloadPdf.mock.calls[0][3],
-      jest.mocked(Sentry.captureException).mock.calls,
+      vi.mocked(Sentry.captureException).mock.calls,
     ]);
     expect(sentryContext).not.toContain(TEST_IBAN);
     expect(sentryContext).not.toContain("Bahnhofstrasse");

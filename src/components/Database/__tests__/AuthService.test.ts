@@ -11,18 +11,18 @@
 
 /** Mock-Auth-Objekt für supabase.auth */
 const mockAuth = {
-  signInWithPassword: jest.fn(),
-  signUp: jest.fn(),
-  resend: jest.fn(),
-  signOut: jest.fn(),
-  resetPasswordForEmail: jest.fn(),
-  updateUser: jest.fn(),
-  onAuthStateChange: jest.fn(),
-  getUser: jest.fn(),
-  getSession: jest.fn(),
+  signInWithPassword: vi.fn(),
+  signUp: vi.fn(),
+  resend: vi.fn(),
+  signOut: vi.fn(),
+  resetPasswordForEmail: vi.fn(),
+  updateUser: vi.fn(),
+  onAuthStateChange: vi.fn(),
+  getUser: vi.fn(),
+  getSession: vi.fn(),
 };
 
-jest.mock("../supabaseClient", () => ({
+vi.mock("../supabaseClient", () => ({
   get supabase() {
     return {auth: mockAuth};
   },
@@ -43,7 +43,7 @@ let authService: AuthService;
 const ORIGIN = window.location.origin;
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   authService = new AuthService();
 });
 
@@ -307,12 +307,12 @@ describe("AuthService", () => {
   // ------------------------------------------ */
   describe("onAuthStateChange()", () => {
     test("Registriert Callback und gibt Unsubscribe-Funktion zurück", () => {
-      const mockUnsubscribe = jest.fn();
+      const mockUnsubscribe = vi.fn();
       mockAuth.onAuthStateChange.mockReturnValue({
         data: {subscription: {unsubscribe: mockUnsubscribe}},
       });
 
-      const callback = jest.fn();
+      const callback = vi.fn();
       const unsubscribe = authService.onAuthStateChange(callback);
 
       expect(mockAuth.onAuthStateChange).toHaveBeenCalledWith(callback);

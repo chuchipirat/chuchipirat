@@ -22,14 +22,14 @@ import {MATCHING_RULES_VERSION} from "../../Matching/productMatching.types";
 import {CreateButtonState} from "../nameHintDisplay";
 import {buildTestCheckBase} from "../__mocks__/checkBase.mock";
 
-const mockGetAllNameWords = jest.fn();
-const mockGetAllSynonyms = jest.fn();
-const mockGetDeactivatedProducts = jest.fn();
-const mockGetAllProducts = jest.fn();
-const mockGetDeactivatedMaterials = jest.fn();
-const mockGetAllMaterials = jest.fn();
-const mockLogCreation = jest.fn();
-const mockGetAllAliases = jest.fn();
+const mockGetAllNameWords = vi.fn();
+const mockGetAllSynonyms = vi.fn();
+const mockGetDeactivatedProducts = vi.fn();
+const mockGetAllProducts = vi.fn();
+const mockGetDeactivatedMaterials = vi.fn();
+const mockGetAllMaterials = vi.fn();
+const mockLogCreation = vi.fn();
+const mockGetAllAliases = vi.fn();
 // Stabile Instanz wie im echten Context
 const mockDatabase = {
   productNameWords: {getAllNameWords: mockGetAllNameWords},
@@ -45,10 +45,10 @@ const mockDatabase = {
   },
   itemCreationLogs: {logCreation: mockLogCreation},
 };
-jest.mock("../../../Database/DatabaseContext", () => ({
+vi.mock("../../../Database/DatabaseContext", () => ({
   useDatabase: () => mockDatabase,
 }));
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 import {
   useCreationNameCheck,
@@ -119,7 +119,7 @@ const cancel = (result: {
   );
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetAllNameWords.mockResolvedValue(SAVED_RULES.nameWords);
   mockGetAllSynonyms.mockResolvedValue(SAVED_RULES.synonyms);
   mockGetDeactivatedProducts.mockResolvedValue([]);

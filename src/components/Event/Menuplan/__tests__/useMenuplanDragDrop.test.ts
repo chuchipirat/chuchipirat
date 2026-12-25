@@ -12,7 +12,7 @@ Object.assign(globalThis, {TextEncoder, TextDecoder});
 // @react-pdf/renderer ist ESM-only und wird von Jest nicht transformiert —
 // useMenuplanDragDrop.ts importiert transitiv davon (via menuplan.menucard.tsx
 // → menuplan.tsx → RecipeDrawer.tsx → recipe.view.tsx → pdfUtils.ts).
-jest.mock("@react-pdf/renderer", () => ({
+vi.mock("@react-pdf/renderer", () => ({
   Document: () => null,
   Page: () => null,
   View: () => null,
@@ -20,12 +20,12 @@ jest.mock("@react-pdf/renderer", () => ({
   Link: () => null,
   Svg: () => null,
   Path: () => null,
-  Font: {register: jest.fn(), registerEmojiSource: jest.fn()},
+  Font: {register: vi.fn(), registerEmojiSource: vi.fn()},
   StyleSheet: {create: (styles: unknown) => styles},
-  pdf: jest.fn(),
+  pdf: vi.fn(),
 }));
-jest.mock("@react-pdf/types", () => ({}));
-jest.mock("../../../Shared/pdfFontRegistration", () => ({}));
+vi.mock("@react-pdf/types", () => ({}));
+vi.mock("../../../Shared/pdfFontRegistration", () => ({}));
 
 import {renderHook, act} from "@testing-library/react";
 import {useMenuplanDragDrop} from "../useMenuplanDragDrop";
@@ -54,15 +54,15 @@ function buildMenuplan(): MenuplanData {
 
 describe("useMenuplanDragDrop — onMoveDragAndDropElement (inOtherMenu)", () => {
   it("sollte den Menü-Auswahl-Dialog mit caller 'onMoveDragAndDropElement' öffnen (RECIPE)", () => {
-    const setDialogSelectMenueData = jest.fn();
-    const setDialogSelectMealData = jest.fn();
+    const setDialogSelectMenueData = vi.fn();
+    const setDialogSelectMealData = vi.fn();
     const scrollableRef = {current: document.createElement("div")};
 
     const {result} = renderHook(() =>
       useMenuplanDragDrop({
         menuplan: buildMenuplan(),
         scrollableRef,
-        onMenuplanUpdateSuper: jest.fn(),
+        onMenuplanUpdateSuper: vi.fn(),
         setDialogSelectMenueData,
         setDialogSelectMealData,
       }),
@@ -92,16 +92,16 @@ describe("useMenuplanDragDrop — onMoveDragAndDropElement (inOtherMenu)", () =>
   });
 
   it("sollte den Menü-Auswahl-Dialog mit caller 'onMoveDragAndDropElement' öffnen (PRODUCT)", () => {
-    const setDialogSelectMenueData = jest.fn();
+    const setDialogSelectMenueData = vi.fn();
     const scrollableRef = {current: document.createElement("div")};
 
     const {result} = renderHook(() =>
       useMenuplanDragDrop({
         menuplan: buildMenuplan(),
         scrollableRef,
-        onMenuplanUpdateSuper: jest.fn(),
+        onMenuplanUpdateSuper: vi.fn(),
         setDialogSelectMenueData,
-        setDialogSelectMealData: jest.fn(),
+        setDialogSelectMealData: vi.fn(),
       }),
     );
 

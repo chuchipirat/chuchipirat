@@ -7,12 +7,12 @@
  * Anlegen-Protokoll. Die Abgleich-Logik läuft echt; gemockt sind nur die
  * Lade-Methoden für Wortliste, Synonyme und deaktivierte Einträge.
  */
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import * as Sentry from "@sentry/react";
 
@@ -48,23 +48,23 @@ import {SharedNameCheck} from "../NameCheck/nameCheck.types";
 // =================================================================== */
 
 /** Sentry-Mock */
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 /**
  * Mock-DatabaseService mit insertProduct-, insertFeed- und logCreation-Stub
  * sowie den Lade-Methoden der Namensprüfung.
  */
-const mockInsertProduct = jest.fn();
-const mockInsertFeed = jest.fn().mockResolvedValue({});
-const mockLogCreation = jest.fn().mockResolvedValue(undefined);
-const mockGetAllNameWords = jest.fn();
-const mockGetAllSynonyms = jest.fn();
-const mockGetDeactivatedProducts = jest.fn();
-const mockGetDeactivatedMaterials = jest.fn();
-const mockGetAllMaterials = jest.fn();
-const mockGetAllAliases = jest.fn();
+const mockInsertProduct = vi.fn();
+const mockInsertFeed = vi.fn().mockResolvedValue({});
+const mockLogCreation = vi.fn().mockResolvedValue(undefined);
+const mockGetAllNameWords = vi.fn();
+const mockGetAllSynonyms = vi.fn();
+const mockGetDeactivatedProducts = vi.fn();
+const mockGetDeactivatedMaterials = vi.fn();
+const mockGetAllMaterials = vi.fn();
+const mockGetAllAliases = vi.fn();
 const mockDatabase = {
   products: {
     insertProduct: mockInsertProduct,
@@ -86,7 +86,7 @@ const mockDatabase = {
 } as any;
 
 /** DepartmentAutocomplete wird durch ein einfaches Input ersetzt */
-jest.mock("../../Department/departmentAutocomplete", () => ({
+vi.mock("../../Department/departmentAutocomplete", () => ({
   DepartmentAutocomplete: ({department}: any) => (
     <input
       data-testid="department-autocomplete"
@@ -97,7 +97,7 @@ jest.mock("../../Department/departmentAutocomplete", () => ({
 }));
 
 /** UnitAutocomplete wird durch ein einfaches Input ersetzt */
-jest.mock("../../Unit/unitAutocomplete", () => ({
+vi.mock("../../Unit/unitAutocomplete", () => ({
   UnitAutocomplete: ({unitKey}: any) => (
     <input data-testid="unit-autocomplete" readOnly value={unitKey || ""} />
   ),
@@ -189,8 +189,8 @@ interface RenderDialogOptions {
   diet?: Diet;
   usable?: boolean;
   selectedDepartment?: Department;
-  handleOk?: jest.Mock;
-  handleClose?: jest.Mock;
+  handleOk?: Mock;
+  handleClose?: Mock;
   materials?: Material[];
   sharedNameCheck?: SharedNameCheck;
 }
@@ -210,8 +210,8 @@ const renderEditDialog = (options: RenderDialogOptions = {}) => {
     diet = Diet.Vegan,
     usable = true,
     selectedDepartment = mockDepartment,
-    handleOk = jest.fn(),
-    handleClose = jest.fn(),
+    handleOk = vi.fn(),
+    handleClose = vi.fn(),
   } = options;
 
   render(
@@ -227,7 +227,7 @@ const renderEditDialog = (options: RenderDialogOptions = {}) => {
         dialogOpen={dialogOpen}
         handleOk={handleOk}
         handleClose={handleClose}
-        handleChooseExisting={jest.fn()}
+        handleChooseExisting={vi.fn()}
         selectedDepartment={selectedDepartment}
         selectedUnit={mockUnit}
         usable={usable}
@@ -247,7 +247,7 @@ const renderEditDialog = (options: RenderDialogOptions = {}) => {
 
 describe("DialogProduct — EDIT", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockNameCheckSources();
   });
 
@@ -262,7 +262,7 @@ describe("DialogProduct — EDIT", () => {
   });
 
   test("«Nutzbar» abwählen fragt nach dem Grund; OK gibt die Deaktivierung zurück", async () => {
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderEditDialog({handleOk});
     await screen.findByDisplayValue("Tomaten");
 
@@ -309,7 +309,7 @@ describe("DialogProduct — EDIT", () => {
   });
 
   test("ein deaktiviertes Produkt wieder anwählen gilt sofort, ohne Deaktivierung", async () => {
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderEditDialog({handleOk, usable: false});
     await screen.findByDisplayValue("Tomaten");
 
@@ -322,7 +322,7 @@ describe("DialogProduct — EDIT", () => {
   });
 
   test("OK gibt das geaenderte Produkt zurueck", async () => {
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderEditDialog({handleOk});
 
     // Name ändern
@@ -357,7 +357,7 @@ describe("DialogProduct — EDIT", () => {
     // Leeres Objekt ohne 'name'-Property → Validierung schlägt fehl.
     // Das Dialog-Formular zeigt keinen sichtbaren Abteilungsfehler, aber
     // der OK-Callback wird nicht ausgeführt.
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderEditDialog({selectedDepartment: {} as Department, handleOk});
 
     await waitFor(() => screen.getByDisplayValue("Tomaten"));
@@ -368,8 +368,8 @@ describe("DialogProduct — EDIT", () => {
   });
 
   test("Abbrechen schliesst den Dialog ohne Callback", async () => {
-    const handleOk = jest.fn();
-    const handleClose = jest.fn();
+    const handleOk = vi.fn();
+    const handleClose = vi.fn();
     renderEditDialog({handleOk, handleClose});
 
     await waitFor(() => screen.getByDisplayValue("Tomaten"));
@@ -422,7 +422,7 @@ describe("DialogProduct — EDIT", () => {
   });
 
   test("Name eines anderen Produkts: OK gesperrt, Grund, kein Verwenden", async () => {
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderEditDialog({handleOk});
     await waitForCheck();
 
@@ -451,7 +451,7 @@ describe("DialogProduct — EDIT", () => {
 
   test("während der Vorbereitung verhindert der Rückfall den Namen eines anderen Produkts", async () => {
     mockNameCheckSourcesPending();
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderEditDialog({handleOk});
     await waitFor(() => screen.getByDisplayValue("Tomaten"));
 
@@ -466,7 +466,7 @@ describe("DialogProduct — EDIT", () => {
 
   test("während der Vorbereitung: der eigene Name geht durch", async () => {
     mockNameCheckSourcesPending();
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderEditDialog({handleOk});
     await waitFor(() => screen.getByDisplayValue("Tomaten"));
 
@@ -487,13 +487,13 @@ const renderCreateDialog = (options: Partial<RenderDialogOptions> = {}) => {
   const {
     dialogOpen = true,
     productName = "Avocado",
-    handleOk = jest.fn(),
-    handleClose = jest.fn(),
+    handleOk = vi.fn(),
+    handleClose = vi.fn(),
     materials,
     sharedNameCheck,
   } = options;
 
-  const handleChooseExisting = jest.fn();
+  const handleChooseExisting = vi.fn();
 
   render(
     <DatabaseContext.Provider value={mockDatabase}>
@@ -546,7 +546,7 @@ const EDIT_BLOCKED_REASON =
 
 describe("DialogProduct — CREATE", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockNameCheckSources();
   });
 
@@ -561,7 +561,7 @@ describe("DialogProduct — CREATE", () => {
     };
     mockInsertProduct.mockResolvedValue(insertedProduct);
 
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderCreateDialog({handleOk});
     await waitForCheck();
 
@@ -590,7 +590,7 @@ describe("DialogProduct — CREATE", () => {
       message:
         'duplicate key value violates unique constraint "products_name_normalized_key"',
     });
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderCreateDialog({handleOk});
     await waitForCheck();
 
@@ -887,7 +887,7 @@ const loggedKinds = (): NameHintKind[] =>
 
 describe("DialogProduct — Anlegen-Protokoll", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockLogCreation.mockResolvedValue(undefined);
     mockNameCheckSources();
   });
@@ -989,9 +989,9 @@ describe("DialogProduct — Anlegen-Protokoll", () => {
           productDietProperties={{allergens: [], diet: Diet.Meat}}
           products={mockProducts as any}
           dialogOpen={dialogOpen}
-          handleOk={jest.fn()}
-          handleClose={jest.fn()}
-          handleChooseExisting={jest.fn()}
+          handleOk={vi.fn()}
+          handleClose={vi.fn()}
+          handleChooseExisting={vi.fn()}
           selectedDepartment={mockDepartment}
           selectedUnit={mockUnit}
           departments={[mockDepartment]}

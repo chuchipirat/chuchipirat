@@ -12,7 +12,7 @@ import {GoodsType} from "../menuplan.types";
 import {MenuplanDragDropTypes, PlanedObject} from "../menuplan.constants";
 
 // RecipeDrawer-Modul mocken, damit kein echter Import nötig ist
-jest.mock("../../../Recipe/RecipeDrawer", () => ({
+vi.mock("../../../Recipe/RecipeDrawer", () => ({
   createRecipeDrawerDataInitialValues: () => ({
     open: false,
     isLoadingData: false,

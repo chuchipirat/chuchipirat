@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type {Mock} from "vitest";
 import React from "react";
 import {render, act} from "@testing-library/react";
 import {useScrollReveal} from "../useScrollReveal";
@@ -8,17 +9,17 @@ declare const global: any;
 // IntersectionObserver existiert nicht in jsdom — Mock bereitstellen
 type IntersectionCallback = (entries: Partial<IntersectionObserverEntry>[]) => void;
 
-let mockObserve: jest.Mock;
-let mockUnobserve: jest.Mock;
-let mockDisconnect: jest.Mock;
+let mockObserve: Mock;
+let mockUnobserve: Mock;
+let mockDisconnect: Mock;
 let capturedCallback: IntersectionCallback;
 
 beforeEach(() => {
-  mockObserve = jest.fn();
-  mockUnobserve = jest.fn();
-  mockDisconnect = jest.fn();
+  mockObserve = vi.fn();
+  mockUnobserve = vi.fn();
+  mockDisconnect = vi.fn();
 
-  global.IntersectionObserver = jest.fn((callback: IntersectionCallback) => {
+  global.IntersectionObserver = vi.fn(function (callback: IntersectionCallback) {
     capturedCallback = callback;
     return {
       observe: mockObserve,
@@ -27,12 +28,12 @@ beforeEach(() => {
       root: null,
       rootMargin: "",
       thresholds: [],
-      takeRecords: jest.fn(),
+      takeRecords: vi.fn(),
     };
   }) as unknown as typeof IntersectionObserver;
 });
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => vi.restoreAllMocks());
 
 /**
  * Test-Komponente, die den Hook mit einem realen DOM-Element verbindet.

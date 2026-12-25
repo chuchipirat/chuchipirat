@@ -1,6 +1,7 @@
 /**
  * Unit-Tests für den Hook useRecipeList (seitenweise Rezeptliste).
  */
+import type {Mock} from "vitest";
 import React from "react";
 import {renderHook, act} from "@testing-library/react";
 import * as Sentry from "@sentry/react";
@@ -20,13 +21,13 @@ import {
   getRecipeListQueryKey,
 } from "../recipeListUtils";
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 /* ===================================================================
 // ======================== Hilfsmittel ===============================
 // =================================================================== */
 
-const mockListRecipeShorts = jest.fn();
+const mockListRecipeShorts = vi.fn();
 const mockDatabase = {
   recipes: {listRecipeShorts: mockListRecipeShorts},
 } as unknown as DatabaseService;
@@ -109,19 +110,19 @@ const flush = async () => {
 /** Simulierter IntersectionObserver (jsdom kennt keinen). */
 let observers: {
   callback: IntersectionObserverCallback;
-  observe: jest.Mock;
-  disconnect: jest.Mock;
+  observe: Mock;
+  disconnect: Mock;
 }[] = [];
 
 beforeEach(() => {
-  jest.useFakeTimers();
-  jest.clearAllMocks();
+  vi.useFakeTimers();
+  vi.clearAllMocks();
   sessionStorage.clear();
   observers = [];
   (global as unknown as {IntersectionObserver: unknown}).IntersectionObserver =
     class {
-      observe = jest.fn();
-      disconnect = jest.fn();
+      observe = vi.fn();
+      disconnect = vi.fn();
       constructor(callback: IntersectionObserverCallback) {
         observers.push({callback, observe: this.observe, disconnect: this.disconnect});
       }
@@ -129,7 +130,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  jest.useRealTimers();
+  vi.useRealTimers();
   delete (global as unknown as {IntersectionObserver?: unknown}).IntersectionObserver;
 });
 
@@ -403,7 +404,7 @@ describe("useRecipeList — Suche und Filter", () => {
       createPage([1, 9], {total: 2, names: {1: "Hörnli und Ghackets", 9: "Hörnli Auflauf"}}),
     );
     await act(async () => {
-      jest.advanceTimersByTime(300);
+      vi.advanceTimersByTime(300);
     });
     await flush();
 
@@ -424,13 +425,13 @@ describe("useRecipeList — Suche und Filter", () => {
 
     rerender({searchSettings: settingsWith({searchString: "sp"})});
     await act(async () => {
-      jest.advanceTimersByTime(300);
+      vi.advanceTimersByTime(300);
     });
     const firstSignal = mockListRecipeShorts.mock.calls[1][1] as AbortSignal;
 
     rerender({searchSettings: settingsWith({searchString: "spa"})});
     await act(async () => {
-      jest.advanceTimersByTime(300);
+      vi.advanceTimersByTime(300);
     });
 
     expect(firstSignal.aborted).toBe(true);
@@ -459,14 +460,14 @@ describe("useRecipeList — Suche und Filter", () => {
     mockListRecipeShorts.mockResolvedValueOnce(createPage([2], {total: 1, names: {2: "Spaghetti"}}));
     rerender({searchSettings: settingsWith({searchString: "spa"})});
     await act(async () => {
-      jest.advanceTimersByTime(300);
+      vi.advanceTimersByTime(300);
     });
     await flush();
     expect(mockListRecipeShorts).toHaveBeenCalledTimes(2);
 
     rerender({searchSettings: settingsWith({searchString: ""})});
     await act(async () => {
-      jest.advanceTimersByTime(300);
+      vi.advanceTimersByTime(300);
     });
 
     expect(mockListRecipeShorts).toHaveBeenCalledTimes(2);

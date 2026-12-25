@@ -10,7 +10,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -27,21 +26,21 @@ const mockAuthUser = {
   email: "admin@chuchipirat.ch",
   roles: ["admin"],
 };
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({SIGN_IN_HEADER: "test-image.png"}),
   },
 }));
 
 /** Mock: UnitRepository-Methoden */
-const mockGetAllUnits = jest.fn();
-const mockCreateUnit = jest.fn();
-const mockUpdateUnit = jest.fn();
+const mockGetAllUnits = vi.fn();
+const mockCreateUnit = vi.fn();
+const mockUpdateUnit = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
@@ -80,7 +79,7 @@ const renderUnitsPage = () => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetAllUnits.mockResolvedValue(mockUnits);
   mockUpdateUnit.mockResolvedValue(undefined);
   mockCreateUnit.mockResolvedValue(undefined);

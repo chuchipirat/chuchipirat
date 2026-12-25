@@ -4,7 +4,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {LandingPage} from "../Landing";
 import userEvent from "@testing-library/user-event";
 import {
@@ -23,17 +22,17 @@ import {AuthUser} from "../../Session/authUser.class";
 type IntersectionCallback = (entries: Partial<IntersectionObserverEntry>[]) => void;
 
 beforeEach(() => {
-  global.IntersectionObserver = jest.fn((callback: IntersectionCallback) => {
+  global.IntersectionObserver = vi.fn(function (callback: IntersectionCallback) {
     return {
-      observe: jest.fn((target: Element) => {
+      observe: vi.fn((target: Element) => {
         callback([{isIntersecting: true, target}]);
       }),
-      unobserve: jest.fn(),
-      disconnect: jest.fn(),
+      unobserve: vi.fn(),
+      disconnect: vi.fn(),
       root: null,
       rootMargin: "",
       thresholds: [],
-      takeRecords: jest.fn(),
+      takeRecords: vi.fn(),
     };
   }) as unknown as typeof IntersectionObserver;
 });
@@ -56,7 +55,7 @@ const renderLanding = (authUserValue: AuthUser | null = null) => {
 };
 
 describe("LandingPage", () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   // --- Bestehende Tests (migriert) ---
 

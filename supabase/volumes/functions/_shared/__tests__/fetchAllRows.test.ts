@@ -12,14 +12,14 @@ const createMockClient = (
   pages: Record<string, unknown>[][],
   error: {message: string} | null = null,
 ) => {
-  const rangeMock = jest.fn((offset: number, _to: number) => {
+  const rangeMock = vi.fn((offset: number, _to: number) => {
     const pageIndex = Math.floor(offset / 1000);
     const data = pages[pageIndex] ?? [];
     return Promise.resolve({data: error ? null : data, error});
   });
 
-  const selectMock = jest.fn(() => ({range: rangeMock}));
-  const fromMock = jest.fn(() => ({select: selectMock}));
+  const selectMock = vi.fn(() => ({range: rangeMock}));
+  const fromMock = vi.fn(() => ({select: selectMock}));
 
   return {client: {from: fromMock}, fromMock, selectMock, rangeMock};
 };
@@ -67,13 +67,13 @@ describe("fetchAllRows", () => {
 
   test("wendet den filter-Callback vor der Paginierung an", async () => {
     const rows = [{email: "a@example.com"}];
-    const rangeMock = jest.fn().mockResolvedValue({data: rows, error: null});
-    const notMock = jest.fn(() => ({range: rangeMock}));
-    const selectMock = jest.fn(() => ({not: notMock}));
-    const fromMock = jest.fn(() => ({select: selectMock}));
+    const rangeMock = vi.fn().mockResolvedValue({data: rows, error: null});
+    const notMock = vi.fn(() => ({range: rangeMock}));
+    const selectMock = vi.fn(() => ({not: notMock}));
+    const fromMock = vi.fn(() => ({select: selectMock}));
     const client = {from: fromMock};
 
-    const filter = jest.fn((query) => query.not("email", "is", null));
+    const filter = vi.fn((query) => query.not("email", "is", null));
     const result = await fetchAllRows(client, "users", "email", filter);
 
     expect(filter).toHaveBeenCalled();

@@ -4,7 +4,6 @@
  */
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {createTheme, ThemeProvider} from "@mui/material";
 import type {BarChartProps} from "@mui/x-charts/BarChart";
 
@@ -15,9 +14,9 @@ import {
 } from "../../../Product/CreationLog/summarizeCreationStats";
 import {DECISION_SHARE_COLORS} from "../decisionShareColors";
 
-const mockBarChart = jest.fn();
-jest.mock("@mui/x-charts/BarChart", () => ({
-  ...jest.requireActual("@mui/x-charts/BarChart"),
+const mockBarChart = vi.fn();
+vi.mock("@mui/x-charts/BarChart", async () => ({
+  ...(await vi.importActual<typeof import("@mui/x-charts/BarChart")>("@mui/x-charts/BarChart")),
   BarChart: (props: BarChartProps) => {
     mockBarChart(props);
     return <div data-testid="bar-chart" />;
@@ -44,7 +43,7 @@ const renderInMode = (mode: "light" | "dark") =>
     </ThemeProvider>,
   );
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 describe("DecisionShareChart", () => {
   test("zeigt Titel und ein liegendes, gestapeltes Diagramm", () => {

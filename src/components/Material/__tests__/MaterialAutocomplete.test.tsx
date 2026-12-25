@@ -9,7 +9,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {MaterialAutocomplete} from "../materialAutocomplete";
@@ -34,7 +33,7 @@ const mockMaterials: Material[] = [
 
 describe("MaterialAutocomplete", () => {
   test("Rendert mit ausgewaehltem Material-Wert", () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(
       <MaterialAutocomplete
         material={mockMaterials[0]}
@@ -48,7 +47,7 @@ describe("MaterialAutocomplete", () => {
   });
 
   test("Zeigt 'Hinzufügen'-Option wenn allowCreateNewMaterial=true und Eingabe nicht existiert", async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(
       <MaterialAutocomplete
         material={null}
@@ -67,7 +66,7 @@ describe("MaterialAutocomplete", () => {
   });
 
   test("Zeigt KEINE 'Hinzufügen'-Option wenn allowCreateNewMaterial=false", async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(
       <MaterialAutocomplete
         material={null}
@@ -86,7 +85,7 @@ describe("MaterialAutocomplete", () => {
   });
 
   test("Zeigt deaktivierten Zustand mit Hilfstext", () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(
       <MaterialAutocomplete
         material={mockMaterials[0]}
@@ -103,7 +102,7 @@ describe("MaterialAutocomplete", () => {
   });
 
   test("Zeigt Fehlerzustand mit Fehlertext", () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(
       <MaterialAutocomplete
         material={null}
@@ -120,7 +119,7 @@ describe("MaterialAutocomplete", () => {
   });
 
   test("Ruft onChange mit korrekten Parametern bei Auswahl auf", async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(
       <MaterialAutocomplete
         material={null}
@@ -152,7 +151,7 @@ describe("MaterialAutocomplete mit Prüfung der Seite", () => {
 
   /** Rendert das Dropdown leer, mit Prüfung, und tippt einen Namen. */
   const typeInDropdown = async (text: string) => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(
       <MaterialAutocomplete
         material={null}

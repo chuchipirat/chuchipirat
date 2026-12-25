@@ -4,7 +4,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 
 import {DatabaseContext} from "../../Database/DatabaseContext";
@@ -15,9 +14,9 @@ import {DatabaseService} from "../../Database/DatabaseService";
 // =================================================================== */
 
 /** Mock-Funktion fuer useNavigate — wird in AuthorizationGuard-Tests verwendet */
-const mockNavigate = jest.fn();
-jest.mock("react-router", () => {
-  const actual = jest.requireActual("react-router");
+const mockNavigate = vi.fn();
+vi.mock("react-router", async () => {
+  const actual = (await vi.importActual<typeof import("react-router")>("react-router"));
   return {
     ...actual,
     useNavigate: () => mockNavigate,
@@ -25,12 +24,12 @@ jest.mock("react-router", () => {
 });
 
 /** Mock: Sentry — wird fuer die Fehlerbehandlung verwendet */
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 /** Mock: ImageRepository — wird von diversen Komponenten indirekt benoetigt */
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({
       SIGN_IN_HEADER: "test-image.png",
@@ -40,19 +39,19 @@ jest.mock("../../../constants/imageRepository", () => ({
 
 
 /** Mock-DatabaseService mit minimaler Auth-API */
-const mockGetSession = jest.fn();
-const mockSignOut = jest.fn().mockResolvedValue(undefined);
+const mockGetSession = vi.fn();
+const mockSignOut = vi.fn().mockResolvedValue(undefined);
 const mockDatabase = {
   auth: {
     getSession: mockGetSession,
-    onAuthStateChange: jest.fn(),
-    signInWithPassword: jest.fn(),
-    signUp: jest.fn(),
+    onAuthStateChange: vi.fn(),
+    signInWithPassword: vi.fn(),
+    signUp: vi.fn(),
     signOut: mockSignOut,
-    resetPassword: jest.fn(),
-    updatePassword: jest.fn(),
-    getUser: jest.fn(),
-    resendConfirmationEmail: jest.fn(),
+    resetPassword: vi.fn(),
+    updatePassword: vi.fn(),
+    getUser: vi.fn(),
+    resendConfirmationEmail: vi.fn(),
   },
   users: {},
 } as unknown as DatabaseService;
@@ -139,7 +138,7 @@ const renderGuard = (
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe("AuthorizationGuard", () => {
@@ -331,7 +330,7 @@ describe("isValidCachedAuthUser", () => {
  * abgelaufene Sitzungen (z.B. direkt nach dem Signup auf Mobilgeräten).
  */
 describe("AuthUserProvider — findOwnProfile-Fehlerbehandlung", () => {
-  const mockFindOwnProfile = jest.fn();
+  const mockFindOwnProfile = vi.fn();
   let authStateChangeCallback:
     | ((event: AuthChangeEvent, session: Session | null) => void)
     | null = null;
@@ -339,7 +338,7 @@ describe("AuthUserProvider — findOwnProfile-Fehlerbehandlung", () => {
   beforeEach(() => {
     localStorage.clear();
     authStateChangeCallback = null;
-    mockDatabase.auth.onAuthStateChange = jest.fn((callback) => {
+    mockDatabase.auth.onAuthStateChange = vi.fn((callback) => {
       authStateChangeCallback = callback;
       return () => {};
     });

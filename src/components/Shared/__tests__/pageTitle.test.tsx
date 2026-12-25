@@ -9,7 +9,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 
 import {PageTitle, Ribbon} from "../pageTitle";
@@ -19,8 +18,8 @@ import {PageTitle, Ribbon} from "../pageTitle";
 // =================================================================== */
 
 /** Mock fuer useCustomStyles — gibt ein leeres Styles-Objekt zurueck. */
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({heroContent: {}})),
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({heroContent: {}})),
 }));
 
 /* ===================================================================
@@ -50,7 +49,7 @@ const renderPageTitle = (
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   document.title = "";
 });
 

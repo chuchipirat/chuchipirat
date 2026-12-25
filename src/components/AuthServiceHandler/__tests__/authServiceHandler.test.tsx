@@ -4,23 +4,22 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 
 import {AuthServiceHandlerPage} from "../authServiceHandler";
 import * as TEXT from "../../../constants/text";
 
 /** Mock: Utils — Standardwerte für Testumgebung */
-jest.mock("../../Shared/utils.class", () => ({
+vi.mock("../../Shared/utils.class", () => ({
   Utils: {
-    isTestEnvironment: jest.fn(() => false),
-    isDevEnvironment: jest.fn(() => true),
-    isProductionEnvironment: jest.fn(() => false),
-    getEnvironment: jest.fn(() => "DEV"),
-    isUrl: jest.fn(() => false),
-    getDomain: jest.fn(() => ""),
-    sortArray: jest.fn(({array}: {array: unknown[]}) => array),
-    generateUid: jest.fn(() => "mock-uid"),
+    isTestEnvironment: vi.fn(() => false),
+    isDevEnvironment: vi.fn(() => true),
+    isProductionEnvironment: vi.fn(() => false),
+    getEnvironment: vi.fn(() => "DEV"),
+    isUrl: vi.fn(() => false),
+    getDomain: vi.fn(() => ""),
+    sortArray: vi.fn(({array}: {array: unknown[]}) => array),
+    generateUid: vi.fn(() => "mock-uid"),
   },
 }));
 
@@ -28,34 +27,34 @@ jest.mock("../../Shared/utils.class", () => ({
  * Mock: VerifyEmail — wird als einfaches div mit data-testid gerendert,
  * um die Kind-Komponente isoliert zu testen.
  */
-jest.mock("../verifyEmail", () => ({
+vi.mock("../verifyEmail", () => ({
   VerifyEmailPage: () => <div data-testid="verify-email" />,
 }));
 
 /**
  * Mock: ResetPassword — vereinfachtes div für die Passwort-Zurücksetzen-Ansicht.
  */
-jest.mock("../resetPassword", () => ({
+vi.mock("../resetPassword", () => ({
   ResetPasswordPage: () => <div data-testid="reset-password" />,
 }));
 
 /**
  * Mock: ConfirmEmailChange — vereinfachtes div für die E-Mail-Änderungsbestätigung.
  */
-jest.mock("../confirmEmailChange", () => ({
+vi.mock("../confirmEmailChange", () => ({
   ConfirmEmailChangePage: () => <div data-testid="confirm-email-change" />,
 }));
 
 /** Mock: PageTitle — vereinfacht für Tests */
-jest.mock("../../Shared/pageTitle", () => ({
+vi.mock("../../Shared/pageTitle", () => ({
   PageTitle: ({subTitle}: {subTitle?: string}) => (
     <div data-testid="page-title">{subTitle}</div>
   ),
 }));
 
 /** Mock: useCustomStyles — leere Styles */
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({container: {}})),
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({container: {}})),
 }));
 
 /**
@@ -72,7 +71,7 @@ const renderWithUrl = (url: string) => {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe("AuthServiceHandlerPage", () => {

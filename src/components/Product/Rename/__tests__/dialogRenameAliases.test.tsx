@@ -6,7 +6,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {DialogRenameAliases} from "../dialogRenameAliases";
@@ -17,8 +16,8 @@ const RENAMES = [
 ];
 
 const renderDialog = (renames = RENAMES) => {
-  const onConfirm = jest.fn();
-  const onCancel = jest.fn();
+  const onConfirm = vi.fn();
+  const onCancel = vi.fn();
   render(
     <DialogRenameAliases
       renames={renames}

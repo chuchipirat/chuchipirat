@@ -8,12 +8,12 @@
  * das Anlegen-Protokoll. Die Abgleich-Logik läuft echt; gemockt sind nur die
  * Lade-Methoden für Wortliste, Synonyme, Produkte und deaktivierte Einträge.
  */
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(globalThis, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import * as Sentry from "@sentry/react";
@@ -46,23 +46,23 @@ import {SharedNameCheck} from "../../Product/NameCheck/nameCheck.types";
 // ======================== Mocks =====================================
 // =================================================================== */
 
-// Auto-Mock: Alle Exports von @sentry/react werden zu jest.fn(),
-// damit jest.spyOn auf nicht-konfigurierbare Properties funktioniert.
-jest.mock("@sentry/react");
+// Auto-Mock: Alle Exports von @sentry/react werden zu vi.fn(),
+// damit vi.spyOn auf nicht-konfigurierbare Properties funktioniert.
+vi.mock("@sentry/react");
 
 /**
  * Mock-DatabaseService mit insertMaterial- und logCreation-Stub sowie den
  * Lade-Methoden der Namensprüfung.
  */
-const mockInsertMaterial = jest.fn();
-const mockLogCreation = jest.fn().mockResolvedValue(undefined);
-const mockGetAllNameWords = jest.fn();
-const mockGetAllSynonyms = jest.fn();
-const mockGetDeactivatedProducts = jest.fn();
-const mockGetAllProducts = jest.fn();
-const mockGetDeactivatedMaterials = jest.fn();
-const mockGetAllMaterials = jest.fn();
-const mockGetAllAliases = jest.fn();
+const mockInsertMaterial = vi.fn();
+const mockLogCreation = vi.fn().mockResolvedValue(undefined);
+const mockGetAllNameWords = vi.fn();
+const mockGetAllSynonyms = vi.fn();
+const mockGetDeactivatedProducts = vi.fn();
+const mockGetAllProducts = vi.fn();
+const mockGetDeactivatedMaterials = vi.fn();
+const mockGetAllMaterials = vi.fn();
+const mockGetAllAliases = vi.fn();
 const mockDatabase = {
   materials: {
     insertMaterial: mockInsertMaterial,
@@ -141,7 +141,7 @@ const mockNameCheckSourcesPending = () => {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockLogCreation.mockResolvedValue(undefined);
   mockNameCheckSources();
 });
@@ -156,8 +156,8 @@ interface RenderEditOptions {
   materialUid?: string;
   materialType?: MaterialType;
   materialUsable?: boolean;
-  handleOk?: jest.Mock;
-  handleClose?: jest.Mock;
+  handleOk?: Mock;
+  handleClose?: Mock;
 }
 
 /**
@@ -173,8 +173,8 @@ const renderEditDialog = (options: RenderEditOptions = {}) => {
     materialUid = "mat-1",
     materialType = MaterialType.usage,
     materialUsable = true,
-    handleOk = jest.fn(),
-    handleClose = jest.fn(),
+    handleOk = vi.fn(),
+    handleClose = vi.fn(),
   } = options;
 
   render(
@@ -190,7 +190,7 @@ const renderEditDialog = (options: RenderEditOptions = {}) => {
         dialogOpen={dialogOpen}
         handleOk={handleOk}
         handleClose={handleClose}
-        handleChooseExisting={jest.fn()}
+        handleChooseExisting={vi.fn()}
         authUser={mockAuthUser}
       />
     </DatabaseContext.Provider>,
@@ -205,8 +205,8 @@ interface RenderCreateOptions {
   materialType?: MaterialType;
   materials?: Material[];
   products?: Product[];
-  handleOk?: jest.Mock;
-  handleClose?: jest.Mock;
+  handleOk?: Mock;
+  handleClose?: Mock;
   sharedNameCheck?: SharedNameCheck;
 }
 
@@ -224,11 +224,11 @@ const renderCreateDialog = (options: RenderCreateOptions = {}) => {
     materialType = MaterialType.usage,
     materials = mockMaterials,
     products,
-    handleOk = jest.fn(),
-    handleClose = jest.fn(),
+    handleOk = vi.fn(),
+    handleClose = vi.fn(),
     sharedNameCheck,
   } = options;
-  const handleChooseExisting = jest.fn();
+  const handleChooseExisting = vi.fn();
 
   render(
     <DatabaseContext.Provider value={mockDatabase}>
@@ -282,7 +282,7 @@ const EDIT_BLOCKED_REASON =
 
 describe("DialogMaterial — EDIT", () => {
   test("«Nutzbar» abwählen fragt nach dem Grund; Speichern gibt die Deaktivierung zurück", async () => {
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderEditDialog({handleOk});
     await screen.findByDisplayValue("Schwingbesen");
 
@@ -327,7 +327,7 @@ describe("DialogMaterial — EDIT", () => {
   });
 
   test("OK gibt das geaenderte Material zurueck", async () => {
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderEditDialog({handleOk});
 
     const nameInput = await waitFor(() =>
@@ -347,8 +347,8 @@ describe("DialogMaterial — EDIT", () => {
   });
 
   test("Abbrechen schliesst Dialog ohne Callback", async () => {
-    const handleOk = jest.fn();
-    const handleClose = jest.fn();
+    const handleOk = vi.fn();
+    const handleClose = vi.fn();
     renderEditDialog({handleOk, handleClose});
 
     await waitFor(() => screen.getByDisplayValue("Schwingbesen"));
@@ -359,7 +359,7 @@ describe("DialogMaterial — EDIT", () => {
   });
 
   test("Validierung: leerer Name zeigt Fehlermeldung", async () => {
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderEditDialog({handleOk});
 
     const nameInput = await waitFor(() =>
@@ -374,7 +374,7 @@ describe("DialogMaterial — EDIT", () => {
   });
 
   test("Validierung: kein Typ zeigt Fehlermeldung", async () => {
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderEditDialog({handleOk, materialType: MaterialType.none});
 
     await waitFor(() => screen.getByDisplayValue("Schwingbesen"));
@@ -386,7 +386,7 @@ describe("DialogMaterial — EDIT", () => {
   });
 
   test("Usable-Checkbox aendert Wert", async () => {
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderEditDialog({handleOk, materialUsable: true});
 
     await waitFor(() => screen.getByDisplayValue("Schwingbesen"));
@@ -416,7 +416,7 @@ describe("DialogMaterial — EDIT", () => {
   });
 
   test("Name eines anderen Materials: Speichern gesperrt, Grund, kein Verwenden", async () => {
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderEditDialog({handleOk});
     await waitForCheck();
 
@@ -445,7 +445,7 @@ describe("DialogMaterial — EDIT", () => {
 
   test("während der Vorbereitung verhindert der Rückfall den Namen eines anderen Materials", async () => {
     mockNameCheckSourcesPending();
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderEditDialog({handleOk});
     await waitFor(() => screen.getByDisplayValue("Schwingbesen"));
 
@@ -460,7 +460,7 @@ describe("DialogMaterial — EDIT", () => {
 
   test("während der Vorbereitung: der eigene Name geht durch", async () => {
     mockNameCheckSourcesPending();
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderEditDialog({handleOk});
     await waitFor(() => screen.getByDisplayValue("Schwingbesen"));
 
@@ -505,7 +505,7 @@ describe("DialogMaterial — CREATE", () => {
       message:
         'duplicate key value violates unique constraint "materials_name_normalized_key"',
     });
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     renderCreateDialog({materialName: "Pfanne", handleOk});
     await waitForCheck();
     await userEvent.click(
@@ -524,7 +524,7 @@ describe("DialogMaterial — CREATE", () => {
   });
 
   test("Erfolgreiches Anlegen ruft insertMaterial und handleOk auf", async () => {
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     const domainResult = {
       uid: "new-mat-99",
       name: "Pfanne",
@@ -562,8 +562,8 @@ describe("DialogMaterial — CREATE", () => {
   });
 
   test("Abbrechen schliesst Dialog ohne DB-Aufruf", async () => {
-    const handleOk = jest.fn();
-    const handleClose = jest.fn();
+    const handleOk = vi.fn();
+    const handleClose = vi.fn();
     renderCreateDialog({handleOk, handleClose, materialName: "Pfanne"});
 
     await waitFor(() => screen.getByDisplayValue("Pfanne"));
@@ -600,9 +600,9 @@ describe("DialogMaterial — CREATE", () => {
   });
 
   test("insertMaterial-Fehler fuehrt nicht zum Absturz", async () => {
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     mockInsertMaterial.mockRejectedValueOnce(new Error("DB-Fehler"));
-    const sentrySpy = jest
+    const sentrySpy = vi
       .spyOn(Sentry, "captureException")
       .mockImplementation(() => "");
 
@@ -904,9 +904,9 @@ describe("DialogMaterial — Anlegen-Protokoll", () => {
           materialUsable={true}
           materials={mockMaterials}
           dialogOpen={dialogOpen}
-          handleOk={jest.fn()}
-          handleClose={jest.fn()}
-          handleChooseExisting={jest.fn()}
+          handleOk={vi.fn()}
+          handleClose={vi.fn()}
+          handleChooseExisting={vi.fn()}
           authUser={mockAuthUser}
         />
       </DatabaseContext.Provider>

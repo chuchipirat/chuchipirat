@@ -10,13 +10,13 @@
  */
 
 // MUI useTheme mocken
-jest.mock("@mui/material", () => ({
-  ...jest.requireActual("@mui/material"),
+vi.mock("@mui/material", async () => ({
+  ...(await vi.importActual<typeof import("@mui/material")>("@mui/material")),
   useTheme: () => ({spacing: (n: number) => `${n * 8}px`}),
 }));
 
 // EventUsedMealRecipe als einfaches div mocken
-jest.mock("../eventUsedMealRecipe", () => ({
+vi.mock("../eventUsedMealRecipe", () => ({
   EventUsedMealRecipe: (props: any) => (
     <div data-testid={`meal-recipe-${props.mealRecipe.uid}`}>
       {props.recipe.name}

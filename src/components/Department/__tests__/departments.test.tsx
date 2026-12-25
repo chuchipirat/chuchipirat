@@ -11,7 +11,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -24,27 +23,27 @@ const mockAuthUser = {
   email: "leader@chuchipirat.ch",
   roles: ["communityLeader"],
 };
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock: useCustomDialog — simuliert den Bestaetigungsdialog */
-const mockCustomDialog = jest.fn();
-jest.mock("../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../Shared/customDialogContext"),
+const mockCustomDialog = vi.fn();
+vi.mock("../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<typeof import("../../Shared/customDialogContext")>("../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({SIGN_IN_HEADER: "test-image.png"}),
   },
 }));
 
 /** Mock: Sentry */
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 /** Mock-Abteilungen mit nicht-zusammenhaengenden Positionen */
@@ -54,9 +53,9 @@ const mockDepartments = [
 ];
 
 /** Mock: DepartmentRepository-Methoden */
-const mockGetAllDepartments = jest.fn();
-const mockSaveAllDepartments = jest.fn();
-const mockCreateDepartment = jest.fn();
+const mockGetAllDepartments = vi.fn();
+const mockSaveAllDepartments = vi.fn();
+const mockCreateDepartment = vi.fn();
 
 /** Mock-DatabaseService (nur departments wird benoetigt) */
 const mockDatabase = {
@@ -81,7 +80,7 @@ const renderDepartmentsPage = () => {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetAllDepartments.mockResolvedValue(mockDepartments);
   mockSaveAllDepartments.mockResolvedValue(undefined);
 });

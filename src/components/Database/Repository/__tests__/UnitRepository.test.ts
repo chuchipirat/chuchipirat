@@ -14,16 +14,16 @@ import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual("../../../Shared/sessionStorageHandler.class");
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -125,7 +125,7 @@ describe("UnitRepository", () => {
   describe("getAllUnits()", () => {
     test("Lädt alle Einheiten sortiert nach Name", async () => {
       const mockData = [testRow, testRow2];
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -141,7 +141,7 @@ describe("UnitRepository", () => {
     });
 
     test("Gibt leeres Array zurück wenn keine Einheiten vorhanden", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [],
         error: null,
       });

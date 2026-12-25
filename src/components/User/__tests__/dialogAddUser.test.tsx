@@ -4,33 +4,32 @@
  * Testet Rendering, Validierung, Selbst-Check, User-Lookup,
  * Fehleranzeige, Abbrechen und Formular-Submit per Enter-Taste.
  */
+import type {Mock} from "vitest";
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import "@testing-library/jest-dom";
-
 /* ===================================================================
 // ======================== Mock-Setup ================================
 // =================================================================== */
 
 /** Mock: User-Klasse (statische Methoden) */
-jest.mock("../user.class", () => ({
+vi.mock("../user.class", () => ({
   __esModule: true,
   User: {
-    getUidByEmail: jest.fn(),
+    getUidByEmail: vi.fn(),
   },
 }));
 
 /** Mock: Utils */
-jest.mock("../../Shared/utils.class", () => ({
+vi.mock("../../Shared/utils.class", () => ({
   Utils: {
-    isEmail: jest.fn(),
+    isEmail: vi.fn(),
   },
 }));
 
 /** Mock: Sentry — um zu prüfen, dass Nutzer-Hinweise NICHT gemeldet werden */
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 /* ===================================================================
@@ -45,9 +44,9 @@ import AuthUser from "../../Session/authUser.class";
 import DatabaseService from "../../Database/DatabaseService";
 
 // Typisierte Mock-Referenzen
-const mockGetUidByEmail = User.getUidByEmail as jest.Mock;
-const mockIsEmail = Utils.isEmail as jest.Mock;
-const mockCaptureException = Sentry.captureException as jest.Mock;
+const mockGetUidByEmail = User.getUidByEmail as Mock;
+const mockIsEmail = Utils.isEmail as Mock;
+const mockCaptureException = Sentry.captureException as Mock;
 
 /** Mock-AuthUser mit E-Mail */
 const mockAuthUser = {
@@ -70,8 +69,8 @@ const renderDialog = (overrides: Partial<React.ComponentProps<typeof DialogAddUs
     authUser: mockAuthUser,
     eventId: "test-event-uid",
     dialogOpen: true,
-    handleAddUser: jest.fn(),
-    handleClose: jest.fn(),
+    handleAddUser: vi.fn(),
+    handleClose: vi.fn(),
     ...overrides,
   };
   return {
@@ -85,7 +84,7 @@ const renderDialog = (overrides: Partial<React.ComponentProps<typeof DialogAddUs
 // =================================================================== */
 describe("DialogAddUser", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("zeigt Dialog-Inhalt wenn dialogOpen=true", () => {

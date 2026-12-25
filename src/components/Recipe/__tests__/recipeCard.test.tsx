@@ -10,7 +10,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {RecipeCard, RecipeCardLoading} from "../recipeCard";
@@ -23,11 +22,11 @@ import {Allergen, Diet} from "../../Product/product.types";
 // =================================================================== */
 
 /** Mock: useCustomStyles — gibt ein leeres Styles-Objekt zurueck. */
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({})),
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({})),
 }));
 
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({
       CARD_PLACEHOLDER_MEDIA: "/placeholder.jpg",
@@ -35,10 +34,10 @@ jest.mock("../../../constants/imageRepository", () => ({
   },
 }));
 
-jest.mock("../../Shared/utils.class", () => ({
+vi.mock("../../Shared/utils.class", () => ({
   Utils: {
-    isUrl: jest.fn(() => false),
-    getDomain: jest.fn(() => "example.com"),
+    isUrl: vi.fn(() => false),
+    getDomain: vi.fn(() => "example.com"),
   },
 }));
 
@@ -59,10 +58,10 @@ const mockRecipe: RecipeShort = {
 
 const baseProps = {
   recipe: mockRecipe,
-  onCardClick: jest.fn(),
+  onCardClick: vi.fn(),
 };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 /* ===================================================================
 // ======================== Tests =====================================
@@ -109,7 +108,7 @@ describe("RecipeCard", () => {
   // 3. Klick auf die Karte ruft onCardClick auf
   // ------------------------------------------ */
   test("Ruft onCardClick auf wenn auf die Karte geklickt wird", async () => {
-    const onCardClick = jest.fn();
+    const onCardClick = vi.fn();
     render(<RecipeCard {...baseProps} onCardClick={onCardClick} />);
 
     const actionArea = document.getElementById(
@@ -137,7 +136,7 @@ describe("RecipeCard", () => {
   // 5. FAB-Button ruft onFabButtonClick auf
   // ------------------------------------------ */
   test("Ruft onFabButtonClick auf wenn FAB geklickt wird", async () => {
-    const onFabButtonClick = jest.fn();
+    const onFabButtonClick = vi.fn();
     render(
       <RecipeCard {...baseProps} onFabButtonClick={onFabButtonClick} />,
     );

@@ -1,3 +1,4 @@
+import type {Mock} from "vitest";
 import * as Sentry from "@sentry/react";
 import {
   captureUnexpectedError,
@@ -15,7 +16,7 @@ import {
   toError,
 } from "../errorUtils";
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 /* ===================================================================
 // ======================== Test-Helfer ==============================
@@ -426,7 +427,7 @@ describe("isChunkLoadError", () => {
 
 describe("captureUnexpectedError", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   // Regression CHUCHIPIRAT-HX: postgrest-js-Wrapper eines fehlgeschlagenen
@@ -458,7 +459,7 @@ describe("captureUnexpectedError", () => {
     captureUnexpectedError(supabaseError, {context: "Test", recipeId: "r-1"});
 
     expect(Sentry.captureException).toHaveBeenCalledTimes(1);
-    const [reported, hint] = (Sentry.captureException as jest.Mock).mock
+    const [reported, hint] = (Sentry.captureException as Mock).mock
       .calls[0];
     expect(reported).toBeInstanceOf(Error);
     expect(reported.name).toBe("SupabaseError");

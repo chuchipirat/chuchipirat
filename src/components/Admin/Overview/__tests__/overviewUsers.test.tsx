@@ -12,7 +12,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import OverviewUsersPage from "../overviewUsers";
@@ -22,13 +21,13 @@ import {DatabaseContext} from "../../../Database/DatabaseContext";
 // ======================== Mocks =====================================
 // =================================================================== */
 
-const mockNavigate = jest.fn();
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
+const mockNavigate = vi.fn();
+vi.mock("react-router", async () => ({
+  ...(await vi.importActual<typeof import("react-router")>("react-router")),
   useNavigate: () => mockNavigate,
 }));
 
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => ({
     uid: "admin-auth-uuid",
     email: "admin@test.ch",
@@ -36,13 +35,13 @@ jest.mock("../../../Session/authUserContext", () => ({
 }));
 
 /* Mock-Methoden */
-const mockFindOverview = jest.fn();
-const mockFindById = jest.fn();
-const mockFindRecipeCountsByCreator = jest
+const mockFindOverview = vi.fn();
+const mockFindById = vi.fn();
+const mockFindRecipeCountsByCreator = vi
   .fn()
   .mockResolvedValue({noRecipesPublic: 5, noRecipesPrivate: 1});
-const mockIncrementFoundBugs = jest.fn().mockResolvedValue(undefined);
-const mockPatch = jest.fn().mockResolvedValue(undefined);
+const mockIncrementFoundBugs = vi.fn().mockResolvedValue(undefined);
+const mockPatch = vi.fn().mockResolvedValue(undefined);
 
 /** Beispiel-Benutzer für findOverview() */
 const overviewUsers = [
@@ -81,7 +80,7 @@ const userDomainMock = {
   pictureSrc: "",
 };
 
-const mockGetAllEventsForUser = jest.fn();
+const mockGetAllEventsForUser = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase: any = {
@@ -119,7 +118,7 @@ const renderPage = () =>
   );
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockFindOverview.mockResolvedValue(overviewUsers);
   mockFindById.mockResolvedValue(userDomainMock);
   mockFindRecipeCountsByCreator.mockResolvedValue({

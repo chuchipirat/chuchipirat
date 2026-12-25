@@ -9,14 +9,13 @@ import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 /** Mock: RichTextEditor — vereinfacht als leeres div (wird via systemMessage.tsx gezogen) */
-jest.mock("../../Shared/RichTextEditor", () => ({
+vi.mock("../../Shared/RichTextEditor", () => ({
   RichTextEditor: () => <div data-testid="mock-rich-text-editor" />,
 }));
 
 import React from "react";
 import * as Sentry from "@sentry/react";
 import {render, screen, waitFor, fireEvent} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 
 import {HomePage} from "../Home";
@@ -48,23 +47,23 @@ const mockAuthUser = {
     pictureSrc: "",
   },
 };
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock: Sentry */
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 /** Mock: Analytics */
-const mockTrackEvent = jest.fn();
-jest.mock("../../Analytics/analyticsService", () => ({
+const mockTrackEvent = vi.fn();
+vi.mock("../../Analytics/analyticsService", () => ({
   trackEvent: (...args: unknown[]) => mockTrackEvent(...args),
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({
       CARD_PLACEHOLDER_MEDIA: "test-placeholder.png",
@@ -74,24 +73,24 @@ jest.mock("../../../constants/imageRepository", () => ({
 }));
 
 /** Mock: NavigationValuesContext */
-jest.mock("../../Navigation/navigationContext", () => ({
+vi.mock("../../Navigation/navigationContext", () => ({
   NavigationValuesContext: React.createContext({
-    setNavigationValues: jest.fn(),
+    setNavigationValues: vi.fn(),
   }),
   NavigationObject: {home: 1, none: 0},
 }));
 
 /** Mock: useNavigate / useLocation */
-const mockNavigate = jest.fn();
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
+const mockNavigate = vi.fn();
+vi.mock("react-router", async () => ({
+  ...(await vi.importActual<typeof import("react-router")>("react-router")),
   useNavigate: () => mockNavigate,
   useLocation: () => ({state: null, pathname: "/home"}),
 }));
 
 /** Mock: useCustomStyles */
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({
     container: {},
     card: {},
     cardMedia: {},
@@ -101,19 +100,19 @@ jest.mock("../../../constants/styles", () => ({
 }));
 
 /** Mock: Repository-Methoden */
-const mockGetAllEventsForUser = jest.fn();
-const mockGetNewestFeeds = jest.fn();
-const mockGetStats = jest.fn();
-const mockGetValidMessages = jest.fn();
-const mockGetMealIdsForEventInRange = jest.fn();
-const mockGetMenuplanForUi = jest.fn();
-const mockGetCutoffTimes = jest.fn();
-const mockGetUsedRecipeListsForEvent = jest.fn();
-const mockGetShoppingListsForEvent = jest.fn();
-const mockGetMaterialListsForEvent = jest.fn();
-const mockGetGroupConfig = jest.fn();
-const mockGroupConfigDomainToUi = jest.fn();
-const mockGetRecipesByIds = jest.fn();
+const mockGetAllEventsForUser = vi.fn();
+const mockGetNewestFeeds = vi.fn();
+const mockGetStats = vi.fn();
+const mockGetValidMessages = vi.fn();
+const mockGetMealIdsForEventInRange = vi.fn();
+const mockGetMenuplanForUi = vi.fn();
+const mockGetCutoffTimes = vi.fn();
+const mockGetUsedRecipeListsForEvent = vi.fn();
+const mockGetShoppingListsForEvent = vi.fn();
+const mockGetMaterialListsForEvent = vi.fn();
+const mockGetGroupConfig = vi.fn();
+const mockGroupConfigDomainToUi = vi.fn();
+const mockGetRecipesByIds = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
@@ -258,7 +257,7 @@ const renderHomePage = () => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   // Standard: alle Datenquellen liefern Daten
   mockGetAllEventsForUser.mockResolvedValue([mockFutureEvent, mockPastEvent]);
   mockGetNewestFeeds.mockResolvedValue([mockRecipeFeed]);
@@ -1036,7 +1035,7 @@ describe("HomePage", () => {
   // ------------------------------------------ */
   describe("Sentry-Logging", () => {
     test("loggt Events-Fehler in Sentry", async () => {
-      const Sentry = jest.requireMock<typeof import("@sentry/react")>("@sentry/react");
+      const Sentry = await import("@sentry/react");
       const testError = new Error("Events Sentry Test");
       mockGetAllEventsForUser.mockRejectedValue(testError);
       renderHomePage();
@@ -1047,7 +1046,7 @@ describe("HomePage", () => {
     });
 
     test("loggt Stats-Fehler in Sentry", async () => {
-      const Sentry = jest.requireMock<typeof import("@sentry/react")>("@sentry/react");
+      const Sentry = await import("@sentry/react");
       const testError = new Error("Stats Sentry Test");
       mockGetStats.mockRejectedValue(testError);
       renderHomePage();
@@ -1058,7 +1057,7 @@ describe("HomePage", () => {
     });
 
     test("loggt Feed-Fehler in Sentry", async () => {
-      const Sentry = jest.requireMock<typeof import("@sentry/react")>("@sentry/react");
+      const Sentry = await import("@sentry/react");
       const testError = new Error("Feed Sentry Test");
       mockGetNewestFeeds.mockRejectedValue(testError);
       renderHomePage();
@@ -1072,7 +1071,7 @@ describe("HomePage", () => {
     // Mobilgerät kurz offline) wird dem Nutzer weiterhin als Fehlerzustand
     // angezeigt, aber nicht an Sentry gemeldet.
     test("meldet einen vorübergehenden Netzfehler beim Rezepte-Laden NICHT an Sentry", async () => {
-      const Sentry = jest.requireMock<typeof import("@sentry/react")>("@sentry/react");
+      const Sentry = await import("@sentry/react");
       const networkError = {
         code: "",
         details: "TypeError: Failed to fetch",
@@ -1089,7 +1088,7 @@ describe("HomePage", () => {
     });
 
     test("meldet einen vorübergehenden Netzfehler beim Events-Laden NICHT an Sentry", async () => {
-      const Sentry = jest.requireMock<typeof import("@sentry/react")>("@sentry/react");
+      const Sentry = await import("@sentry/react");
       mockGetAllEventsForUser.mockRejectedValue(
         new TypeError("NetworkError when attempting to fetch resource."),
       );
@@ -1102,7 +1101,7 @@ describe("HomePage", () => {
     });
 
     test("meldet einen vorübergehenden Netzfehler bei Systemmeldungen NICHT an Sentry", async () => {
-      const Sentry = jest.requireMock<typeof import("@sentry/react")>("@sentry/react");
+      const Sentry = await import("@sentry/react");
       mockGetValidMessages.mockRejectedValue({
         code: "",
         details: "TypeError: Failed to fetch",

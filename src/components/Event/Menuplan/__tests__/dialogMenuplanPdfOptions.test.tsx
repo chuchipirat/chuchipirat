@@ -10,8 +10,6 @@
  */
 import React from "react";
 import {render, screen, fireEvent} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {DialogMenuplanPdfOptions,
   MENUPLAN_PDF_OPTIONS_INITIAL,
 } from "../dialogMenuplanPdfOptions";
@@ -29,8 +27,8 @@ import {
 /** Standard-Props für den Dialog erstellen. */
 const createDefaultProps = (overrides: Record<string, unknown> = {}) => ({
   open: true,
-  onConfirm: jest.fn(),
-  onCancel: jest.fn(),
+  onConfirm: vi.fn(),
+  onCancel: vi.fn(),
   ...overrides,
 });
 

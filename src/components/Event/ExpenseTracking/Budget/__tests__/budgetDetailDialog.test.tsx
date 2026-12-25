@@ -1,6 +1,4 @@
 import {fireEvent, render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {budget as mockBudget} from "../__mocks__/budget.mock";
 import {
   PLEASE_PROVIDE_AMOUNT as TEXT_PLEASE_PROVIDE_AMOUNT,
@@ -12,14 +10,14 @@ import {BudgetIcon} from "../budget.types";
 
 describe("Budget Details Tests", () => {
   test("zeigt Validierungsfehler bei leerem Formular", () => {
-    const onCreate = jest.fn();
+    const onCreate = vi.fn();
     render(
       <BudgetDetailDialog
         open
-        onClose={jest.fn()}
+        onClose={vi.fn()}
         onCreate={onCreate}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
         budget={null}
       />,
     );
@@ -34,14 +32,14 @@ describe("Budget Details Tests", () => {
   });
 
   test("ruft onCreate mit den eingegebenen Werten auf, wenn gültig", () => {
-    const onCreate = jest.fn();
+    const onCreate = vi.fn();
     render(
       <BudgetDetailDialog
         open
-        onClose={jest.fn()}
+        onClose={vi.fn()}
         onCreate={onCreate}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
         budget={null}
       />,
     );
@@ -68,16 +66,16 @@ describe("Budget Details Tests", () => {
     );
   });
   test("Ruft den Dialog im Änderungsmodus", () => {
-    const onCreate = jest.fn();
-    const onEdit = jest.fn();
+    const onCreate = vi.fn();
+    const onEdit = vi.fn();
 
     render(
       <BudgetDetailDialog
         open
-        onClose={jest.fn()}
+        onClose={vi.fn()}
         onCreate={onCreate}
         onEdit={onEdit}
-        onDelete={jest.fn()}
+        onDelete={vi.fn()}
         budget={mockBudget}
       />,
     );
@@ -128,14 +126,14 @@ describe("Budget Details Tests", () => {
     );
   });
   test("Ruft den Dialog um Eintrag zu löschen", () => {
-    const onCreate = jest.fn();
-    const onEdit = jest.fn();
-    const onDelete = jest.fn();
+    const onCreate = vi.fn();
+    const onEdit = vi.fn();
+    const onDelete = vi.fn();
 
     render(
       <BudgetDetailDialog
         open
-        onClose={jest.fn()}
+        onClose={vi.fn()}
         onCreate={onCreate}
         onEdit={onEdit}
         onDelete={onDelete}

@@ -11,8 +11,8 @@
  * ohne Laufzeitfehler aufgebaut wird (Props, Lookups, Bedingungen).
  */
 
-jest.mock("@react-pdf/renderer", () => {
-  const React = jest.requireActual("react");
+vi.mock("@react-pdf/renderer", async () => {
+  const React = (await vi.importActual<typeof import("react")>("react"));
   const createComponent = (name: string) =>
     React.forwardRef((props: any, _ref: any) =>
       React.createElement(name, null, props.children)
@@ -25,8 +25,8 @@ jest.mock("@react-pdf/renderer", () => {
     Svg: createComponent("Svg"),
     Path: createComponent("Path"),
     Font: {
-      register: jest.fn(),
-      registerEmojiSource: jest.fn(),
+      register: vi.fn(),
+      registerEmojiSource: vi.fn(),
     },
     StyleSheet: {
       create: <T extends Record<string, any>>(styles: T): T => styles,
@@ -34,14 +34,14 @@ jest.mock("@react-pdf/renderer", () => {
   };
 });
 
-jest.mock("@react-pdf/types", () => ({}));
+vi.mock("@react-pdf/types", () => ({}));
 
 // pdfFontRegistration wird durch den Font-Mock bereits abgedeckt
-jest.mock("../../../Shared/pdfFontRegistration", () => {});
+vi.mock("../../../Shared/pdfFontRegistration", () => ({}));
 
 // pdfComponents — minimale Stubs
-jest.mock("../../../Shared/pdfComponents", () => {
-  const React = jest.requireActual("react");
+vi.mock("../../../Shared/pdfComponents", async () => {
+  const React = (await vi.importActual<typeof import("react")>("react"));
   return {
     Header: () => React.createElement("Header"),
     Footer: () => React.createElement("Footer"),

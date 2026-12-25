@@ -19,7 +19,6 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import type {LineChartProps} from "@mui/x-charts/LineChart";
 import type {PieChartProps} from "@mui/x-charts/PieChart";
 
@@ -63,10 +62,10 @@ import {SHOW as TEXT_SHOW} from "../../../../../constants/text/shared";
  * SVG lässt sich nicht prüfen. Die Fake-Komponente hält ihre Props fest,
  * damit die Tests die übergebenen Reihen prüfen können.
  */
-const mockLineChart = jest.fn();
+const mockLineChart = vi.fn();
 // Nur LineChart ersetzen; der Rest (z.B. lineClasses für die Styles) bleibt echt
-jest.mock("@mui/x-charts/LineChart", () => ({
-  ...jest.requireActual("@mui/x-charts/LineChart"),
+vi.mock("@mui/x-charts/LineChart", async () => ({
+  ...(await vi.importActual<typeof import("@mui/x-charts/LineChart")>("@mui/x-charts/LineChart")),
   LineChart: (props: LineChartProps) => {
     mockLineChart(props);
     return <div data-testid="line-chart" />;
@@ -79,7 +78,7 @@ jest.mock("@mui/x-charts/LineChart", () => ({
  * @returns Ist-Werte und, falls vorhanden, Soll-Werte.
  */
 const getLastHistorySeries = () => {
-  const series = (mockLineChart.mock.lastCall[0] as LineChartProps).series;
+  const series = (mockLineChart.mock.lastCall?.[0] as LineChartProps).series;
   return {actualValues: series[0].data, targetValues: series[1]?.data ?? null};
 };
 
@@ -87,8 +86,8 @@ const getLastHistorySeries = () => {
  * Mock: PieChart (Verteilung nach Budget, Story 6.4) — wie beim LineChart
  * hält die Fake-Komponente ihre Props fest.
  */
-const mockPieChart = jest.fn();
-jest.mock("@mui/x-charts/PieChart", () => ({
+const mockPieChart = vi.fn();
+vi.mock("@mui/x-charts/PieChart", () => ({
   PieChart: (props: PieChartProps) => {
     mockPieChart(props);
     return <div data-testid="pie-chart" />;
@@ -101,7 +100,7 @@ jest.mock("@mui/x-charts/PieChart", () => ({
  * @returns Pro Stück `id`, `value`, `label` und `color`.
  */
 const getLastShareSlices = () =>
-  (mockPieChart.mock.lastCall[0] as PieChartProps).series[0].data;
+  (mockPieChart.mock.lastCall?.[0] as PieChartProps).series[0].data;
 
 /**
  * Formatiert einen Betrag wie die Ansicht, aber mit normalem Leerzeichen.
@@ -186,8 +185,8 @@ const renderEvaluation = (
   expenses: ExpenseDomain[],
   overrides: Partial<React.ComponentProps<typeof ExpenseEvaluation>> = {},
 ) => {
-  const handleEditClick = jest.fn();
-  const handleShowMissingReceipts = jest.fn();
+  const handleEditClick = vi.fn();
+  const handleShowMissingReceipts = vi.fn();
   const props = {
     eventId: EVENT_ID,
     expenses,
@@ -541,8 +540,8 @@ describe("BudgetFilter", () => {
    * @returns Mocks der beiden Callbacks.
    */
   const renderBudgetFilter = (deselectedBudgetIds: string[] = []) => {
-    const onToggleBudget = jest.fn();
-    const onSelectAllBudgets = jest.fn();
+    const onToggleBudget = vi.fn();
+    const onSelectAllBudgets = vi.fn();
     render(
       <BudgetFilter
         budgets={[budget, budget2, budget3]}

@@ -8,7 +8,6 @@ import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
-import "@testing-library/jest-dom";
 import {render, screen} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
@@ -18,40 +17,40 @@ import {MemoryRouter} from "react-router";
 // =================================================================== */
 
 /** Mock: useCustomStyles — gibt ein leeres Objekt zurück */
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({})),
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({})),
 }));
 
 /** Mock: useNavigate */
-const mockNavigate = jest.fn();
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
+const mockNavigate = vi.fn();
+vi.mock("react-router", async () => ({
+  ...(await vi.importActual<typeof import("react-router")>("react-router")),
   useNavigate: () => mockNavigate,
 }));
 
 /** Mock: useDatabase */
-const mockSignOutDb = jest.fn().mockResolvedValue({});
-jest.mock("../../Database/DatabaseContext", () => ({
+const mockSignOutDb = vi.fn().mockResolvedValue({});
+vi.mock("../../Database/DatabaseContext", () => ({
   useDatabase: () => ({auth: {signOut: mockSignOutDb}}),
 }));
 
 /** Mock: NavigationValuesContext */
-jest.mock("../navigationContext", () => ({
+vi.mock("../navigationContext", () => ({
   NavigationValuesContext: React.createContext({
     navigationValues: {object: "none", action: ""},
-    setNavigationValues: jest.fn(),
+    setNavigationValues: vi.fn(),
   }),
   NavigationObject: {none: "none"},
 }));
 
 /** Mock: Utils — Standard: keine Testumgebung */
 let mockIsTestEnvironment = false;
-jest.mock("../../Shared/utils.class", () => ({
+vi.mock("../../Shared/utils.class", () => ({
   Utils: {isTestEnvironment: () => mockIsTestEnvironment},
 }));
 
 /** Mock: helpCenter */
-jest.mock("../helpCenter", () => ({
+vi.mock("../helpCenter", () => ({
   getMatchingHelpPage: () => "https://help.chuchipirat.ch/docs/home/home",
 }));
 
@@ -83,7 +82,7 @@ const renderComponent = (authUser = createAuthUser()) => {
 
 describe("NavigationBar", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockIsTestEnvironment = false;
   });
 
@@ -154,7 +153,7 @@ describe("NavigationBar", () => {
   });
 
   test("öffnet die Hilfe-Seite beim Klick auf den Hilfe-Button", async () => {
-    const windowOpenSpy = jest.spyOn(window, "open").mockImplementation();
+    const windowOpenSpy = vi.spyOn(window, "open").mockImplementation(() => null);
     renderComponent();
 
     const helpButton = screen.getByRole("button", {

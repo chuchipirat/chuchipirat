@@ -11,7 +11,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import OverviewEventsPage from "../overviewEvents";
@@ -22,31 +21,31 @@ import {DatabaseContext} from "../../../Database/DatabaseContext";
 // =================================================================== */
 
 /** Mock: Utils — Standardwerte für Testumgebung */
-jest.mock("../../../Shared/utils.class", () => ({
+vi.mock("../../../Shared/utils.class", () => ({
   Utils: {
-    isTestEnvironment: jest.fn(() => false),
-    isDevEnvironment: jest.fn(() => true),
-    isProductionEnvironment: jest.fn(() => false),
-    getEnvironment: jest.fn(() => "DEV"),
-    isUrl: jest.fn(() => false),
-    getDomain: jest.fn(() => ""),
-    sortArray: jest.fn(({array}: {array: unknown[]}) => array),
-    generateUid: jest.fn(() => "mock-uid"),
+    isTestEnvironment: vi.fn(() => false),
+    isDevEnvironment: vi.fn(() => true),
+    isProductionEnvironment: vi.fn(() => false),
+    getEnvironment: vi.fn(() => "DEV"),
+    isUrl: vi.fn(() => false),
+    getDomain: vi.fn(() => ""),
+    sortArray: vi.fn(({array}: {array: unknown[]}) => array),
+    generateUid: vi.fn(() => "mock-uid"),
   },
 }));
 
 /** Mock: useCustomStyles — gibt ein leeres Styles-Objekt zurueck. */
-jest.mock("../../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({})),
+vi.mock("../../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({})),
 }));
 
-const mockNavigate = jest.fn();
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
+const mockNavigate = vi.fn();
+vi.mock("react-router", async () => ({
+  ...(await vi.importActual<typeof import("react-router")>("react-router")),
   useNavigate: () => mockNavigate,
 }));
 
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => ({
     uid: "admin-uid",
     email: "admin@test.ch",
@@ -85,8 +84,8 @@ const mockEventDomains = [
 ];
 
 /** Mock-Methoden für Repositories. */
-const mockGetAllEventsShort = jest.fn();
-const mockFindDisplayNamesByAuthUids = jest.fn();
+const mockGetAllEventsShort = vi.fn();
+const mockFindDisplayNamesByAuthUids = vi.fn();
 
 /** Mock-DatabaseService (kein admin-Client, RLS via is_admin()). */
 const mockDatabase: any = {
@@ -107,7 +106,7 @@ const renderPage = () =>
   );
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetAllEventsShort.mockResolvedValue([...mockEventDomains]);
   mockFindDisplayNamesByAuthUids.mockResolvedValue(
     new Map([

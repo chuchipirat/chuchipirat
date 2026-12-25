@@ -1,6 +1,5 @@
 import React from "react";
 import {render, screen, act} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {ThemeProvider, createTheme} from "@mui/material/styles";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import Diversity3Icon from "@mui/icons-material/Diversity3";
@@ -12,18 +11,18 @@ import type {LandingFeature} from "../landingFeatures";
 type IntersectionCallback = (entries: Partial<IntersectionObserverEntry>[]) => void;
 
 beforeEach(() => {
-  global.IntersectionObserver = jest.fn((callback: IntersectionCallback) => {
+  global.IntersectionObserver = vi.fn(function (callback: IntersectionCallback) {
     const instance = {
-      observe: jest.fn((target: Element) => {
+      observe: vi.fn((target: Element) => {
         // Callback nach Konstruktor-Return auslösen
         callback([{isIntersecting: true, target}]);
       }),
-      unobserve: jest.fn(),
-      disconnect: jest.fn(),
+      unobserve: vi.fn(),
+      disconnect: vi.fn(),
       root: null,
       rootMargin: "",
       thresholds: [],
-      takeRecords: jest.fn(),
+      takeRecords: vi.fn(),
     };
     return instance;
   }) as unknown as typeof IntersectionObserver;

@@ -600,7 +600,7 @@ describe("menuplanUiToDomain", () => {
       totalQuantity: 1,
     };
 
-    const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 
     const domain = repo.menuplanUiToDomain(mp, "event-1");
 

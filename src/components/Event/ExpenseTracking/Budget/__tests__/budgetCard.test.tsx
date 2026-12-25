@@ -5,8 +5,6 @@
  * (Story 6.1). Reine Anzeige-Komponente, darum ohne Contexts.
  */
 import {fireEvent, render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {BudgetCard} from "../budgetCard";
 import {budget} from "../__mocks__/budget.mock";
 import {BudgetProjection, BudgetWithProgress} from "../budget.types";
@@ -72,7 +70,7 @@ const projectionAboveTarget: BudgetProjection = {
  * @returns Den Mock für den Bearbeiten-Klick.
  */
 const renderBudgetCard = (budgetWithProgress: BudgetWithProgress) => {
-  const handleEditClick = jest.fn();
+  const handleEditClick = vi.fn();
   render(
     <BudgetCard
       budgetWithProgress={budgetWithProgress}

@@ -13,8 +13,8 @@ import {ManualPaymentMethod} from "../../../Donate/donation.types";
 import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
 
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 describe("DonationRepository.getMyDonations", () => {
@@ -50,7 +50,7 @@ describe("DonationRepository.getMyDonations", () => {
 
 describe("DonationRepository.getEventDonations", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   // Das Repository wirft nur — die Aufrufer melden mit Kontext an Sentry.

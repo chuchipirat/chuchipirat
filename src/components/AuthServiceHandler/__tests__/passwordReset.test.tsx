@@ -4,7 +4,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter, useLocation} from "react-router";
 
@@ -13,24 +12,24 @@ import {DatabaseContext} from "../../Database/DatabaseContext";
 import {PASSWORD_RESET as ROUTES_PASSWORD_RESET} from "../../../constants/routes";
 
 /** Mock: @sentry/react — captureException wird als noop-Spy erfasst. */
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 /** Mock für den AuthService (database.auth) */
-const mockResetPassword = jest.fn();
+const mockResetPassword = vi.fn();
 
 /** Mock-DatabaseService mit Auth-Methoden */
 const mockDatabase = {
   auth: {
     resetPassword: mockResetPassword,
-    signInWithPassword: jest.fn(),
-    signUp: jest.fn(),
-    signOut: jest.fn(),
-    updatePassword: jest.fn(),
-    onAuthStateChange: jest.fn(),
-    getUser: jest.fn(),
-    getSession: jest.fn(),
+    signInWithPassword: vi.fn(),
+    signUp: vi.fn(),
+    signOut: vi.fn(),
+    updatePassword: vi.fn(),
+    onAuthStateChange: vi.fn(),
+    getUser: vi.fn(),
+    getSession: vi.fn(),
   },
   users: {},
 } as any;
@@ -69,7 +68,7 @@ const renderForgotPasswordLink = () => {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe("PasswordResetPage", () => {
@@ -261,7 +260,7 @@ describe("ForgotPasswordLink", () => {
 
 describe("ForgotPasswordLink in einem Formular", () => {
   test("schickt das umgebende Formular nicht ab", async () => {
-    const onSubmit = jest.fn((event: React.FormEvent) =>
+    const onSubmit = vi.fn((event: React.FormEvent) =>
       event.preventDefault(),
     );
     render(

@@ -12,7 +12,7 @@ Object.assign(globalThis, {TextEncoder, TextDecoder});
 // @react-pdf/renderer ist ESM-only und wird von Jest nicht transformiert —
 // materialList.tsx importiert transitiv davon (via pdfUtils.ts), obwohl
 // sanitizeQuantityInput selbst keine PDF-Abhängigkeit hat.
-jest.mock("@react-pdf/renderer", () => ({
+vi.mock("@react-pdf/renderer", () => ({
   Document: () => null,
   Page: () => null,
   View: () => null,
@@ -20,12 +20,12 @@ jest.mock("@react-pdf/renderer", () => ({
   Link: () => null,
   Svg: () => null,
   Path: () => null,
-  Font: {register: jest.fn(), registerEmojiSource: jest.fn()},
+  Font: {register: vi.fn(), registerEmojiSource: vi.fn()},
   StyleSheet: {create: (styles: unknown) => styles},
-  pdf: jest.fn(),
+  pdf: vi.fn(),
 }));
-jest.mock("@react-pdf/types", () => ({}));
-jest.mock("../../../Shared/pdfFontRegistration", () => ({}));
+vi.mock("@react-pdf/types", () => ({}));
+vi.mock("../../../Shared/pdfFontRegistration", () => ({}));
 
 import {sanitizeQuantityInput} from "../materialList";
 import {POSTGRES_NUMERIC_12_4_MAX} from "../../../../constants/defaultValues";

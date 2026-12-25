@@ -19,9 +19,9 @@ import {
 import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
 
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
-  addBreadcrumb: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
+  addBreadcrumb: vi.fn(),
 }));
 
 describe("dedupeByUid", () => {
@@ -130,7 +130,7 @@ describe("MenuplanRepository.saveMenuplan — Fehlerbehandlung", () => {
   let supabaseMock: ReturnType<typeof createSupabaseMock>;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     supabaseMock = createSupabaseMock();
     repo = new MenuplanRepository();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

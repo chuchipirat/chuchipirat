@@ -1,10 +1,10 @@
 // Polyfill für jsdom (react-router benötigt TextEncoder/TextDecoder)
+import type {MockInstance} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {ThemeProvider, createTheme} from "@mui/material/styles";
 
 import {getTheme} from "../customTheme";
@@ -13,28 +13,28 @@ import {Environment, Utils} from "../../Shared/utils.class";
 type FeedbackOptions = Record<string, unknown>;
 type FeedbackColors = Record<string, string>;
 
-const detachMock = jest.fn();
-const attachToMock = jest.fn(
+const detachMock = vi.fn();
+const attachToMock = vi.fn(
   (_element: HTMLElement, _options: FeedbackOptions) => detachMock,
 );
-const feedbackIntegrationMock = jest.fn((_options: FeedbackOptions) => ({
+const feedbackIntegrationMock = vi.fn((_options: FeedbackOptions) => ({
   attachTo: attachToMock,
 }));
 
-jest.mock("@sentry/react", () => ({
+vi.mock("@sentry/react", () => ({
   feedbackIntegration: (options: FeedbackOptions) =>
     feedbackIntegrationMock(options),
 }));
 
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({fabBottom: {position: "fixed", bottom: 16, right: 16}})),
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({fabBottom: {position: "fixed", bottom: 16, right: 16}})),
 }));
 
-jest.mock("../../Shared/icons", () => ({
+vi.mock("../../Shared/icons", () => ({
   FeedbackIcon: () => <span data-testid="feedback-icon">Feedback</span>,
 }));
 
-jest.mock("../../../constants/text", () => ({
+vi.mock("../../../constants/text", () => ({
   FEEDBACK: {
     title: "Feedback",
     submitButton: "Senden",
@@ -70,7 +70,7 @@ const getAttachOptions = (): FeedbackOptions => {
 
 describe("FeedbackFab", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   test("rendert einen Fab mit id='custom-feedback-button'", () => {
@@ -139,10 +139,10 @@ describe("FeedbackFab", () => {
   });
 
   describe("Farben", () => {
-    let getEnvironmentSpy: jest.SpyInstance;
+    let getEnvironmentSpy: MockInstance;
 
     beforeEach(() => {
-      getEnvironmentSpy = jest
+      getEnvironmentSpy = vi
         .spyOn(Utils, "getEnvironment")
         .mockReturnValue(Environment.development);
     });

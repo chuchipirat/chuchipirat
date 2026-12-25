@@ -1,20 +1,20 @@
 /**
- * Jest-Auto-Mock für supabaseClient.ts.
+ * Test-Ersatz für supabaseClient.ts.
  *
- * Wird automatisch von Jest verwendet, wenn ein Modul
- * "../supabaseClient" importiert. Verhindert den Zugriff
- * auf import.meta.env (Vite-spezifisch, in Jest nicht verfügbar).
+ * Vitest leitet jeden Import, der auf "/supabaseClient" endet, per
+ * `test.alias` (vite.config.ts) auf diese Datei um. So erzeugt kein Test
+ * einen echten Supabase-Client mit Netzwerkzugriff.
  */
 export const supabase = {
-  from: jest.fn(),
-  rpc: jest.fn(),
-  channel: jest.fn(),
-  removeChannel: jest.fn(),
+  from: vi.fn(),
+  rpc: vi.fn(),
+  channel: vi.fn(),
+  removeChannel: vi.fn(),
   storage: {
-    from: jest.fn(() => ({
-      upload: jest.fn().mockResolvedValue({data: {path: "users/test.jpg"}, error: null}),
-      remove: jest.fn().mockResolvedValue({data: null, error: null}),
-      getPublicUrl: jest.fn((path: string) => ({
+    from: vi.fn(() => ({
+      upload: vi.fn().mockResolvedValue({data: {path: "users/test.jpg"}, error: null}),
+      remove: vi.fn().mockResolvedValue({data: null, error: null}),
+      getPublicUrl: vi.fn((path: string) => ({
         data: {publicUrl: `https://mock.supabase.co/storage/v1/object/public/media/${path}`},
       })),
     })),

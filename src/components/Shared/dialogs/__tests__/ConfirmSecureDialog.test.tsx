@@ -1,7 +1,5 @@
 import React from "react";
 import {fireEvent, render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {ConfirmSecureDialog} from "../ConfirmSecureDialog";
 
 /* ===================================================================
@@ -24,8 +22,8 @@ const renderConfirmSecureDialog = () => {
       buttonTextConfirm="Löschen"
       buttonTextCancel="Abbrechen"
       confirmationString="Anlass 1"
-      onConfirm={jest.fn()}
-      onCancel={jest.fn()}
+      onConfirm={vi.fn()}
+      onCancel={vi.fn()}
     />,
   );
   return screen.getByRole("textbox");

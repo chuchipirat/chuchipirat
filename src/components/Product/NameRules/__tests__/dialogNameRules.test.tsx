@@ -7,7 +7,6 @@
  */
 import React from "react";
 import {fireEvent, render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {countEntryChanges, diffNameRules} from "../diffNameRules";
@@ -59,20 +58,20 @@ import {
 // Mock des Hooks
 // ===================================================================== */
 let mockEditor: UseNameRulesEditorReturn;
-jest.mock("../useNameRulesEditor", () => ({
+vi.mock("../useNameRulesEditor", () => ({
   useNameRulesEditor: () => mockEditor,
 }));
 
 // Der Tester rechnet mit echter Abgleich-Logik und lädt Materialien; hier
 // zählt nur, was der Dialog ihm übergibt und dass der Tab erscheint
-const mockUseRuleTester = jest.fn();
-jest.mock("../useRuleTester", () => ({
+const mockUseRuleTester = vi.fn();
+vi.mock("../useRuleTester", () => ({
   useRuleTester: (params: UseRuleTesterParams) => mockUseRuleTester(params),
 }));
 
 // Materialien laden selbst aus der DB; hier zählt nur, dass der Tab sie bekommt
-const mockUseAliasMaterials = jest.fn();
-jest.mock("../useAliasMaterials", () => ({
+const mockUseAliasMaterials = vi.fn();
+vi.mock("../useAliasMaterials", () => ({
   useAliasMaterials: () => mockUseAliasMaterials(),
 }));
 
@@ -88,8 +87,8 @@ const IDLE_TESTER: UseRuleTesterReturn = {
   isCalculating: false,
   hasMaterialLoadError: false,
   hasCalculationError: false,
-  testName: jest.fn().mockResolvedValue(undefined),
-  searchDuplicates: jest.fn().mockResolvedValue(undefined),
+  testName: vi.fn().mockResolvedValue(undefined),
+  searchDuplicates: vi.fn().mockResolvedValue(undefined),
 };
 
 /** Entwurf mit einem gelöschten Synonym: eine Änderung. */
@@ -122,21 +121,21 @@ const createEditor = (
     hasLoadError: false,
     isSaving: false,
     saveResult: null,
-    save: jest.fn().mockResolvedValue(undefined),
-    addNameWord: jest.fn(),
-    replaceNameWord: jest.fn(),
-    removeNameWord: jest.fn(),
-    addSynonym: jest.fn(),
-    replaceSynonym: jest.fn(),
-    removeSynonym: jest.fn(),
-    addAlias: jest.fn(),
-    removeAlias: jest.fn(),
-    discardChanges: jest.fn(),
+    save: vi.fn().mockResolvedValue(undefined),
+    addNameWord: vi.fn(),
+    replaceNameWord: vi.fn(),
+    removeNameWord: vi.fn(),
+    addSynonym: vi.fn(),
+    replaceSynonym: vi.fn(),
+    removeSynonym: vi.fn(),
+    addAlias: vi.fn(),
+    removeAlias: vi.fn(),
+    discardChanges: vi.fn(),
     ...overrides,
   };
 };
 
-const mockOnClose = jest.fn();
+const mockOnClose = vi.fn();
 
 const renderDialog = () =>
   render(
@@ -158,7 +157,7 @@ const pressEscape = () =>
   fireEvent.keyDown(screen.getByRole("dialog"), {key: "Escape"});
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockEditor = createEditor();
   mockUseRuleTester.mockReturnValue(IDLE_TESTER);
   mockUseAliasMaterials.mockReturnValue({materials: [], hasLoadError: false});
@@ -684,8 +683,8 @@ describe("DialogNameRules: Tab «Aliasse»", () => {
   });
 
   test("Hinzufügen und Löschen gehen in den Entwurf", async () => {
-    const addAlias = jest.fn();
-    const removeAlias = jest.fn();
+    const addAlias = vi.fn();
+    const removeAlias = vi.fn();
     mockEditor = createEditor(SAVED_RULES, {addAlias, removeAlias});
     renderDialog();
     await openAliasesTab();

@@ -11,14 +11,12 @@ import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 import React from "react";
 import {fireEvent, render, screen, waitFor, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 /* ===================================================================
 // ======================== Mock-Setup ================================
 // =================================================================== */
 /** Mock: customDialogContext — die Tests steuern die Bestätigung beim Löschen. */
-const mockCustomDialog = jest.fn();
-jest.mock("../../Shared/customDialogContext", () => ({
+const mockCustomDialog = vi.fn();
+vi.mock("../../Shared/customDialogContext", () => ({
   DialogType: {
     None: 0,
     Confirm: 1,
@@ -30,19 +28,19 @@ jest.mock("../../Shared/customDialogContext", () => ({
 }));
 
 /** Mock: Sentry — prüfen, was gemeldet wird (und was nicht). */
-jest.mock("@sentry/react", () => ({
-  ...jest.requireActual("@sentry/react"),
-  captureException: jest.fn(),
+vi.mock("@sentry/react", async () => ({
+  ...(await vi.importActual<typeof import("@sentry/react")>("@sentry/react")),
+  captureException: vi.fn(),
 }));
 
 /** Mock: trackEvent (Umami) */
-const mockTrackEvent = jest.fn();
-jest.mock("../../Analytics/analyticsService", () => ({
+const mockTrackEvent = vi.fn();
+vi.mock("../../Analytics/analyticsService", () => ({
   trackEvent: (...args: unknown[]) => mockTrackEvent(...args),
 }));
 
 /** Mock: SupabaseMessageHandler — gibt error.message direkt zurück */
-jest.mock("../../Database/supabaseMessageHandler.class", () => ({
+vi.mock("../../Database/supabaseMessageHandler.class", () => ({
   __esModule: true,
   default: {
     translateMessage: (error: {message: string}) => error.message,
@@ -89,9 +87,9 @@ const storedDetails: UserPaymentDetailsDomain = {
 };
 const FORMATTED_IBAN = "CH93 0076 2011 6238 5295 7";
 
-const mockGetPaymentDetails = jest.fn();
-const mockSavePaymentDetails = jest.fn();
-const mockDeletePaymentDetails = jest.fn();
+const mockGetPaymentDetails = vi.fn();
+const mockSavePaymentDetails = vi.fn();
+const mockDeletePaymentDetails = vi.fn();
 const mockDatabase = {
   userPaymentDetails: {
     getPaymentDetails: mockGetPaymentDetails,
@@ -100,8 +98,8 @@ const mockDatabase = {
   },
 } as any;
 
-const mockOnSuccess = jest.fn();
-const mockOnError = jest.fn();
+const mockOnSuccess = vi.fn();
+const mockOnError = vi.fn();
 
 /**
  * Rendert die Card mit Datenbank- und Auth-Context und wartet, bis das
@@ -163,7 +161,7 @@ const clickSave = () =>
   );
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   // Standard: noch keine Zahlungsangaben hinterlegt
   mockGetPaymentDetails.mockResolvedValue(null);
 });

@@ -1,10 +1,10 @@
 // Polyfill für jsdom (react-router benötigt TextEncoder/TextDecoder)
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -13,63 +13,63 @@ import {MemoryRouter} from "react-router";
 // =================================================================== */
 
 /** Mock: Sentry — um zu prüfen, dass Auth-Hinweise NICHT gemeldet werden */
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 /** Mock: Utils — Standardwerte für Testumgebung */
-jest.mock("../../Shared/utils.class", () => ({
+vi.mock("../../Shared/utils.class", () => ({
   Utils: {
-    isTestEnvironment: jest.fn(() => false),
-    isDevEnvironment: jest.fn(() => true),
-    isProductionEnvironment: jest.fn(() => false),
-    getEnvironment: jest.fn(() => "DEV"),
-    isUrl: jest.fn(() => false),
-    isEmail: jest.fn((email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),
-    getDomain: jest.fn(() => ""),
-    sortArray: jest.fn(({array}: {array: unknown[]}) => array),
-    generateUid: jest.fn(() => "mock-uid"),
+    isTestEnvironment: vi.fn(() => false),
+    isDevEnvironment: vi.fn(() => true),
+    isProductionEnvironment: vi.fn(() => false),
+    getEnvironment: vi.fn(() => "DEV"),
+    isUrl: vi.fn(() => false),
+    isEmail: vi.fn((email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),
+    getDomain: vi.fn(() => ""),
+    sortArray: vi.fn(({array}: {array: unknown[]}) => array),
+    generateUid: vi.fn(() => "mock-uid"),
   },
 }));
 
 /** Mock: useCustomStyles — gibt ein leeres Styles-Objekt zurueck. */
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({})),
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({})),
 }));
 
 /** Mock für den AuthService (database.auth) */
-const mockUpdatePassword = jest.fn();
-const mockUpdateEmail = jest.fn();
-const mockSignInWithPassword = jest.fn();
-const mockGetUser = jest.fn();
+const mockUpdatePassword = vi.fn();
+const mockUpdateEmail = vi.fn();
+const mockSignInWithPassword = vi.fn();
+const mockGetUser = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
   auth: {
     signInWithPassword: mockSignInWithPassword,
-    signUp: jest.fn(),
-    signOut: jest.fn(),
-    resetPassword: jest.fn(),
+    signUp: vi.fn(),
+    signOut: vi.fn(),
+    resetPassword: vi.fn(),
     updatePassword: mockUpdatePassword,
     updateEmail: mockUpdateEmail,
-    onAuthStateChange: jest.fn(),
+    onAuthStateChange: vi.fn(),
     getUser: mockGetUser,
-    getSession: jest.fn(),
+    getSession: vi.fn(),
   },
   users: {},
 } as any;
 
 /** Mock: User.registerSignIn & User.updateEmail */
-jest.mock("../../User/user.class", () => ({
+vi.mock("../../User/user.class", () => ({
   User: {
     // Echte Methode ist async → gibt immer eine Promise zurück
-    registerSignIn: jest.fn().mockResolvedValue(undefined),
-    updateEmail: jest.fn().mockResolvedValue(undefined),
+    registerSignIn: vi.fn().mockResolvedValue(undefined),
+    updateEmail: vi.fn().mockResolvedValue(undefined),
   },
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({
       SIGN_IN_HEADER: "test-image.png",
@@ -78,7 +78,7 @@ jest.mock("../../../constants/imageRepository", () => ({
 }));
 
 /** Mock: SupabaseMessageHandler — gibt error.message direkt zurück */
-jest.mock("../../Database/supabaseMessageHandler.class", () => ({
+vi.mock("../../Database/supabaseMessageHandler.class", () => ({
   __esModule: true,
   default: {
     translateMessage: (error: {message: string}) => error.message,
@@ -86,7 +86,7 @@ jest.mock("../../Database/supabaseMessageHandler.class", () => ({
 }));
 
 /** Mock: PasswordStrengthMeter — vereinfacht */
-jest.mock("../../Shared/passwordStrengthMeter", () => ({
+vi.mock("../../Shared/passwordStrengthMeter", () => ({
   PasswordStrengthMeter: ({password}: {password: string}) => (
     <div data-testid="password-strength">
       {password.length >= 6 ? "Stark" : "Schwach"}
@@ -95,7 +95,7 @@ jest.mock("../../Shared/passwordStrengthMeter", () => ({
 }));
 
 /** Mock: AuthServiceHandler passwordReset */
-jest.mock("../../AuthServiceHandler/passwordReset", () => ({
+vi.mock("../../AuthServiceHandler/passwordReset", () => ({
   ForgotPasswordLink: () => <span>Passwort vergessen?</span>,
 }));
 
@@ -109,7 +109,7 @@ import {DatabaseContext} from "../../Database/DatabaseContext";
 import {AuthUserContext} from "../../Session/authUserContext";
 import authUserMock from "../../Session/__mocks__/authuser.mock";
 
-const mockCaptureException = Sentry.captureException as jest.Mock;
+const mockCaptureException = Sentry.captureException as Mock;
 
 /* ===================================================================
 // ======================== Render-Helper =============================
@@ -191,7 +191,7 @@ const completeReauthentication = async () => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe("PasswordChangePage", () => {

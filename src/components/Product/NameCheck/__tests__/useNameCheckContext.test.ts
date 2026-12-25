@@ -19,13 +19,13 @@ import {
 import {createEmptyProduct, Product} from "../../product.types";
 import {createEmptyMaterial, Material} from "../../../Material/material.types";
 
-const mockGetAllNameWords = jest.fn();
-const mockGetAllSynonyms = jest.fn();
-const mockGetDeactivatedProducts = jest.fn();
-const mockGetAllProducts = jest.fn();
-const mockGetDeactivatedMaterials = jest.fn();
-const mockGetAllMaterials = jest.fn();
-const mockGetAllAliases = jest.fn();
+const mockGetAllNameWords = vi.fn();
+const mockGetAllSynonyms = vi.fn();
+const mockGetDeactivatedProducts = vi.fn();
+const mockGetAllProducts = vi.fn();
+const mockGetDeactivatedMaterials = vi.fn();
+const mockGetAllMaterials = vi.fn();
+const mockGetAllAliases = vi.fn();
 // Stabile Instanz wie im echten Context
 const mockDatabase = {
   productNameWords: {getAllNameWords: mockGetAllNameWords},
@@ -40,19 +40,19 @@ const mockDatabase = {
     getAllMaterials: mockGetAllMaterials,
   },
 };
-jest.mock("../../../Database/DatabaseContext", () => ({
+vi.mock("../../../Database/DatabaseContext", () => ({
   useDatabase: () => mockDatabase,
 }));
 
-const mockCaptureException = jest.fn();
-jest.mock("@sentry/react", () => ({
+const mockCaptureException = vi.fn();
+vi.mock("@sentry/react", () => ({
   captureException: (...args: unknown[]) => mockCaptureException(...args),
 }));
 
 // Echter Index, aber jeder Aufbau wird gezählt
-const mockIndexBuilt = jest.fn();
-jest.mock("../../Matching/productMatchIndex.class", () => {
-  const actual = jest.requireActual("../../Matching/productMatchIndex.class");
+const mockIndexBuilt = vi.fn();
+vi.mock("../../Matching/productMatchIndex.class", async () => {
+  const actual = (await vi.importActual<typeof import("../../Matching/productMatchIndex.class")>("../../Matching/productMatchIndex.class"));
   class CountingProductMatchIndex extends actual.ProductMatchIndex {
     constructor(
       ...args: ConstructorParameters<typeof actual.ProductMatchIndex>
@@ -158,7 +158,7 @@ const flushPromises = async (): Promise<void> => {
 const finishPreparing = async (): Promise<void> => {
   await flushPromises();
   act(() => {
-    jest.runAllTimers();
+    vi.runAllTimers();
   });
   await flushPromises();
 };
@@ -173,8 +173,8 @@ const productHints = (
 };
 
 beforeEach(() => {
-  jest.useFakeTimers();
-  jest.clearAllMocks();
+  vi.useFakeTimers();
+  vi.clearAllMocks();
   [
     mockGetAllNameWords,
     mockGetAllSynonyms,
@@ -194,7 +194,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 /* =====================================================================
@@ -250,7 +250,7 @@ describe("useNameCheckContext: erst beim Öffnen", () => {
     expect(mockIndexBuilt).not.toHaveBeenCalled();
 
     act(() => {
-      jest.runAllTimers();
+      vi.runAllTimers();
     });
     await flushPromises();
 
@@ -781,7 +781,7 @@ describe("useNameCheckContext: Abbruch", () => {
 
     unmount();
     act(() => {
-      jest.runAllTimers();
+      vi.runAllTimers();
     });
     await flushPromises();
 

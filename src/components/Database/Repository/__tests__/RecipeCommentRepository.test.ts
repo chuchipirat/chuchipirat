@@ -18,16 +18,16 @@ import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual("../../../Shared/sessionStorageHandler.class");
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -137,7 +137,7 @@ describe("RecipeCommentRepository", () => {
   // ------------------------------------------ */
   describe("getCommentsForRecipe()", () => {
     test("Lädt Kommentare aus recipe_comments_view mit angereicherten Profildaten", async () => {
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: [testViewRow],
         error: null,
       });
@@ -155,7 +155,7 @@ describe("RecipeCommentRepository", () => {
     });
 
     test("Gibt leeres Array zurück wenn keine Kommentare vorhanden", async () => {
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: [],
         error: null,
       });
@@ -165,7 +165,7 @@ describe("RecipeCommentRepository", () => {
     });
 
     test("Respektiert limit und offset Parameter", async () => {
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: [],
         error: null,
       });
@@ -177,7 +177,7 @@ describe("RecipeCommentRepository", () => {
     });
 
     test("Befüllt displayName/pictureSrc leer wenn die View keine Profildaten liefert", async () => {
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: [{...testViewRow, user_display_name: null, user_picture_src: null}],
         error: null,
       });
@@ -195,7 +195,7 @@ describe("RecipeCommentRepository", () => {
     beforeEach(() => {
       // functions.invoke für die Fire-and-forget-Benachrichtigung mocken
       (repo as any).client.functions = {
-        invoke: jest.fn().mockResolvedValue({data: null, error: null}),
+        invoke: vi.fn().mockResolvedValue({data: null, error: null}),
       };
     });
 
@@ -263,7 +263,7 @@ describe("RecipeCommentRepository", () => {
         data: testRow,
         error: null,
       });
-      (repo as any).client.functions.invoke = jest
+      (repo as any).client.functions.invoke = vi
         .fn()
         .mockRejectedValue(new Error("Network error"));
 
@@ -278,7 +278,7 @@ describe("RecipeCommentRepository", () => {
   // ------------------------------------------ */
   describe("updateComment()", () => {
     test("Aktualisiert nur das comment-Feld (recipe_id bleibt unverändert)", async () => {
-      supabaseMock.queryMock.eq = jest
+      supabaseMock.queryMock.eq = vi
         .fn()
         .mockResolvedValue({data: null, error: null});
 
@@ -300,7 +300,7 @@ describe("RecipeCommentRepository", () => {
     });
 
     test("Wirft Fehler wenn DB-Fehler auftritt", async () => {
-      supabaseMock.queryMock.eq = jest
+      supabaseMock.queryMock.eq = vi
         .fn()
         .mockResolvedValue({data: null, error: {message: "RLS policy violation", code: "42501"}});
 
@@ -315,7 +315,7 @@ describe("RecipeCommentRepository", () => {
   // ------------------------------------------ */
   describe("deleteComment()", () => {
     test("Löscht einen Kommentar anhand der ID", async () => {
-      supabaseMock.queryMock.eq = jest
+      supabaseMock.queryMock.eq = vi
         .fn()
         .mockResolvedValue({data: null, error: null});
 

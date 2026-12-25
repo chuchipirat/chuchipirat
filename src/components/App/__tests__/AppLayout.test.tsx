@@ -4,22 +4,21 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 import {ThemeProvider, createTheme} from "@mui/material/styles";
 
 // Mocks
-jest.mock("../../Navigation/GoBackFab", () => ({
+vi.mock("../../Navigation/GoBackFab", () => ({
   GoBackFab: () => <div data-testid="go-back-fab">GoBack</div>,
 }));
-jest.mock("../../Footer/Footer", () => ({
+vi.mock("../../Footer/Footer", () => ({
   Footer: () => <div data-testid="footer">Footer</div>,
 }));
-jest.mock("../FeedbackFab", () => ({
+vi.mock("../FeedbackFab", () => ({
   FeedbackFab: () => <div data-testid="feedback-fab">Feedback</div>,
 }));
-jest.mock("../../../constants/styles", () => () => ({
-  fabBottom: {},
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: () => ({fabBottom: {}}),
 }));
 
 import {

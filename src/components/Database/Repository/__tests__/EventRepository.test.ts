@@ -18,16 +18,16 @@ import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {parseLocalDate} from "../../../../utils/dateUtils";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual("../../../Shared/sessionStorageHandler.class");
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -290,7 +290,7 @@ describe("EventRepository.getAllEventsForUser", () => {
 
     // Auth-User simulieren
     (client as any).auth = {
-      getUser: jest.fn().mockResolvedValue({
+      getUser: vi.fn().mockResolvedValue({
         data: {user: {id: "11111111-1111-4111-8111-111111111111"}},
       }),
     };
@@ -335,7 +335,7 @@ describe("EventRepository.getAllEventsForUser", () => {
     const {client, queryMock} = createSupabaseMock();
 
     (client as any).auth = {
-      getUser: jest.fn().mockResolvedValue({
+      getUser: vi.fn().mockResolvedValue({
         data: {user: {id: "11111111-1111-4111-8111-111111111111"}},
       }),
     };
@@ -371,7 +371,7 @@ describe("EventRepository.getAllEventsForUser", () => {
 
     // Race kurz nach dem Login: auth.getUser() liefert (noch) keinen User
     (client as any).auth = {
-      getUser: jest.fn().mockResolvedValue({data: {user: undefined}}),
+      getUser: vi.fn().mockResolvedValue({data: {user: undefined}}),
     };
 
     const repo = new EventRepository(client as any);

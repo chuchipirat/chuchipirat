@@ -11,7 +11,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, act, fireEvent, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 
 import {RecipeSearch, RecipesPage} from "../recipes";
@@ -36,7 +35,7 @@ import {AnalyticsEvent} from "../../Analytics/analyticsEvents";
 // ======================== Mock-Setup ================================
 // =================================================================== */
 
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({
       SIGN_IN_HEADER: "test-image.png",
@@ -45,19 +44,19 @@ jest.mock("../../../constants/imageRepository", () => ({
   },
 }));
 
-const mockTrackEvent = jest.fn();
-jest.mock("../../Analytics/analyticsService", () => ({
+const mockTrackEvent = vi.fn();
+vi.mock("../../Analytics/analyticsService", () => ({
   trackEvent: (...args: unknown[]) => mockTrackEvent(...args),
 }));
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 const authUser = {uid: "user-1", roles: []} as unknown as AuthUser;
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => ({uid: "user-1", roles: [], email: "a@b.ch"}),
 }));
 
-const mockListRecipeShorts = jest.fn();
+const mockListRecipeShorts = vi.fn();
 const mockDatabase = {
   recipes: {listRecipeShorts: mockListRecipeShorts},
 } as unknown as DatabaseService;
@@ -101,8 +100,8 @@ const renderSearch = (props: SearchProps = {}) =>
   render(
     <DatabaseContext.Provider value={mockDatabase}>
       <RecipeSearch
-        onNewClick={jest.fn()}
-        onCardClick={jest.fn()}
+        onNewClick={vi.fn()}
+        onCardClick={vi.fn()}
         authUser={authUser}
         {...props}
       />
@@ -120,13 +119,13 @@ const typeSearch = (text: string) => {
 };
 
 beforeEach(() => {
-  jest.useFakeTimers();
-  jest.clearAllMocks();
+  vi.useFakeTimers();
+  vi.clearAllMocks();
   sessionStorage.clear();
 });
 
 afterEach(() => {
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 /* ===================================================================
@@ -170,8 +169,8 @@ describe("RecipeSearch — Liste", () => {
 
   test("Kartenklick und FAB liefern das angeklickte Rezept", async () => {
     mockListRecipeShorts.mockResolvedValue(createPage([1, 2], {total: 2}));
-    const onCardClick = jest.fn();
-    const onFabButtonClick = jest.fn();
+    const onCardClick = vi.fn();
+    const onFabButtonClick = vi.fn();
     renderSearch({onCardClick, onFabButtonClick, fabButtonIcon: <span>+</span>});
     await flush();
 
@@ -255,7 +254,7 @@ describe("RecipeSearch — Suche und Filter", () => {
       createPage([1, 9], {total: 2, names: {1: "Hörnli und Ghackets", 9: "Hörnli Auflauf"}}),
     );
     await act(async () => {
-      jest.advanceTimersByTime(300);
+      vi.advanceTimersByTime(300);
     });
     await flush();
 
@@ -288,7 +287,7 @@ describe("RecipeSearch — Suche und Filter", () => {
     mockListRecipeShorts.mockResolvedValueOnce(createPage([], {total: 0}));
     typeSearch("xyz");
     await act(async () => {
-      jest.advanceTimersByTime(700);
+      vi.advanceTimersByTime(700);
     });
     await flush();
 
@@ -297,7 +296,7 @@ describe("RecipeSearch — Suche und Filter", () => {
 
     // Ein späterer, unabhängiger Neuaufbau derselben Anzeige meldet nicht erneut
     await act(async () => {
-      jest.advanceTimersByTime(2000);
+      vi.advanceTimersByTime(2000);
     });
     expect(noResultCalls()).toHaveLength(1);
   });
@@ -315,7 +314,7 @@ describe("RecipeSearch — Suche und Filter", () => {
     mockListRecipeShorts.mockResolvedValueOnce(createPage([], {total: 0}));
     typeSearch("qrs");
     await act(async () => {
-      jest.advanceTimersByTime(700);
+      vi.advanceTimersByTime(700);
     });
     await flush();
 
@@ -334,8 +333,8 @@ describe("RecipeSearch — eingebettet (Rezept-Schublade)", () => {
     view.rerender(
       <DatabaseContext.Provider value={mockDatabase}>
         <RecipeSearch
-          onNewClick={jest.fn()}
-          onCardClick={jest.fn()}
+          onNewClick={vi.fn()}
+          onCardClick={vi.fn()}
           authUser={authUser}
           embeddedMode={true}
           eventUid="event-1"
@@ -359,8 +358,8 @@ describe("RecipeSearch — eingebettet (Rezept-Schublade)", () => {
     view.rerender(
       <DatabaseContext.Provider value={mockDatabase}>
         <RecipeSearch
-          onNewClick={jest.fn()}
-          onCardClick={jest.fn()}
+          onNewClick={vi.fn()}
+          onCardClick={vi.fn()}
           authUser={authUser}
           embeddedMode={true}
           eventUid="event-1"
@@ -400,8 +399,8 @@ describe("RecipeSearch — Rückkehr aus einem Rezept (Rezeptseite)", () => {
   test("stellt Karten wieder her, ohne neue Anfrage, und scrollt an die gemerkte Stelle", async () => {
     storeCache();
     saveRecipeListScrollY(420);
-    const scrollTo = jest.spyOn(window, "scrollTo").mockImplementation(() => undefined);
-    const raf = jest
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+    const raf = vi
       .spyOn(window, "requestAnimationFrame")
       .mockImplementation((callback) => {
         callback(0);

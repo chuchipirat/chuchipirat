@@ -9,54 +9,69 @@
 // ======================== Mock-Setup ================================
 // =================================================================== */
 
-/** Dummy-Klassen, um die echten Importe abzufangen */
-const MockAuthService = jest.fn();
-const MockUserRepository = jest.fn();
-const MockGlobalSettingsRepository = jest.fn();
-const MockSystemMessageRepository = jest.fn();
-const MockDepartmentRepository = jest.fn();
-const MockUnitRepository = jest.fn();
-const MockMaterialRepository = jest.fn();
-const MockProductRepository = jest.fn();
-const MockUnitConversionBasicRepository = jest.fn();
-const MockUnitConversionProductRepository = jest.fn();
-const MockUserStorageRepository = jest.fn();
+/** Dummy-Klassen, um die echten Importe abzufangen.
+ * `vi.hoisted`, weil die `vi.mock`-Factories vor den Importen laufen. */
+const {
+  MockAuthService,
+  MockUserRepository,
+  MockGlobalSettingsRepository,
+  MockSystemMessageRepository,
+  MockDepartmentRepository,
+  MockUnitRepository,
+  MockMaterialRepository,
+  MockProductRepository,
+  MockUnitConversionBasicRepository,
+  MockUnitConversionProductRepository,
+  MockUserStorageRepository,
+} = vi.hoisted(() => ({
+  MockAuthService: vi.fn(),
+  MockUserRepository: vi.fn(),
+  MockGlobalSettingsRepository: vi.fn(),
+  MockSystemMessageRepository: vi.fn(),
+  MockDepartmentRepository: vi.fn(),
+  MockUnitRepository: vi.fn(),
+  MockMaterialRepository: vi.fn(),
+  MockProductRepository: vi.fn(),
+  MockUnitConversionBasicRepository: vi.fn(),
+  MockUnitConversionProductRepository: vi.fn(),
+  MockUserStorageRepository: vi.fn(),
+}));
 
-jest.mock("../AuthService", () => ({
+vi.mock("../AuthService", () => ({
   AuthService: MockAuthService,
 }));
-jest.mock("../Repository/UserRepository", () => ({
+vi.mock("../Repository/UserRepository", () => ({
   UserRepository: MockUserRepository,
 }));
-jest.mock("../Repository/GlobalSettingsRepository", () => ({
+vi.mock("../Repository/GlobalSettingsRepository", () => ({
   GlobalSettingsRepository: MockGlobalSettingsRepository,
 }));
-jest.mock("../Repository/SystemMessageRepository", () => ({
+vi.mock("../Repository/SystemMessageRepository", () => ({
   SystemMessageRepository: MockSystemMessageRepository,
 }));
-jest.mock("../Repository/DepartmentRepository", () => ({
+vi.mock("../Repository/DepartmentRepository", () => ({
   DepartmentRepository: MockDepartmentRepository,
 }));
-jest.mock("../Repository/UnitRepository", () => ({
+vi.mock("../Repository/UnitRepository", () => ({
   UnitRepository: MockUnitRepository,
 }));
-jest.mock("../Repository/MaterialRepository", () => ({
+vi.mock("../Repository/MaterialRepository", () => ({
   MaterialRepository: MockMaterialRepository,
 }));
-jest.mock("../Repository/ProductRepository", () => ({
+vi.mock("../Repository/ProductRepository", () => ({
   ProductRepository: MockProductRepository,
 }));
-jest.mock("../Repository/UnitConversionBasicRepository", () => ({
+vi.mock("../Repository/UnitConversionBasicRepository", () => ({
   UnitConversionBasicRepository: MockUnitConversionBasicRepository,
 }));
-jest.mock("../Repository/UnitConversionProductRepository", () => ({
+vi.mock("../Repository/UnitConversionProductRepository", () => ({
   UnitConversionProductRepository: MockUnitConversionProductRepository,
 }));
-jest.mock("../Repository/UserStorageRepository", () => ({
+vi.mock("../Repository/UserStorageRepository", () => ({
   UserStorageRepository: MockUserStorageRepository,
 }));
 
-jest.mock("../supabaseClient", () => ({}));
+vi.mock("../supabaseClient", () => ({supabase: undefined}));
 
 import {DatabaseService} from "../DatabaseService";
 
@@ -65,7 +80,7 @@ import {DatabaseService} from "../DatabaseService";
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe("DatabaseService", () => {

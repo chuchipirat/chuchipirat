@@ -9,8 +9,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, fireEvent} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {SearchPanel} from "../searchPanel";
 
 /* ===================================================================
@@ -18,9 +16,9 @@ import {SearchPanel} from "../searchPanel";
 // =================================================================== */
 
 /** Mock fuer useCustomStyles — gibt ein leeres Styles-Objekt zurueck. */
-jest.mock("../../../constants/styles", () => ({
+vi.mock("../../../constants/styles", () => ({
   __esModule: true,
-  default: jest.fn(() => ({})),
+  default: vi.fn(() => ({})),
 }));
 
 /* ===================================================================
@@ -38,8 +36,8 @@ const renderSearchPanel = (
 ) => {
   const defaultProps = {
     searchString: "",
-    onUpdateSearchString: jest.fn(),
-    onClearSearchString: jest.fn(),
+    onUpdateSearchString: vi.fn(),
+    onClearSearchString: vi.fn(),
     ...props,
   };
   return render(<SearchPanel {...defaultProps} />);
@@ -50,7 +48,7 @@ const renderSearchPanel = (
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe("SearchPanel", () => {
@@ -62,7 +60,7 @@ describe("SearchPanel", () => {
   });
 
   test("Ruft onClearSearchString auf wenn der Clear-Button geklickt wird und ein Suchbegriff vorhanden ist", () => {
-    const onClearSearchString = jest.fn();
+    const onClearSearchString = vi.fn();
 
     renderSearchPanel({
       searchString: "Zucker",
@@ -76,7 +74,7 @@ describe("SearchPanel", () => {
   });
 
   test("Ruft onClearSearchString nicht auf wenn der Clear-Button geklickt wird und kein Suchbegriff vorhanden ist", () => {
-    const onClearSearchString = jest.fn();
+    const onClearSearchString = vi.fn();
 
     renderSearchPanel({
       searchString: "",
@@ -90,7 +88,7 @@ describe("SearchPanel", () => {
   });
 
   test("Ruft onUpdateSearchString auf bei Aenderung des Eingabefeldes", () => {
-    const onUpdateSearchString = jest.fn();
+    const onUpdateSearchString = vi.fn();
 
     renderSearchPanel({onUpdateSearchString});
 

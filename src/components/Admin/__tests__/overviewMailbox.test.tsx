@@ -9,15 +9,14 @@ import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import {render, screen, waitFor, fireEvent} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
 import OverviewMailboxPage from "../overviewMailbox";
 import {DatabaseContext} from "../../Database/DatabaseContext";
 
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({
     container: {},
     backdrop: {},
     card: {},
@@ -29,8 +28,8 @@ jest.mock("../../../constants/styles", () => ({
   })),
 }));
 
-const mockGetAll = jest.fn();
-const mockDeleteOlderThan = jest.fn();
+const mockGetAll = vi.fn();
+const mockDeleteOlderThan = vi.fn();
 const mockDatabase = {
   mailLog: {
     getAll: mockGetAll,
@@ -48,7 +47,7 @@ const renderPage = () =>
   );
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetAll.mockResolvedValue([]);
   mockDeleteOlderThan.mockResolvedValue(0);
 });

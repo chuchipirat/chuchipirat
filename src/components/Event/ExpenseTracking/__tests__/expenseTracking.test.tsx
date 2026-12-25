@@ -19,8 +19,6 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {EventExpenseTrackingPage} from "../expenseTracking";
 import {transformInputToExpenseDomain} from "../useExpenseActions";
 import {getHelpPageUrl} from "../../../Navigation/helpCenter";
@@ -75,25 +73,25 @@ import {downloadExpenseZip} from "../Export/downloadExpenseZip";
 import {ExpenseReportResult, ReportMode} from "../Report/expenseReport.types";
 /**
  * Mock: customDialog — die Tests steuern, was die Nutzer:in «antwortet».
- * `jest.mock` muss auf oberster Ebene der Datei stehen: Es wird vor den
+ * `vi.mock` muss auf oberster Ebene der Datei stehen: Es wird vor den
  * Imports ausgeführt und wirkt nicht, wenn es in einem `describe` steht.
  */
-const mockCustomDialog = jest.fn();
-jest.mock("../../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../../Shared/customDialogContext"),
+const mockCustomDialog = vi.fn();
+vi.mock("../../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<typeof import("../../../Shared/customDialogContext")>("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 /**
- * Mock: Sentry — `jest.spyOn` scheitert am ESM-Export ("Cannot redefine
+ * Mock: Sentry — `vi.spyOn` scheitert am ESM-Export ("Cannot redefine
  * property"), deshalb `captureException` hier ersetzen, um den gemeldeten
  * Kontext prüfen zu können.
  */
-jest.mock("@sentry/react", () => ({
-  ...jest.requireActual("@sentry/react"),
-  captureException: jest.fn(),
-  captureMessage: jest.fn(),
+vi.mock("@sentry/react", async () => ({
+  ...(await vi.importActual<typeof import("@sentry/react")>("@sentry/react")),
+  captureException: vi.fn(),
+  captureMessage: vi.fn(),
 }));
-jest.mock("@mui/x-date-pickers", () => ({
+vi.mock("@mui/x-date-pickers", () => ({
   DatePicker: (props: any) => (
     <div>
       <input
@@ -111,31 +109,31 @@ jest.mock("@mui/x-date-pickers", () => ({
  * (Story 7.2, P6); so muss dieser Test react-pdf nicht mocken und prüft nur,
  * was die Seite übergibt.
  */
-jest.mock("../Report/downloadExpenseReport", () => ({
-  downloadExpenseReport: jest.fn(),
+vi.mock("../Report/downloadExpenseReport", () => ({
+  downloadExpenseReport: vi.fn(),
 }));
 /**
  * Mock: CSV-Download. Geprüft wird nur, was die Seite übergibt und wie sie
  * auf einen Fehler reagiert; den Inhalt prüft `downloadExpenseCsv.test.ts`.
  */
-jest.mock("../Export/downloadExpenseCsv", () => ({
-  downloadExpenseCsv: jest.fn(),
+vi.mock("../Export/downloadExpenseCsv", () => ({
+  downloadExpenseCsv: vi.fn(),
 }));
 /**
  * Mock: ZIP-Download, per `import()` nachgeladen. Geprüft wird, was die
  * Seite übergibt und wie sie Fortschritt, Hinweis und Fehler zeigt; den
  * Inhalt prüft `downloadExpenseZip.test.ts`.
  */
-jest.mock("../Export/downloadExpenseZip", () => ({
-  downloadExpenseZip: jest.fn(),
+vi.mock("../Export/downloadExpenseZip", () => ({
+  downloadExpenseZip: vi.fn(),
 }));
 /**
  * Mock: Analytics — die Abrechnung prüft, dass `trackEvent` keine IBAN
  * bekommt (Story 7.4, F7).
  */
-jest.mock("../../../Analytics/analyticsService", () => ({
-  ...jest.requireActual("../../../Analytics/analyticsService"),
-  trackEvent: jest.fn(),
+vi.mock("../../../Analytics/analyticsService", async () => ({
+  ...(await vi.importActual<typeof import("../../../Analytics/analyticsService")>("../../../Analytics/analyticsService")),
+  trackEvent: vi.fn(),
 }));
 
 const normalizer = getDefaultNormalizer();
@@ -174,28 +172,28 @@ const mockGroupConfiguration = {
 
 // Handle, den `subscribeToBudgets` zurückgibt — als Konstanten, damit die Tests
 // prüfen können, ob unsubscribe/reconnect aufgerufen wurden.
-const mockUnsubscribeBudgets = jest.fn();
-const mockReconnectBudgets = jest.fn();
-const mockUnsubscribeExpenses = jest.fn();
-const mockReconnectExpenses = jest.fn();
+const mockUnsubscribeBudgets = vi.fn();
+const mockReconnectBudgets = vi.fn();
+const mockUnsubscribeExpenses = vi.fn();
+const mockReconnectExpenses = vi.fn();
 const mockDatabase = {
-  donations: {getEventDonations: jest.fn().mockResolvedValue([])},
+  donations: {getEventDonations: vi.fn().mockResolvedValue([])},
   userPaymentDetails: {
-    getPaymentDetails: jest.fn().mockResolvedValue(null),
-    savePaymentDetails: jest.fn(),
+    getPaymentDetails: vi.fn().mockResolvedValue(null),
+    savePaymentDetails: vi.fn(),
   },
   budgets: {
-    getBudgetsForEvent: jest.fn().mockResolvedValue([]),
-    createBudget: jest.fn(),
-    updateBudget: jest.fn(),
-    deleteBudget: jest.fn(),
-    subscribeToBudgets: jest.fn().mockReturnValue({
+    getBudgetsForEvent: vi.fn().mockResolvedValue([]),
+    createBudget: vi.fn(),
+    updateBudget: vi.fn(),
+    deleteBudget: vi.fn(),
+    subscribeToBudgets: vi.fn().mockReturnValue({
       unsubscribe: mockUnsubscribeBudgets,
       reconnect: mockReconnectBudgets,
     }),
   },
   expenses: {
-    getExpensesForEvent: jest.fn().mockResolvedValue([
+    getExpensesForEvent: vi.fn().mockResolvedValue([
       {
         ...mockExpense,
         id: "expense-existing-1",
@@ -205,19 +203,19 @@ const mockDatabase = {
         currency: "CHF",
       },
     ]),
-    createExpense: jest.fn(),
-    updateExpense: jest.fn(),
-    deleteExpense: jest.fn(),
-    subscribeToExpenses: jest.fn().mockReturnValue({
+    createExpense: vi.fn(),
+    updateExpense: vi.fn(),
+    deleteExpense: vi.fn(),
+    subscribeToExpenses: vi.fn().mockReturnValue({
       unsubscribe: mockUnsubscribeExpenses,
       reconnect: mockReconnectExpenses,
     }),
   },
   storage: {
     expenses: {
-      upload: jest.fn(),
-      remove: jest.fn(),
-      getSignedUrl: jest.fn(
+      upload: vi.fn(),
+      remove: vi.fn(),
+      getSignedUrl: vi.fn(
         async (attachmentPath: string) =>
           `https://mock.supabase.co/storage/v1/object/sign/receipts/events/${attachmentPath}?token=test`,
       ),
@@ -252,7 +250,7 @@ const renderEventExpenseTrackingPage = (
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   // `clearAllMocks` leert nur die Aufrufe, nicht die Warteschlange der
   // `...Once`-Rückgabewerte. Ein nicht verbrauchter Wert würde sonst an den
   // nächsten Test «vererbt» und dort einen Folgefehler auslösen.
@@ -402,7 +400,7 @@ describe("EventExpenseTrackingPage", () => {
     mockDatabase.donations.getEventDonations.mockResolvedValueOnce([]);
     // jsdom kennt scrollIntoView nicht; nach dem Test wieder entfernen
     const originalScrollIntoView = Element.prototype.scrollIntoView;
-    const scrollIntoView = jest.fn();
+    const scrollIntoView = vi.fn();
     Element.prototype.scrollIntoView = scrollIntoView;
 
     try {
@@ -2467,7 +2465,7 @@ describe("EventExpenseTrackingPage: Ausgabe mit Beleg löschen", () => {
   });
 
   test("scheitert das Entfernen des Belegs, bleibt die Ausgabe gelöscht und ein Fehler erscheint", async () => {
-    const sentrySpy = jest.mocked(Sentry.captureException);
+    const sentrySpy = vi.mocked(Sentry.captureException);
     const storageError = new Error("Beleg konnte nicht gelöscht werden");
     mockDatabase.storage.expenses.remove.mockRejectedValueOnce(storageError);
 
@@ -2801,12 +2799,12 @@ const hasRemoteChangeGlow = (element: HTMLElement): boolean => {
 };
 
 describe("EventExpenseTrackingPage: Hervorhebung von Fremdänderungen", () => {
-  // jest.useFakeTimers() wird erst NACH renderUnlockedPage()/den Dialog-
+  // vi.useFakeTimers() wird erst NACH renderUnlockedPage()/den Dialog-
   // Interaktionen aktiviert: deren interne waitFor/findBy*-Aufrufe pollen
   // über echte Timer und würden mit gefälschten Timern nie auflösen.
   // Sicherheitsnetz, falls ein Test vor dem eigenen `useRealTimers()` wirft.
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test("Fremd-Änderung einer Ausgabe hebt die Zeile 2 Sekunden lang hervor", async () => {
@@ -2845,7 +2843,7 @@ describe("EventExpenseTrackingPage: Hervorhebung von Fremdänderungen", () => {
       },
     ]);
 
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     // Promise-Auflösung (Microtasks) ist von gefälschten Timern unabhängig —
     // fetchData() läuft hier trotzdem synchron innerhalb von act() durch.
     await act(async () => {
@@ -2856,7 +2854,7 @@ describe("EventExpenseTrackingPage: Hervorhebung von Fremdänderungen", () => {
     expect(hasRemoteChangeGlow(newRow)).toBe(true);
 
     act(() => {
-      jest.advanceTimersByTime(2000);
+      vi.advanceTimersByTime(2000);
     });
 
     expect(hasRemoteChangeGlow(newRow)).toBe(false);
@@ -2876,7 +2874,7 @@ describe("EventExpenseTrackingPage: Hervorhebung von Fremdänderungen", () => {
     ]);
     mockDatabase.expenses.getExpensesForEvent.mockResolvedValueOnce([]);
 
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     await act(async () => {
       await onChange();
     });
@@ -2885,7 +2883,7 @@ describe("EventExpenseTrackingPage: Hervorhebung von Fremdänderungen", () => {
     expect(hasRemoteChangeGlow(newCard)).toBe(true);
 
     act(() => {
-      jest.advanceTimersByTime(2000);
+      vi.advanceTimersByTime(2000);
     });
 
     expect(hasRemoteChangeGlow(newCard)).toBe(false);
@@ -2918,7 +2916,7 @@ describe("EventExpenseTrackingPage: Hervorhebung von Fremdänderungen", () => {
       target: {value: "Coop"},
     });
 
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     await act(async () => {
       fireEvent.click(within(dialog).getByRole("button", {name: "Speichern"}));
     });
@@ -2955,7 +2953,7 @@ describe("EventExpenseTrackingPage: Hervorhebung von Fremdänderungen", () => {
       target: {value: "Motto"},
     });
 
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     await act(async () => {
       fireEvent.click(within(dialog).getByRole("button", {name: "Speichern"}));
     });
@@ -2986,7 +2984,7 @@ describe("EventExpenseTrackingPage: Abrechnung erstellen", () => {
     payeeType: ExpensePayeeType.EXISTING_USER,
     payeeUserId: "user-123",
   };
-  const mockedDownloadExpenseReport = jest.mocked(downloadExpenseReport);
+  const mockedDownloadExpenseReport = vi.mocked(downloadExpenseReport);
   /** Ergebnis ohne fehlende Belege (Standard des Mocks). */
   const NO_FAILED_RECEIPTS: ExpenseReportResult = {failedReceiptNumbers: []};
 
@@ -3023,11 +3021,11 @@ describe("EventExpenseTrackingPage: Abrechnung erstellen", () => {
       );
     };
 
-    afterEach(() => jest.restoreAllMocks());
+    afterEach(() => vi.restoreAllMocks());
 
     test("öffnet den Tab sofort und setzt danach den signierten Link", async () => {
-      const tab = {location: {href: ""}, opener: {}, close: jest.fn()};
-      const openSpy = jest
+      const tab = {location: {href: ""}, opener: {}, close: vi.fn()};
+      const openSpy = vi
         .spyOn(window, "open")
         .mockReturnValue(tab as unknown as Window);
 
@@ -3045,8 +3043,8 @@ describe("EventExpenseTrackingPage: Abrechnung erstellen", () => {
     });
 
     test("Link nicht erhältlich: schliesst den Tab und zeigt einen Fehler", async () => {
-      const tab = {location: {href: ""}, opener: {}, close: jest.fn()};
-      jest.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+      const tab = {location: {href: ""}, opener: {}, close: vi.fn()};
+      vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
       mockDatabase.storage.expenses.getSignedUrl.mockRejectedValueOnce(
         new Error("denied"),
       );
@@ -3058,7 +3056,7 @@ describe("EventExpenseTrackingPage: Abrechnung erstellen", () => {
     });
 
     test("Tab blockiert: bietet den Beleg als echten Link an", async () => {
-      jest.spyOn(window, "open").mockReturnValue(null);
+      vi.spyOn(window, "open").mockReturnValue(null);
 
       await openReceiptIcon();
 
@@ -3084,7 +3082,7 @@ describe("EventExpenseTrackingPage: Abrechnung erstellen", () => {
     });
 
     test("Tab blockiert und kein Link erhältlich: zeigt einen Fehler", async () => {
-      jest.spyOn(window, "open").mockReturnValue(null);
+      vi.spyOn(window, "open").mockReturnValue(null);
       mockDatabase.storage.expenses.getSignedUrl.mockRejectedValueOnce(
         new Error("denied"),
       );
@@ -3328,7 +3326,7 @@ describe("EventExpenseTrackingPage: Abrechnung erstellen", () => {
 // Rückerstattung an (Story 7.4)
 // ===================================================================== */
 describe("EventExpenseTrackingPage: Abrechnung mit Zahlungsangaben", () => {
-  const mockedDownloadExpenseReport = jest.mocked(downloadExpenseReport);
+  const mockedDownloadExpenseReport = vi.mocked(downloadExpenseReport);
   /** Test-IBAN: darf weder in Analytics noch in Sentry auftauchen. */
   const TEST_IBAN = "CH9300762011623852957";
   /** Anlass, in dem die angemeldete Person selbst kocht. */
@@ -3538,8 +3536,8 @@ describe("EventExpenseTrackingPage: Abrechnung mit Zahlungsangaben", () => {
     // JSON.stringify zeigt bei einem Error sonst nur «{}»
     const reported = JSON.stringify(
       [
-        jest.mocked(trackEvent).mock.calls,
-        jest.mocked(Sentry.captureException).mock.calls,
+        vi.mocked(trackEvent).mock.calls,
+        vi.mocked(Sentry.captureException).mock.calls,
       ],
       (_key, value: unknown) =>
         value instanceof Error
@@ -3632,12 +3630,12 @@ describe("EventExpenseTrackingPage: Ausgaben als CSV", () => {
     payeeType: ExpensePayeeType.EXISTING_USER,
     payeeUserId: "user-123",
   };
-  const mockedDownloadExpenseCsv = jest.mocked(downloadExpenseCsv);
+  const mockedDownloadExpenseCsv = vi.mocked(downloadExpenseCsv);
 
   beforeEach(() => {
     mockedDownloadExpenseCsv.mockReset();
-    jest.mocked(trackEvent).mockClear();
-    jest.mocked(Sentry.captureException).mockClear();
+    vi.mocked(trackEvent).mockClear();
+    vi.mocked(Sentry.captureException).mockClear();
   });
 
   /** Knopf «Exportieren» in der Titelkarte. */
@@ -3704,7 +3702,7 @@ describe("EventExpenseTrackingPage: Ausgaben als CSV", () => {
   test("nicht geladener App-Teil: deutsche Meldung und Sentry-Warnung statt Rohfehler", async () => {
     // So meldet Safari einen fehlgeschlagenen dynamischen Import. Die
     // Originalmeldung filtert Sentry weg und ist für Nutzer unverständlich.
-    jest.mocked(Sentry.captureMessage).mockClear();
+    vi.mocked(Sentry.captureMessage).mockClear();
     mockedDownloadExpenseCsv.mockImplementationOnce(() => {
       throw new TypeError("Importing a module script failed.");
     });
@@ -3742,14 +3740,14 @@ describe("EventExpenseTrackingPage: Ausgaben mit Belegen (ZIP)", () => {
     id: "expense-zip-2",
     attachmentPath: null,
   };
-  const mockedDownloadExpenseZip = jest.mocked(downloadExpenseZip);
+  const mockedDownloadExpenseZip = vi.mocked(downloadExpenseZip);
 
   beforeEach(() => {
     mockedDownloadExpenseZip
       .mockReset()
       .mockResolvedValue({failedReceiptNumbers: []});
-    jest.mocked(trackEvent).mockClear();
-    jest.mocked(Sentry.captureException).mockClear();
+    vi.mocked(trackEvent).mockClear();
+    vi.mocked(Sentry.captureException).mockClear();
   });
 
   /** Knopf «Exportieren» in der Titelkarte. */

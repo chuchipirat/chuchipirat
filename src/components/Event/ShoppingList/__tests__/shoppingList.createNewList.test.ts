@@ -50,7 +50,7 @@ describe("ShoppingList.createNewList", () => {
         unitConversionBasic: {},
         unitConversionProducts: {},
       });
-      fail("sollte werfen");
+      expect.fail("sollte werfen");
     } catch (error) {
       expect(error).toBeInstanceOf(FieldValidationError);
       expect((error as Error).message).toBe(
@@ -122,19 +122,19 @@ describe("ShoppingList.createNewList — fehlende Produkte/Materialien (CHUCHIPI
     );
 
   beforeEach(() => {
-    jest
+    vi
       .spyOn(UsedRecipes, "defineSelectedRecipes")
       .mockReturnValue(["recipe-1"] as never);
-    jest.spyOn(Recipe, "scaleIngredients").mockReturnValue({} as never);
-    jest.spyOn(Recipe, "scaleMaterials").mockReturnValue({} as never);
+    vi.spyOn(Recipe, "scaleIngredients").mockReturnValue({} as never);
+    vi.spyOn(Recipe, "scaleMaterials").mockReturnValue({} as never);
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   test("überspringt eine Rezept-Zutat, deren Produkt nicht geladen ist", () => {
-    jest.spyOn(Recipe, "scaleIngredients").mockReturnValue({
+    vi.spyOn(Recipe, "scaleIngredients").mockReturnValue({
       "ing-1": {product: {uid: "prod-missing"}, quantity: 1, unit: "kg"},
       "ing-2": {product: {uid: "prod-known"}, quantity: 3, unit: "kg"},
     } as never);
@@ -155,7 +155,7 @@ describe("ShoppingList.createNewList — fehlende Produkte/Materialien (CHUCHIPI
   });
 
   test("überspringt ein Rezept-Material, das nicht geladen ist (ohne Non-Food-Abteilung)", () => {
-    jest.spyOn(Recipe, "scaleMaterials").mockReturnValue({
+    vi.spyOn(Recipe, "scaleMaterials").mockReturnValue({
       "mat-pos-1": {material: {uid: "mat-missing"}, quantity: 1},
     } as never);
 
@@ -169,7 +169,7 @@ describe("ShoppingList.createNewList — fehlende Produkte/Materialien (CHUCHIPI
   });
 
   test("fehlen alle Artikel, entsteht eine leere Liste statt des Hinweises «keine Artikel»", () => {
-    jest.spyOn(Recipe, "scaleIngredients").mockReturnValue({
+    vi.spyOn(Recipe, "scaleIngredients").mockReturnValue({
       "ing-1": {product: {uid: "prod-missing", name: "Philadelphia"}, quantity: 1, unit: "kg"},
     } as never);
 
@@ -180,7 +180,7 @@ describe("ShoppingList.createNewList — fehlende Produkte/Materialien (CHUCHIPI
   });
 
   test("meldet eine fehlende Rezept-Zutat mit Name und Rezept", () => {
-    jest.spyOn(Recipe, "scaleIngredients").mockReturnValue({
+    vi.spyOn(Recipe, "scaleIngredients").mockReturnValue({
       "ing-1": {product: {uid: "prod-missing", name: "Philadelphia"}, quantity: 1, unit: "kg"},
     } as never);
 
@@ -215,7 +215,7 @@ describe("ShoppingList.createNewList — fehlende Produkte/Materialien (CHUCHIPI
   });
 
   test("meldet einen Eintrag nur einmal, mit allen Fundorten", () => {
-    jest.spyOn(Recipe, "scaleIngredients").mockReturnValue({
+    vi.spyOn(Recipe, "scaleIngredients").mockReturnValue({
       "ing-1": {product: {uid: "prod-missing", name: "Philadelphia"}, quantity: 1, unit: "kg"},
       "ing-2": {product: {uid: "prod-missing", name: "Philadelphia"}, quantity: 2, unit: "kg"},
     } as never);
@@ -229,7 +229,7 @@ describe("ShoppingList.createNewList — fehlende Produkte/Materialien (CHUCHIPI
   });
 
   test("sortiert die fehlenden Einträge nach Name", () => {
-    jest.spyOn(Recipe, "scaleIngredients").mockReturnValue({
+    vi.spyOn(Recipe, "scaleIngredients").mockReturnValue({
       "ing-1": {product: {uid: "prod-z", name: "Zimtstangen"}, quantity: 1, unit: "kg"},
       "ing-2": {product: {uid: "prod-a", name: "Äpfel, getrocknet"}, quantity: 1, unit: "kg"},
     } as never);
@@ -244,7 +244,7 @@ describe("ShoppingList.createNewList — fehlende Produkte/Materialien (CHUCHIPI
 
   test("meldet ein fehlendes Material, wenn «NON FOOD» zur Liste gehört", () => {
     const nonFood = {uid: "dep-nf", name: "Non Food", pos: 9} as Department;
-    jest.spyOn(Recipe, "scaleMaterials").mockReturnValue({
+    vi.spyOn(Recipe, "scaleMaterials").mockReturnValue({
       "mat-pos-1": {material: {uid: "mat-missing", name: "Grillkohle"}, quantity: 1},
     } as never);
 
@@ -268,7 +268,7 @@ describe("ShoppingList.createNewList — fehlende Produkte/Materialien (CHUCHIPI
 
   test("meldet kein fehlendes Material, wenn «NON FOOD» nicht gewählt ist", () => {
     const nonFood = {uid: "dep-nf", name: "Non Food", pos: 9} as Department;
-    jest.spyOn(Recipe, "scaleMaterials").mockReturnValue({
+    vi.spyOn(Recipe, "scaleMaterials").mockReturnValue({
       "mat-pos-1": {material: {uid: "mat-missing", name: "Grillkohle"}, quantity: 1},
     } as never);
 

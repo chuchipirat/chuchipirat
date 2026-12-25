@@ -11,7 +11,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -28,26 +27,26 @@ const mockAuthUser = {
   email: "leader@chuchipirat.ch",
   roles: ["communityLeader"],
 };
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({SIGN_IN_HEADER: "test-image.png"}),
   },
 }));
 
 /** Mock: UnitConversion-Repository-Methoden */
-const mockGetAllBasicConversions = jest.fn();
-const mockGetAllProductConversions = jest.fn();
-const mockUpsertBasicConversion = jest.fn().mockResolvedValue(undefined);
-const mockUpsertProductConversion = jest.fn().mockResolvedValue(undefined);
-const mockDeleteBasicConversion = jest.fn().mockResolvedValue(undefined);
-const mockDeleteProductConversion = jest.fn().mockResolvedValue(undefined);
-const mockGetAllProducts = jest.fn();
-const mockGetAllUnits = jest.fn();
+const mockGetAllBasicConversions = vi.fn();
+const mockGetAllProductConversions = vi.fn();
+const mockUpsertBasicConversion = vi.fn().mockResolvedValue(undefined);
+const mockUpsertProductConversion = vi.fn().mockResolvedValue(undefined);
+const mockDeleteBasicConversion = vi.fn().mockResolvedValue(undefined);
+const mockDeleteProductConversion = vi.fn().mockResolvedValue(undefined);
+const mockGetAllProducts = vi.fn();
+const mockGetAllUnits = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
@@ -115,7 +114,7 @@ const renderUnitConversionPage = () => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetAllBasicConversions.mockResolvedValue(mockBasicConversions);
   mockGetAllProductConversions.mockResolvedValue(mockProductConversions);
   mockUpsertBasicConversion.mockResolvedValue(undefined);

@@ -16,18 +16,16 @@ import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual(
-    "../../../Shared/sessionStorageHandler.class",
-  );
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -251,8 +249,8 @@ describe("ExpenseRepository.subscribeToExpenses", () => {
    * Callbacks später aus `mock.calls` auslesen und selbst aufrufen.
    */
   const createMockChannel = () => ({
-    on: jest.fn().mockReturnThis(),
-    subscribe: jest.fn().mockReturnThis(),
+    on: vi.fn().mockReturnThis(),
+    subscribe: vi.fn().mockReturnThis(),
   });
 
   beforeEach(() => {
@@ -267,7 +265,7 @@ describe("ExpenseRepository.subscribeToExpenses", () => {
     const channel = createMockChannel();
     supabaseMock.client.channel.mockReturnValue(channel);
 
-    repo.subscribeToExpenses(EVENT_ID, jest.fn(), jest.fn());
+    repo.subscribeToExpenses(EVENT_ID, vi.fn(), vi.fn());
 
     expect(supabaseMock.client.channel).toHaveBeenCalledWith(
       `expenses:${EVENT_ID}`,
@@ -288,9 +286,9 @@ describe("ExpenseRepository.subscribeToExpenses", () => {
   test("ruft onChange bei einer Änderung in der Tabelle auf", () => {
     const channel = createMockChannel();
     supabaseMock.client.channel.mockReturnValue(channel);
-    const onChange = jest.fn();
+    const onChange = vi.fn();
 
-    repo.subscribeToExpenses(EVENT_ID, onChange, jest.fn());
+    repo.subscribeToExpenses(EVENT_ID, onChange, vi.fn());
 
     // Der dritte Parameter von channel.on(...) ist der Handler für DB-Änderungen
     const changeHandler = channel.on.mock.calls[0][2];
@@ -302,9 +300,9 @@ describe("ExpenseRepository.subscribeToExpenses", () => {
   test("ruft onChange beim ersten Verbindungsaufbau nicht auf", () => {
     const channel = createMockChannel();
     supabaseMock.client.channel.mockReturnValue(channel);
-    const onChange = jest.fn();
+    const onChange = vi.fn();
 
-    repo.subscribeToExpenses(EVENT_ID, onChange, jest.fn());
+    repo.subscribeToExpenses(EVENT_ID, onChange, vi.fn());
 
     // Der Callback von channel.subscribe(...) meldet den Verbindungsstatus
     const statusCallback = channel.subscribe.mock.calls[0][0];
@@ -319,8 +317,8 @@ describe("ExpenseRepository.subscribeToExpenses", () => {
 
     const {unsubscribe} = repo.subscribeToExpenses(
       EVENT_ID,
-      jest.fn(),
-      jest.fn(),
+      vi.fn(),
+      vi.fn(),
     );
     unsubscribe();
 

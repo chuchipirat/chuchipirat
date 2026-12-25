@@ -4,7 +4,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {PrivacyPolicyPage, PrivacyPolicyText} from "../privacyPolicy";
 import {MemoryRouter} from "react-router";
 

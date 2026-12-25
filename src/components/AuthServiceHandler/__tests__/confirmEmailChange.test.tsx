@@ -4,7 +4,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor, act} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 
 import {ConfirmEmailChangePage} from "../confirmEmailChange";
@@ -22,32 +21,32 @@ let authChangeCallback: (...args: unknown[]) => void;
  * Mock für `database.auth.onAuthStateChange`.
  * Speichert den übergebenen Callback und gibt eine Unsubscribe-Funktion zurück.
  */
-const mockOnAuthStateChange = jest.fn((cb: (...args: unknown[]) => void) => {
+const mockOnAuthStateChange = vi.fn((cb: (...args: unknown[]) => void) => {
   authChangeCallback = cb;
-  return jest.fn(); // unsubscribe
+  return vi.fn(); // unsubscribe
 });
 
 /** Mock für `database.auth.getUser` — gibt standardmässig null zurück. */
-const mockGetUser = jest.fn();
+const mockGetUser = vi.fn();
 
 /** Mock-DatabaseService mit Auth-Methoden */
 const mockDatabase = {
   auth: {
     onAuthStateChange: mockOnAuthStateChange,
     getUser: mockGetUser,
-    signInWithPassword: jest.fn(),
-    signUp: jest.fn(),
-    signOut: jest.fn(),
-    updatePassword: jest.fn(),
-    resetPassword: jest.fn(),
-    getSession: jest.fn(),
+    signInWithPassword: vi.fn(),
+    signUp: vi.fn(),
+    signOut: vi.fn(),
+    updatePassword: vi.fn(),
+    resetPassword: vi.fn(),
+    getSession: vi.fn(),
   },
   users: {},
 } as any;
 
 /** Mock: @sentry/react — captureException wird als noop-Spy erfasst. */
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 import * as Sentry from "@sentry/react";
@@ -67,13 +66,13 @@ const renderConfirmEmailChangePage = () => {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
-  jest.useFakeTimers();
+  vi.clearAllMocks();
+  vi.useFakeTimers();
   localStorage.clear();
 });
 
 afterEach(() => {
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 describe("ConfirmEmailChangePage", () => {

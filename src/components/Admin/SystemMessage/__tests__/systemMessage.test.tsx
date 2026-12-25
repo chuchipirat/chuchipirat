@@ -11,7 +11,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {alertClasses} from "@mui/material/Alert";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter, useLocation, Route, Routes} from "react-router";
@@ -31,19 +30,19 @@ const mockAuthUser = {
   email: "admin@chuchipirat.ch",
   roles: ["admin"],
 };
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../../constants/imageRepository", () => ({
+vi.mock("../../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({SIGN_IN_HEADER: "test-image.png"}),
   },
 }));
 
 /** Mock: RichTextEditor — vereinfacht als Textarea */
-jest.mock("../../../Shared/RichTextEditor", () => ({
+vi.mock("../../../Shared/RichTextEditor", () => ({
   RichTextEditor: ({
     value,
     onChange,
@@ -60,7 +59,7 @@ jest.mock("../../../Shared/RichTextEditor", () => ({
 }));
 
 /** Mock: DatePicker — vereinfacht als Input */
-jest.mock("@mui/x-date-pickers/DatePicker", () => ({
+vi.mock("@mui/x-date-pickers/DatePicker", () => ({
   DatePicker: ({
     label,
     value,
@@ -83,9 +82,9 @@ jest.mock("@mui/x-date-pickers/DatePicker", () => ({
 }));
 
 /** Mock: SystemMessage-Repository-Methoden */
-const mockFindById = jest.fn();
-const mockCreateMessage = jest.fn();
-const mockUpdateMessage = jest.fn();
+const mockFindById = vi.fn();
+const mockCreateMessage = vi.fn();
+const mockUpdateMessage = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
@@ -161,7 +160,7 @@ const renderEditMode = (messageId = "msg-edit-001") => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockFindById.mockResolvedValue(existingMessage);
   mockCreateMessage.mockResolvedValue({id: "new-id-123", value: existingMessage});
   mockUpdateMessage.mockResolvedValue(existingMessage);

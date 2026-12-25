@@ -1,6 +1,5 @@
+import type {Mock} from "vitest";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {confirmItemDeletion} from "../confirmItemDeletion";
 import {DialogType} from "../../../Shared/customDialogContext";
 import {WhereUsedEntry} from "../../../Database/Repository/AdminOperationsRepository";
@@ -46,7 +45,7 @@ const MATERIAL_LIST_ENTRY: WhereUsedEntry = {
  * @returns Mock-Funktion.
  */
 const dialogAnswering = (answer: boolean) =>
-  jest.fn().mockResolvedValue(answer);
+  vi.fn().mockResolvedValue(answer);
 
 /**
  * Die Optionen des ersten Dialogs, den die Funktion geöffnet hat.
@@ -54,7 +53,7 @@ const dialogAnswering = (answer: boolean) =>
  * @param customDialog - Mock aus `dialogAnswering`.
  * @returns Übergebene Optionen.
  */
-const dialogOptions = (customDialog: jest.Mock) =>
+const dialogOptions = (customDialog: Mock) =>
   customDialog.mock.calls[0][0];
 
 /**
@@ -62,7 +61,7 @@ const dialogOptions = (customDialog: jest.Mock) =>
  *
  * @param customDialog - Mock aus `dialogAnswering`.
  */
-const renderDialogText = (customDialog: jest.Mock) => {
+const renderDialogText = (customDialog: Mock) => {
   render(dialogOptions(customDialog).text);
 };
 

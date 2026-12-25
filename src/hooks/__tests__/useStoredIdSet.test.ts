@@ -28,7 +28,7 @@ describe("useStoredIdSet, Lesen beim Mounten", () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   test("nichts gespeichert → leere Liste", () => {
@@ -67,7 +67,7 @@ describe("useStoredIdSet, Lesen beim Mounten", () => {
   });
 
   test("getItem wirft (Speicher blockiert) → leere Liste, kein Fehler", () => {
-    jest.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("blocked");
     });
 
@@ -77,7 +77,7 @@ describe("useStoredIdSet, Lesen beim Mounten", () => {
   });
 
   test("liest nur einmal beim Mounten, nicht bei jedem Render", () => {
-    const getItemSpy = jest.spyOn(Storage.prototype, "getItem");
+    const getItemSpy = vi.spyOn(Storage.prototype, "getItem");
 
     const {rerender} = renderHook(() => useStoredIdSet(STORAGE_KEY));
     rerender();
@@ -93,7 +93,7 @@ describe("useStoredIdSet, Umschalten und Leeren", () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   test("Mounten schreibt nichts in den Speicher", () => {
@@ -125,7 +125,7 @@ describe("useStoredIdSet, Umschalten und Leeren", () => {
   });
 
   test("setItem wirft → toggleId ändert den State trotzdem, kein Fehler", () => {
-    jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new Error("quota exceeded");
     });
     const {result} = renderHook(() => useStoredIdSet(STORAGE_KEY));
@@ -148,7 +148,7 @@ describe("useStoredIdSet, Umschalten und Leeren", () => {
   test("setItem wirft → clearIds leert den State trotzdem, kein Fehler", () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(["a", "b"]));
     const {result} = renderHook(() => useStoredIdSet(STORAGE_KEY));
-    jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new Error("quota exceeded");
     });
 

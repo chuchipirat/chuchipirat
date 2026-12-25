@@ -86,8 +86,8 @@ describe("canDecodeImage()", () => {
   const originalImage = globalThis.Image;
 
   beforeEach(() => {
-    Object.defineProperty(URL, "createObjectURL", {configurable: true, value: jest.fn(() => "blob:test")});
-    Object.defineProperty(URL, "revokeObjectURL", {configurable: true, value: jest.fn()});
+    Object.defineProperty(URL, "createObjectURL", {configurable: true, value: vi.fn(() => "blob:test")});
+    Object.defineProperty(URL, "revokeObjectURL", {configurable: true, value: vi.fn()});
   });
 
   afterEach(() => {

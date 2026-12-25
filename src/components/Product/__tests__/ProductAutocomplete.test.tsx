@@ -9,7 +9,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {ProductAutocomplete} from "../productAutocomplete";
@@ -23,14 +22,14 @@ import {NAME_CHECK_DID_YOU_MEAN} from "../../../constants/text/nameCheck";
 // =================================================================== */
 
 /** sortArray gibt das Array unveraendert zurueck */
-jest.mock("../../Shared/utils.class", () => ({
+vi.mock("../../Shared/utils.class", () => ({
   Utils: {
     sortArray: ({array}: {array: unknown[]}) => array,
   },
 }));
 
 /** IngredientProduct wird direkt aus recipe.class importiert — Mock genuegt */
-jest.mock("../../Recipe/recipe.class", () => ({
+vi.mock("../../Recipe/recipe.class", () => ({
   __esModule: true,
 }));
 
@@ -71,7 +70,7 @@ function defaultProps(
     componentKey: "test-key",
     product: createTestProduct({uid: "okt0", name: "Oktopus"}),
     products: mockProducts,
-    onChange: jest.fn(),
+    onChange: vi.fn(),
     ...overrides,
   };
 }
@@ -129,7 +128,7 @@ describe("ProductAutocomplete", () => {
   });
 
   test("Ruft onChange mit korrekten Parametern auf bei Produktauswahl", async () => {
-    const handleChange = jest.fn();
+    const handleChange = vi.fn();
     const user = userEvent.setup();
 
     render(
@@ -192,7 +191,7 @@ describe("ProductAutocomplete mit Prüfung der Seite", () => {
     text: string,
     overrides: Partial<React.ComponentProps<typeof ProductAutocomplete>> = {},
   ) => {
-    const handleChange = jest.fn();
+    const handleChange = vi.fn();
     const user = userEvent.setup();
     render(
       <ProductAutocomplete

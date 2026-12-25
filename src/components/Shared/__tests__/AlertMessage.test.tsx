@@ -1,10 +1,10 @@
 // Polyfill fuer jsdom (react-router benoetigt TextEncoder/TextDecoder)
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {alertClasses} from "@mui/material/Alert";
 
 import {AlertMessage} from "../AlertMessage";
@@ -17,16 +17,16 @@ import {AlertMessage} from "../AlertMessage";
  * Mock fuer SupabaseMessageHandler.
  * Gibt die `error.message` unveraendert zurueck.
  */
-jest.mock("../../Database/supabaseMessageHandler.class", () => ({
+vi.mock("../../Database/supabaseMessageHandler.class", () => ({
   __esModule: true,
   default: {
-    translateMessage: jest.fn((error: {message: string}) => error.message),
+    translateMessage: vi.fn((error: {message: string}) => error.message),
   },
 }));
 
 /** Mock fuer useCustomStyles — gibt ein leeres Styles-Objekt zurueck. */
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({alertMessage: {}})),
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({alertMessage: {}})),
 }));
 
 import SupabaseMessageHandler from "../../Database/supabaseMessageHandler.class";
@@ -52,9 +52,9 @@ const renderAlertMessage = (
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   // Standard-Verhalten nach clearAllMocks wiederherstellen
-  (SupabaseMessageHandler.translateMessage as jest.Mock).mockImplementation(
+  (SupabaseMessageHandler.translateMessage as Mock).mockImplementation(
     (error: {message: string}) => error.message,
   );
 });

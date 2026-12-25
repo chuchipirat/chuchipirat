@@ -10,8 +10,6 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {
   NO_EXPENSES_YET as TEXT_NO_EXPENSES_YET,
   ALL_EXPENSES_HAVE_A_RECEIPT as TEXT_ALL_EXPENSES_HAVE_A_RECEIPT,
@@ -40,9 +38,9 @@ describe("ExpenseList, Standard Funktionalität ", () => {
     render(
       <ExpenseList
         expenseGroups={mockExpenseGroup}
-        handleEditClick={jest.fn()}
+        handleEditClick={vi.fn()}
         highlightedExpenseIds={new Set()}
-        handleOpenAttachment={jest.fn()}
+        handleOpenAttachment={vi.fn()}
       />,
     );
 
@@ -60,10 +58,10 @@ describe("ExpenseList, Standard Funktionalität ", () => {
     render(
       <ExpenseList
         expenseGroups={mockExpenseGroup}
-        handleEditClick={jest.fn()}
+        handleEditClick={vi.fn()}
         highlightedExpenseIds={new Set()}
         emptyText={TEXT_ALL_EXPENSES_HAVE_A_RECEIPT}
-        handleOpenAttachment={jest.fn()}
+        handleOpenAttachment={vi.fn()}
       />,
     );
 
@@ -91,9 +89,9 @@ describe("ExpenseList, Standard Funktionalität ", () => {
     render(
       <ExpenseList
         expenseGroups={mockExpenseGroup}
-        handleEditClick={jest.fn()}
+        handleEditClick={vi.fn()}
         highlightedExpenseIds={new Set()}
-        handleOpenAttachment={jest.fn()}
+        handleOpenAttachment={vi.fn()}
       />,
     );
 
@@ -130,9 +128,9 @@ describe("ExpenseList, Standard Funktionalität ", () => {
     render(
       <ExpenseList
         expenseGroups={mockExpenseGroup}
-        handleEditClick={jest.fn()}
+        handleEditClick={vi.fn()}
         highlightedExpenseIds={new Set()}
-        handleOpenAttachment={jest.fn()}
+        handleOpenAttachment={vi.fn()}
       />,
     );
 
@@ -158,9 +156,9 @@ describe("ExpenseList, Standard Funktionalität ", () => {
     render(
       <ExpenseList
         expenseGroups={mockExpenseGroup}
-        handleEditClick={jest.fn()}
+        handleEditClick={vi.fn()}
         highlightedExpenseIds={new Set()}
-        handleOpenAttachment={jest.fn()}
+        handleOpenAttachment={vi.fn()}
       />,
     );
 
@@ -188,9 +186,9 @@ describe("ExpenseList, Standard Funktionalität ", () => {
     render(
       <ExpenseList
         expenseGroups={mockExpenseGroup}
-        handleEditClick={jest.fn()}
+        handleEditClick={vi.fn()}
         highlightedExpenseIds={new Set()}
-        handleOpenAttachment={jest.fn()}
+        handleOpenAttachment={vi.fn()}
       />,
     );
 
@@ -225,9 +223,9 @@ describe("ExpenseList, Standard Funktionalität ", () => {
     render(
       <ExpenseList
         expenseGroups={mockExpenseGroup}
-        handleEditClick={jest.fn()}
+        handleEditClick={vi.fn()}
         highlightedExpenseIds={new Set()}
-        handleOpenAttachment={jest.fn()}
+        handleOpenAttachment={vi.fn()}
       />,
     );
 
@@ -264,9 +262,9 @@ describe("ExpenseList, Standard Funktionalität ", () => {
     render(
       <ExpenseList
         expenseGroups={mockExpenseGroup}
-        handleEditClick={jest.fn()}
+        handleEditClick={vi.fn()}
         highlightedExpenseIds={new Set()}
-        handleOpenAttachment={jest.fn()}
+        handleOpenAttachment={vi.fn()}
       />,
     );
 
@@ -278,7 +276,7 @@ describe("ExpenseList, Standard Funktionalität ", () => {
     ).not.toBeInTheDocument();
   });
   test("Klick auf Zeile ruft onEditClick() auf", async () => {
-    const onEdit = jest.fn();
+    const onEdit = vi.fn();
 
     const mockExpenseGroup: ExpenseGroup[] = [
       {
@@ -295,7 +293,7 @@ describe("ExpenseList, Standard Funktionalität ", () => {
         expenseGroups={mockExpenseGroup}
         handleEditClick={onEdit}
         highlightedExpenseIds={new Set()}
-        handleOpenAttachment={jest.fn()}
+        handleOpenAttachment={vi.fn()}
       />,
     );
 
@@ -304,8 +302,8 @@ describe("ExpenseList, Standard Funktionalität ", () => {
     expect(onEdit).toHaveBeenCalledWith("expense-id-001");
   });
   test("Richtiges Icon erscheint, je nachdem ob Beleg vorhanden", () => {
-    const onEdit = jest.fn();
-    const onOpenAttachment = jest.fn();
+    const onEdit = vi.fn();
+    const onOpenAttachment = vi.fn();
 
     const mockExpenseGroup: ExpenseGroup[] = [
       {
@@ -377,9 +375,9 @@ describe("ExpenseList, Belege schon gelöscht", () => {
             totalsByCurrency: {},
           },
         ]}
-        handleEditClick={jest.fn()}
+        handleEditClick={vi.fn()}
         highlightedExpenseIds={new Set()}
-        handleOpenAttachment={jest.fn()}
+        handleOpenAttachment={vi.fn()}
         showMissingReceiptWarning={false}
       />,
     );

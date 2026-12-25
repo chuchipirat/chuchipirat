@@ -10,9 +10,9 @@ import * as Sentry from "@sentry/react";
 import {MenuplanRepository} from "../MenuplanRepository";
 import {createSupabaseMock} from "../__mocks__/supabaseMock";
 
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
-  addBreadcrumb: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
+  addBreadcrumb: vi.fn(),
 }));
 
 describe("MenuplanRepository — Cutoff-Zeiten und Datumsbereich-Abfragen", () => {
@@ -20,7 +20,7 @@ describe("MenuplanRepository — Cutoff-Zeiten und Datumsbereich-Abfragen", () =
   let supabaseMock: ReturnType<typeof createSupabaseMock>;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     supabaseMock = createSupabaseMock();
     repo = new MenuplanRepository();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

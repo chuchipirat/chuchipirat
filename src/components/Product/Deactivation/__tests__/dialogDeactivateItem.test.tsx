@@ -7,7 +7,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {DialogDeactivateItem} from "../dialogDeactivateItem";
@@ -20,8 +19,8 @@ const OPTIONS = [
 ];
 
 const renderDialog = () => {
-  const onConfirm = jest.fn();
-  const onCancel = jest.fn();
+  const onConfirm = vi.fn();
+  const onCancel = vi.fn();
   render(
     <DialogDeactivateItem
       open={true}
@@ -132,8 +131,8 @@ describe("DialogDeactivateItem", () => {
         itemName="Alufolie"
         target="material"
         replacementOptions={[]}
-        onConfirm={jest.fn()}
-        onCancel={jest.fn()}
+        onConfirm={vi.fn()}
+        onCancel={vi.fn()}
       />,
     );
 

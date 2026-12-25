@@ -11,7 +11,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -28,27 +27,27 @@ const mockAuthUser = {
   email: "admin@chuchipirat.ch",
   roles: ["admin"],
 };
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock: useCustomDialog — simuliert den Bestätigungsdialog */
-const mockCustomDialog = jest.fn();
-jest.mock("../../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../../Shared/customDialogContext"),
+const mockCustomDialog = vi.fn();
+vi.mock("../../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<typeof import("../../../Shared/customDialogContext")>("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../../constants/imageRepository", () => ({
+vi.mock("../../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({SIGN_IN_HEADER: "test-image.png"}),
   },
 }));
 
 /** Mock: supabaseClient — für supabase.functions.invoke */
-const mockInvoke = jest.fn();
-jest.mock("../../../Database/supabaseClient", () => ({
+const mockInvoke = vi.fn();
+vi.mock("../../../Database/supabaseClient", () => ({
   supabase: {
     functions: {
       invoke: (...args: any[]) => mockInvoke(...args),
@@ -57,8 +56,8 @@ jest.mock("../../../Database/supabaseClient", () => ({
 }));
 
 /** Mock: GlobalSettingsRepository-Methoden */
-const mockGetSettings = jest.fn();
-const mockSaveSettings = jest.fn();
+const mockGetSettings = vi.fn();
+const mockSaveSettings = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
@@ -97,7 +96,7 @@ const renderGlobalSettingsPage = () => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetSettings.mockResolvedValue({
     allowSignUp: true,
     maintenanceMode: false,

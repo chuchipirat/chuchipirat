@@ -8,7 +8,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {AliasesTab} from "../aliasesTab";
@@ -40,8 +39,8 @@ import {BUTTON_ADD, BUTTON_CANCEL} from "../../../../constants/text/buttons";
 /* =====================================================================
 // Hilfen
 // ===================================================================== */
-const mockOnAdd = jest.fn();
-const mockOnRemove = jest.fn();
+const mockOnAdd = vi.fn();
+const mockOnRemove = vi.fn();
 
 const product = (uid: string, name: string, usable = true): Product => ({
   ...createEmptyProduct(),
@@ -132,7 +131,7 @@ const rowTexts = () =>
   screen.getAllByRole("listitem").map((row) => row.textContent ?? "");
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 /* =====================================================================

@@ -213,7 +213,7 @@ describe("UserRepository", () => {
         },
       ];
 
-      supabaseMock.queryMock.range = jest
+      supabaseMock.queryMock.range = vi
         .fn()
         .mockResolvedValueOnce({data: fullPage, error: null})
         .mockResolvedValueOnce({data: secondPage, error: null});

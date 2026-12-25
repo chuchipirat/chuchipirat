@@ -11,15 +11,13 @@ Object.assign(global, {TextEncoder, TextDecoder});
 import React from "react";
 import {render, screen, fireEvent} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import "@testing-library/jest-dom";
-
 /* ===================================================================
 // Mock-Setup
 // =================================================================== */
 
 /** Mock: supabaseClient */
-jest.mock("../../Database/supabaseClient", () => ({
-  supabase: {functions: {invoke: jest.fn()}},
+vi.mock("../../Database/supabaseClient", () => ({
+  supabase: {functions: {invoke: vi.fn()}},
 }));
 
 /** Mock: useAuthUser — standardmaessig authentifiziert. */
@@ -36,7 +34,7 @@ const mockAuthUser = {
 
 let authUserValue: typeof mockAuthUser | null = mockAuthUser;
 
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => authUserValue,
 }));
 

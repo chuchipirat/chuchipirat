@@ -11,7 +11,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {DialogDepartment} from "../dialogDepartment";
@@ -30,7 +29,7 @@ const mockAuthUser = {
 } as AuthUser;
 
 /** Mock: createDepartment-Methode der Datenbank */
-const mockCreateDepartment = jest.fn();
+const mockCreateDepartment = vi.fn();
 
 /** Mock-DatabaseService (nur departments wird benoetigt) */
 const mockDatabase = {
@@ -47,9 +46,9 @@ const defaultProps = {
   authUser: mockAuthUser,
   dialogOpen: true,
   existingNames: ["Gemuese", "Fruechte"],
-  handleCreate: jest.fn(),
-  handleClose: jest.fn(),
-  handleError: jest.fn(),
+  handleCreate: vi.fn(),
+  handleClose: vi.fn(),
+  handleError: vi.fn(),
   nextHigherPos: 3,
 };
 
@@ -65,9 +64,9 @@ const defaultProps = {
 const renderDialog = (overrides: Partial<typeof defaultProps> = {}) => {
   const props = {
     ...defaultProps,
-    handleCreate: jest.fn(),
-    handleClose: jest.fn(),
-    handleError: jest.fn(),
+    handleCreate: vi.fn(),
+    handleClose: vi.fn(),
+    handleError: vi.fn(),
     ...overrides,
   };
 
@@ -85,7 +84,7 @@ const renderDialog = (overrides: Partial<typeof defaultProps> = {}) => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockCreateDepartment.mockResolvedValue({
     id: "new-uid",
     value: {name: "Backwaren", pos: 3, usable: true},

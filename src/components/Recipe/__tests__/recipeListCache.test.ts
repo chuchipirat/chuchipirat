@@ -89,7 +89,7 @@ describe("saveRecipeListCache / loadRecipeListCache", () => {
   });
 
   test("ein voller sessionStorage wirft keinen Fehler", () => {
-    const spy = jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new Error("QuotaExceededError");
     });
     expect(() => saveRecipeListCache(baseEntry([createRecipe(1)]))).not.toThrow();

@@ -6,15 +6,15 @@ import {renderHook, waitFor} from "@testing-library/react";
 
 import {createEmptyMaterial, Material} from "../../../Material/material.types";
 
-const mockGetAllMaterials = jest.fn();
+const mockGetAllMaterials = vi.fn();
 // Stabile Instanz wie im echten Context
 const mockDatabase = {materials: {getAllMaterials: mockGetAllMaterials}};
-jest.mock("../../../Database/DatabaseContext", () => ({
+vi.mock("../../../Database/DatabaseContext", () => ({
   useDatabase: () => mockDatabase,
 }));
 
-const mockCaptureException = jest.fn();
-jest.mock("@sentry/react", () => ({
+const mockCaptureException = vi.fn();
+vi.mock("@sentry/react", () => ({
   captureException: (...args: unknown[]) => mockCaptureException(...args),
 }));
 
@@ -28,7 +28,7 @@ const ALUFOLIE: Material = {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetAllMaterials.mockResolvedValue([ALUFOLIE]);
 });
 

@@ -8,26 +8,26 @@
 /** Erstellt einen Mock des Supabase Storage-Clients. */
 export function createStorageMock() {
   const storageBucketMock = {
-    upload: jest.fn().mockResolvedValue({
+    upload: vi.fn().mockResolvedValue({
       data: {path: "users/test.jpg"},
       error: null,
     }),
-    remove: jest.fn().mockResolvedValue({
+    remove: vi.fn().mockResolvedValue({
       data: null,
       error: null,
     }),
     // Standard: leerer Ordner. Tests setzen pro Ebene eigene Einträge.
-    list: jest.fn().mockResolvedValue({
+    list: vi.fn().mockResolvedValue({
       data: [],
       error: null,
     }),
-    createSignedUrl: jest.fn((path: string) =>
+    createSignedUrl: vi.fn((path: string) =>
       Promise.resolve({
         data: {signedUrl: `https://mock.supabase.co/storage/v1/object/sign/${path}?token=test`},
         error: null,
       }),
     ),
-    getPublicUrl: jest.fn((path: string, options?: any) => ({
+    getPublicUrl: vi.fn((path: string, options?: any) => ({
       data: {
         publicUrl: options?.transform
           ? `https://mock.supabase.co/storage/v1/render/image/public/media/${path}?width=${options.transform.width}`
@@ -38,7 +38,7 @@ export function createStorageMock() {
 
   const client = {
     storage: {
-      from: jest.fn().mockReturnValue(storageBucketMock),
+      from: vi.fn().mockReturnValue(storageBucketMock),
     },
   };
 

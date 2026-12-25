@@ -59,14 +59,14 @@ let uuidCounter = 0;
 
 beforeEach(() => {
   uuidCounter = 0;
-  jest.spyOn(crypto, "randomUUID").mockImplementation(() => {
+  vi.spyOn(crypto, "randomUUID").mockImplementation(() => {
     uuidCounter++;
     return `uuid-${uuidCounter}` as `${string}-${string}-${string}-${string}-${string}`;
   });
 });
 
 afterEach(() => {
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
 });
 
 /**

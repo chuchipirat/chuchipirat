@@ -5,6 +5,7 @@
  * deleteList, editListName, addMaterialToList, deleteMaterialFromList,
  * computeTrace, countItems.
  */
+import type {Mock} from "vitest";
 import {MaterialList,
   MaterialListMaterial,
 } from "../materialList.class";
@@ -19,49 +20,51 @@ import {RecipeMaterialPosition, RecipeType} from "../../../Recipe/recipe.class";
 import Recipe from "../../../Recipe/recipe.class";
 
 
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
-  addBreadcrumb: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
+  addBreadcrumb: vi.fn(),
 }));
 
 // UsedRecipes.defineSelectedRecipes mocken
-jest.mock("../../UsedRecipes/usedRecipes.class", () => ({
+vi.mock("../../UsedRecipes/usedRecipes.class", () => ({
   UsedRecipes: {
-    defineSelectedRecipes: jest.fn(),
+    defineSelectedRecipes: vi.fn(),
   },
 }));
 
 // Recipe.scaleMaterials mocken
-jest.mock("../../../Recipe/recipe.class", () => {
+vi.mock("../../../Recipe/recipe.class", async () => {
   // Originale Typen beibehalten
-  const actual = jest.requireActual("../../../Recipe/recipe.class");
+  const actual = (await vi.importActual<typeof import("../../../Recipe/recipe.class")>("../../../Recipe/recipe.class"));
   return {
     ...actual,
     __esModule: true,
     default: {
       ...actual.default,
-      scaleMaterials: jest.fn(),
+      scaleMaterials: vi.fn(),
     },
   };
 });
 
 // getMealsOfMenues und getMenuesOfMeals mocken
-jest.mock("../../Menuplan/menuplanService", () => ({
-  getMealsOfMenues: jest.fn(),
-  getMenuesOfMeals: jest.fn(),
+vi.mock("../../Menuplan/menuplanService", () => ({
+  getMealsOfMenues: vi.fn(),
+  getMenuesOfMeals: vi.fn(),
 }));
 
 // Utils.generateUid deterministisch machen
-jest.mock("../../../Shared/utils.class", () => {
-  const actual = jest.requireActual("../../../Shared/utils.class");
+vi.mock("../../../Shared/utils.class", async () => {
+  const actual = (await vi.importActual<
+    typeof import("../../../Shared/utils.class") & {default?: Record<string, unknown>}
+  >("../../../Shared/utils.class"));
   return {
     ...actual,
     __esModule: true,
     default: {
       ...actual.default,
-      generateUid: jest.fn().mockReturnValue("gen-uid"),
+      generateUid: vi.fn().mockReturnValue("gen-uid"),
       areStringArraysEqual: actual.default?.areStringArraysEqual ??
-        jest.fn((a: string[], b: string[]) => {
+        vi.fn((a: string[], b: string[]) => {
           if (a?.length !== b?.length) return false;
           const sortedA = [...a].sort();
           const sortedB = [...b].sort();
@@ -74,10 +77,10 @@ jest.mock("../../../Shared/utils.class", () => {
 import {UsedRecipes} from "../../UsedRecipes/usedRecipes.class";
 import {getMealsOfMenues, getMenuesOfMeals} from "../../Menuplan/menuplanService";
 
-const mockedDefineSelectedRecipes = UsedRecipes.defineSelectedRecipes as jest.Mock;
-const mockedScaleMaterials = Recipe.scaleMaterials as jest.Mock;
-const mockedGetMealsOfMenues = getMealsOfMenues as jest.Mock;
-const mockedGetMenuesOfMeals = getMenuesOfMeals as jest.Mock;
+const mockedDefineSelectedRecipes = UsedRecipes.defineSelectedRecipes as Mock;
+const mockedScaleMaterials = Recipe.scaleMaterials as Mock;
+const mockedGetMealsOfMenues = getMealsOfMenues as Mock;
+const mockedGetMenuesOfMeals = getMenuesOfMeals as Mock;
 
 
 const createMaterial = (
@@ -158,7 +161,7 @@ function createMinimalMenuplan(): MenuplanData {
 
 describe("MaterialList (Domain-Klasse)", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });  describe("createNewList", () => {
     it("should generate items from menuplan recipes using Math.max aggregation", () => {
       const menueplan = createMinimalMenuplan();

@@ -3,8 +3,6 @@
  */
 import React from "react";
 import {act, fireEvent, render, screen, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {ManualDonationDialog} from "../manualDonationDialog";
 import {ManualPaymentMethod} from "../../../Donate/donation.types";
 import {formatLocalDate} from "../../../../utils/dateUtils";
@@ -12,7 +10,7 @@ import dayjs from "dayjs";
 
 // Echter DatePicker ist in jsdom schwer zu bedienen; die Attrappe zeigt Wert,
 // Grenzen und Hinweis wie das Original
-jest.mock("@mui/x-date-pickers", () => ({
+vi.mock("@mui/x-date-pickers", () => ({
   DatePicker: (props: any) => (
     <div>
       <label htmlFor="paid-at">{props.label}</label>
@@ -26,7 +24,7 @@ jest.mock("@mui/x-date-pickers", () => ({
   ),
 }));
 
-jest.mock("../../../../constants/styles", () => ({
+vi.mock("../../../../constants/styles", () => ({
   useCustomStyles: () => ({}),
 }));
 
@@ -43,16 +41,16 @@ const makeProps = (
   overrides: Partial<React.ComponentProps<typeof ManualDonationDialog>> = {},
 ): React.ComponentProps<typeof ManualDonationDialog> => ({
   open: true,
-  findDonor: jest
+  findDonor: vi
     .fn()
     .mockResolvedValue({uid: DONOR_ID, displayName: "Kim Muster"}),
-  loadDonorEvents: jest.fn().mockResolvedValue([
+  loadDonorEvents: vi.fn().mockResolvedValue([
     {uid: "event-1", name: "Sommerlager 2026"},
     {uid: "event-2", name: "Herbstlager"},
   ]),
-  createDonation: jest.fn().mockResolvedValue(undefined),
-  onClose: jest.fn(),
-  onCreated: jest.fn(),
+  createDonation: vi.fn().mockResolvedValue(undefined),
+  onClose: vi.fn(),
+  onCreated: vi.fn(),
   ...overrides,
 });
 
@@ -106,7 +104,7 @@ describe("ManualDonationDialog: Person und Anlass", () => {
   test("keine Person gefunden: Hinweis, Erfassen gesperrt", async () => {
     render(
       <ManualDonationDialog
-        {...makeProps({findDonor: jest.fn().mockResolvedValue(null)})}
+        {...makeProps({findDonor: vi.fn().mockResolvedValue(null)})}
       />,
     );
 
@@ -181,7 +179,7 @@ describe("ManualDonationDialog: Erfassen", () => {
 
   test("Fehler beim Erfassen erscheint im Dialog", async () => {
     const props = makeProps({
-      createDonation: jest.fn().mockRejectedValue({
+      createDonation: vi.fn().mockRejectedValue({
         code: "22023",
         message: "Die Person kocht nicht in diesem Anlass.",
       }),
@@ -246,7 +244,7 @@ describe("ManualDonationDialog: Grenzen", () => {
     render(
       <ManualDonationDialog
         {...makeProps({
-          createDonation: jest.fn().mockRejectedValue({
+          createDonation: vi.fn().mockRejectedValue({
             code: "23514",
             message:
               'violates check constraint "donations_amount_in_cents_check"',

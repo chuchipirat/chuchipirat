@@ -5,12 +5,13 @@
  * `JSZip.loadAsync` und prüft, was darin liegt. `file-saver` und Sentry
  * sind gemockt, `fetchBlob` ersetzt das Netz.
  */
-jest.mock("file-saver", () => ({
+vi.mock("file-saver", () => ({
   __esModule: true,
-  default: {saveAs: jest.fn()},
+  default: {saveAs: vi.fn()},
 }));
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
+import type {Mock} from "vitest";
 import fileSaver from "file-saver";
 import JSZip from "jszip";
 import * as Sentry from "@sentry/react";
@@ -20,8 +21,8 @@ import {BudgetDomain, BudgetIcon, BudgetType} from "../../Budget/budget.types";
 import {ExpenseDomain, ExpensePayeeType} from "../../Expense/expense.types";
 import {ExportProgress} from "../expenseExport.types";
 
-const mockedSaveAs = jest.mocked(fileSaver.saveAs);
-const mockedCaptureException = jest.mocked(Sentry.captureException);
+const mockedSaveAs = vi.mocked(fileSaver.saveAs);
+const mockedCaptureException = vi.mocked(Sentry.captureException);
 
 /* =====================================================================
 // Fixture
@@ -114,8 +115,8 @@ const buildEvent = (): Event => {
   return event;
 };
 
-let fetchBlob: jest.Mock<Promise<Blob>, [string]>;
-let onProgress: jest.Mock<void, [ExportProgress]>;
+let fetchBlob: Mock<(url: string) => Promise<Blob>>;
+let onProgress: Mock<(progress: ExportProgress) => void>;
 
 /**
  * Startet den Download mit der Fixture.
@@ -185,10 +186,10 @@ const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 beforeEach(() => {
   mockedSaveAs.mockReset();
   mockedCaptureException.mockReset();
-  fetchBlob = jest.fn((url: string) =>
+  fetchBlob = vi.fn((url: string) =>
     Promise.resolve(new Blob([contentOf(url)])),
   );
-  onProgress = jest.fn();
+  onProgress = vi.fn();
 });
 
 /* =====================================================================
@@ -245,7 +246,7 @@ describe("downloadExpenseZip: Inhalt", () => {
   });
 
   test("ohne Kompression (STORE): Belege sind schon komprimiert", async () => {
-    const generateSpy = jest.spyOn(JSZip.prototype, "generateAsync");
+    const generateSpy = vi.spyOn(JSZip.prototype, "generateAsync");
 
     await runDownload();
 

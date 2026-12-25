@@ -1,7 +1,6 @@
 /**
  * Tests für ReferenceCountLine: Skeleton beim Laden, Zahl, Strich bei Fehler.
  */
-import "@testing-library/jest-dom";
 import {render, screen} from "@testing-library/react";
 import {ReferenceCountLine} from "../referenceCountLine";
 

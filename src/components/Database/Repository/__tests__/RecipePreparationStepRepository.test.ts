@@ -15,16 +15,16 @@ import {createSupabaseMock, createQueryMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual("../../../Shared/sessionStorageHandler.class");
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -141,7 +141,7 @@ describe("RecipePreparationStepRepository", () => {
   // ------------------------------------------ */
   describe("getStepsForRecipe()", () => {
     test("Lädt Zubereitungsschritte sortiert nach sort_order", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [testRow, testSectionRow],
         error: null,
       });
@@ -159,7 +159,7 @@ describe("RecipePreparationStepRepository", () => {
     });
 
     test("Gibt leeres Array zurück wenn keine Schritte vorhanden", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [],
         error: null,
       });
@@ -179,16 +179,16 @@ describe("RecipePreparationStepRepository", () => {
       // 2. batchUpsert (Tabelle) — upsert().select()
       // 3. getStepsForRecipe (Tabelle) — Reload
       const loadMock1 = createQueryMock();
-      loadMock1.order = jest.fn().mockResolvedValue({data: [], error: null});
+      loadMock1.order = vi.fn().mockResolvedValue({data: [], error: null});
 
       const upsertMock = createQueryMock();
-      upsertMock.select = jest.fn().mockResolvedValue({
+      upsertMock.select = vi.fn().mockResolvedValue({
         data: [testRow],
         error: null,
       });
 
       const loadMock2 = createQueryMock();
-      loadMock2.order = jest.fn().mockResolvedValue({data: [testRow], error: null});
+      loadMock2.order = vi.fn().mockResolvedValue({data: [testRow], error: null});
 
       supabaseMock.client.from
         .mockReturnValueOnce(loadMock1)   // 1. getStepsForRecipe
@@ -214,22 +214,22 @@ describe("RecipePreparationStepRepository", () => {
       // 3. batchUpsert (Tabelle) — upsert().select()
       // 4. getStepsForRecipe (Tabelle) — Reload
       const loadMock1 = createQueryMock();
-      loadMock1.order = jest.fn().mockResolvedValue({
+      loadMock1.order = vi.fn().mockResolvedValue({
         data: [{...testRow, id: "step-uuid-old"}],
         error: null,
       });
 
       const deleteMock = createQueryMock();
-      deleteMock.in = jest.fn().mockResolvedValue({error: null});
+      deleteMock.in = vi.fn().mockResolvedValue({error: null});
 
       const upsertMock = createQueryMock();
-      upsertMock.select = jest.fn().mockResolvedValue({
+      upsertMock.select = vi.fn().mockResolvedValue({
         data: [testRow],
         error: null,
       });
 
       const loadMock2 = createQueryMock();
-      loadMock2.order = jest.fn().mockResolvedValue({data: [testRow], error: null});
+      loadMock2.order = vi.fn().mockResolvedValue({data: [testRow], error: null});
 
       supabaseMock.client.from
         .mockReturnValueOnce(loadMock1)   // 1. getStepsForRecipe

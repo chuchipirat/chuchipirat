@@ -8,7 +8,6 @@
  */
 import React from "react";
 import {render, screen, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {NameHints, NameHintsProps} from "../nameHints";
@@ -87,8 +86,8 @@ const makeProps = (
   target: "product",
   enteredName: "Zimt",
   isPreparing: false,
-  onUseSuggestion: jest.fn(),
-  onReplaceName: jest.fn(),
+  onUseSuggestion: vi.fn(),
+  onReplaceName: vi.fn(),
   ...overrides,
 });
 
@@ -359,7 +358,7 @@ describe("NameHints: Eigenschaft im Widerspruch", () => {
     "«vegan» steht im Namen, die Produkteigenschaft ist aber «ist Fleisch».";
 
   test("Widerspruch: Satz nennt die Produkteigenschaft, Button löst ihn", async () => {
-    const onResolveProperty = jest.fn();
+    const onResolveProperty = vi.fn();
     renderHints({
       hints: [veganHint()],
       dietProperties: meat,
@@ -383,7 +382,7 @@ describe("NameHints: Eigenschaft im Widerspruch", () => {
         }),
       ],
       dietProperties: {diet: Diet.Vegan, allergens: [Allergen.Lactose]},
-      onResolveProperty: jest.fn(),
+      onResolveProperty: vi.fn(),
     });
 
     expect(card("Eigenschaft im Namen")).toHaveTextContent(
@@ -398,7 +397,7 @@ describe("NameHints: Eigenschaft im Widerspruch", () => {
     renderHints({
       hints: [veganHint()],
       dietProperties: vegan,
-      onResolveProperty: jest.fn(),
+      onResolveProperty: vi.fn(),
     });
 
     expect(card("Eigenschaft im Namen")).toHaveTextContent(PROPERTY_TEXT);
@@ -406,7 +405,7 @@ describe("NameHints: Eigenschaft im Widerspruch", () => {
   });
 
   test("ohne Produkteigenschaft (zum Beispiel Material): bisheriger Satz", () => {
-    renderHints({hints: [veganHint()], onResolveProperty: jest.fn()});
+    renderHints({hints: [veganHint()], onResolveProperty: vi.fn()});
 
     expect(card("Eigenschaft im Namen")).toHaveTextContent(PROPERTY_TEXT);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
@@ -576,15 +575,15 @@ describe("NameHints: Handy", () => {
    * @param isNarrow - Ob die Abfrage zutrifft.
    */
   const mockScreenWidth = (isNarrow: boolean) => {
-    window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: isNarrow,
       media: query,
       onchange: null,
-      addListener: jest.fn(),
-      removeListener: jest.fn(),
-      addEventListener: jest.fn(),
-      removeEventListener: jest.fn(),
-      dispatchEvent: jest.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
     }));
   };
 

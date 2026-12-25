@@ -11,13 +11,13 @@ import {
 import {AuthUser} from "../../../Session/authUser.class";
 import {ItemAliasSource} from "../../Matching/productMatching.types";
 
-const mockInsertAlias = jest.fn();
+const mockInsertAlias = vi.fn();
 const mockDatabase = {itemAliases: {insertAlias: mockInsertAlias}};
-jest.mock("../../../Database/DatabaseContext", () => ({
+vi.mock("../../../Database/DatabaseContext", () => ({
   useDatabase: () => mockDatabase,
 }));
-const mockCapture = jest.fn();
-jest.mock("../../../../utils/errorUtils", () => ({
+const mockCapture = vi.fn();
+vi.mock("../../../../utils/errorUtils", () => ({
   captureUnexpectedError: (...args: unknown[]) => mockCapture(...args),
 }));
 
@@ -30,8 +30,8 @@ const SNAPSHOT = [
 const renderConfirmation = (
   overrides: Partial<UseRenameConfirmationParams> = {},
 ) => {
-  const saveChanges = jest.fn().mockResolvedValue(true);
-  const onAliasesSkipped = jest.fn();
+  const saveChanges = vi.fn().mockResolvedValue(true);
+  const onAliasesSkipped = vi.fn();
   const params: UseRenameConfirmationParams = {
     itemType: "product",
     authUser,
@@ -49,7 +49,7 @@ const renderConfirmation = (
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockInsertAlias.mockResolvedValue({});
 });
 
@@ -96,7 +96,7 @@ describe("useRenameConfirmation", () => {
 
   test("schlägt das Speichern fehl, entsteht kein Alias", async () => {
     const {result} = renderConfirmation({
-      saveChanges: jest.fn().mockResolvedValue(false),
+      saveChanges: vi.fn().mockResolvedValue(false),
     });
     await act(() => result.current.requestSave());
 

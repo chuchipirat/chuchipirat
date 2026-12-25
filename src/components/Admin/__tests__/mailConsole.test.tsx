@@ -10,7 +10,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -22,13 +21,13 @@ import {DatabaseService} from "../../Database/DatabaseService";
 // ======================== Mock-Setup ================================
 // =================================================================== */
 
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({SIGN_IN_HEADER: "test-image.png"}),
   },
 }));
 
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => ({
     uid: "admin-1",
     email: "admin@test.ch",
@@ -36,21 +35,21 @@ jest.mock("../../Session/authUserContext", () => ({
   }),
 }));
 
-jest.mock("../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../Shared/customDialogContext"),
-  useCustomDialog: () => ({customDialog: jest.fn().mockResolvedValue(true)}),
+vi.mock("../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<typeof import("../../Shared/customDialogContext")>("../../Shared/customDialogContext")),
+  useCustomDialog: () => ({customDialog: vi.fn().mockResolvedValue(true)}),
 }));
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
-const mockInvoke = jest.fn();
-jest.mock("../../Database/supabaseClient", () => ({
+const mockInvoke = vi.fn();
+vi.mock("../../Database/supabaseClient", () => ({
   supabase: {functions: {invoke: (...args: unknown[]) => mockInvoke(...args)}},
 }));
 
 /** TipTap-Editor durch ein einfaches Textfeld ersetzen (jsdom). */
-jest.mock("../../Shared/RichTextEditor", () => {
-  const ReactModule = jest.requireActual<typeof React>("react");
+vi.mock("../../Shared/RichTextEditor", async () => {
+  const ReactModule = (await vi.importActual<typeof React>("react"));
   return {
     RichTextEditor: ({onChange}: {onChange: (value: string) => void}) =>
       ReactModule.createElement("textarea", {
@@ -62,8 +61,8 @@ jest.mock("../../Shared/RichTextEditor", () => {
 });
 
 const mockDatabase = {
-  users: {countByRole: jest.fn().mockResolvedValue(3)},
-  mailLog: {create: jest.fn().mockResolvedValue(undefined)},
+  users: {countByRole: vi.fn().mockResolvedValue(3)},
+  mailLog: {create: vi.fn().mockResolvedValue(undefined)},
 } as unknown as DatabaseService;
 
 const DRAFT_STORAGE_KEY = "chuchipirat_mail_draft";
@@ -89,7 +88,7 @@ const fillRequiredFields = async (user: ReturnType<typeof userEvent.setup>) => {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   localStorage.clear();
   mockInvoke.mockResolvedValue({data: {sent: 1, failed: []}, error: null});
 });

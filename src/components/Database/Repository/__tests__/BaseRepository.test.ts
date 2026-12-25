@@ -414,8 +414,8 @@ describe("BaseRepository", () => {
   // ------------------------------------------ */
   describe("subscribe()", () => {
     test("Unsubscribe-Funktion zurückgeben", () => {
-      const onData = jest.fn();
-      const onError = jest.fn();
+      const onData = vi.fn();
+      const onError = vi.fn();
 
       const unsubscribe = repo.subscribe({
         id: "test-id-123",
@@ -432,8 +432,8 @@ describe("BaseRepository", () => {
     test("removeChannel bei Unsubscribe aufrufen", () => {
       const unsubscribe = repo.subscribe({
         id: "test-id",
-        onData: jest.fn(),
-        onError: jest.fn(),
+        onData: vi.fn(),
+        onError: vi.fn(),
       });
 
       unsubscribe();
@@ -441,18 +441,18 @@ describe("BaseRepository", () => {
     });
 
     test("onData wird bei UPDATE-Payload aufgerufen", () => {
-      const onData = jest.fn();
-      const onError = jest.fn();
+      const onData = vi.fn();
+      const onError = vi.fn();
 
       // Callback des .on()-Aufrufs abfangen
       let postgresCallback: (payload: any) => void = () => {};
-      const mockOn = jest.fn().mockImplementation((_event, _filter, cb) => {
+      const mockOn = vi.fn().mockImplementation((_event, _filter, cb) => {
         postgresCallback = cb;
-        return {subscribe: jest.fn()};
+        return {subscribe: vi.fn()};
       });
       supabaseMock.client.channel.mockReturnValue({
         on: mockOn,
-        subscribe: jest.fn(),
+        subscribe: vi.fn(),
       });
 
       repo.subscribe({id: "test-id-123", onData, onError});
@@ -465,17 +465,17 @@ describe("BaseRepository", () => {
     });
 
     test("onError wird bei DELETE-Payload aufgerufen", () => {
-      const onData = jest.fn();
-      const onError = jest.fn();
+      const onData = vi.fn();
+      const onError = vi.fn();
 
       let postgresCallback: (payload: any) => void = () => {};
-      const mockOn = jest.fn().mockImplementation((_event, _filter, cb) => {
+      const mockOn = vi.fn().mockImplementation((_event, _filter, cb) => {
         postgresCallback = cb;
-        return {subscribe: jest.fn()};
+        return {subscribe: vi.fn()};
       });
       supabaseMock.client.channel.mockReturnValue({
         on: mockOn,
-        subscribe: jest.fn(),
+        subscribe: vi.fn(),
       });
 
       repo.subscribe({id: "test-id-123", onData, onError});
@@ -488,16 +488,16 @@ describe("BaseRepository", () => {
     });
 
     test("onError wird bei CHANNEL_ERROR aufgerufen", () => {
-      const onData = jest.fn();
-      const onError = jest.fn();
+      const onData = vi.fn();
+      const onError = vi.fn();
 
       let statusCallback: (status: string) => void = () => {};
-      const mockSubscribe = jest.fn().mockImplementation((cb) => {
+      const mockSubscribe = vi.fn().mockImplementation((cb) => {
         statusCallback = cb;
         return {};
       });
       supabaseMock.client.channel.mockReturnValue({
-        on: jest.fn().mockReturnValue({subscribe: mockSubscribe}),
+        on: vi.fn().mockReturnValue({subscribe: mockSubscribe}),
       });
 
       repo.subscribe({id: "test-id-123", onData, onError});
@@ -510,17 +510,17 @@ describe("BaseRepository", () => {
     });
 
     test("onError wird bei Fehler im toDomain-Callback aufgerufen", () => {
-      const onData = jest.fn();
-      const onError = jest.fn();
+      const onData = vi.fn();
+      const onError = vi.fn();
 
       let postgresCallback: (payload: any) => void = () => {};
-      const mockOn = jest.fn().mockImplementation((_event, _filter, cb) => {
+      const mockOn = vi.fn().mockImplementation((_event, _filter, cb) => {
         postgresCallback = cb;
-        return {subscribe: jest.fn()};
+        return {subscribe: vi.fn()};
       });
       supabaseMock.client.channel.mockReturnValue({
         on: mockOn,
-        subscribe: jest.fn(),
+        subscribe: vi.fn(),
       });
 
       repo.subscribe({id: "test-id-123", onData, onError});
@@ -673,7 +673,7 @@ describe("BaseRepository", () => {
     });
 
     test("findById schreibt Ergebnis in den Cache", async () => {
-      const spy = jest.spyOn(SessionStorageHandler, "upsertDocument");
+      const spy = vi.spyOn(SessionStorageHandler, "upsertDocument");
       supabaseMock.queryMock.single.mockResolvedValue({
         data: testRow,
         error: null,
@@ -691,7 +691,7 @@ describe("BaseRepository", () => {
     });
 
     test("findById liest aus dem Cache wenn vorhanden", async () => {
-      const getSpy = jest
+      const getSpy = vi
         .spyOn(SessionStorageHandler, "getDocument")
         .mockReturnValue(testDomain as any);
 
@@ -705,7 +705,7 @@ describe("BaseRepository", () => {
     });
 
     test("findById mit ignoreCache=true überspringt Cache-Lookup", async () => {
-      const getSpy = jest
+      const getSpy = vi
         .spyOn(SessionStorageHandler, "getDocument")
         .mockReturnValue(testDomain as any);
       supabaseMock.queryMock.single.mockResolvedValue({
@@ -724,7 +724,7 @@ describe("BaseRepository", () => {
     });
 
     test("insert schreibt Ergebnis in den Cache", async () => {
-      const spy = jest.spyOn(SessionStorageHandler, "upsertDocument");
+      const spy = vi.spyOn(SessionStorageHandler, "upsertDocument");
       supabaseMock.queryMock.single.mockResolvedValue({
         data: testRow,
         error: null,
@@ -742,7 +742,7 @@ describe("BaseRepository", () => {
     });
 
     test("update schreibt Ergebnis in den Cache", async () => {
-      const spy = jest.spyOn(SessionStorageHandler, "upsertDocument");
+      const spy = vi.spyOn(SessionStorageHandler, "upsertDocument");
       supabaseMock.queryMock.single.mockResolvedValue({
         data: testRow,
         error: null,
@@ -760,7 +760,7 @@ describe("BaseRepository", () => {
     });
 
     test("patch aktualisiert Cache-Felder", async () => {
-      const spy = jest.spyOn(SessionStorageHandler, "updateDocumentField");
+      const spy = vi.spyOn(SessionStorageHandler, "updateDocumentField");
       supabaseMock.queryMock.eq.mockResolvedValue({data: null, error: null});
 
       await cacheRepo.patch({
@@ -778,7 +778,7 @@ describe("BaseRepository", () => {
     });
 
     test("upsert schreibt Ergebnis in den Cache", async () => {
-      const spy = jest.spyOn(SessionStorageHandler, "upsertDocument");
+      const spy = vi.spyOn(SessionStorageHandler, "upsertDocument");
       supabaseMock.queryMock.single.mockResolvedValue({
         data: testRow,
         error: null,
@@ -796,7 +796,7 @@ describe("BaseRepository", () => {
     });
 
     test("remove löscht Eintrag aus dem Cache", async () => {
-      const spy = jest.spyOn(SessionStorageHandler, "deleteDocument");
+      const spy = vi.spyOn(SessionStorageHandler, "deleteDocument");
       supabaseMock.queryMock.eq.mockResolvedValue({data: null, error: null});
 
       await cacheRepo.remove("test-id-123");

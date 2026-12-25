@@ -17,18 +17,16 @@ import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual(
-    "../../../Shared/sessionStorageHandler.class",
-  );
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -124,7 +122,7 @@ describe("BudgetRepository", () => {
   describe("getBudgetsForEvent()", () => {
     test("Ruft alle Budgets eines Anlasses ab", async () => {
       // findMany() endet mit order() — order() muss thenable sein
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [testRow],
         error: null,
       });
@@ -141,7 +139,7 @@ describe("BudgetRepository", () => {
     });
 
     test("Fehler bei getBudgetsForEvent() werfen", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: null,
         error: {message: "Select failed"},
       });
@@ -253,8 +251,8 @@ describe("BudgetRepository.subscribeToBudgets", () => {
    * Callbacks später aus `mock.calls` auslesen und selbst aufrufen.
    */
   const createMockChannel = () => ({
-    on: jest.fn().mockReturnThis(),
-    subscribe: jest.fn().mockReturnThis(),
+    on: vi.fn().mockReturnThis(),
+    subscribe: vi.fn().mockReturnThis(),
   });
 
   beforeEach(() => {
@@ -269,7 +267,7 @@ describe("BudgetRepository.subscribeToBudgets", () => {
     const channel = createMockChannel();
     supabaseMock.client.channel.mockReturnValue(channel);
 
-    repo.subscribeToBudgets(EVENT_ID, jest.fn(), jest.fn());
+    repo.subscribeToBudgets(EVENT_ID, vi.fn(), vi.fn());
 
     expect(supabaseMock.client.channel).toHaveBeenCalledWith(
       `budgets:${EVENT_ID}`,
@@ -290,9 +288,9 @@ describe("BudgetRepository.subscribeToBudgets", () => {
   test("ruft onChange bei einer Änderung in der Tabelle auf", () => {
     const channel = createMockChannel();
     supabaseMock.client.channel.mockReturnValue(channel);
-    const onChange = jest.fn();
+    const onChange = vi.fn();
 
-    repo.subscribeToBudgets(EVENT_ID, onChange, jest.fn());
+    repo.subscribeToBudgets(EVENT_ID, onChange, vi.fn());
 
     // Der dritte Parameter von channel.on(...) ist der Handler für DB-Änderungen
     const changeHandler = channel.on.mock.calls[0][2];
@@ -304,9 +302,9 @@ describe("BudgetRepository.subscribeToBudgets", () => {
   test("ruft onChange beim ersten Verbindungsaufbau nicht auf", () => {
     const channel = createMockChannel();
     supabaseMock.client.channel.mockReturnValue(channel);
-    const onChange = jest.fn();
+    const onChange = vi.fn();
 
-    repo.subscribeToBudgets(EVENT_ID, onChange, jest.fn());
+    repo.subscribeToBudgets(EVENT_ID, onChange, vi.fn());
 
     // Der Callback von channel.subscribe(...) meldet den Verbindungsstatus
     const statusCallback = channel.subscribe.mock.calls[0][0];
@@ -319,7 +317,7 @@ describe("BudgetRepository.subscribeToBudgets", () => {
     const channel = createMockChannel();
     supabaseMock.client.channel.mockReturnValue(channel);
 
-    const {unsubscribe} = repo.subscribeToBudgets(EVENT_ID, jest.fn(), jest.fn());
+    const {unsubscribe} = repo.subscribeToBudgets(EVENT_ID, vi.fn(), vi.fn());
     unsubscribe();
 
     expect(supabaseMock.client.removeChannel).toHaveBeenCalledWith(channel);

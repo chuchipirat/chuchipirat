@@ -7,7 +7,6 @@
  */
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import type {LineChartProps} from "@mui/x-charts/LineChart";
 
 import {ExpenseHistoryChart} from "../expenseHistoryChart";
@@ -28,10 +27,10 @@ import {
  * nicht sinnvoll prüfen. Die Fake-Komponente hält ihre Props fest, damit die
  * Tests Reihen und Achsen prüfen können.
  */
-const mockLineChart = jest.fn();
+const mockLineChart = vi.fn();
 // Nur LineChart ersetzen; der Rest (z.B. lineClasses für die Styles) bleibt echt
-jest.mock("@mui/x-charts/LineChart", () => ({
-  ...jest.requireActual("@mui/x-charts/LineChart"),
+vi.mock("@mui/x-charts/LineChart", async () => ({
+  ...(await vi.importActual<typeof import("@mui/x-charts/LineChart")>("@mui/x-charts/LineChart")),
   LineChart: (props: LineChartProps) => {
     mockLineChart(props);
     return <div data-testid="line-chart" />;
@@ -43,7 +42,7 @@ jest.mock("@mui/x-charts/LineChart", () => ({
  *
  * @returns Props, die die Karte an `LineChart` übergeben hat.
  */
-const getLastChartProps = (): LineChartProps => mockLineChart.mock.lastCall[0];
+const getLastChartProps = (): LineChartProps => mockLineChart.mock.lastCall?.[0];
 
 /**
  * Formatierer einer Achse, wie ihn der Test aufruft. MUI X typisiert ihn als

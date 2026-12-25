@@ -11,7 +11,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -24,32 +23,32 @@ import {Action} from "../../../../constants/actions";
 // ======================== Mock-Setup ================================
 // =================================================================== */
 
-jest.mock("../../../../constants/imageRepository", () => ({
+vi.mock("../../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({SIGN_IN_HEADER: "test-image.png"}),
   },
 }));
 
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => ({uid: "admin-1", email: "admin@test.ch", roles: ["admin"]}),
 }));
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
-const mockNavigate = jest.fn();
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
+const mockNavigate = vi.fn();
+vi.mock("react-router", async () => ({
+  ...(await vi.importActual<typeof import("react-router")>("react-router")),
   useNavigate: () => mockNavigate,
 }));
 
 /** Schwere Detail-Komponenten sind für diese Tests nicht relevant. */
-jest.mock("../../Overview/overviewRecipes", () => ({
+vi.mock("../../Overview/overviewRecipes", () => ({
   DialogRecipeAdminDetail: () => null,
 }));
-jest.mock("../../../Recipe/RecipeDrawer", () => ({RecipeDrawer: () => null}));
+vi.mock("../../../Recipe/RecipeDrawer", () => ({RecipeDrawer: () => null}));
 
-const mockRpc = jest.fn();
-jest.mock("../../../Database/supabaseClient", () => ({
+const mockRpc = vi.fn();
+vi.mock("../../../Database/supabaseClient", () => ({
   supabase: {rpc: (...args: unknown[]) => mockRpc(...args)},
 }));
 
@@ -115,7 +114,7 @@ const cleanupCalls = () =>
   mockRpc.mock.calls.filter(([name]) => String(name).startsWith("cleanup_"));
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 /* ===================================================================

@@ -10,8 +10,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {DonationGoalSection, DonationGoalStats} from "../donation.types";
 
 /* ===================================================================
@@ -19,11 +17,11 @@ import {DonationGoalSection, DonationGoalStats} from "../donation.types";
 // =================================================================== */
 
 /** Mock: getGoalSections und getDonationGoalStats. */
-const mockGetGoalSections = jest.fn();
-const mockGetDonationGoalStats = jest.fn();
+const mockGetGoalSections = vi.fn();
+const mockGetDonationGoalStats = vi.fn();
 
 /** Mock: useDatabase — liefert das donations-Repository. */
-jest.mock("../../Database/DatabaseContext", () => ({
+vi.mock("../../Database/DatabaseContext", () => ({
   useDatabase: () => ({
     donations: {
       getGoalSections: mockGetGoalSections,

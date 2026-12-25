@@ -17,7 +17,7 @@ import {ScrollToTop} from "../scrollToTop";
 
 describe("ScrollToTop", () => {
   test("ruft window.scrollTo beim Rendern auf", () => {
-    const scrollToSpy = jest.spyOn(window, "scrollTo").mockImplementation();
+    const scrollToSpy = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
 
     render(
       <MemoryRouter initialEntries={["/home"]}>

@@ -12,7 +12,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {DepartmentAutocomplete} from "../departmentAutocomplete";
@@ -33,7 +32,7 @@ const defaultProps = {
   department: null as DepartmentDomain | null,
   departments: mockDepartments,
   disabled: false,
-  onChange: jest.fn(),
+  onChange: vi.fn(),
 };
 
 /* ===================================================================
@@ -50,7 +49,7 @@ const renderAutocomplete = (
 ) => {
   const props = {
     ...defaultProps,
-    onChange: jest.fn(),
+    onChange: vi.fn(),
     ...overrides,
   };
 
@@ -64,7 +63,7 @@ const renderAutocomplete = (
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe("DepartmentAutocomplete", () => {

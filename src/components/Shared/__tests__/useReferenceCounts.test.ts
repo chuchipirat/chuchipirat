@@ -4,16 +4,16 @@
 import {renderHook, waitFor} from "@testing-library/react";
 import * as Sentry from "@sentry/react";
 
-const mockWhereUsed = jest.fn();
+const mockWhereUsed = vi.fn();
 
 // Stabile Instanz wie im echten Context, sonst läuft der Effect
 // (database ist Abhängigkeit) nach jedem Rendern erneut.
 const mockDatabase = {adminOps: {whereUsed: mockWhereUsed}};
-jest.mock("../../Database/DatabaseContext", () => ({
+vi.mock("../../Database/DatabaseContext", () => ({
   useDatabase: () => mockDatabase,
 }));
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 import {useReferenceCounts} from "../useReferenceCounts";
 
@@ -23,7 +23,7 @@ const entries = (count: number) =>
 
 describe("useReferenceCounts", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   test("zeigt zuerst «loading», danach die Anzahl je UID", async () => {
