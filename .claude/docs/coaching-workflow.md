@@ -94,7 +94,41 @@ Allgemein, jedes Paket:
 - [ ] `git status` durchgesehen: nur Dateien des Pakets, kein Formatter-Rauschen, keine Reste
 - [ ] Dateinamen == Hauptexport; JSDoc-`@example` zeigt existierende Methodennamen
 - [ ] Editor formatiert beim Speichern mit Prettier (nicht dem TypeScript-Formatter); nach dem
-      Speichern `tsc` laufen lassen, bevor es weitergeht
+      Speichern `tsc` laufen lassen, bevor es weitergeht. `;;` oder `};` ohne `;` im Diff
+      heisst «falscher Formatter»
+- [ ] Keine Importe aus `__mocks__`/Tests in Produktivcode; nach dem Speichern den Import-Block
+      ansehen (der Editor importiert beim Tippen eines Namens gern eine gleichnamige Mock-Datei)
+- [ ] Named Imports (`import {AuthUser} from …`); der Auto-Import des Editors wählt gern den
+      Default-Export
+- [ ] Warum-Kommentare nie ersatzlos löschen; beim Vergleich mit der Referenz Kommentare mitlesen.
+      Prop-Kommentare in `@param` verschieben ist in Ordnung, solange der Inhalt bleibt
+- [ ] `npm run format:changed:check`: neue und vorher saubere Dateien müssen sauber sein. Vorher
+      unsaubere Dateien erscheinen trotzdem in der Liste; **nie** `format:changed` oder
+      `prettier --write` darauf (ganze Datei = Rauschen), sondern `git diff` lesen: jede geänderte
+      Zeile gehört zum Paket. Ob eine Datei vorher sauber war:
+      `git show HEAD:<datei> | npx prettier --stdin-filepath <datei> --check`
+- [ ] Aufräumen gehört zum Paket: nach dem Entfernen `grep -rn` nach den alten Namen (Typ,
+      Methode, Text) ist leer; steht über gelöschtem Code ein Kommentar, prüfen, ob er zu ihm
+      oder zur nächsten Methode gehört
+- [ ] Zwei gleichartige Werte (Zweige eines Ternärs, zwei Texte, zwei Props, zwei Callbacks):
+      jede Zuordnung gegen ihren Namen lesen; spiegelbildlich rote Tests heissen fast immer
+      «vertauscht»
+- [ ] Bedingungen vergleichen einen Zustand mit der Konstante (`dialogType === Mode.CREATE`),
+      nie die Konstante allein (`Mode.CREATE ? …` ist immer wahr); Eingaben nicht durch eine feste
+      Konstante ersetzen (`LABEL[diet]`, nicht `LABEL[Diet.Vegan]`)
+- [ ] Ändert sich der Wortlaut in der Oberfläche, die Bezeichner im Code im selben Schritt
+      mitziehen (Funktionen, Typen, Text-Konstanten)
+
+Domain-Logik/reine Funktionen:
+
+- [ ] Helfer stehen vor ihren Aufrufern, die exportierte Funktion zuletzt (`const`-Funktionen
+      werden nicht hochgezogen); nur die Schnittstelle exportieren
+- [ ] `map`/`filter` nur, um ein neues Array zu bauen; Nebenwirkungen mit `forEach`; `Map`/`Set`
+      direkt aus Paaren bauen (`new Map(list.map(…))`)
+- [ ] Kein Name überdeckt eine äussere Variable (z.B. Parameter `matches` in einer Funktion, die
+      selbst `matches` hat)
+- [ ] `slice(start, end)` mit beiden Grenzen (`slice(3)` heisst «ab Position 3»); erst `filter`,
+      dann zählen (ein `null` im Array zählt mit)
 
 Repositories/Domain-Typen:
 
@@ -113,8 +147,7 @@ UI/Komponenten:
 - [ ] Jeder Schreibaufruf in `try/catch` → zentrales `handleError`; Dialog schliesst nicht
       «erfolgreich», wenn nichts gespeichert wurde
 - [ ] Keine Hooks nach frühem `return` (prüft ESLint `rules-of-hooks` als Fehler); `exhaustive-deps`-Warnungen nicht durch blosses Ergänzen der Abhängigkeiten «beheben», erst fragen, ob der Effekt bei jeder Änderung wirklich neu laufen soll
-- [ ] Keine Importe aus `__mocks__`/Tests in Produktivcode; kein `console.log`, `debugger`,
-      auskommentierter Code, ungenutzte Exporte
+- [ ] Kein `console.log`, `debugger`, auskommentierter Code, ungenutzte Exporte
 - [ ] Eigener Analytics-Event pro Aktion (kein kopiertes `..._CREATED`)
 - [ ] Neues Pflichtfeld → alle Fixtures/Mocks nachgezogen
 - [ ] `[...array].sort()`, nie in place auf State; `useMemo`-Dependencies vollständig
@@ -123,6 +156,19 @@ UI/Komponenten:
 - [ ] Dialoge auf dem Handy (xs) als Vollbild, Touch-Ziele gross genug
 - [ ] Dialoge mit CREATE/EDIT: modusabhängige Logik dort an den Modus binden, wo sie startet
       (z.B. im Öffnen-Effekt), und den anderen Modus im Test prüfen
+- [ ] Alles, was werfen kann, im `try`, auch das `await` einer Vorbereitung; Ladezustand im
+      `finally` zurücksetzen
+- [ ] Feld mit eigenem Zustand: immer `value` **und** `onChange` (sonst unkontrolliert)
+- [ ] Kinder eines Layout-Containers (Stack, Grid, Flex) sind je ein Element, kein Fragment
+- [ ] Breitere Inhalte als ein Icon (Chip, Text) im Fluss der Zeile, nicht als
+      `secondaryAction` (MUI reserviert dort nur 48 px)
+- [ ] In `sx` Pixel als Text («1px»): Zahlen bis 1 sind Anteile (`width: 1` = 100 %);
+      `gridArea` nur mit `gridTemplateAreas`
+- [ ] Nach rein optischen Änderungen die Tests des Bauteils laufen lassen (Buttons verlieren
+      beim Umbauen gern `type="submit"` oder `disabled`)
+- [ ] Ergebnis- und Vergleichsansichten: vor dem Plan ein Mockup (Desktop und Handy)
+- [ ] Buttons nennen die Aktion (`BUTTON_*` aus `buttons.ts`, z.B. «Erstellen», «Speichern»),
+      nie «OK»
 
 Tests:
 
@@ -131,9 +177,22 @@ Tests:
 - [ ] Realtime/Callbacks: Callback aus dem Mock lesen und selbst aufrufen
 - [ ] Mutationsprobe gemacht: Code absichtlich kaputt → Test wird rot
 - [ ] Vorab geschriebene Tests nie an den Code anpassen; scheint ein Test falsch, im Review melden
-- [ ] Jeder Wert eines Entscheidungs-/Ergebnis-Enums hat mindestens einen Test
+- [ ] Jeder Wert eines Entscheidungs-/Ergebnis-Enums hat mindestens einen Test; auch bei «bleibt
+      unverändert» jeden Eingabewert prüfen (`test.each`), nicht nur den naheliegenden
+- [ ] Sortierung: Testdaten so wählen, dass jede Stufe der nächsttieferen widerspricht (sonst
+      bleibt «Stufe weg» grün, weil z.B. alphabetisch zufällig dieselbe Reihenfolge ergibt)
+- [ ] Algorithmen (Abstand, Index, Zwischenspeicher): zusätzlich gegen eine einfache Referenz
+      über erzeugte kleine Eingaben prüfen, nicht nur Beispiele
+- [ ] Erwartungen einer Fixture mit den schon vorhandenen Funktionen gegenrechnen (z.B. ist der
+      Name nach der Normalisierung schon gleich?)
 - [ ] Beträge mit Tausender-Apostroph/geschütztem Leerzeichen über die Formatierungsfunktion
       erwarten, nicht hart codiert
+- [ ] Zwischenspeicher: jeden Teil des Schlüssels einzeln ändern und den Neuaufbau erwarten
+- [ ] Browser-APIs, die jsdom fehlen (`scrollIntoView`, `matchMedia`), im Test gezielt mocken
+- [ ] Vor dem Löschen einer Testdatei jedes `describe` lesen: Eine Datei mit dem Namen einer
+      Funktion kann auch andere testen; deren Tests sonst verschieben, nicht mitlöschen
+- [ ] Bauteile, die gemountet bleiben und nur `open` wechseln: zweimal öffnen testen; Effekte
+      beim Öffnen lesen sonst Zustand, den ein `setState` im selben Durchlauf erst setzt
 
 Migrationen:
 
@@ -144,5 +203,18 @@ Migrationen:
       (der `DEFAULT auth.uid()` greift nur, wenn die Spalte fehlt)
 - [ ] Nach `REVOKE ALL … FROM anon, authenticated` nur die nötigen Rechte `GRANT`en, nie `GRANT ALL`
       (sonst bleibt z.B. `TRUNCATE` offen)
+- [ ] Gleiche Längengrenzen für gleichartige Textspalten; die Client-Prüfung spiegelt jeden `CHECK`
+- [ ] Neue Spalten, die andere Personen sehen: jede Policy der Tabelle (INSERT, UPDATE, DELETE)
+      gegen die neuen Felder lesen, nicht nur den Weg der Oberfläche (z.B. darf nicht jede Person
+      einen schon deaktivierten Eintrag mit eigenem Hinweistext anlegen)
+- [ ] Zu jedem Prüfskript ein Rückbau-Skript in `checks/`, damit die Kette auch nach dem lokalen
+      Anwenden in einer Transaktion neu läuft
 
 UI-Pakete zusätzlich: im Browser auf Desktop und Handy angesehen (`ui-review`).
+
+Abschluss jedes Epics:
+
+- [ ] `prettier --check` über alle Dateien des Epics (`git diff --name-only <Basis> HEAD`):
+      vorher saubere Dateien müssen sauber sein (`format:changed:check` sieht nur Ungecommittetes)
+- [ ] `fixup!`-Commits: Rebase-Basis = ältestes Ziel `~1`; danach ist
+      `git log --oneline <Basis>..HEAD | grep fixup!` leer

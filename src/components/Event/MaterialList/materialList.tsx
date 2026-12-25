@@ -102,6 +102,7 @@ import {
   itemsDomainToMaterialListItems,
 } from "./materialListAdapter";
 import {CreationOrigin} from "../../Product/CreationLog/creationLog.types";
+import {useNameCheckContext} from "../../Product/NameCheck/useNameCheckContext";
 
 enum ReducerActions {
   SHOW_LOADING,
@@ -956,6 +957,12 @@ const DialogHandleMaterial = ({
   onMaterialCreate: onMaterialCreateSuper,
 }: DialogHandleMaterialProps) => {
   const theme = useTheme();
+  // Eine Prüfung für Dropdown und Anlegen-Dialog; Produkte lädt sie selbst.
+  // Beim Ändern ist das Dropdown gesperrt, dann braucht es keine.
+  const nameCheck = useNameCheckContext({
+    materials,
+    isActive: dialogOpen && !editMode,
+  });
 
   const [dialogValues, setDialogValues] = React.useState(
     DIALOG_VALUES_INITIAL_STATE,
@@ -1037,7 +1044,7 @@ const DialogHandleMaterial = ({
     }
   };
   const onMaterialCreate = (material: Material) => {
-    setDialogValues({...dialogValues, material: material});
+    setDialogValues({...dialogValues, material});
     setMaterialAddPopupValues({
       ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
       popUpOpen: false,
@@ -1045,6 +1052,20 @@ const DialogHandleMaterial = ({
     onMaterialCreateSuper(material);
   };
   const onCloseDialogMaterial = () => {
+    setMaterialAddPopupValues({
+      ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
+      popUpOpen: false,
+    });
+  };
+  /**
+   * Übernimmt ein bestehendes Material ins Formular und schliesst den
+   * Material-Dialog. Anders als `onMaterialCreate` ohne Rückmeldung an den
+   * Aufrufer: Es wurde nichts neu angelegt.
+   *
+   * @param material Das gewählte bestehende Material.
+   */
+  const onMaterialChooseExisting = (material: Material) => {
+    setDialogValues({...dialogValues, material});
     setMaterialAddPopupValues({
       ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
       popUpOpen: false,
@@ -1062,6 +1083,7 @@ const DialogHandleMaterial = ({
                 componentKey=""
                 material={dialogValues.material}
                 materials={materials}
+                checkBase={nameCheck.checkBase}
                 disabled={editMode}
                 onChange={onChangeMaterial}
                 error={dialogValidation}
@@ -1095,11 +1117,13 @@ const DialogHandleMaterial = ({
         materialType={materialAddPopupValues.type}
         materialUsable={materialAddPopupValues.usable}
         materials={materials}
+        sharedNameCheck={nameCheck}
         origin={CreationOrigin.MATERIAL_LIST}
         dialogType={MaterialDialog.CREATE}
         dialogOpen={materialAddPopupValues.popUpOpen}
         handleOk={onMaterialCreate}
         handleClose={onCloseDialogMaterial}
+        handleChooseExisting={onMaterialChooseExisting}
         authUser={authUser}
       />
     </React.Fragment>

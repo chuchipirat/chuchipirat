@@ -1,3 +1,10 @@
+import {
+  ItemDeactivation,
+  MatchRule,
+  NameProperty,
+  ProductMatch,
+} from "./productMatching.types";
+
 /**
  * Art eines Hinweises, den die Namensprüfung beim Anlegen eines Produkts
  * oder Materials zeigt.
@@ -10,6 +17,8 @@ export enum NameHintKind {
   EXACT_PRODUCT = "exact_product",
   /** Ein deaktivierter Eintrag hat denselben Namen; blockiert das Anlegen. */
   DEACTIVATED_PRODUCT = "deactivated_product",
+  /** Der Name ist ein Alias eines bestehenden Eintrags, z.B. «Philadelphia» für «Frischkäse». */
+  ALIAS = "alias",
   /** Ein bestehender Name ist ähnlich (Wortstamm, Tippfehler, Synonym, Teilwort). */
   SIMILAR_PRODUCT = "similar_product",
   /** Der Name enthält einen bestehenden Namen vollständig, z.B. «Früchte für Fruchtsalat». */
@@ -60,4 +69,38 @@ export type LoggedNameHint = {
   word: string | null;
   /** Angezeigte Vorschläge, bester zuerst; leer, wenn es keine gab. */
   suggestions: NameHintSuggestion[];
+};
+
+/**
+ * Ein Hinweis, den die Abgleich-Logik zu einem Namen liefert.
+ *
+ * Reine Daten, kein Text: Die Oberfläche übersetzt die Art in einen Satz.
+ * Fürs Protokoll wird er in einen `LoggedNameHint` umgewandelt.
+ */
+export type NameHint = {
+  /** Art des Hinweises. */
+  kind: NameHintKind;
+  /** Regel, die den besten Vorschlag gefunden hat, falls ein Vergleich beteiligt war. */
+  rule?: MatchRule;
+  /** Ähnlichkeit 0..1 des besten Vorschlags, falls ein Vergleich beteiligt war. */
+  score?: number;
+  /** Vorschläge, bester zuerst; leer, wenn es keine gibt. */
+  suggestions: ProductMatch[];
+  /** Wort im Namen, das den Hinweis ausgelöst hat, z.B. «gemahlen». */
+  word?: string;
+  /**
+   * Eingabe ohne Zubereitungswörter, z.B. «Zimt» aus «Zimt, gemahlen»; nur
+   * bei Zubereitung, für den Button «Name auf «Zimt» ändern».
+   */
+  replacementName?: string;
+  /** Ob der Hinweis das Anlegen verhindert (nur gleicher Name, aktiv oder deaktiviert). */
+  blocking: boolean;
+  /**
+   * Eigenschaft des Worts aus der Wortliste, z.B. `vegan` für «Planted»; nur
+   * bei der Art Eigenschaft, damit der Dialog sie mit der Produkteigenschaft
+   * vergleichen kann.
+   */
+  property?: NameProperty;
+  /** Nur beim deaktivierten gleichen Namen: Grund, Hinweistext, Ersatz. */
+  deactivation?: ItemDeactivation;
 };

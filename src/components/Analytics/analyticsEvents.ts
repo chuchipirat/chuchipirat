@@ -71,6 +71,7 @@ export const AnalyticsEvent = {
   PRODUCT_DELETED: "product_deleted",
   MATERIAL_CREATED: "material_created",
   MATERIAL_DELETED: "material_deleted",
+  NAME_RULES_SAVED: "name_rules_saved",
   UNIT_DELETED: "unit_deleted",
 
   // ── Medien ──

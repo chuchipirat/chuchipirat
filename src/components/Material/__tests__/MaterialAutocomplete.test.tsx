@@ -15,6 +15,8 @@ import userEvent from "@testing-library/user-event";
 import {MaterialAutocomplete} from "../materialAutocomplete";
 import {MaterialType} from "../material.types";
 import type {Material} from "../material.types";
+import {buildTestCheckBase} from "../../Product/NameCheck/__mocks__/checkBase.mock";
+import {NAME_CHECK_DID_YOU_MEAN} from "../../../constants/text/nameCheck";
 
 /* ===================================================================
 // ======================== Testdaten =================================
@@ -135,5 +137,65 @@ describe("MaterialAutocomplete", () => {
     await userEvent.click(option);
 
     expect(onChange).toHaveBeenCalled();
+  });
+});
+
+/* ===================================================================
+// ======================== Meinst du …? ==============================
+// =================================================================== */
+
+describe("MaterialAutocomplete mit Prüfung der Seite", () => {
+  const CHECK_BASE = buildTestCheckBase(
+    [{uid: "p-tomaten", name: "Tomaten", usable: true}],
+    mockMaterials,
+  );
+
+  /** Rendert das Dropdown leer, mit Prüfung, und tippt einen Namen. */
+  const typeInDropdown = async (text: string) => {
+    const onChange = jest.fn();
+    render(
+      <MaterialAutocomplete
+        material={null}
+        materials={mockMaterials}
+        checkBase={CHECK_BASE}
+        disabled={false}
+        onChange={onChange}
+      />,
+    );
+    await userEvent.type(screen.getByRole("combobox"), text);
+    return onChange;
+  };
+
+  test("Tippfehler: «Meinst du …?» mit dem Material vor «hinzufügen»", async () => {
+    await typeInDropdown("Schwingbesn");
+
+    expect(await screen.findByText(NAME_CHECK_DID_YOU_MEAN)).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("option").map((option) => option.textContent),
+    ).toEqual(["Schwingbesen", '"Schwingbesn" hinzufügen']);
+  });
+
+  test("ein Vorschlag kommt ohne Zusatzfeld beim Aufrufer an", async () => {
+    const onChange = await typeInDropdown("Schwingbesn");
+
+    await userEvent.click(
+      await screen.findByRole("option", {name: "Schwingbesen"}),
+    );
+
+    expect(onChange.mock.calls[0][1]).toEqual(mockMaterials[0]);
+  });
+
+  test("Produkte werden nicht vorgeschlagen", async () => {
+    await typeInDropdown("Tomatem");
+
+    await screen.findByText(/"Tomatem" hinzufügen/);
+    expect(screen.queryByText(NAME_CHECK_DID_YOU_MEAN)).not.toBeInTheDocument();
+  });
+
+  test("gleicher Name in anderer Schreibweise: kein «hinzufügen»", async () => {
+    await typeInDropdown("TELLER");
+
+    await screen.findByRole("option", {name: "Teller"});
+    expect(screen.queryByText(/hinzufügen/)).not.toBeInTheDocument();
   });
 });

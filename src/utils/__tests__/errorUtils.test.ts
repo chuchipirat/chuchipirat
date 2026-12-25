@@ -10,6 +10,7 @@ import {
   isUserAlreadyRegisteredError,
   isRlsViolationError,
   isTransientNetworkError,
+  isUniqueViolationError,
   redactSupabaseErrorDetails,
   toError,
 } from "../errorUtils";
@@ -28,10 +29,7 @@ jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
  * @returns Aufräumfunktion, die den Originalzustand wiederherstellt.
  */
 const setNavigatorOnLine = (online: boolean): (() => void) => {
-  const original = Object.getOwnPropertyDescriptor(
-    window.navigator,
-    "onLine",
-  );
+  const original = Object.getOwnPropertyDescriptor(window.navigator, "onLine");
   Object.defineProperty(window.navigator, "onLine", {
     configurable: true,
     get: () => online,
@@ -73,7 +71,9 @@ describe("isTransientNetworkError", () => {
   });
 
   test("erkennt einen nativen TypeError('Failed to fetch')", () => {
-    expect(isTransientNetworkError(new TypeError("Failed to fetch"))).toBe(true);
+    expect(isTransientNetworkError(new TypeError("Failed to fetch"))).toBe(
+      true,
+    );
   });
 
   test("erkennt 'NetworkError when attempting to fetch resource'", () => {
@@ -139,7 +139,9 @@ describe("toError", () => {
     const result = toError(supabaseError);
 
     expect(result).toBeInstanceOf(Error);
-    expect(result.message).toBe("duplicate key value violates unique constraint");
+    expect(result.message).toBe(
+      "duplicate key value violates unique constraint",
+    );
     expect(result.cause).toBe(supabaseError);
     expect(result.name).toBe("SupabaseError");
   });
@@ -176,7 +178,8 @@ describe("isRlsViolationError", () => {
         code: "42501",
         details: null,
         hint: null,
-        message: 'new row violates row-level security policy for table "events"',
+        message:
+          'new row violates row-level security policy for table "events"',
       }),
     ).toBe(true);
   });
@@ -184,15 +187,17 @@ describe("isRlsViolationError", () => {
   test("erkennt die Meldung auch ohne code", () => {
     expect(
       isRlsViolationError(
-        new Error("new row violates row-level security policy for table \"events\""),
+        new Error(
+          'new row violates row-level security policy for table "events"',
+        ),
       ),
     ).toBe(true);
   });
 
   test("liefert false für andere Postgres-Fehler", () => {
-    expect(
-      isRlsViolationError({code: "23505", message: "duplicate key"}),
-    ).toBe(false);
+    expect(isRlsViolationError({code: "23505", message: "duplicate key"})).toBe(
+      false,
+    );
     expect(isRlsViolationError(new Error("Failed to fetch"))).toBe(false);
     expect(isRlsViolationError(null)).toBe(false);
   });
@@ -244,6 +249,42 @@ describe("isJwtExpiredError", () => {
 /* ===================================================================
 // ======================== isForeignKeyViolationError ================
 // =================================================================== */
+
+describe("isUniqueViolationError", () => {
+  test("erkennt ein Supabase-Objekt mit code 23505", () => {
+    expect(
+      isUniqueViolationError({
+        code: "23505",
+        details: "Key (normalize_name(name))=(zimt) already exists.",
+        hint: null,
+        message:
+          'duplicate key value violates unique constraint "products_name_normalized_key"',
+      }),
+    ).toBe(true);
+  });
+
+  test("erkennt den code auch mit anderer Meldung", () => {
+    expect(isUniqueViolationError({code: "23505", message: "doppelt"})).toBe(
+      true,
+    );
+  });
+
+  test("erkennt die Meldung auch ohne code", () => {
+    expect(
+      isUniqueViolationError(
+        new Error(
+          'duplicate key value violates unique constraint "materials_name_normalized_key"',
+        ),
+      ),
+    ).toBe(true);
+  });
+
+  test("andere Fehler sind keine Verletzung der Eindeutigkeit", () => {
+    expect(isUniqueViolationError({code: "23503", message: "fk"})).toBe(false);
+    expect(isUniqueViolationError(new Error("Netzwerkfehler"))).toBe(false);
+    expect(isUniqueViolationError(null)).toBe(false);
+  });
+});
 
 describe("isForeignKeyViolationError", () => {
   test("erkennt ein Supabase-Objekt mit code 23503", () => {

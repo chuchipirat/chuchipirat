@@ -11,9 +11,9 @@
  */
 import {SupabaseClient} from "@supabase/supabase-js";
 import {supabase} from "../supabaseClient";
-import {SimilarProductPair} from "./ProductRepository";
 import {ALLERGEN_TO_DB, DIET_TO_DB} from "../../../constants/enumMappings";
 import {parseLocalDate} from "../../../utils/dateUtils";
+import {DismissedPair} from "../../Product/Matching/findDuplicatePairs";
 
 /* ===================================================================
 // ======================== Ergebnis-Typen ===========================
@@ -139,6 +139,12 @@ export type RecentActivityDomain = {
   objectId: string;
   objectName: string;
   lastActivityAt: Date;
+};
+
+/** Gelesene Spalten der Tabelle `product_duplicate_dismissals`. */
+type DuplicateDismissalRow = {
+  product_a_id: string;
+  product_b_id: string;
 };
 
 /** Rohzeile von `admin_get_running_events()`. */
@@ -276,28 +282,27 @@ export class AdminOperationsRepository {
   }
 
   /**
-   * Ermittelt alle Stellen, an denen ein Produkt, Material oder Rezept
-   * referenziert wird.
+   * Liest alle Paare, die als «kein Duplikat» bestätigt sind.
    *
-   * @param itemId ID des gesuchten Elements.
-   * @param itemType Typ des Elements: 'product', 'material' oder 'recipe'.
-   * @returns Array mit Fundstelleneinträgen.
-   * @throws {Error} Wenn das RPC fehlschlägt.
-   */
-  /**
-   * Sucht ähnliche Produkte mittels pg_trgm und Synonym-Tabelle.
+   * Nur die beiden IDs; mehr braucht die Duplikat-Suche nicht.
    *
-   * @param threshold - Minimaler Ähnlichkeitswert (0..1, Standard: 0.3)
-   * @returns Array ähnlicher Produktpaare
+   * @returns Bestätigte Paare, kleinere ID als Produkt A wie in der Tabelle.
+   * @throws {Error} Wenn die Abfrage fehlschlägt.
+   * @example
+   * await repo.getDuplicateDismissals()
+   * // [{productAId: "p-1", productBId: "p-2"}]
    */
-  async findSimilarProducts(
-    threshold: number = 0.3,
-  ): Promise<SimilarProductPair[]> {
-    const {data, error} = await this.client.rpc("find_similar_products", {
-      similarity_threshold: threshold,
-    });
+  async getDuplicateDismissals(): Promise<DismissedPair[]> {
+    const {data, error} = await this.client
+      .from("product_duplicate_dismissals")
+      .select("product_a_id, product_b_id");
+
     if (error) throw new Error(error.message);
-    return (data as SimilarProductPair[]) ?? [];
+
+    return ((data as DuplicateDismissalRow[]) ?? []).map((row) => ({
+      productAId: row.product_a_id,
+      productBId: row.product_b_id,
+    }));
   }
 
   /**
@@ -393,6 +398,15 @@ export class AdminOperationsRepository {
     }));
   }
 
+  /**
+   * Ermittelt alle Stellen, an denen ein Produkt, Material oder Rezept
+   * referenziert wird.
+   *
+   * @param itemId ID des gesuchten Elements.
+   * @param itemType Typ des Elements: 'product', 'material' oder 'recipe'.
+   * @returns Array mit Fundstelleneinträgen.
+   * @throws {Error} Wenn das RPC fehlschlägt.
+   */
   async whereUsed(
     itemId: string,
     itemType: "product" | "material" | "recipe"

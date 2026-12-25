@@ -10,8 +10,12 @@ import React from "react";
 import * as Sentry from "@sentry/react";
 
 import {Product, Allergen, Diet} from "./product.types";
-import {SimilarProductPair} from "../Database/Repository/ProductRepository";
-import {ProductSynonymDomain} from "../Database/Repository/ProductSynonymRepository";
+import {DuplicatePair} from "./Matching/findDuplicatePairs";
+import {findProductDuplicates} from "./findProductDuplicates";
+import {
+  useRenameConfirmation,
+  UseRenameConfirmationReturn,
+} from "./Rename/useRenameConfirmation";
 import {MergeProductsResult} from "../Database/Repository/AdminOperationsRepository";
 import Department from "../Department/department.class";
 import {Unit} from "../Unit/unit.class";
@@ -23,7 +27,12 @@ import {
   NO_NEWEST_PRODUCTS_FOUND as TEXT_NO_NEWEST_PRODUCTS_FOUND,
   PRODUCT_CONVERTED_TO_MATERIAL as TEXT_PRODUCT_CONVERTED_TO_MATERIAL,
 } from "../../constants/text";
-import {DELETE_PRODUCT_SUCCESS as TEXT_DELETE_PRODUCT_SUCCESS} from "../../constants/text/productQa";
+import {
+  DELETE_PRODUCT_SUCCESS as TEXT_DELETE_PRODUCT_SUCCESS,
+  SEARCHING_DUPLICATES as TEXT_SEARCHING_DUPLICATES,
+  SIMILAR_PAIRS_FOUND as TEXT_SIMILAR_PAIRS_FOUND,
+  RENAME_ALIAS_SKIPPED as TEXT_RENAME_ALIAS_SKIPPED,
+} from "../../constants/text";
 
 /* ===================================================================
 // ======================== Reducer-Typen ============================
@@ -67,7 +76,6 @@ export enum ReducerActions {
   BULK_UPDATE,
   DUPLICATES_LOADED,
   DUPLICATES_CLEARED,
-  SYNONYM_PAIRS_LOADED,
   PRODUCTS_MERGED,
   SELECTED_PRODUCTS_CHANGED,
   ISSUE_FLAGS_LOADED,
@@ -101,9 +109,8 @@ export type ReducerAction =
   // Neue QA-Actions
   | {type: ReducerActions.QA_TOGGLE; payload: {uid: string; checked: boolean}}
   | {type: ReducerActions.BULK_UPDATE; payload: Product[]}
-  | {type: ReducerActions.DUPLICATES_LOADED; payload: SimilarProductPair[]}
+  | {type: ReducerActions.DUPLICATES_LOADED; payload: DuplicatePair[]}
   | {type: ReducerActions.DUPLICATES_CLEARED}
-  | {type: ReducerActions.SYNONYM_PAIRS_LOADED; payload: ProductSynonymDomain[]}
   | {
       type: ReducerActions.PRODUCTS_MERGED;
       payload: {sourceProductUid: string; result: MergeProductsResult};
@@ -131,8 +138,7 @@ export type State = {
   };
   snackbar: SnackbarState;
   // Neue QA-Felder
-  similarProducts: SimilarProductPair[];
-  synonymPairs: ProductSynonymDomain[];
+  duplicatePairs: DuplicatePair[];
   selectedProductUids: string[];
   issueFlags: ProductIssue[];
 };
@@ -151,8 +157,7 @@ export const initialState: State = {
     departments: false,
   },
   snackbar: {open: false, severity: "success", message: ""},
-  similarProducts: [],
-  synonymPairs: [],
+  duplicatePairs: [],
   selectedProductUids: [],
   issueFlags: [],
 };
@@ -344,26 +349,24 @@ export const productsReducer = (state: State, action: ReducerAction): State => {
       return {...state, products: updatedProducts, changedUids};
     }
     case ReducerActions.DUPLICATES_LOADED:
-      return {...state, similarProducts: action.payload};
+      return {...state, duplicatePairs: action.payload};
     case ReducerActions.DUPLICATES_CLEARED:
-      return {...state, similarProducts: []};
-    case ReducerActions.SYNONYM_PAIRS_LOADED:
-      return {...state, synonymPairs: action.payload};
+      return {...state, duplicatePairs: []};
     case ReducerActions.PRODUCTS_MERGED: {
       // Quellprodukt aus der Liste entfernen nach Merge
       const filteredProducts = state.products.filter(
         (product) => product.uid !== action.payload.sourceProductUid,
       );
       // Duplikate-Liste bereinigen (Paare mit dem entfernten Produkt)
-      const filteredSimilar = state.similarProducts.filter(
+      const filteredPairs = state.duplicatePairs.filter(
         (pair) =>
-          pair.product_a_id !== action.payload.sourceProductUid &&
-          pair.product_b_id !== action.payload.sourceProductUid,
+          pair.productA.uid !== action.payload.sourceProductUid &&
+          pair.productB.uid !== action.payload.sourceProductUid,
       );
       return {
         ...state,
         products: filteredProducts,
-        similarProducts: filteredSimilar,
+        duplicatePairs: filteredPairs,
         selectedProductUids: [],
         snackbar: {
           open: true,
@@ -381,11 +384,13 @@ export const productsReducer = (state: State, action: ReducerAction): State => {
       const {productAId, productBId} = action.payload;
       return {
         ...state,
-        similarProducts: state.similarProducts.filter(
+        duplicatePairs: state.duplicatePairs.filter(
           (pair) =>
             !(
-              (pair.product_a_id === productAId && pair.product_b_id === productBId) ||
-              (pair.product_a_id === productBId && pair.product_b_id === productAId)
+              (pair.productA.uid === productAId &&
+                pair.productB.uid === productBId) ||
+              (pair.productA.uid === productBId &&
+                pair.productB.uid === productAId)
             ),
         ),
       };
@@ -421,7 +426,10 @@ export type UseProductsQaReturn = {
   editMode: boolean;
   onEditClick: () => void;
   onCancelClick: () => void;
-  onSave: () => Promise<void>;
+  /** Speichert die geänderten Produkte; `true`, wenn nichts schiefging. */
+  onSave: () => Promise<boolean>;
+  /** Rückfrage «Alte Namen als Alias behalten?» vor dem Speichern. */
+  renameConfirmation: UseRenameConfirmationReturn;
   onProductChange: (product: Product) => void;
   loadNewestProducts: () => void;
   onConvertProductToMaterial: (product: Product) => void;
@@ -431,7 +439,10 @@ export type UseProductsQaReturn = {
   ) => void;
   // Neue QA-Handler
   onQaToggle: (uid: string, checked: boolean) => void;
-  onBulkDepartmentChange: (departmentUid: string, departmentName: string) => void;
+  onBulkDepartmentChange: (
+    departmentUid: string,
+    departmentName: string,
+  ) => void;
   onBulkDietChange: (diet: Diet) => void;
   onBulkQaCheck: () => void;
   onSelectionChange: (uids: string[]) => void;
@@ -441,7 +452,6 @@ export type UseProductsQaReturn = {
     sourceUid: string,
     targetUid: string,
   ) => Promise<MergeProductsResult | null>;
-  onLoadSynonyms: () => void;
   onDismissDuplicate: (productAId: string, productBId: string) => void;
   onDeleteProduct: (product: Product) => void;
   dispatch: React.Dispatch<ReducerAction>;
@@ -485,6 +495,7 @@ export const useProductsQa = (): UseProductsQaReturn => {
           usable: product.usable,
           qaChecked: product.qaChecked,
           qaCheckedAt: product.qaCheckedAt,
+          deactivation: product.deactivation,
         }));
         dispatch({
           type: ReducerActions.PRODUCTS_FETCH_SUCCESS,
@@ -568,31 +579,46 @@ export const useProductsQa = (): UseProductsQaReturn => {
   /* ------------------------------------------
   // Selektives Speichern (nur geänderte Produkte)
   // ------------------------------------------ */
-  const onSave = async () => {
-    const changedProducts = state.products.filter((product) =>
-      state.changedUids.has(product.uid),
-    );
-    if (changedProducts.length === 0) {
-      return;
+  const changedProducts = () =>
+    state.products.filter((product) => state.changedUids.has(product.uid));
+
+  const onSave = async (): Promise<boolean> => {
+    const productsToSave = changedProducts();
+    if (productsToSave.length === 0) {
+      return true;
     }
     try {
-      for (const product of changedProducts) {
-        // Product → ProductDomain: nameSingular mit Name belegen (Tech-Debt: Typ-Vereinheitlichung)
-        await database.products.updateProduct(
-          {...product, nameSingular: product.name},
-          authUser!,
-        );
+      for (const product of productsToSave) {
+        await database.products.updateProduct(product, authUser!);
       }
       dispatch({type: ReducerActions.PRODUCTS_SAVED});
       setEditMode(false);
+      return true;
     } catch (error) {
       dispatch({
         type: ReducerActions.GENERIC_ERROR,
         payload: error as Error,
       });
+      return false;
     }
   };
 
+  // Umbenannte Produkte: vor dem Speichern fragen, ob der alte Name Alias bleibt
+  const renameConfirmation = useRenameConfirmation({
+    itemType: "product",
+    authUser,
+    getSnapshot: () => productsSnapshot.current,
+    getChangedItems: changedProducts,
+    saveChanges: onSave,
+    onAliasesSkipped: (oldNames) =>
+      dispatch({
+        type: ReducerActions.SNACKBAR_SHOW,
+        payload: {
+          severity: "warning",
+          message: TEXT_RENAME_ALIAS_SKIPPED(oldNames),
+        },
+      }),
+  });
   /* ------------------------------------------
   // Produkt-Änderung
   // ------------------------------------------ */
@@ -713,29 +739,39 @@ export const useProductsQa = (): UseProductsQaReturn => {
   /* ------------------------------------------
   // Duplikaterkennung
   // ------------------------------------------ */
-  const onFindDuplicates = () => {
+  const onFindDuplicates = async () => {
     dispatch({
       type: ReducerActions.SNACKBAR_SHOW,
-      payload: {severity: "info", message: "Duplikate werden gesucht..."},
+      payload: {severity: "info", message: TEXT_SEARCHING_DUPLICATES},
     });
-    database.adminOps
-      .findSimilarProducts(0.3)
-      .then((result) => {
-        dispatch({type: ReducerActions.DUPLICATES_LOADED, payload: result});
-        dispatch({
-          type: ReducerActions.SNACKBAR_SHOW,
-          payload: {
-            severity: "success",
-            message: `${result.length} ähnliche Paare gefunden.`,
-          },
-        });
-      })
-      .catch((error) => {
-        Sentry.captureException(error, {
-          extra: {context: "Duplikaterkennung"},
-        });
-        dispatch({type: ReducerActions.GENERIC_ERROR, payload: error as Error});
+    try {
+      const [nameWords, synonyms, dismissals] = await Promise.all([
+        database.productNameWords.getAllNameWords(),
+        database.productSynonyms.getAllSynonyms(),
+        database.adminOps.getDuplicateDismissals(),
+      ]);
+      const pairs = findProductDuplicates(state.products, {
+        nameWords,
+        synonyms,
+        dismissals,
       });
+      dispatch({type: ReducerActions.DUPLICATES_LOADED, payload: pairs});
+      dispatch({
+        type: ReducerActions.SNACKBAR_SHOW,
+        payload: {
+          severity: "success",
+          message: TEXT_SIMILAR_PAIRS_FOUND(pairs.length),
+        },
+      });
+    } catch (error) {
+      Sentry.captureException(error, {
+        extra: {context: "Duplikaterkennung"},
+      });
+      dispatch({
+        type: ReducerActions.GENERIC_ERROR,
+        payload: error as Error,
+      });
+    }
   };
 
   const onClearDuplicates = () => {
@@ -769,23 +805,6 @@ export const useProductsQa = (): UseProductsQaReturn => {
       });
       return null;
     }
-  };
-
-  /* ------------------------------------------
-  // Synonym-Paare laden
-  // ------------------------------------------ */
-  const onLoadSynonyms = () => {
-    database.productSynonyms
-      .getAllSynonyms()
-      .then((result) => {
-        dispatch({type: ReducerActions.SYNONYM_PAIRS_LOADED, payload: result});
-      })
-      .catch((error) => {
-        Sentry.captureException(error, {
-          extra: {context: "Synonyme laden"},
-        });
-        dispatch({type: ReducerActions.GENERIC_ERROR, payload: error as Error});
-      });
   };
 
   /* ------------------------------------------
@@ -824,6 +843,7 @@ export const useProductsQa = (): UseProductsQaReturn => {
     onEditClick,
     onCancelClick,
     onSave,
+    renameConfirmation,
     onProductChange,
     loadNewestProducts,
     onConvertProductToMaterial,
@@ -836,7 +856,6 @@ export const useProductsQa = (): UseProductsQaReturn => {
     onFindDuplicates,
     onClearDuplicates,
     onMergeProducts,
-    onLoadSynonyms,
     onDismissDuplicate,
     onDeleteProduct,
     dispatch,

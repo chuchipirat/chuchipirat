@@ -21,6 +21,7 @@ import {Unit, UnitDimension} from "../Unit/unit.class";
 import {PageTitle} from "../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "./system";
 import {AlertMessage} from "../Shared/AlertMessage";
+import {isUniqueViolationError} from "../../utils/errorUtils";
 import {ProductAutocomplete} from "../Product/productAutocomplete";
 import {MaterialAutocomplete} from "../Material/materialAutocomplete";
 import {DepartmentAutocomplete} from "../Department/departmentAutocomplete";
@@ -272,7 +273,7 @@ const convertItemReducer = (state: State, action: DispatchAction): State => {
     case ReducerActions.PRODUCT_CONVERT_FINISHED: {
       // Konvertiertes Produkt aus der Liste entfernen
       const filteredProducts = state.products.filter(
-        (product) => product.uid !== state.product.uid
+        (product) => product.uid !== state.product.uid,
       );
       return {
         ...state,
@@ -285,7 +286,7 @@ const convertItemReducer = (state: State, action: DispatchAction): State => {
     case ReducerActions.MATERIALS_CONVERT_FINISHED: {
       // Konvertiertes Material aus der Liste entfernen
       const filteredMaterials = state.materials.filter(
-        (material) => material.uid !== state.material.uid
+        (material) => material.uid !== state.material.uid,
       );
       return {
         ...state,
@@ -391,7 +392,7 @@ const ConvertItemPage = () => {
               name: departmentDomain.name,
               pos: departmentDomain.pos,
               usable: departmentDomain.usable,
-            })
+            }),
           );
 
           const units: Unit[] = unitDomains.map((unitDomain) => ({
@@ -423,7 +424,7 @@ const ConvertItemPage = () => {
   const onChangeProductSelection = (
     _event: React.ChangeEvent<HTMLInputElement>,
     newValue?: string | Product | null,
-    action?: AutocompleteChangeReason
+    action?: AutocompleteChangeReason,
   ) => {
     if (action === "blur") return;
     dispatch({
@@ -438,7 +439,7 @@ const ConvertItemPage = () => {
   const onChangeAutocompleteSelection = (
     event: React.ChangeEvent<HTMLInputElement>,
     newValue?: string | Material | Department | Unit | null,
-    action?: AutocompleteChangeReason
+    action?: AutocompleteChangeReason,
   ) => {
     if (action === "blur") return;
 
@@ -474,7 +475,7 @@ const ConvertItemPage = () => {
         MATERIAL_TYPE_TO_DB[state.materialProperty.type] ?? "consumable";
       const result = await database.adminOps.convertProductToMaterial(
         state.product.uid,
-        materialTypeDbValue
+        materialTypeDbValue,
       );
 
       dispatch({
@@ -486,7 +487,8 @@ const ConvertItemPage = () => {
         },
       });
     } catch (error) {
-      Sentry.captureException(error);
+      // Gleicher Name in der anderen Liste: Hinweis (übersetzt), kein Bug
+      if (!isUniqueViolationError(error)) Sentry.captureException(error);
       dispatch({type: ReducerActions.GENERIC_ERROR, payload: error as Error});
     }
   };
@@ -502,7 +504,7 @@ const ConvertItemPage = () => {
         state.material.uid,
         state.productProperty.department.uid || undefined,
         state.productProperty.unit.key || undefined,
-        state.productProperty.dietProperties
+        state.productProperty.dietProperties,
       );
 
       dispatch({
@@ -514,7 +516,8 @@ const ConvertItemPage = () => {
         },
       });
     } catch (error) {
-      Sentry.captureException(error);
+      // Gleicher Name in der anderen Liste: Hinweis (übersetzt), kein Bug
+      if (!isUniqueViolationError(error)) Sentry.captureException(error);
       dispatch({type: ReducerActions.GENERIC_ERROR, payload: error as Error});
     }
   };
@@ -522,14 +525,12 @@ const ConvertItemPage = () => {
   /* ------------------------------------------
   // Materialtyp-Auswahl ändern
   // ------------------------------------------ */
-  const onChangeMaterialType = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const onChangeMaterialType = (event: React.ChangeEvent<HTMLInputElement>) => {
     dispatch({
       type: ReducerActions.CHANGE_MATERIAL_TYPE,
       payload: {
         value: parseInt(
-          (event.target as HTMLInputElement).value
+          (event.target as HTMLInputElement).value,
         ) as MaterialType,
       },
     });
@@ -549,7 +550,7 @@ const ConvertItemPage = () => {
           dietProperties.allergens.push(Allergen.Lactose);
         } else {
           dietProperties.allergens = dietProperties.allergens.filter(
-            (allergen) => allergen !== Allergen.Lactose
+            (allergen) => allergen !== Allergen.Lactose,
           );
         }
         break;
@@ -558,7 +559,7 @@ const ConvertItemPage = () => {
           dietProperties.allergens.push(Allergen.Gluten);
         } else {
           dietProperties.allergens = dietProperties.allergens.filter(
-            (allergen) => allergen !== Allergen.Gluten
+            (allergen) => allergen !== Allergen.Gluten,
           );
         }
         break;
@@ -666,7 +667,7 @@ type PanelConvertProductToMaterialProps = {
     event: React.ChangeEvent<HTMLInputElement>,
     newValue?: string | Product | null,
     action?: AutocompleteChangeReason,
-    objectId?: string
+    objectId?: string,
   ) => void;
   onConvertProduct: () => void;
   onChangeMaterialType: (event: React.ChangeEvent<HTMLInputElement>) => void;
@@ -828,7 +829,7 @@ type PanelConvertMaterialToProductProps = {
     event: React.ChangeEvent<HTMLInputElement>,
     newValue?: string | Material | Department | Unit | null,
     action?: AutocompleteChangeReason,
-    objectId?: string
+    objectId?: string,
   ) => void;
   onChangeAllergens: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onChangeDiet: (event: React.ChangeEvent<HTMLInputElement>) => void;
@@ -910,7 +911,7 @@ const PanelConvertMaterialToProduct = ({
                   control={
                     <Checkbox
                       checked={productProperty.dietProperties?.allergens?.includes(
-                        Allergen.Lactose
+                        Allergen.Lactose,
                       )}
                       onChange={onChangeAllergens}
                       name="dietProperties.allergens.containsLactose"
@@ -923,7 +924,7 @@ const PanelConvertMaterialToProduct = ({
                   control={
                     <Checkbox
                       checked={productProperty.dietProperties?.allergens?.includes(
-                        Allergen.Gluten
+                        Allergen.Gluten,
                       )}
                       onChange={onChangeAllergens}
                       name="dietProperties.allergens.containsGluten"

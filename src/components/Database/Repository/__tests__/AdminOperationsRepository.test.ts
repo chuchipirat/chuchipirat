@@ -159,3 +159,53 @@ describe("AdminOperationsRepository — Deploy-Check", () => {
     await expect(repo.getRecentActivity()).rejects.toThrow("boom");
   });
 });
+
+describe("AdminOperationsRepository.getDuplicateDismissals", () => {
+  let supabaseMock: ReturnType<typeof createSupabaseMock>;
+  let repo: AdminOperationsRepository;
+
+  beforeEach(() => {
+    supabaseMock = createSupabaseMock();
+    repo = new AdminOperationsRepository(supabaseMock.client as never);
+  });
+
+  test("liest nur die beiden IDs und liefert sie in camelCase", async () => {
+    supabaseMock.queryMock.select.mockResolvedValue({
+      data: [
+        {product_a_id: "product-1", product_b_id: "product-2"},
+        {product_a_id: "product-3", product_b_id: "product-4"},
+      ],
+      error: null,
+    });
+
+    const dismissals = await repo.getDuplicateDismissals();
+
+    expect(supabaseMock.client.from).toHaveBeenCalledWith(
+      "product_duplicate_dismissals",
+    );
+    expect(supabaseMock.queryMock.select).toHaveBeenCalledWith(
+      "product_a_id, product_b_id",
+    );
+    expect(dismissals).toEqual([
+      {productAId: "product-1", productBId: "product-2"},
+      {productAId: "product-3", productBId: "product-4"},
+    ]);
+  });
+
+  test("ohne Zeilen eine leere Liste", async () => {
+    supabaseMock.queryMock.select.mockResolvedValue({data: null, error: null});
+
+    await expect(repo.getDuplicateDismissals()).resolves.toEqual([]);
+  });
+
+  test("wirft bei einem Datenbankfehler", async () => {
+    supabaseMock.queryMock.select.mockResolvedValue({
+      data: null,
+      error: {message: "permission denied"},
+    });
+
+    await expect(repo.getDuplicateDismissals()).rejects.toThrow(
+      "permission denied",
+    );
+  });
+});

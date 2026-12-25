@@ -62,6 +62,7 @@ Three environments: **DEV / TEST / PROD**.
 - Do NOT modify migration files that have already been applied
 - Do NOT hardcode environment-specific values — use env variables
 - Do NOT write English comments in code — comments and JSDoc/TSDoc are in **German**. Code (variable names, function names) is in English. UI strings are in German (Swiss).
+- Do NOT write or change user-visible texts (labels, buttons, help and error texts, dialogs, `aria-label`, emails) without following `.claude/docs/ux-writing.md` — tone per situation, «du», glossary, «zum Beispiel» instead of «z.B.», gender star. On contradictions or gaps: ask, don't invent a new style.
 - Do NOT use single-letter variable names. Use Clean Code naming conventions. Name things properly and descriptively.
 - Do NOT introduce UI libraries other than Material UI
 - Do NOT run any operation against the PROD environment
@@ -103,6 +104,7 @@ For deeper context, see `.claude/docs/`:
 | `sentry-bugfix-workflow.md` | Triaging and fixing Sentry-reported issues (noise vs. real bugs)  |
 | `coaching-workflow.md`      | Multi-package features: user codes, Claude plans/tests/reviews (`/coach`) |
 | `release-notes.md`          | Writing user-facing Helpcenter release notes for a release batch  |
+| `ux-writing.md`             | **Every user-visible text**: tone, address, glossary, gendering, spelling, form/list patterns |
 
 ## Helpcenter
 

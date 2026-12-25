@@ -52,12 +52,14 @@ import {
   QA_CHECKED as TEXT_QA_CHECKED,
   QA_ISSUES as TEXT_QA_ISSUES,
   FIND_DUPLICATES as TEXT_FIND_DUPLICATES,
-  MANAGE_SYNONYMS as TEXT_MANAGE_SYNONYMS,
   DELETE_PRODUCT as TEXT_DELETE_PRODUCT,
   DELETE_PRODUCT_CONFIRM as TEXT_DELETE_PRODUCT_CONFIRM,
   PRODUCT_IN_USE_WARNING as TEXT_PRODUCT_IN_USE_WARNING,
   PRODUCT_NOT_IN_USE as TEXT_PRODUCT_NOT_IN_USE,
-} from "../../constants/text/productQa";
+  NAME_RULES_TITLE as TEXT_NAME_RULES_TITLE,
+  DUPLICATE_PAIR_DETAIL as TEXT_DUPLICATE_PAIR_DETAIL,
+  CHECK_WHERE_USED as TEXT_CHECK_WHERE_USED,
+} from "../../constants/text";
 import {Role as Roles} from "../../constants/roles";
 
 import {PageTitle} from "../Shared/pageTitle";
@@ -99,6 +101,7 @@ import {useAuthUser} from "../Session/authUserContext";
 import {
   captureUnexpectedError,
   isForeignKeyViolationError,
+  isUniqueViolationError,
   toError,
 } from "../../utils/errorUtils";
 import {useDatabase} from "../Database/DatabaseContext";
@@ -114,12 +117,14 @@ import {useProductsQa, QaFilterStatus, ProductIssue} from "./useProductsQa";
 import {ProductsQaFilterBar} from "./productsQaFilterBar";
 import {ProductsQaBulkActions} from "./productsQaBulkActions";
 import {DialogMergeProducts} from "./dialogMergeProducts";
-import {DialogSynonymPairs} from "./dialogSynonymPairs";
+import {DialogNameRules} from "./NameRules/dialogNameRules";
+import {useDeactivationRequest} from "./Deactivation/useDeactivationRequest";
+import {DialogDeactivateItem} from "./Deactivation/dialogDeactivateItem";
+import {DuplicatePair} from "./Matching/findDuplicatePairs";
 import {DialogWhereUsedProduct} from "./dialogWhereUsedProduct";
 import {detectProductIssues} from "./productQaUtils";
 import {ReducerActions} from "./useProductsQa";
 import {WhereUsedResultPanel} from "../Admin/whereUsedResultPanel";
-import {CHECK_WHERE_USED as TEXT_CHECK_WHERE_USED} from "../../constants/text/productQa";
 import {trackEvent, getAnalyticsRole} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
 import {useDebouncedValue} from "../../hooks/useDebouncedValue";
@@ -128,6 +133,7 @@ import {
   toGridRowSelection,
 } from "../Shared/dataGridSelection";
 import {CreationOrigin} from "./CreationLog/creationLog.types";
+import {DialogRenameAliases} from "./Rename/dialogRenameAliases";
 
 /** Verzögerung bevor eine erfolglose Suche als Analytics-Event getrackt wird. */
 const SEARCH_ANALYTICS_DEBOUNCE_MS = 600;
@@ -166,8 +172,8 @@ const ProductsPage = () => {
   const [mergeSourceUid, setMergeSourceUid] = React.useState("");
   const [mergeTargetUid, setMergeTargetUid] = React.useState("");
 
-  // Synonym-Dialog State
-  const [synonymDialogOpen, setSynonymDialogOpen] = React.useState(false);
+  // Dialog «Wortliste und Synonyme»
+  const [nameRulesDialogOpen, setNameRulesDialogOpen] = React.useState(false);
 
   // Verwendungsnachweis-Dialog State
   const [whereUsedProduct, setWhereUsedProduct] = React.useState<{
@@ -224,9 +230,12 @@ const ProductsPage = () => {
         // Ohne catch: keine Rückmeldung an den Nutzer und UnhandledRejection
         // in Sentry (CHUCHIPIRAT-FV)
         .catch((error) => {
-          captureUnexpectedError(error, {
-            context: "Produkt in Material umwandeln",
-          });
+          // Material mit gleichem Namen: Hinweis (übersetzt), kein Bug
+          if (!isUniqueViolationError(error)) {
+            captureUnexpectedError(error, {
+              context: "Produkt in Material umwandeln",
+            });
+          }
           hook.dispatch({
             type: ReducerActions.GENERIC_ERROR,
             payload: toError(error),
@@ -343,13 +352,12 @@ const ProductsPage = () => {
       <ProductsButtonRow
         editMode={editMode}
         onEdit={hook.onEditClick}
-        onSave={hook.onSave}
+        onSave={hook.renameConfirmation.requestSave}
         onCancel={hook.onCancelClick}
         onLoadNewestProducts={hook.loadNewestProducts}
         onFindDuplicates={hook.onFindDuplicates}
-        onManageSynonyms={() => {
-          hook.onLoadSynonyms();
-          setSynonymDialogOpen(true);
+        onManageNameRules={() => {
+          setNameRulesDialogOpen(true);
         }}
         showLoadNewestProducts={state.newestProductUids.length === 0}
         authUser={authUser}
@@ -373,7 +381,9 @@ const ProductsPage = () => {
           <ProductsQaBulkActions
             selectedCount={state.selectedProductUids.length}
             selectedProducts={state.products
-              .filter((product) => state.selectedProductUids.includes(product.uid))
+              .filter((product) =>
+                state.selectedProductUids.includes(product.uid),
+              )
               .map((product) => ({uid: product.uid, name: product.name}))}
             departments={state.departments}
             onBulkDepartmentChange={hook.onBulkDepartmentChange}
@@ -383,7 +393,9 @@ const ProductsPage = () => {
             canMerge={state.selectedProductUids.length === 2}
             onRemoveSelected={(uid) =>
               hook.onSelectionChange(
-                state.selectedProductUids.filter((selectedUid) => selectedUid !== uid),
+                state.selectedProductUids.filter(
+                  (selectedUid) => selectedUid !== uid,
+                ),
               )
             }
             onClearSelection={() => hook.onSelectionChange([])}
@@ -405,7 +417,7 @@ const ProductsPage = () => {
           onSelectionChange={hook.onSelectionChange}
           selectedProductUids={state.selectedProductUids}
           authUser={authUser}
-          similarProducts={state.similarProducts}
+          duplicatePairs={state.duplicatePairs}
           onOpenMergeDialog={openMergeDialog}
           onClearDuplicates={hook.onClearDuplicates}
           onDismissDuplicate={hook.onDismissDuplicate}
@@ -430,13 +442,20 @@ const ProductsPage = () => {
         />
       )}
 
-      {/* Synonym-Dialog */}
-      {synonymDialogOpen && (
-        <DialogSynonymPairs
-          open={synonymDialogOpen}
-          onClose={() => setSynonymDialogOpen(false)}
-          synonymPairs={state.synonymPairs}
-          onReload={hook.onLoadSynonyms}
+      {/* Rückfrage «Alte Namen als Alias behalten?» */}
+      <DialogRenameAliases
+        renames={hook.renameConfirmation.pendingRenames}
+        target="product"
+        onConfirm={hook.renameConfirmation.confirm}
+        onCancel={hook.renameConfirmation.cancel}
+      />
+
+      {/* Dialog «Wortliste und Synonyme» */}
+      {nameRulesDialogOpen && (
+        <DialogNameRules
+          open={nameRulesDialogOpen}
+          products={state.products}
+          onClose={() => setNameRulesDialogOpen(false)}
         />
       )}
 
@@ -466,7 +485,7 @@ interface ProductsButtonRowProps {
   onSave: () => void;
   onLoadNewestProducts: () => void;
   onFindDuplicates: () => void;
-  onManageSynonyms: () => void;
+  onManageNameRules: () => void;
   showLoadNewestProducts: boolean;
   authUser: AuthUser;
 }
@@ -474,7 +493,7 @@ interface ProductsButtonRowProps {
 /**
  * Schaltflächen-Zeile für die Produkt-Seite.
  * Zeigt je nach Modus Edit/Save/Cancel-Buttons, Neueste-Produkte-Toggle,
- * Duplikaterkennung und Synonym-Verwaltung.
+ * Duplikaterkennung und Pflege von Wortliste und Synonymen.
  */
 const ProductsButtonRow = ({
   editMode,
@@ -483,7 +502,7 @@ const ProductsButtonRow = ({
   onSave,
   onLoadNewestProducts,
   onFindDuplicates,
-  onManageSynonyms,
+  onManageNameRules,
   showLoadNewestProducts,
   authUser,
 }: ProductsButtonRowProps) => {
@@ -513,13 +532,13 @@ const ProductsButtonRow = ({
           onClick: onFindDuplicates,
         },
         {
-          id: "manageSynonyms",
+          id: "manageNameRules",
           hero: true,
           visible: isAdminOrCommunityLeader && !editMode,
-          label: TEXT_MANAGE_SYNONYMS,
+          label: TEXT_NAME_RULES_TITLE,
           variant: "outlined",
           color: "primary",
-          onClick: onManageSynonyms,
+          onClick: onManageNameRules,
         },
         {
           id: "newestProducts",
@@ -584,14 +603,7 @@ interface ProductsTableProps {
   onSelectionChange: (uids: string[]) => void;
   selectedProductUids: string[];
   authUser: AuthUser;
-  similarProducts: {
-    product_a_id: string;
-    product_a_name: string;
-    product_b_id: string;
-    product_b_name: string;
-    similarity: number;
-    match_type: string;
-  }[];
+  duplicatePairs: DuplicatePair[];
   onOpenMergeDialog: (sourceUid: string, targetUid: string) => void;
   onClearDuplicates: () => void;
   onDismissDuplicate: (productAId: string, productBId: string) => void;
@@ -635,11 +647,13 @@ const ProductsTable = ({
   onSelectionChange,
   selectedProductUids,
   authUser,
-  similarProducts,
+  duplicatePairs,
   onOpenMergeDialog,
   onClearDuplicates,
   onDismissDuplicate,
 }: ProductsTableProps) => {
+  // Abwählen von «Nutzbar» fragt erst nach dem Grund
+  const deactivationRequest = useDeactivationRequest<Product>(onProductChange);
   const [searchString, setSearchString] = React.useState("");
   const [qaFilter, setQaFilter] = React.useState<QaFilterStatus>("all");
   const [departmentFilter, setDepartmentFilter] = React.useState("");
@@ -1103,7 +1117,7 @@ const ProductsTable = ({
     if (!product) return;
 
     if (parts[1] === "usable") {
-      onProductChange({...product, usable: event.target.checked});
+      deactivationRequest.toggleUsable(product, event.target.checked);
     } else {
       const allergen = parseInt(parts[1]) as Allergen;
       const current = product.dietProperties.allergens;
@@ -1238,9 +1252,9 @@ const ProductsTable = ({
       />
 
       {/* Duplikate-Panel */}
-      {similarProducts.length > 0 && (
+      {duplicatePairs.length > 0 && (
         <DuplicatesPanel
-          similarProducts={similarProducts}
+          duplicatePairs={duplicatePairs}
           onOpenMergeDialog={onOpenMergeDialog}
           onClearDuplicates={onClearDuplicates}
           onDismissDuplicate={onDismissDuplicate}
@@ -1303,6 +1317,15 @@ const ProductsTable = ({
           </Typography>
         </MenuItem>
       </Menu>
+      <DialogDeactivateItem
+        open={deactivationRequest.pendingItem !== null}
+        itemUid={deactivationRequest.pendingItem?.uid ?? ""}
+        itemName={deactivationRequest.pendingItem?.name ?? ""}
+        target="product"
+        replacementOptions={products}
+        onConfirm={deactivationRequest.confirm}
+        onCancel={deactivationRequest.cancel}
+      />
       <DialogProduct
         dialogType={ProductDialog.EDIT}
         productUid={productPopUpValues.productUid}
@@ -1314,12 +1337,9 @@ const ProductsTable = ({
         handleOk={onPopUpOk}
         handleClose={onPopUpClose}
         handleChooseExisting={onPopUpChooseExisting}
-        selectedDepartment={
-          departments.find(
-            (department) =>
-              department.uid === productPopUpValues.department.uid,
-          )!
-        }
+        selectedDepartment={departments.find(
+          (department) => department.uid === productPopUpValues.department.uid,
+        )!}
         selectedUnit={productPopUpValues.shoppingUnit}
         usable={productPopUpValues.usable}
         departments={departments}
@@ -1338,14 +1358,7 @@ const ProductsTable = ({
  * Props für das Duplikate-Panel.
  */
 interface DuplicatesPanelProps {
-  similarProducts: {
-    product_a_id: string;
-    product_a_name: string;
-    product_b_id: string;
-    product_b_name: string;
-    similarity: number;
-    match_type: string;
-  }[];
+  duplicatePairs: DuplicatePair[];
   onOpenMergeDialog: (sourceUid: string, targetUid: string) => void;
   onClearDuplicates: () => void;
   onDismissDuplicate: (productAId: string, productBId: string) => void;
@@ -1355,7 +1368,7 @@ interface DuplicatesPanelProps {
  * Panel zur Anzeige erkannter Duplikate mit Merge- und Bestätigungs-Button pro Paar.
  */
 const DuplicatesPanel = ({
-  similarProducts,
+  duplicatePairs,
   onOpenMergeDialog,
   onClearDuplicates,
   onDismissDuplicate,
@@ -1373,7 +1386,7 @@ const DuplicatesPanel = ({
         >
           <Typography variant="h6">
             <FindReplaceIcon sx={{verticalAlign: "middle", marginRight: 1}} />
-            {similarProducts.length} ähnliche Paare gefunden
+            {duplicatePairs.length} ähnliche Paare gefunden
           </Typography>
           <IconButton onClick={onClearDuplicates} size="small">
             ✕
@@ -1385,9 +1398,9 @@ const DuplicatesPanel = ({
             overflow: "auto",
           }}
         >
-          {similarProducts.map((pair) => (
+          {duplicatePairs.map((pair) => (
             <Box
-              key={`${pair.product_a_id}-${pair.product_b_id}`}
+              key={`${pair.productA.uid}-${pair.productB.uid}`}
               sx={{
                 display: "flex",
                 alignItems: "center",
@@ -1399,8 +1412,8 @@ const DuplicatesPanel = ({
             >
               <Box sx={{flex: 1}}>
                 <Typography variant="body2">
-                  <strong>{pair.product_a_name}</strong> ↔{" "}
-                  <strong>{pair.product_b_name}</strong>
+                  <strong>{pair.productA.name}</strong> ↔{" "}
+                  <strong>{pair.productB.name}</strong>
                 </Typography>
                 <Typography
                   variant="caption"
@@ -1408,9 +1421,7 @@ const DuplicatesPanel = ({
                     color: "text.secondary",
                   }}
                 >
-                  {pair.match_type === "synonym"
-                    ? "Synonym-Treffer"
-                    : `Ähnlichkeit: ${(pair.similarity * 100).toFixed(0)}%`}
+                  {TEXT_DUPLICATE_PAIR_DETAIL(pair.rule, pair.score)}
                 </Typography>
               </Box>
               <Box sx={{display: "flex", gap: 0.5}}>
@@ -1419,7 +1430,7 @@ const DuplicatesPanel = ({
                     size="small"
                     color="primary"
                     onClick={() =>
-                      onOpenMergeDialog(pair.product_a_id, pair.product_b_id)
+                      onOpenMergeDialog(pair.productA.uid, pair.productB.uid)
                     }
                   >
                     <CachedIcon fontSize="small" />
@@ -1430,7 +1441,7 @@ const DuplicatesPanel = ({
                     size="small"
                     color="success"
                     onClick={() =>
-                      onDismissDuplicate(pair.product_a_id, pair.product_b_id)
+                      onDismissDuplicate(pair.productA.uid, pair.productB.uid)
                     }
                   >
                     <CheckCircleOutlineIcon fontSize="small" />

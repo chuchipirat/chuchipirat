@@ -36,6 +36,9 @@ import {CronJobLogRepository} from "./Repository/CronJobLogRepository";
 import {MailLogRepository} from "./Repository/MailLogRepository";
 import {ExpenseStorageRepository} from "./Repository/ExpenseStorageRepository";
 import {ItemCreationLogRepository} from "./Repository/ItemCreationLogRepository";
+import {ItemDecisionLogRepository} from "./Repository/ItemDecisionLogRepository";
+import {ProductNameWordRepository} from "./Repository/ProductNameWordRepository";
+import {ItemAliasRepository} from "./Repository/ItemAliasRepository";
 /* =====================================================================
 // DatabaseService — Zentraler Einstiegspunkt für Datenbankzugriff
 // Bündelt alle Repository-Instanzen und den AuthService.
@@ -60,7 +63,10 @@ import {ItemCreationLogRepository} from "./Repository/ItemCreationLogRepository"
  * @property materials - Repository für Materialien
  * @property products - Repository für Produkte
  * @property productSynonyms - Repository für Produkt-Synonyme
+ * @property productNameWords - Repository für Wortliste für den Namensabgleich
+ * @property itemAliases - Repository für Aliasse von Produkten und Materialien
  * @property itemCreationLogs - Repository für das Anlegen-Protokoll (Produkte und Materialien)
+ * @property itemDecisionLogs - Repository für die Historie der Admin-Entscheide (nur lesen)
  * @property unitConversionBasic - Repository für Standard-Einheitenumrechnungen
  * @property unitConversionProducts - Repository für produktspezifische Einheitenumrechnungen
  * @property recipes - Repository für Rezept-Kopfdaten
@@ -96,7 +102,10 @@ export class DatabaseService {
   materials: MaterialRepository;
   products: ProductRepository;
   productSynonyms: ProductSynonymRepository;
+  productNameWords: ProductNameWordRepository;
+  itemAliases: ItemAliasRepository;
   itemCreationLogs: ItemCreationLogRepository;
+  itemDecisionLogs: ItemDecisionLogRepository;
   unitConversionBasic: UnitConversionBasicRepository;
   unitConversionProducts: UnitConversionProductRepository;
   recipes: RecipeRepository;
@@ -138,7 +147,10 @@ export class DatabaseService {
     this.materials = new MaterialRepository();
     this.products = new ProductRepository();
     this.productSynonyms = new ProductSynonymRepository();
+    this.productNameWords = new ProductNameWordRepository();
+    this.itemAliases = new ItemAliasRepository();
     this.itemCreationLogs = new ItemCreationLogRepository();
+    this.itemDecisionLogs = new ItemDecisionLogRepository();
     this.unitConversionBasic = new UnitConversionBasicRepository();
     this.unitConversionProducts = new UnitConversionProductRepository();
     this.recipes = new RecipeRepository();

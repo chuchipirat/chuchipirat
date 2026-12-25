@@ -10,18 +10,6 @@ export const PRODUCT_CREATED = (product: string) =>
   `Produkt «${product}» wurde angelegt.`;
 export const PRODUCT_ADD = "Neue Zutat erstellen";
 export const PRODUCT_EDIT = "Produkt anpassen";
-export const GUIDELINES_NEW_PRODUCT = {
-  line1: `Bitte prüfe folgende Punkte, bevor du ein neues Produkt anlegst:`,
-  line2: `Das Produkt existiert im chuchipirat bislang nicht.`,
-  line3: `Das Produkt kann im Laden gekauft werden.`,
-  line4: `Der Produktnamen beinhaltet keine Marken, Mengen, Einheiten oder Zubereitungsformen.`,
-  line5: `Falls bei einer nachträglichen Kontrolle auffallen würde, dass das von dir angelegte Produkt nicht den Richtlinien entspricht, wird es ohne    Voranmeldung geändert/gelöscht, was zu unvollständigen/falschen privaten Rezepten führen kann.`,
-};
-export const SIMILAR_PRODUCTS = "Ähnliche Produkte";
-export const EXISTING_PRODUCTS = "Bestehende Produkte";
-export const THERE_ARE_SIMILAR_PRODUCTS =
-  "Es gibt bereits Produkte, die ähnliche Namen haben. Bitte überprüfe die angezeigte Liste und prüfe, ob das von dir gewünschte Produkt nicht bereits vorhanden ist. Falls du dein Produkt findest, kannst du dieses wählen. Ansonsten klicke auf den Button «Produkt erstellen», um ein neues Produkt zu erstellen.";
-export const NEW_PRODUCT = "Neues Produkt";
 export const WARNING_PRODUCT_1 =
   "Die Änderungen sind global und gelten für alle! ";
 export const WARNING_PRODUCT_2 =
@@ -32,10 +20,60 @@ export const SHOPPING_UNIT_INFO = "Für die Einheit «Stück» Feld leer lassen"
 export const ERROR_PRODUCT_UNKNOWN = (productName: string) =>
   `Das Produkt «${productName}» ist nicht mehr verfügbar. ` +
   "Bitte ersetze die Zutat durch ein anderes Produkt.";
+/**
+ * Meldung beim Speichern eines Rezepts mit einem deaktivierten Produkt, mit
+ * dem, was der Admin beim Deaktivieren festgehalten hat.
+ *
+ * @example
+ * ERROR_PRODUCT_DEACTIVATED("Philadelphia", {reasonLabel: "Marke", replacementName: "Frischkäse"})
+ * // "Das Produkt «Philadelphia» ist nicht mehr verfügbar (Grund: Marke). Ersetze die Zutat durch «Frischkäse»."
+ */
+export const ERROR_PRODUCT_DEACTIVATED = (
+  productName: string,
+  {
+    reasonLabel,
+    note,
+    replacementName,
+  }: {
+    reasonLabel?: string | null;
+    note?: string | null;
+    replacementName?: string | null;
+  },
+): string =>
+  [
+    `Das Produkt «${productName}» ist nicht mehr verfügbar${
+      reasonLabel ? ` (Grund: ${reasonLabel})` : ""
+    }.`,
+    note,
+    replacementName
+      ? `Ersetze die Zutat durch «${replacementName}».`
+      : "Bitte ersetze die Zutat durch ein anderes Produkt.",
+  ]
+    .filter(Boolean)
+    .join(" ");
 export const ERROR_PRODUCT_WITH_THIS_NAME_ALREADY_EXISTS =
   "Es existiert bereits ein Produkt mit diesen Namen. Bitte wähle das gewünschte Produkt aus dem Dropdown aus.";
 export const ERROR_MATERIAL_WITH_THIS_NAME_ALREADY_EXISTS =
   "Es existiert bereits ein Material mit diesen Namen. Bitte wähle das gewünschte Produkt aus dem Dropdown aus.";
+/** «Produkt» oder «Material» als Subjekt einer Meldung. */
+const ITEM_WITH_ARTICLE: Record<"product" | "material", string> = {
+  product: "Ein Produkt",
+  material: "Ein Material",
+};
+
+/**
+ * Feldfehler im Anlegen-Dialog: Den Namen hat inzwischen jemand anderes
+ * angelegt, die geladene Liste kennt ihn noch nicht.
+ */
+export const ITEM_NAME_TAKEN_MEANWHILE = (
+  itemType: "product" | "material",
+): string =>
+  `${ITEM_WITH_ARTICLE[itemType]} mit diesem Namen wurde gerade angelegt. Lade die Seite neu und wähle es aus der Liste.`;
+
+/** Meldung beim Umbenennen oder Umwandeln auf einen bestehenden Namen. */
+export const ITEM_NAME_EXISTS = (itemType: "product" | "material"): string =>
+  `${ITEM_WITH_ARTICLE[itemType]} mit diesem Namen gibt es schon. Führe die beiden zusammen oder wähle einen anderen Namen.`;
+
 export const DIALOG_INFO_DIET_PROPERTIES =
   "Falls du nicht sicher bist, kann du die Checkboxen auch leer lassen. Unsere Community-Leader werden die Einstellungen gegenprüfen.";
 export const SHOW_ONLY_NEWEST_PRODUCTS = "Zeige nur Neuste Produkte";

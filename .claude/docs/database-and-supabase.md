@@ -22,6 +22,15 @@ Consult this file when creating/modifying Postgres tables, writing Repository co
 - Use **snake_case** for all column and table names (e.g. `allow_sign_up`, `updated_at`)
 - Domain models in TypeScript use **camelCase** — the Repository's `toRow()`/`toDomain()` handles the mapping
 
+### Primary key in the domain model: `uid` or `id`
+
+The column is always `id`. The domain field has two names in the codebase, both valid:
+
+- **`uid`** — older entities from the Firebase era (Product, Material, ProductSynonym, Recipe, Event, Menuplan, User, Unit, …)
+- **`id`** — newer self-contained features built on Supabase from the start (Expense, Budget, Donation, ShoppingList, MaterialList, …)
+
+**Rule:** a new entity uses the name of its neighbours — the entities it is shown, edited or matched together with (e.g. `ProductNameWord` uses `uid` like `ProductSynonym`, `ProductDomain` and `MatchCandidate`). A new self-contained feature without such neighbours uses `id`. Never mix both names within one feature. Do not rename existing domain fields just to unify them.
+
 ## Audit Columns
 
 Every table **must** have these 4 audit columns:

@@ -133,3 +133,69 @@ Der Nutzer antwortete auf meinen Vorschlag `buildReminderGreeting` mit «No» un
 **Rule**: In coaching mode, bulk edits (`sed`, scripts) touch only files I wrote. For the user's files, list the places and let the user change them.
 
 **How to apply**: Before a `sed -i` over several files, `grep -l` first and drop every file that isn't mine.
+
+## Sort tests: every level must contradict the next one (2026-11-14)
+
+**What happened**: In Product Matching 2.4–2.7, twelve mutation probes on sort orders stayed green. The test data happened to give the same order with a level removed: alphabetical matched the position in the name, alphabetical matched the score ("Tomatem" < "Zimt"), contains/similar never had a counter-example.
+
+**Rule**: For each sort level, the test data contains a pair where this level and the next lower one disagree.
+
+**How to apply**: Before writing an order test, write down for each level: "without this level, the result would be …". If that equals the expected result, change the data.
+
+## Check fixture expectations against existing functions (2026-11-14)
+
+**What happened**: Case 14 of the matching fixture expected "similar, score 1" for "griechischer joghurt laktosefrei". After `normalizeName` it was the same name as an existing product, so it must block. Found only in 2.6.
+
+**Rule**: When a fixture states an expected result, run its inputs through the functions that already exist (normalization, analysis) and check the expectation still makes sense.
+
+**How to apply**: After writing a fixture case, run a one-off script with the existing functions on its input.
+
+## Lists for people: look at volume and top entries on real data while planning (2026-11-14)
+
+**What happened**: The plan for the duplicate search took "same matches as the creation check" literally. Only the measurement after the tests showed 15,964 pairs, the top 300 mostly property variants ("Rahm" ↔ "Rahm, vegan") that are never duplicates. A decision (same properties only) had to be added afterwards.
+
+**Rule**: For any output a person works through (QA list, suggestions), check during planning how many entries real data gives and what the top 20 look like, not just the runtime.
+
+**How to apply**: Run the throwaway implementation on the local data export before showing the plan, and put count + top examples into the plan.
+
+## Prüfskripte für Migrationen pro Schritt schneiden (2026-11-14, Product Matching 3.1)
+
+- **Fehler:** Ein Prüfskript für eine ganze Migration, die Schritte ✋ aber einzeln. Die Anleitung «Teil 1 auskommentieren» für Schritt 2 war falsch, weil Synonym-Prüfungen in vier Teilen steckten; zudem verdeckte ein Node-EPIPE-Stacktrace das `ERROR:` von psql, der Nutzer meldete «grün», obwohl `CREATE TABLE` scheiterte.
+- **Regel:** Prüfskripte so aufteilen, dass jeder ✋-Schritt eine eigene Datei/einen eigenen Aufruf hat, und jede Anleitung «Schritt X prüfen» vorher selbst gegen eine Referenz nur mit den Schritten bis X laufen lassen. Erzeugende Skripte in einer Pipe übergehen EPIPE. Im Aufruf sagen, woran «grün» zu erkennen ist (letzte Zeile «… BESTANDEN»), und eine Meldung «grün» selbst nachprüfen.
+
+## Text-Tabellen im Plan: eine Konstante pro Zeile (2026-11-22, Product Matching 3.6b)
+
+- **Fehler:** Zwei Texte in einer Zelle mit Klammer-Notiz («… Teste nochmals. (Auswirkung: «… Berechne nochmals.»)»); die Notiz landete wörtlich im Code. Eine Text-Funktion, die die Tests importierten, fehlte ganz in der Tabelle.
+- **Regel:** Jede Konstante eine eigene Zeile mit Namen und exaktem Wortlaut, keine Anmerkungen in der Wortlaut-Spalte. Vor dem Zeigen des Plans die Tabelle gegen die Importe der vorab geschriebenen Tests abgleichen.
+
+## Zwischenspeicher: jeden Teil des Schlüssels testen (2026-11-21, Product Matching 3.6a)
+
+- **Fehler:** Der gespeicherte Index hing an `saved` **und** `products`; getestet war nur `saved`. Die Mutation «Produkte ignorieren» blieb grün.
+- **Regel:** Für jeden Teil eines Cache-Schlüssels einen eigenen Test: nur diesen Teil ändern, Neuaufbau erwarten.
+
+## Layout-Fehler, die nur der Browser zeigt (2026-11-22, Product Matching 3.6b)
+
+- **Fehler:** `sx={{width: 1}}` ist 100 %, nicht 1 px (unsichtbare Beschriftung wurde volle Breite, waagrechter Bildlauf); `gridArea` ohne `gridTemplateAreas` setzte Zellen falsch. Tests in jsdom sahen beides nicht.
+- **Regel:** In `sx` Pixel als Text schreiben; Raster mit benannten Bereichen. Nach jeder Layout-Änderung im Browser `scrollWidth > clientWidth` des Dialogs prüfen.
+
+
+## Umsetzungsschritte in Teilschritten erklären (2026-11-22, Product Matching 4.1)
+
+- **Fehler:** Die «Deep Dive»-Erklärung zu Schritt 2 (`toMatchCandidates`) packte vier Änderungen, zwei Designfragen, Testtabelle und Stolperfallen in eine Nachricht. Nutzer: «i dont get it. lets do step by step».
+- **Regel:** Ein Schritt mit mehreren Änderungen wird in Teilschritte zerlegt (2a, 2b, …), jeder mit einem Ziel in einem Satz, «Was du tust» als nummerierte Liste und einer Prüfung mit erwartetem Testbild (welcher Test grün/rot und warum). Erst den nächsten Teilschritt zeigen, wenn der Nutzer den vorherigen meldet. Vorher ein konkretes Ein-/Ausgabe-Beispiel des Ziels.
+
+## Rückblick Epic 4 (2026-12-09, Product Matching)
+
+- **Lazy geladene Listen:** Der Plan für den Material-Dialog nahm an, der Menüplan habe die Produkte schon; sie kamen erst später (B1, nur im Browser gesehen). **Regel:** Im Plan pro Aufrufer nachlesen, wann die übergebene Liste geladen wird, und den Fall «noch leer» als Test oder Browser-Schritt aufnehmen.
+- **Eigene Regeln beim Planen anwenden:** `secondaryAction` für einen Button vorgegeben, obwohl die Checkliste UI das seit Epic 3 verbietet. **Regel:** Vor jedem UI-Plan die Checkliste UI durchgehen und die betroffenen Punkte im Plan nennen.
+- **Probe-Skripte:** In zsh teilt `$FILES` nicht auf (kumulierte Proben, später leere Ergebnisse); macOS-bash 3 kennt keine assoziativen Arrays. **Regel:** Proben in `bash` mit Arrays (`"${T[@]}"`) und `case` statt `declare -A`; jede Probe muss eine «Tests:»-Zeile liefern, leer heisst «Skript kaputt», nicht «grün». Nach `git checkout --detach` zeigt `HEAD` auf den Commit, nicht mehr auf den Branch.
+- **Versionen von Regeln:** `MATCHING_RULES_VERSION` im Plan erhöht, obwohl die Version nie live war (Nutzer hat es beanstandet). **Regel:** Versionen, die ins Protokoll oder in die DB gehen, erst nach einem Release erhöhen; vorher prüfen, was auf PROD tatsächlich steht.
+- **Formatieren:** Selbst `prettier --write` auf vorher unsaubere Dateien laufen lassen. **Regel:** Vor dem Schreiben in eine bestehende Datei prüfen, ob sie sauber war; sonst nur die eigenen Zeilen formatieren.
+
+## Rückblick Epic 6 (2026-12-10, Product Matching)
+
+- **Policies beim Planen vollständig lesen:** Der Plan sicherte `usable` nur auf dem UPDATE-Weg ab; die bestehende INSERT-Policy liess alle Angemeldeten einen schon deaktivierten Eintrag mit eigenem Hinweistext anlegen (gefunden durch `security-reviewer`). **Regel:** Bei neuen Spalten, die andere Personen sehen, im Plan jede Policy der Tabelle gegen die neuen Felder prüfen und den Fall als Prüfung ins Prüfskript nehmen.
+- **Prüfskripte wiederholbar halten:** Nach dem lokalen Anwenden brachen die Skripte an `CREATE TYPE` ab. **Regel:** Zu Migrations-Paketen gleich ein Rückbau-Skript in `checks/` legen.
+- **Autosquash-Basis:** Die erste Runde ab `2a6d5ca1~1` übersah den `fixup!` auf ein älteres Epic-5-Commit. **Regel:** Basis = ältestes Ziel aller `fixup!`-Commits `~1`, danach `grep fixup!` im Log; vorher sagen, wenn dabei Commits eines früheren Epics neu geschrieben werden.
+- **Review nach dem Flug:** Formatter-Reste und gelöschte Warum-Kommentare waren schon committet; `format:changed:check` fand sie nicht mehr. **Regel:** Beim Review eines ganzen Epics `prettier --check` über alle Dateien seit der Basis und den Diff gegen die Referenz auch auf gelöschte Kommentare lesen.
+- **Abweichende Abläufe zur Entscheidung stellen:** Tab «Aliasse» speichert sofort, die Geschwister-Tabs über den Entwurf; als «Kann später» abgehakt, der Nutzer wollte es gleich. **Regel:** Weicht ein Tab oder Dialog im Ablauf von seinen Geschwistern ab, die Abweichung ausdrücklich zur Entscheidung stellen.

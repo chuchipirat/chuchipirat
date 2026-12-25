@@ -13,6 +13,7 @@ import {
   LEGACY_RULES_VERSION,
 } from "../creationLog.types";
 import {LoggedNameHint, NameHintKind} from "../../Matching/nameHint.types";
+import {MATCHING_RULES_VERSION} from "../../Matching/productMatching.types";
 
 const mockLogCreation = jest.fn();
 
@@ -371,6 +372,35 @@ describe("useItemCreationLog", () => {
       });
 
       expect(returned).toBeUndefined();
+    });
+  });
+
+  /* ------------------------------------------
+  // Regelversion
+  // ------------------------------------------ */
+  describe("Regelversion", () => {
+    test("ohne Angabe: Version der alten Prüfung", () => {
+      const {result} = renderLogHook();
+
+      result.current.startAttempt("Tomatem");
+      result.current.finishAttempt({decision: CreationDecision.CANCELLED});
+
+      expect(loggedEntry().rulesVersion).toBe(LEGACY_RULES_VERSION);
+    });
+
+    test("mit Angabe: diese Version", () => {
+      const {result} = renderHook(() =>
+        useItemCreationLog({
+          itemType: CreationItemType.PRODUCT,
+          origin: CreationOrigin.RECIPE,
+          rulesVersion: MATCHING_RULES_VERSION,
+        }),
+      );
+
+      result.current.startAttempt("Tomatem");
+      result.current.finishAttempt({decision: CreationDecision.CANCELLED});
+
+      expect(loggedEntry().rulesVersion).toBe(MATCHING_RULES_VERSION);
     });
   });
 
