@@ -38,7 +38,7 @@ Split **by sub-topic, not by file type** (no `types/`, `classes/`, `hooks/`, `ui
 - The entry point stays at the top level: the page or dialog component, its reducer and its data hook. Name it after the folder (`NameRules/dialogNameRules.tsx`), so it is obvious where to start reading.
 - Sub-folders are PascalCase and named after the sub-topic (`Synonyms/`, `RuleTester/`), like the feature folders above them.
 - `__tests__/` and `__mocks__/` move into the sub-folder with their files.
-- No barrel files (`index.ts`) per folder: they hide where code lives, make circular imports likely and slow down Jest. Import from the file itself.
+- No barrel files (`index.ts`) per folder: they hide where code lives, make circular imports likely and slow down the tests. Import from the file itself.
 - Stay flat below that: a feature with more than two levels of sub-folders is usually two features.
 
 Example 1 (`src/components/Event/ExpenseTracking/`, split before Epic 7 of the expense tracking):
