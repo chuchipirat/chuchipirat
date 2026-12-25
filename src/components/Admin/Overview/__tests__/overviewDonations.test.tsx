@@ -134,8 +134,16 @@ test("1b – DataGrid zeigt seine Werkzeugleiste (Spalten, Filter, Export)", asy
 
 test("2 – 'Total dieses Jahr' zählt nur Spenden mit paidAt im aktuellen Jahr", async () => {
   mockGetAllDonations.mockResolvedValue([
-    createDonationMock({id: "d1", amountInCents: 5000, paidAt: new Date(`${CURRENT_YEAR}-03-15`)}),
-    createDonationMock({id: "d2", amountInCents: 10000, paidAt: new Date(`${LAST_YEAR}-03-15`)}),
+    createDonationMock({
+      id: "d1",
+      amountInCents: 5000,
+      paidAt: new Date(`${CURRENT_YEAR}-03-15`),
+    }),
+    createDonationMock({
+      id: "d2",
+      amountInCents: 10000,
+      paidAt: new Date(`${LAST_YEAR}-03-15`),
+    }),
   ]);
   renderPage();
 
@@ -145,8 +153,16 @@ test("2 – 'Total dieses Jahr' zählt nur Spenden mit paidAt im aktuellen Jahr"
 
 test("3 – 'Total dieses Jahr' zählt migrierte Spenden wie bestätigte mit", async () => {
   mockGetAllDonations.mockResolvedValue([
-    createDonationMock({id: "d1", status: DonationStatus.confirmed, amountInCents: 5000}),
-    createDonationMock({id: "d2", status: DonationStatus.migrated, amountInCents: 3000}),
+    createDonationMock({
+      id: "d1",
+      status: DonationStatus.confirmed,
+      amountInCents: 5000,
+    }),
+    createDonationMock({
+      id: "d2",
+      status: DonationStatus.migrated,
+      amountInCents: 3000,
+    }),
   ]);
   renderPage();
 
@@ -155,8 +171,16 @@ test("3 – 'Total dieses Jahr' zählt migrierte Spenden wie bestätigte mit", a
 
 test("4 – 'Total dieses Jahr' schliesst ausstehende Spenden aus", async () => {
   mockGetAllDonations.mockResolvedValue([
-    createDonationMock({id: "d1", status: DonationStatus.confirmed, amountInCents: 5000}),
-    createDonationMock({id: "d2", status: DonationStatus.pending, amountInCents: 9000}),
+    createDonationMock({
+      id: "d1",
+      status: DonationStatus.confirmed,
+      amountInCents: 5000,
+    }),
+    createDonationMock({
+      id: "d2",
+      status: DonationStatus.pending,
+      amountInCents: 9000,
+    }),
   ]);
   renderPage();
 

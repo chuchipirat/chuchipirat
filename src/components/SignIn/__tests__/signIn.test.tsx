@@ -298,7 +298,10 @@ describe("SignInPage", () => {
       mockSignInWithPassword.mockResolvedValueOnce({
         user: {id: "supabase-uuid"},
       });
-      mockFindOwnProfile.mockResolvedValueOnce({uid: "user-123", roles: ["basic"]});
+      mockFindOwnProfile.mockResolvedValueOnce({
+        uid: "user-123",
+        roles: ["basic"],
+      });
       renderSignInPage();
 
       await userEvent.type(
@@ -321,7 +324,10 @@ describe("SignInPage", () => {
       mockSignInWithPassword.mockResolvedValueOnce({
         user: {id: "supabase-uuid"},
       });
-      mockFindOwnProfile.mockResolvedValueOnce({uid: "user-123", roles: ["basic"]});
+      mockFindOwnProfile.mockResolvedValueOnce({
+        uid: "user-123",
+        roles: ["basic"],
+      });
       renderSignInPage();
 
       await userEvent.type(
@@ -622,9 +628,7 @@ describe("Unbestätigte E-Mail-Adresse", () => {
     );
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/erneut gesendet/i),
-      ).toBeInTheDocument();
+      expect(screen.getByText(/erneut gesendet/i)).toBeInTheDocument();
     });
 
     // Resend-Button verschwindet nach Erfolg
@@ -643,10 +647,7 @@ describe("Unbestätigte E-Mail-Adresse", () => {
     mockSignInWithPassword.mockRejectedValueOnce(supabaseError);
     renderSignInPage();
 
-    await userEvent.type(
-      screen.getByLabelText(/e-mail/i),
-      "test@example.com",
-    );
+    await userEvent.type(screen.getByLabelText(/e-mail/i), "test@example.com");
     await userEvent.type(getPasswordField(), "falsch");
     await userEvent.click(screen.getByRole("button", {name: /anmelden/i}));
 

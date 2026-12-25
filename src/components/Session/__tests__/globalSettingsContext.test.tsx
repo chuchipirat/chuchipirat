@@ -79,7 +79,10 @@ describe("useGlobalSettings", () => {
 
 describe("GlobalSettingsProvider", () => {
   test("Laedt maintenanceMode beim Start und aktualisiert den Context", async () => {
-    mockGetSettings.mockResolvedValue({allowSignUp: true, maintenanceMode: true});
+    mockGetSettings.mockResolvedValue({
+      allowSignUp: true,
+      maintenanceMode: true,
+    });
 
     renderProvider();
 
@@ -89,7 +92,10 @@ describe("GlobalSettingsProvider", () => {
   });
 
   test("Startet mit maintenanceMode: false, bis der erste Read abgeschlossen ist (fail-open)", async () => {
-    let resolveSettings!: (value: {allowSignUp: boolean; maintenanceMode: boolean}) => void;
+    let resolveSettings!: (value: {
+      allowSignUp: boolean;
+      maintenanceMode: boolean;
+    }) => void;
     mockGetSettings.mockReturnValue(
       new Promise((resolve) => {
         resolveSettings = resolve;
@@ -197,7 +203,10 @@ describe("GlobalSettingsProvider", () => {
   });
 
   test("Fragt die Einstellungen periodisch erneut ab", async () => {
-    mockGetSettings.mockResolvedValue({allowSignUp: true, maintenanceMode: false});
+    mockGetSettings.mockResolvedValue({
+      allowSignUp: true,
+      maintenanceMode: false,
+    });
 
     renderProvider();
 

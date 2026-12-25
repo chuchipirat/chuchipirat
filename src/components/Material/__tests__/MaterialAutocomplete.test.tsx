@@ -22,9 +22,30 @@ import {NAME_CHECK_DID_YOU_MEAN} from "../../../constants/text/nameCheck";
 // =================================================================== */
 
 const mockMaterials: Material[] = [
-  {uid: "mat-1", name: "Schwingbesen", type: MaterialType.usage, usable: true, qaChecked: false, qaCheckedAt: null},
-  {uid: "mat-2", name: "Servietten", type: MaterialType.consumable, usable: true, qaChecked: false, qaCheckedAt: null},
-  {uid: "mat-3", name: "Teller", type: MaterialType.usage, usable: true, qaChecked: false, qaCheckedAt: null},
+  {
+    uid: "mat-1",
+    name: "Schwingbesen",
+    type: MaterialType.usage,
+    usable: true,
+    qaChecked: false,
+    qaCheckedAt: null,
+  },
+  {
+    uid: "mat-2",
+    name: "Servietten",
+    type: MaterialType.consumable,
+    usable: true,
+    qaChecked: false,
+    qaCheckedAt: null,
+  },
+  {
+    uid: "mat-3",
+    name: "Teller",
+    type: MaterialType.usage,
+    usable: true,
+    qaChecked: false,
+    qaCheckedAt: null,
+  },
 ];
 
 /* ===================================================================
@@ -40,7 +61,7 @@ describe("MaterialAutocomplete", () => {
         materials={mockMaterials}
         disabled={false}
         onChange={onChange}
-      />
+      />,
     );
 
     expect(screen.getByDisplayValue("Schwingbesen")).toBeInTheDocument();
@@ -55,7 +76,7 @@ describe("MaterialAutocomplete", () => {
         disabled={false}
         allowCreateNewMaterial={true}
         onChange={onChange}
-      />
+      />,
     );
 
     const input = screen.getByRole("combobox");
@@ -74,7 +95,7 @@ describe("MaterialAutocomplete", () => {
         disabled={false}
         allowCreateNewMaterial={false}
         onChange={onChange}
-      />
+      />,
     );
 
     const input = screen.getByRole("combobox");
@@ -92,12 +113,12 @@ describe("MaterialAutocomplete", () => {
         materials={mockMaterials}
         disabled={true}
         onChange={onChange}
-      />
+      />,
     );
 
     expect(screen.getByRole("combobox")).toBeDisabled();
     expect(
-      screen.getByText("Artikel kann nicht geändert werden.")
+      screen.getByText("Artikel kann nicht geändert werden."),
     ).toBeInTheDocument();
   });
 
@@ -110,12 +131,10 @@ describe("MaterialAutocomplete", () => {
         disabled={false}
         onChange={onChange}
         error={{isError: true, errorText: "Material ist Pflichtfeld"}}
-      />
+      />,
     );
 
-    expect(
-      screen.getByText("Material ist Pflichtfeld")
-    ).toBeInTheDocument();
+    expect(screen.getByText("Material ist Pflichtfeld")).toBeInTheDocument();
   });
 
   test("Ruft onChange mit korrekten Parametern bei Auswahl auf", async () => {
@@ -126,7 +145,7 @@ describe("MaterialAutocomplete", () => {
         materials={mockMaterials}
         disabled={false}
         onChange={onChange}
-      />
+      />,
     );
 
     const input = screen.getByRole("combobox");
@@ -168,7 +187,9 @@ describe("MaterialAutocomplete mit Prüfung der Seite", () => {
   test("Tippfehler: «Meinst du …?» mit dem Material vor «hinzufügen»", async () => {
     await typeInDropdown("Schwingbesn");
 
-    expect(await screen.findByText(NAME_CHECK_DID_YOU_MEAN)).toBeInTheDocument();
+    expect(
+      await screen.findByText(NAME_CHECK_DID_YOU_MEAN),
+    ).toBeInTheDocument();
     expect(
       screen.getAllByRole("option").map((option) => option.textContent),
     ).toEqual(["Schwingbesen", '"Schwingbesn" hinzufügen']);

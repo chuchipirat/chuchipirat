@@ -66,7 +66,9 @@ const mockDatabase = {
   units: {
     getAllUnits: mockGetAllUnits,
   },
-} as unknown as ReturnType<typeof import("../../Database/DatabaseContext").useDatabase>;
+} as unknown as ReturnType<
+  typeof import("../../Database/DatabaseContext").useDatabase
+>;
 
 /** Mock-Daten: Basis-Umrechnungen */
 const mockBasicConversions = [
@@ -105,7 +107,7 @@ const renderUnitConversionPage = () => {
       <DatabaseContext.Provider value={mockDatabase}>
         <UnitConversionPage />
       </DatabaseContext.Provider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -131,9 +133,7 @@ describe("UnitConversionPage", () => {
       renderUnitConversionPage();
 
       await waitFor(() => {
-        expect(
-          screen.getByText("Umrechnung Einheiten")
-        ).toBeInTheDocument();
+        expect(screen.getByText("Umrechnung Einheiten")).toBeInTheDocument();
       });
     });
 
@@ -162,11 +162,9 @@ describe("UnitConversionPage", () => {
       // "Basic" erscheint sowohl als Tab als auch als Card-Überschrift,
       // daher wird hier gezielt der Tab via role selektiert
       await waitFor(() => {
+        expect(screen.getByRole("tab", {name: "Basic"})).toBeInTheDocument();
         expect(
-          screen.getByRole("tab", {name: "Basic"})
-        ).toBeInTheDocument();
-        expect(
-          screen.getByRole("tab", {name: "Produktspezifisch"})
+          screen.getByRole("tab", {name: "Produktspezifisch"}),
         ).toBeInTheDocument();
       });
     });
@@ -178,7 +176,7 @@ describe("UnitConversionPage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /anpassen/i})
+          screen.getByRole("button", {name: /anpassen/i}),
         ).toBeInTheDocument();
       });
     });
@@ -187,7 +185,9 @@ describe("UnitConversionPage", () => {
       renderUnitConversionPage();
 
       // Warten bis Daten geladen
-      await waitFor(() => expect(mockGetAllBasicConversions).toHaveBeenCalled());
+      await waitFor(() =>
+        expect(mockGetAllBasicConversions).toHaveBeenCalled(),
+      );
 
       // Bearbeitungsmodus aktivieren
       await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
@@ -195,7 +195,7 @@ describe("UnitConversionPage", () => {
       // Speichern-Button ist jetzt sichtbar
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /Speichern/i})
+          screen.getByRole("button", {name: /Speichern/i}),
         ).toBeInTheDocument();
       });
 
@@ -212,7 +212,9 @@ describe("UnitConversionPage", () => {
       renderUnitConversionPage();
 
       // Warten bis Daten geladen
-      await waitFor(() => expect(mockGetAllBasicConversions).toHaveBeenCalled());
+      await waitFor(() =>
+        expect(mockGetAllBasicConversions).toHaveBeenCalled(),
+      );
 
       // Bearbeitungsmodus aktivieren
       await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
@@ -220,7 +222,7 @@ describe("UnitConversionPage", () => {
       // Abbrechen-Button ist jetzt sichtbar
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /abbrechen/i})
+          screen.getByRole("button", {name: /abbrechen/i}),
         ).toBeInTheDocument();
       });
 
@@ -229,7 +231,7 @@ describe("UnitConversionPage", () => {
 
       // Bearbeitungsmodus geschlossen → "Anpassen"-Button wieder sichtbar
       expect(
-        screen.getByRole("button", {name: /anpassen/i})
+        screen.getByRole("button", {name: /anpassen/i}),
       ).toBeInTheDocument();
       expect(mockUpsertBasicConversion).not.toHaveBeenCalled();
       expect(mockUpsertProductConversion).not.toHaveBeenCalled();

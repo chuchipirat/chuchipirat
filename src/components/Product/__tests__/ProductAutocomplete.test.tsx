@@ -90,9 +90,7 @@ describe("ProductAutocomplete", () => {
   test('Zeigt "hinzufuegen"-Option wenn allowCreateNewProduct=true und neuer Name eingegeben wird', async () => {
     const user = userEvent.setup();
     render(
-      <ProductAutocomplete
-        {...defaultProps({allowCreateNewProduct: true})}
-      />,
+      <ProductAutocomplete {...defaultProps({allowCreateNewProduct: true})} />,
     );
 
     const input = screen.getByRole("combobox");
@@ -110,9 +108,7 @@ describe("ProductAutocomplete", () => {
   test('Zeigt keine "hinzufuegen"-Option wenn allowCreateNewProduct=false', async () => {
     const user = userEvent.setup();
     render(
-      <ProductAutocomplete
-        {...defaultProps({allowCreateNewProduct: false})}
-      />,
+      <ProductAutocomplete {...defaultProps({allowCreateNewProduct: false})} />,
     );
 
     const input = screen.getByRole("combobox");
@@ -121,9 +117,7 @@ describe("ProductAutocomplete", () => {
 
     // Kurz warten, damit das Dropdown aktualisiert wird
     await waitFor(() => {
-      expect(
-        screen.queryByText(/hinzufügen/),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText(/hinzufügen/)).not.toBeInTheDocument();
     });
   });
 
@@ -161,11 +155,7 @@ describe("ProductAutocomplete", () => {
   });
 
   test("Rendert mit benutzerdefiniertem Label", () => {
-    render(
-      <ProductAutocomplete
-        {...defaultProps({label: "Spezialzutat"})}
-      />,
-    );
+    render(<ProductAutocomplete {...defaultProps({label: "Spezialzutat"})} />);
 
     expect(screen.getByLabelText("Spezialzutat")).toBeInTheDocument();
   });
@@ -222,7 +212,9 @@ describe("ProductAutocomplete mit Prüfung der Seite", () => {
   test("Tippfehler: «Meinst du …?» mit dem Produkt vor «hinzufügen»", async () => {
     await typeInDropdown("Tomatem");
 
-    expect(await screen.findByText(NAME_CHECK_DID_YOU_MEAN)).toBeInTheDocument();
+    expect(
+      await screen.findByText(NAME_CHECK_DID_YOU_MEAN),
+    ).toBeInTheDocument();
     expect(optionTexts()).toEqual(["Tomaten", '"Tomatem" hinzufügen']);
     // Nur die Vorschläge haben eine Überschrift, «hinzufügen» nicht
     expect(groupHeaders()).toHaveLength(1);
@@ -231,7 +223,9 @@ describe("ProductAutocomplete mit Prüfung der Seite", () => {
   test("Synonym: «Rüebli» findet «Karotten»", async () => {
     await typeInDropdown("Rüebli");
 
-    expect(await screen.findByText(NAME_CHECK_DID_YOU_MEAN)).toBeInTheDocument();
+    expect(
+      await screen.findByText(NAME_CHECK_DID_YOU_MEAN),
+    ).toBeInTheDocument();
     expect(screen.getByRole("option", {name: "Karotten"})).toBeInTheDocument();
   });
 

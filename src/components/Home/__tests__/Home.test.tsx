@@ -27,7 +27,10 @@ import {SystemMessageDomain} from "../../Database/Repository/SystemMessageReposi
 import {FeedType} from "../../Shared/feed.class";
 import {AnalyticsEvent} from "../../Analytics/analyticsEvents";
 import {createEmptyMenuplan} from "../../Event/Menuplan/menuplanService";
-import {PlanedDiet, PlanedIntolerances} from "../../Event/Menuplan/menuplan.types";
+import {
+  PlanedDiet,
+  PlanedIntolerances,
+} from "../../Event/Menuplan/menuplan.types";
 import {EventGroupConfiguration} from "../../Event/GroupConfiguration/groupConfiguration.class";
 import {RecipeType} from "../../Recipe/recipe.class";
 import {formatLocalDate} from "../../../utils/dateUtils";
@@ -183,7 +186,12 @@ const mockFutureEvent = createTestEvent({
   name: "Sommerlager 2027",
   motto: "Abenteuer",
   dates: [
-    {uid: "d1", sortOrder: 0, dateFrom: futureDate, dateTo: new Date("2027-06-20")},
+    {
+      uid: "d1",
+      sortOrder: 0,
+      dateFrom: futureDate,
+      dateTo: new Date("2027-06-20"),
+    },
   ],
 });
 
@@ -192,7 +200,12 @@ const mockPastEvent = createTestEvent({
   name: "Winterlager 2024",
   motto: "Schnee",
   dates: [
-    {uid: "d2", sortOrder: 0, dateFrom: pastDate, dateTo: new Date("2025-01-15")},
+    {
+      uid: "d2",
+      sortOrder: 0,
+      dateFrom: pastDate,
+      dateTo: new Date("2025-01-15"),
+    },
   ],
 });
 
@@ -219,14 +232,24 @@ const mockFeedEntry: FeedDomain = {
   title: "Kommentar geschrieben",
   text: "Lecker!",
   user: {uid: "user-2", displayName: "Koch Bruno", pictureSrc: ""},
-  sourceObject: {type: "recipe", uid: "recipe-2", name: "Risotto", pictureSrc: ""},
+  sourceObject: {
+    type: "recipe",
+    uid: "recipe-2",
+    name: "Risotto",
+    pictureSrc: "",
+  },
   createdAt: new Date("2026-03-02"),
 };
 
 const mockStats: Kpi[] = [
   {id: "noUsers", value: 128, caption: "User", group: "Plattform"},
   {id: "noCooks", value: 42, caption: "Aktive Köche", group: "Plattform"},
-  {id: "noRecipesPublic", value: 87, caption: "Öffentliche Rezepte", group: "Rezepte"},
+  {
+    id: "noRecipesPublic",
+    value: 87,
+    caption: "Öffentliche Rezepte",
+    group: "Rezepte",
+  },
   {id: "noEvents", value: 15, caption: "Anlässe", group: "Anlässe"},
 ];
 
@@ -269,7 +292,11 @@ beforeEach(() => {
   mockGetUsedRecipeListsForEvent.mockResolvedValue([]);
   mockGetShoppingListsForEvent.mockResolvedValue([]);
   mockGetMaterialListsForEvent.mockResolvedValue([]);
-  mockGetGroupConfig.mockResolvedValue({diets: [], intolerances: [], portions: []});
+  mockGetGroupConfig.mockResolvedValue({
+    diets: [],
+    intolerances: [],
+    portions: [],
+  });
   mockGroupConfigDomainToUi.mockReturnValue(new EventGroupConfiguration());
   mockGetRecipesByIds.mockResolvedValue(new Map());
 });
@@ -394,7 +421,9 @@ describe("HomePage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByText("Noch keine Anlässe vorhanden. Erstelle deinen ersten Anlass!"),
+          screen.getByText(
+            "Noch keine Anlässe vorhanden. Erstelle deinen ersten Anlass!",
+          ),
         ).toBeInTheDocument();
       });
       expect(screen.queryByText(/In \d+ Tagen/)).not.toBeInTheDocument();
@@ -480,7 +509,9 @@ describe("HomePage", () => {
       return createTestEvent({
         uid: "evt-readiness-1",
         name: "Herbstlager",
-        dates: [{uid: "d-readiness-1", sortOrder: 0, dateFrom: from, dateTo: to}],
+        dates: [
+          {uid: "d-readiness-1", sortOrder: 0, dateFrom: from, dateTo: to},
+        ],
       });
     }
 
@@ -503,7 +534,9 @@ describe("HomePage", () => {
     });
 
     test("zeigt die Checkliste nicht, wenn der Anlass mehr als 14 Tage entfernt ist", async () => {
-      mockGetAllEventsForUser.mockResolvedValue([createEventStartingInDays(20)]);
+      mockGetAllEventsForUser.mockResolvedValue([
+        createEventStartingInDays(20),
+      ]);
 
       renderHomePage();
 
@@ -517,7 +550,12 @@ describe("HomePage", () => {
       mockGetAllEventsForUser.mockResolvedValue([createEventStartingInDays(5)]);
       mockGetMealIdsForEventInRange.mockResolvedValue(new Set(["meal-1"]));
       mockGetUsedRecipeListsForEvent.mockResolvedValue([
-        {id: "list-1", eventId: "evt-readiness-1", name: "Liste", selectedMeals: ["meal-1"]},
+        {
+          id: "list-1",
+          eventId: "evt-readiness-1",
+          name: "Liste",
+          selectedMeals: ["meal-1"],
+        },
       ]);
 
       renderHomePage();
@@ -533,7 +571,12 @@ describe("HomePage", () => {
       // Liste deckt "meal-other" ab — nicht Teil der Ziel-Zeitscheibe (meal-1)
       mockGetMealIdsForEventInRange.mockResolvedValue(new Set(["meal-1"]));
       mockGetUsedRecipeListsForEvent.mockResolvedValue([
-        {id: "list-1", eventId: "evt-readiness-1", name: "Liste", selectedMeals: ["meal-other"]},
+        {
+          id: "list-1",
+          eventId: "evt-readiness-1",
+          name: "Liste",
+          selectedMeals: ["meal-other"],
+        },
       ]);
 
       renderHomePage();
@@ -880,11 +923,14 @@ describe("HomePage", () => {
     });
 
     test("zeigt nur 5 Eintraege und einen 'Zeige weitere Eintraege'-Button bei mehr als 5", async () => {
-      const manyFeedEntries: FeedDomain[] = Array.from({length: 7}, (_, index) => ({
-        ...mockFeedEntry,
-        uid: `feed-many-${index}`,
-        title: `Feed-Eintrag ${index}`,
-      }));
+      const manyFeedEntries: FeedDomain[] = Array.from(
+        {length: 7},
+        (_, index) => ({
+          ...mockFeedEntry,
+          uid: `feed-many-${index}`,
+          title: `Feed-Eintrag ${index}`,
+        }),
+      );
       mockGetNewestFeeds
         .mockResolvedValueOnce([mockRecipeFeed])
         .mockResolvedValueOnce(manyFeedEntries);
@@ -914,11 +960,14 @@ describe("HomePage", () => {
     });
 
     test("zeigt keinen 'Zeige weitere Eintraege'-Button bei 5 oder weniger Eintraegen", async () => {
-      const fewFeedEntries: FeedDomain[] = Array.from({length: 3}, (_, index) => ({
-        ...mockFeedEntry,
-        uid: `feed-few-${index}`,
-        title: `Feed-Eintrag ${index}`,
-      }));
+      const fewFeedEntries: FeedDomain[] = Array.from(
+        {length: 3},
+        (_, index) => ({
+          ...mockFeedEntry,
+          uid: `feed-few-${index}`,
+          title: `Feed-Eintrag ${index}`,
+        }),
+      );
       mockGetNewestFeeds
         .mockResolvedValueOnce([mockRecipeFeed])
         .mockResolvedValueOnce(fewFeedEntries);
@@ -933,11 +982,14 @@ describe("HomePage", () => {
     });
 
     test("trackt Umami-Event beim Klick auf 'Zeige weitere Eintraege'", async () => {
-      const manyFeedEntries: FeedDomain[] = Array.from({length: 7}, (_, index) => ({
-        ...mockFeedEntry,
-        uid: `feed-track-${index}`,
-        title: `Feed-Eintrag ${index}`,
-      }));
+      const manyFeedEntries: FeedDomain[] = Array.from(
+        {length: 7},
+        (_, index) => ({
+          ...mockFeedEntry,
+          uid: `feed-track-${index}`,
+          title: `Feed-Eintrag ${index}`,
+        }),
+      );
       mockGetNewestFeeds
         .mockResolvedValueOnce([mockRecipeFeed])
         .mockResolvedValueOnce(manyFeedEntries);

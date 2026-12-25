@@ -34,7 +34,9 @@ vi.mock("../../../Session/authUserContext", () => ({
 /** Mock: useCustomDialog — simuliert den Bestätigungsdialog */
 const mockCustomDialog = vi.fn();
 vi.mock("../../../Shared/customDialogContext", async () => ({
-  ...(await vi.importActual<typeof import("../../../Shared/customDialogContext")>("../../../Shared/customDialogContext")),
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
@@ -129,9 +131,7 @@ describe("OverviewRecipePage (Admin)", () => {
   test("Zeigt Hinweistext vor der ersten Suche, kein DB-Aufruf", () => {
     renderPage();
 
-    expect(
-      screen.getByText(/Suchbegriff eingeben/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Suchbegriff eingeben/i)).toBeInTheDocument();
 
     expect(mockSearchByName).not.toHaveBeenCalled();
   });
@@ -207,7 +207,10 @@ describe("OverviewRecipePage (Admin)", () => {
     await userEvent.click(screen.getByRole("button", {name: /Suche/i}));
 
     await waitFor(() => {
-      expect(mockSearchByCreatorId).toHaveBeenCalledWith("creator-uuid-111", "all");
+      expect(mockSearchByCreatorId).toHaveBeenCalledWith(
+        "creator-uuid-111",
+        "all",
+      );
     });
   });
 
@@ -306,7 +309,9 @@ describe("OverviewRecipePage (Admin)", () => {
 
     // Dialog ist offen (Schliessen-Button sichtbar), aber kein «Auf privat setzen»
     await waitFor(() => {
-      expect(screen.getByRole("button", {name: /Schliessen/i})).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", {name: /Schliessen/i}),
+      ).toBeInTheDocument();
     });
     expect(
       screen.queryByRole("button", {name: /Rezept auf privat setzen/i}),

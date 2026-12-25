@@ -14,10 +14,10 @@
  */
 
 vi.mock("@react-pdf/renderer", async () => {
-  const React = (await vi.importActual<typeof import("react")>("react"));
+  const React = await vi.importActual<typeof import("react")>("react");
   const createComponent = (name: string) =>
     React.forwardRef((props: any, _ref: any) =>
-      React.createElement(name, null, props.children)
+      React.createElement(name, null, props.children),
     );
   return {
     Document: createComponent("Document"),
@@ -64,7 +64,9 @@ function buildAuthUser(): AuthUser {
 }
 
 /** Erzeugt eine minimale, vollständige Spende. Felder überschreibbar. */
-function buildDonation(overrides: Partial<DonationDomain> = {}): DonationDomain {
+function buildDonation(
+  overrides: Partial<DonationDomain> = {},
+): DonationDomain {
   return {
     id: "donation-1",
     eventId: null,
@@ -92,7 +94,10 @@ function buildDonation(overrides: Partial<DonationDomain> = {}): DonationDomain 
 describe("DonationReceiptPdf", () => {
   test("Rendert ohne Fehler mit vollständigen Feldern (Anlass + Quittungsnummer)", () => {
     const {queryByText} = render(
-      <DonationReceiptPdf donation={buildDonation()} authUser={buildAuthUser()} />,
+      <DonationReceiptPdf
+        donation={buildDonation()}
+        authUser={buildAuthUser()}
+      />,
     );
 
     expect(queryByText("Sommerlager 2026")).not.toBeNull();

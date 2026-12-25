@@ -39,7 +39,9 @@ describe("fetchAllRows", () => {
   });
 
   test("paginiert über die 1000er-Grenze hinweg und fasst alle Seiten zusammen", async () => {
-    const firstPage = Array.from({length: 1000}, (_, index) => ({id: `${index}`}));
+    const firstPage = Array.from({length: 1000}, (_, index) => ({
+      id: `${index}`,
+    }));
     const secondPage = [{id: "1000"}, {id: "1001"}];
     const {client, rangeMock} = createMockClient([firstPage, secondPage]);
 
@@ -56,7 +58,9 @@ describe("fetchAllRows", () => {
   test("stoppt nach einer exakt vollen letzten Seite erst bei der nächsten leeren Seite", async () => {
     // Exakt 1000 Zeilen auf der ersten Seite — muss noch eine zweite
     // (leere) Seite abfragen, um sicherzugehen, dass es keine weitere gibt.
-    const fullPage = Array.from({length: 1000}, (_, index) => ({id: `${index}`}));
+    const fullPage = Array.from({length: 1000}, (_, index) => ({
+      id: `${index}`,
+    }));
     const {client, rangeMock} = createMockClient([fullPage, []]);
 
     const result = await fetchAllRows(client, "users", "id");

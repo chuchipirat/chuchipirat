@@ -27,7 +27,9 @@ vi.mock("../../../Database/DatabaseContext", () => ({
 
 const mockCaptureUnexpectedError = vi.fn();
 vi.mock("../../../../utils/errorUtils", async () => ({
-  ...(await vi.importActual<typeof import("../../../../utils/errorUtils")>("../../../../utils/errorUtils")),
+  ...(await vi.importActual<typeof import("../../../../utils/errorUtils")>(
+    "../../../../utils/errorUtils",
+  )),
   captureUnexpectedError: (...args: unknown[]) =>
     mockCaptureUnexpectedError(...args),
 }));

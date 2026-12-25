@@ -49,7 +49,9 @@ vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 /** Mock: useCustomDialog */
 vi.mock("../../../Shared/customDialogContext", async () => ({
-  ...(await vi.importActual<typeof import("../../../Shared/customDialogContext")>("../../../Shared/customDialogContext")),
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: vi.fn()}),
 }));
 
@@ -224,12 +226,16 @@ describe("EventGroupConfigurationPage — Speichern (CHUCHIPIRAT-FV)", () => {
 
     fireEvent.click(screen.getByRole("button", {name: "Speichern"}));
 
-    await waitFor(() => expect(Sentry.captureException).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(Sentry.captureException).toHaveBeenCalledTimes(1),
+    );
     expect(onConfirm.onClick).not.toHaveBeenCalled();
   });
 
   test("ruft onConfirm nach erfolgreichem Speichern auf", async () => {
-    mockDatabase.eventGroupConfig.saveGroupConfig.mockResolvedValueOnce(undefined);
+    mockDatabase.eventGroupConfig.saveGroupConfig.mockResolvedValueOnce(
+      undefined,
+    );
     const onConfirm = {buttonText: "Speichern", onClick: vi.fn()};
     renderPage(createMinimalGroupConfig(), onConfirm);
 
@@ -267,7 +273,9 @@ const renderWizardPage = (onConfirm: {buttonText: string; onClick: Mock}) =>
  * @param onConfirmClick Gemocktes onClick von onConfirm.
  * @returns Übergebene Gruppenkonfiguration.
  */
-const lastConfirmedGroupConfig = (onConfirmClick: Mock): EventGroupConfiguration =>
+const lastConfirmedGroupConfig = (
+  onConfirmClick: Mock,
+): EventGroupConfiguration =>
   onConfirmClick.mock.calls[onConfirmClick.mock.calls.length - 1][1];
 
 describe("EventGroupConfigurationPage — neuer Anlass startet frisch", () => {
@@ -283,7 +291,9 @@ describe("EventGroupConfigurationPage — neuer Anlass startet frisch", () => {
     ) as HTMLInputElement;
     fireEvent.change(firstPortionsInput, {target: {value: "7"}});
     fireEvent.click(screen.getByRole("button", {name: "Weiter"}));
-    const firstGroupConfig = structuredClone(lastConfirmedGroupConfig(firstConfirm.onClick));
+    const firstGroupConfig = structuredClone(
+      lastConfirmedGroupConfig(firstConfirm.onClick),
+    );
     firstRender.unmount();
 
     const secondConfirm = {buttonText: "Weiter", onClick: vi.fn()};
@@ -295,9 +305,13 @@ describe("EventGroupConfigurationPage — neuer Anlass startet frisch", () => {
     expect(secondGroupConfig.totalPortions).toBe(0);
     // Einzelne Zellen prüfen: das Total allein verrät die übernommenen Werte nicht
     Object.values(secondGroupConfig.portions).forEach((intolerancePortions) =>
-      Object.values(intolerancePortions).forEach((servings) => expect(servings).toBe(0)),
+      Object.values(intolerancePortions).forEach((servings) =>
+        expect(servings).toBe(0),
+      ),
     );
-    expect(secondGroupConfig.diets.order).toHaveLength(firstGroupConfig.diets.order.length);
+    expect(secondGroupConfig.diets.order).toHaveLength(
+      firstGroupConfig.diets.order.length,
+    );
     secondGroupConfig.diets.order.forEach((dietUid) =>
       expect(firstGroupConfig.diets.order).not.toContain(dietUid),
     );
@@ -317,7 +331,9 @@ describe("EventGroupConfigurationPage — bestätigte Zustände bleiben unverän
     const confirmedGroupConfig = lastConfirmedGroupConfig(onConfirm.onClick);
     const snapshotBefore = structuredClone(confirmedGroupConfig);
 
-    const portionsInput = document.querySelector('input[id^="portions_"]') as HTMLInputElement;
+    const portionsInput = document.querySelector(
+      'input[id^="portions_"]',
+    ) as HTMLInputElement;
     fireEvent.change(portionsInput, {target: {value: "4"}});
 
     // Beide Seiten durch structuredClone, weil der Jest-Polyfill Dates zu Strings macht

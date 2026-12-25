@@ -17,12 +17,14 @@ import {ScrollToTop} from "../scrollToTop";
 
 describe("ScrollToTop", () => {
   test("ruft window.scrollTo beim Rendern auf", () => {
-    const scrollToSpy = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const scrollToSpy = vi
+      .spyOn(window, "scrollTo")
+      .mockImplementation(() => {});
 
     render(
       <MemoryRouter initialEntries={["/home"]}>
         <ScrollToTop />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(scrollToSpy).toHaveBeenCalledWith({top: 0, behavior: "smooth"});

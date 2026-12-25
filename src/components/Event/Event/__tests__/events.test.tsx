@@ -37,7 +37,9 @@ vi.mock("../../../Session/authUserContext", () => ({
 
 /** Mock: useCustomDialog */
 vi.mock("../../../Shared/customDialogContext", async () => ({
-  ...(await vi.importActual<typeof import("../../../Shared/customDialogContext")>("../../../Shared/customDialogContext")),
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: vi.fn()}),
 }));
 
@@ -51,7 +53,6 @@ vi.mock("../../../../constants/imageRepository", () => ({
   },
 }));
 
-
 /** Mock: EventRepository */
 const mockGetAllEventsForUser = vi.fn();
 
@@ -61,7 +62,6 @@ const mockDatabase = {
     getAllEventsForUser: mockGetAllEventsForUser,
   },
 } as any;
-
 
 /**
  * Erzeugt ein Testevent mit den uebergebenen Daten.
@@ -93,7 +93,12 @@ const mockEvents: EventDomain[] = [
     name: "Sommerlager 2027",
     motto: "Abenteuer",
     dates: [
-      {uid: "d1", sortOrder: 0, dateFrom: futureDate, dateTo: new Date("2027-06-20")},
+      {
+        uid: "d1",
+        sortOrder: 0,
+        dateFrom: futureDate,
+        dateTo: new Date("2027-06-20"),
+      },
     ],
   }),
   createTestEvent({
@@ -101,11 +106,15 @@ const mockEvents: EventDomain[] = [
     name: "Winterlager 2024",
     motto: "Schnee",
     dates: [
-      {uid: "d2", sortOrder: 0, dateFrom: pastDate, dateTo: new Date("2025-01-15")},
+      {
+        uid: "d2",
+        sortOrder: 0,
+        dateFrom: pastDate,
+        dateTo: new Date("2025-01-15"),
+      },
     ],
   }),
 ];
-
 
 const renderEventsPage = () => {
   return render(
@@ -116,7 +125,6 @@ const renderEventsPage = () => {
     </MemoryRouter>,
   );
 };
-
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -155,7 +163,9 @@ describe("EventsPage", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText("Keine bevorstehenden Anlässe. Erstelle einen neuen Anlass!"),
+        screen.getByText(
+          "Keine bevorstehenden Anlässe. Erstelle einen neuen Anlass!",
+        ),
       ).toBeInTheDocument();
     });
   });

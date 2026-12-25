@@ -7,7 +7,9 @@ import {useScrollReveal} from "../useScrollReveal";
 declare const global: any;
 
 // IntersectionObserver existiert nicht in jsdom — Mock bereitstellen
-type IntersectionCallback = (entries: Partial<IntersectionObserverEntry>[]) => void;
+type IntersectionCallback = (
+  entries: Partial<IntersectionObserverEntry>[],
+) => void;
 
 let mockObserve: Mock;
 let mockUnobserve: Mock;
@@ -19,7 +21,9 @@ beforeEach(() => {
   mockUnobserve = vi.fn();
   mockDisconnect = vi.fn();
 
-  global.IntersectionObserver = vi.fn(function (callback: IntersectionCallback) {
+  global.IntersectionObserver = vi.fn(function (
+    callback: IntersectionCallback,
+  ) {
     capturedCallback = callback;
     return {
       observe: mockObserve,
@@ -57,7 +61,9 @@ describe("useScrollReveal", () => {
     render(React.createElement(TestComponent));
 
     act(() => {
-      capturedCallback([{isIntersecting: true, target: document.createElement("div")}]);
+      capturedCallback([
+        {isIntersecting: true, target: document.createElement("div")},
+      ]);
     });
 
     expect(lastResult.isVisible).toBe(true);

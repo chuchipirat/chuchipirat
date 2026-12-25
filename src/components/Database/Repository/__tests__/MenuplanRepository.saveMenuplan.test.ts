@@ -164,9 +164,8 @@ describe("MenuplanRepository.saveMenuplan — Fehlerbehandlung", () => {
     await expect(
       repo.saveMenuplan("event-1", emptyMenuplan(), {} as AuthUser),
     ).rejects.toBeTruthy();
-    expect(Sentry.captureException).toHaveBeenCalledWith(
-      expect.any(Error),
-      {extra: {eventId: "event-1"}},
-    );
+    expect(Sentry.captureException).toHaveBeenCalledWith(expect.any(Error), {
+      extra: {eventId: "event-1"},
+    });
   });
 });

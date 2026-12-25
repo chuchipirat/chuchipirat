@@ -36,11 +36,7 @@ describe("UnitAutocomplete", () => {
     const onChange = vi.fn();
 
     render(
-      <UnitAutocomplete
-        unitKey=""
-        units={mockUnits}
-        onChange={onChange}
-      />
+      <UnitAutocomplete unitKey="" units={mockUnits} onChange={onChange} />,
     );
 
     // Standard-Label auf nicht-xs Bildschirmen ist "Einheit"
@@ -51,11 +47,7 @@ describe("UnitAutocomplete", () => {
     const onChange = vi.fn();
 
     render(
-      <UnitAutocomplete
-        unitKey=""
-        units={mockUnits}
-        onChange={onChange}
-      />
+      <UnitAutocomplete unitKey="" units={mockUnits} onChange={onChange} />,
     );
 
     const input = screen.getByLabelText(/Einheit/i);
@@ -76,7 +68,7 @@ describe("UnitAutocomplete", () => {
     const callArgs = onChange.mock.calls[0];
     // callArgs: [event, newValue, action, objectId]
     expect(callArgs[1]).toEqual(
-      expect.objectContaining({key: "kg", name: "Kilogramm"})
+      expect.objectContaining({key: "kg", name: "Kilogramm"}),
     );
     expect(callArgs[3]).toBe("unit"); // objectId ohne componentKey
   });

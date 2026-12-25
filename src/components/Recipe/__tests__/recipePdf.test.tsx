@@ -12,10 +12,10 @@
  */
 
 vi.mock("@react-pdf/renderer", async () => {
-  const React = (await vi.importActual<typeof import("react")>("react"));
+  const React = await vi.importActual<typeof import("react")>("react");
   const createComponent = (name: string) =>
     React.forwardRef((props: any, _ref: any) =>
-      React.createElement(name, null, props.children)
+      React.createElement(name, null, props.children),
     );
   return {
     Document: createComponent("Document"),
@@ -42,7 +42,7 @@ vi.mock("../../Shared/pdfFontRegistration", () => ({}));
 
 // pdfComponents — minimale Stubs
 vi.mock("../../Shared/pdfComponents", async () => {
-  const React = (await vi.importActual<typeof import("react")>("react"));
+  const React = await vi.importActual<typeof import("react")>("react");
   return {
     Header: () => React.createElement("Header"),
     Footer: () => React.createElement("Footer"),
@@ -103,7 +103,7 @@ function buildStep(overrides: Partial<PreparationStep> = {}): PreparationStep {
 
 /** Erzeugt eine minimale Materialposition. */
 function buildMaterialPosition(
-  overrides: Partial<RecipeMaterialPosition> = {}
+  overrides: Partial<RecipeMaterialPosition> = {},
 ): RecipeMaterialPosition {
   return {
     uid: "mat-1",
@@ -170,8 +170,8 @@ describe("RecipePdf Komponente", () => {
           scaledIngredients={{}}
           scaledMaterials={{}}
           authUser={authUser}
-        />
-      )
+        />,
+      ),
     ).not.toThrow();
   });
 
@@ -184,7 +184,7 @@ describe("RecipePdf Komponente", () => {
         scaledIngredients={{}}
         scaledMaterials={{}}
         authUser={authUser}
-      />
+      />,
     );
     expect(queryByText("Schokoladekuchen")).not.toBeNull();
   });
@@ -198,7 +198,7 @@ describe("RecipePdf Komponente", () => {
         scaledIngredients={{}}
         scaledMaterials={{}}
         authUser={authUser}
-      />
+      />,
     );
     expect(queryByText("Mehl")).not.toBeNull();
   });
@@ -212,7 +212,7 @@ describe("RecipePdf Komponente", () => {
         scaledIngredients={{}}
         scaledMaterials={{}}
         authUser={authUser}
-      />
+      />,
     );
     expect(queryByText("Alles gut verrühren.")).not.toBeNull();
   });
@@ -226,7 +226,7 @@ describe("RecipePdf Komponente", () => {
         scaledIngredients={{}}
         scaledMaterials={{}}
         authUser={authUser}
-      />
+      />,
     );
     expect(queryByText("Am besten lauwarm servieren.")).not.toBeNull();
   });
@@ -246,7 +246,7 @@ describe("RecipePdf Komponente", () => {
         scaledIngredients={{}}
         scaledMaterials={{}}
         authUser={authUser}
-      />
+      />,
     );
     expect(queryByText(/Variante Glutenfrei/)).not.toBeNull();
     expect(queryByText("Glutenfreies Mehl verwenden.")).not.toBeNull();
@@ -277,8 +277,8 @@ describe("RecipePdf Komponente", () => {
           scaledIngredients={scaledIngredients}
           scaledMaterials={{}}
           authUser={authUser}
-        />
-      )
+        />,
+      ),
     ).not.toThrow();
   });
 
@@ -298,7 +298,7 @@ describe("RecipePdf Komponente", () => {
         scaledIngredients={{}}
         scaledMaterials={{}}
         authUser={authUser}
-      />
+      />,
     );
     expect(queryByText("Backpapier")).not.toBeNull();
   });
@@ -324,7 +324,7 @@ describe("RecipePdf Komponente", () => {
         scaledIngredients={{}}
         scaledMaterials={{}}
         authUser={authUser}
-      />
+      />,
     );
     expect(queryByText("Teig:")).not.toBeNull();
   });
@@ -341,8 +341,8 @@ describe("RecipePdf Komponente", () => {
           scaledIngredients={{}}
           scaledMaterials={{}}
           authUser={authUser}
-        />
-      )
+        />,
+      ),
     ).not.toThrow();
   });
 });

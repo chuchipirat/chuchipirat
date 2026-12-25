@@ -14,7 +14,7 @@
  * Nur so fällt ein `{comment && …}` mit leerem Kommentar im Test auf.
  */
 vi.mock("@react-pdf/renderer", async () => {
-  const React = (await vi.importActual<typeof import("react")>("react"));
+  const React = await vi.importActual<typeof import("react")>("react");
   /**
    * Komponente, die nur ihre Kinder rendert.
    *

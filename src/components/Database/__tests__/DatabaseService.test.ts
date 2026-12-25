@@ -164,5 +164,4 @@ describe("DatabaseService", () => {
       expect(service.storage.users).toBeDefined();
     });
   });
-
 });

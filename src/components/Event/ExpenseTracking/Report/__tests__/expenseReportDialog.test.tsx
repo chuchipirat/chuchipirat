@@ -129,9 +129,7 @@ const selectPayee = (optionName: string) => {
  * @param onCreate - Mock aus den Props.
  * @returns Die übergebenen Optionen.
  */
-const createAndGetOptions = async (
-  onCreate: Mock,
-): Promise<ReportOptions> => {
+const createAndGetOptions = async (onCreate: Mock): Promise<ReportOptions> => {
   await act(async () => {
     fireEvent.click(screen.getByRole("button", {name: "Erstellen"}));
   });
@@ -378,9 +376,7 @@ describe("ExpenseReportDialog: Fortschritt", () => {
     );
 
     act(() => reportProgress({stage: "rendering"}));
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "PDF wird erstellt …",
-    );
+    expect(screen.getByRole("status")).toHaveTextContent("PDF wird erstellt …");
 
     await act(async () => {
       finishCreate();

@@ -53,7 +53,7 @@ const renderDialog = (options: RenderOptions = {}) => {
       dialogOpen={dialogOpen}
       handleCreate={handleCreate}
       handleClose={handleClose}
-    />
+    />,
   );
 
   return {handleCreate, handleClose};
@@ -73,8 +73,12 @@ describe("DialogCreateUnit", () => {
     expect(screen.getByText("Neue Einheit anlegen")).toBeInTheDocument();
     expect(getKeyInput()).toBeInTheDocument();
     expect(getNameInput()).toBeInTheDocument();
-    expect(screen.getByRole("button", {name: /abbrechen/i})).toBeInTheDocument();
-    expect(screen.getByRole("button", {name: /erstellen/i})).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {name: /abbrechen/i}),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {name: /erstellen/i}),
+    ).toBeInTheDocument();
   });
 
   test("Rendert keinen Inhalt wenn dialogOpen=false", () => {

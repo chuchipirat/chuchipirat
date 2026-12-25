@@ -8,9 +8,7 @@
 
 // Transitive Abhängigkeiten mocken (Pfade relativ zum Test in __tests__/)
 vi.mock("../../../../constants/styles", () => ({useCustomStyles: () => ({})}));
-vi.mock("../../../../constants/text", () =>
-  new Proxy({}, {get: () => ""})
-);
+vi.mock("../../../../constants/text", () => new Proxy({}, {get: () => ""}));
 vi.mock("../menuplan", () => ({
   MenuplanDragDropTypes: {
     MEALTYPE: "MEALTYPE",
@@ -143,7 +141,7 @@ describe("isCardListType", () => {
     });
 
     expect(
-      isCardListType({source: {data}, cardType: MenuplanDragDropTypes.PRODUCT})
+      isCardListType({source: {data}, cardType: MenuplanDragDropTypes.PRODUCT}),
     ).toBe(true);
   });
 
@@ -159,7 +157,7 @@ describe("isCardListType", () => {
       isCardListType({
         source: {data},
         cardType: MenuplanDragDropTypes.MATERIAL,
-      })
+      }),
     ).toBe(false);
   });
 
@@ -168,7 +166,7 @@ describe("isCardListType", () => {
       isCardListType({
         source: {data: {}},
         cardType: MenuplanDragDropTypes.PRODUCT,
-      })
+      }),
     ).toBe(false);
   });
 });

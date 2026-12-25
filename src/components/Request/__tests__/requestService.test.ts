@@ -116,9 +116,7 @@ describe("RequestService", () => {
       );
 
       // Rezept wird auf 'public' gesetzt
-      expect(
-        (mockDatabase.recipes.patch as Mock),
-      ).toHaveBeenCalledWith({
+      expect(mockDatabase.recipes.patch as Mock).toHaveBeenCalledWith({
         id: "recipe-456",
         fields: {recipe_type: RecipeType.public},
         authUser: mockAuthUser,
@@ -134,9 +132,7 @@ describe("RequestService", () => {
       });
 
       // Feed-Eintrag wird erstellt
-      expect(
-        (mockDatabase.feeds.insertFeed as Mock),
-      ).toHaveBeenCalledWith(
+      expect(mockDatabase.feeds.insertFeed as Mock).toHaveBeenCalledWith(
         {
           feedType: FeedType.recipePublished,
           sourceObjectType: "recipe",
@@ -168,9 +164,7 @@ describe("RequestService", () => {
       });
 
       // Rezept darf nicht verändert werden
-      expect(
-        (mockDatabase.recipes.patch as Mock),
-      ).not.toHaveBeenCalled();
+      expect(mockDatabase.recipes.patch as Mock).not.toHaveBeenCalled();
     });
 
     it("sollte bei reportError + done die Notification 'requestReportErrorFixed' auslösen", async () => {
@@ -218,13 +212,9 @@ describe("RequestService", () => {
 
     it("sollte bei Fehler Sentry.captureException aufrufen und nicht werfen", async () => {
       const simulatedError = new Error("DB-Verbindung fehlgeschlagen");
-      (mockDatabase.recipes.patch as Mock).mockRejectedValue(
-        simulatedError,
-      );
+      (mockDatabase.recipes.patch as Mock).mockRejectedValue(simulatedError);
       // Feed auch fehlschlagen lassen, damit der Gesamtblock den Fehler fängt
-      (mockDatabase.feeds.insertFeed as Mock).mockRejectedValue(
-        simulatedError,
-      );
+      (mockDatabase.feeds.insertFeed as Mock).mockRejectedValue(simulatedError);
 
       const request = createMockRequest({
         requestType: RequestType.recipePublish,

@@ -108,9 +108,7 @@ describe("RichTextEditor", () => {
     );
     expect(screen.getByText("Erster Text")).toBeInTheDocument();
 
-    rerender(
-      <RichTextEditor value="<p>Zweiter Text</p>" onChange={vi.fn()} />,
-    );
+    rerender(<RichTextEditor value="<p>Zweiter Text</p>" onChange={vi.fn()} />);
 
     expect(screen.getByText("Zweiter Text")).toBeInTheDocument();
     expect(screen.queryByText("Erster Text")).not.toBeInTheDocument();
@@ -122,7 +120,9 @@ describe("RichTextEditor", () => {
       <RichTextEditor value="<p>Erster Text</p>" onChange={onChange} />,
     );
 
-    rerender(<RichTextEditor value="<p>Zweiter Text</p>" onChange={onChange} />);
+    rerender(
+      <RichTextEditor value="<p>Zweiter Text</p>" onChange={onChange} />,
+    );
 
     expect(onChange).not.toHaveBeenCalled();
   });

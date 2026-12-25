@@ -61,7 +61,7 @@ const renderConfirmEmailChangePage = () => {
       <DatabaseContext.Provider value={mockDatabase}>
         <ConfirmEmailChangePage />
       </DatabaseContext.Provider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -85,8 +85,8 @@ describe("ConfirmEmailChangePage", () => {
     // Weder Erfolg noch Fehler dürfen angezeigt werden
     expect(
       screen.queryByText(
-        "Deine E-Mail-Adresse wurde erfolgreich aktualisiert."
-      )
+        "Deine E-Mail-Adresse wurde erfolgreich aktualisiert.",
+      ),
     ).not.toBeInTheDocument();
   });
 
@@ -104,8 +104,8 @@ describe("ConfirmEmailChangePage", () => {
     await waitFor(() => {
       expect(
         screen.getByText(
-          "Deine E-Mail-Adresse wurde erfolgreich aktualisiert."
-        )
+          "Deine E-Mail-Adresse wurde erfolgreich aktualisiert.",
+        ),
       ).toBeInTheDocument();
     });
 
@@ -124,10 +124,7 @@ describe("ConfirmEmailChangePage", () => {
       roles: [],
       publicProfile: {displayName: "", motto: "", pictureSrc: ""},
     };
-    localStorage.setItem(
-      LocalStorageKey.AUTH_USER,
-      JSON.stringify(oldUser)
-    );
+    localStorage.setItem(LocalStorageKey.AUTH_USER, JSON.stringify(oldUser));
 
     mockGetUser.mockResolvedValueOnce({email: "new@test.ch"});
 
@@ -142,8 +139,8 @@ describe("ConfirmEmailChangePage", () => {
     await waitFor(() => {
       expect(
         screen.getByText(
-          "Deine E-Mail-Adresse wurde erfolgreich aktualisiert."
-        )
+          "Deine E-Mail-Adresse wurde erfolgreich aktualisiert.",
+        ),
       ).toBeInTheDocument();
     });
 
@@ -166,22 +163,18 @@ describe("ConfirmEmailChangePage", () => {
 
     // Die Fehlermeldung muss sichtbar sein
     await waitFor(() => {
-      expect(
-        screen.getByText("Session abgelaufen")
-      ).toBeInTheDocument();
+      expect(screen.getByText("Session abgelaufen")).toBeInTheDocument();
     });
 
     // Kein Erfolgs-Alert darf angezeigt werden
     expect(
       screen.queryByText(
-        "Deine E-Mail-Adresse wurde erfolgreich aktualisiert."
-      )
+        "Deine E-Mail-Adresse wurde erfolgreich aktualisiert.",
+      ),
     ).not.toBeInTheDocument();
 
     // Der Uups-Titel muss im Fehler-Alert erscheinen
-    expect(
-      screen.getByText("Uups... da ging was schief.")
-    ).toBeInTheDocument();
+    expect(screen.getByText("Uups... da ging was schief.")).toBeInTheDocument();
 
     // Sentry muss den Fehler erfasst haben
     expect(Sentry.captureException).toHaveBeenCalledWith(expect.any(Error));

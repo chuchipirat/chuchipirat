@@ -114,9 +114,7 @@ describe("EventCard", () => {
         <EventCard
           event={mockEvent}
           onCardClick={onCardClick}
-          readiness={[
-            {label: "Materialliste", ready: false, onNavigate},
-          ]}
+          readiness={[{label: "Materialliste", ready: false, onNavigate}]}
         />,
       );
 

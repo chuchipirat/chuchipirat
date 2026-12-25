@@ -35,7 +35,9 @@ vi.mock("../../Session/authUserContext", () => ({
 /** Mock: useCustomDialog — simuliert den Bestaetigungsdialog */
 const mockCustomDialog = vi.fn();
 vi.mock("../../Shared/customDialogContext", async () => ({
-  ...(await vi.importActual<typeof import("../../Shared/customDialogContext")>("../../Shared/customDialogContext")),
+  ...(await vi.importActual<typeof import("../../Shared/customDialogContext")>(
+    "../../Shared/customDialogContext",
+  )),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
@@ -45,7 +47,6 @@ vi.mock("../../../constants/imageRepository", () => ({
     getEnvironmentRelatedPicture: () => ({SIGN_IN_HEADER: "test-image.png"}),
   },
 }));
-
 
 /** Mock: @mui/x-data-grid — DataGrid rendert nicht korrekt in jsdom */
 vi.mock("@mui/x-data-grid", () => ({

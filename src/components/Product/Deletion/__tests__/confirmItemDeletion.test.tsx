@@ -44,8 +44,7 @@ const MATERIAL_LIST_ENTRY: WhereUsedEntry = {
  * @param answer - Antwort des Dialogs.
  * @returns Mock-Funktion.
  */
-const dialogAnswering = (answer: boolean) =>
-  vi.fn().mockResolvedValue(answer);
+const dialogAnswering = (answer: boolean) => vi.fn().mockResolvedValue(answer);
 
 /**
  * Die Optionen des ersten Dialogs, den die Funktion geöffnet hat.
@@ -53,8 +52,7 @@ const dialogAnswering = (answer: boolean) =>
  * @param customDialog - Mock aus `dialogAnswering`.
  * @returns Übergebene Optionen.
  */
-const dialogOptions = (customDialog: Mock) =>
-  customDialog.mock.calls[0][0];
+const dialogOptions = (customDialog: Mock) => customDialog.mock.calls[0][0];
 
 /**
  * Rendert den Text des geöffneten Dialogs.

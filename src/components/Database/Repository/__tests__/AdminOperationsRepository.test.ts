@@ -18,9 +18,7 @@ describe("AdminOperationsRepository.convertMaterialToProduct", () => {
     supabaseMock.client.rpc = vi
       .fn()
       .mockResolvedValue({data: {new_product_id: "p-new"}, error: null});
-    repo = new AdminOperationsRepository(
-      supabaseMock.client as never,
-    );
+    repo = new AdminOperationsRepository(supabaseMock.client as never);
   });
 
   test("übersetzt die gewählte Diät und Allergene in DB-ENUM-Werte", async () => {

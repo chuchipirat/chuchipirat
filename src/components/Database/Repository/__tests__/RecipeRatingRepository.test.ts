@@ -17,7 +17,9 @@ import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
 vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
-  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
@@ -109,11 +111,20 @@ describe("RecipeRatingRepository", () => {
         .fn()
         .mockResolvedValue({data: testRow, error: null});
 
-      const result = await repo.getRatingForUser("recipe-uuid-001", "user-auth-uuid-001");
+      const result = await repo.getRatingForUser(
+        "recipe-uuid-001",
+        "user-auth-uuid-001",
+      );
 
       expect(supabaseMock.client.from).toHaveBeenCalledWith("recipe_ratings");
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("recipe_id", "recipe-uuid-001");
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("user_id", "user-auth-uuid-001");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "recipe_id",
+        "recipe-uuid-001",
+      );
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "user_id",
+        "user-auth-uuid-001",
+      );
       expect(result).not.toBeNull();
       expect(result!.rating).toBe(4);
     });
@@ -123,7 +134,10 @@ describe("RecipeRatingRepository", () => {
         .fn()
         .mockResolvedValue({data: null, error: null});
 
-      const result = await repo.getRatingForUser("recipe-uuid-001", "user-auth-uuid-001");
+      const result = await repo.getRatingForUser(
+        "recipe-uuid-001",
+        "user-auth-uuid-001",
+      );
 
       expect(result).toBeNull();
     });

@@ -61,8 +61,37 @@ const mockEventDomains = [
     motto: "Abenteuer",
     location: "Zürich",
     pictureSrc: "",
-    cooks: [{uid: "cook-1", userId: "user-1", displayName: "", motto: "", pictureSrc: ""}, {uid: "cook-2", userId: "user-2", displayName: "", motto: "", pictureSrc: ""}, {uid: "cook-3", userId: "user-3", displayName: "", motto: "", pictureSrc: ""}],
-    dates: [{uid: "date-1", sortOrder: 0, dateFrom: new Date("2025-07-01"), dateTo: new Date("2025-07-05")}],
+    cooks: [
+      {
+        uid: "cook-1",
+        userId: "user-1",
+        displayName: "",
+        motto: "",
+        pictureSrc: "",
+      },
+      {
+        uid: "cook-2",
+        userId: "user-2",
+        displayName: "",
+        motto: "",
+        pictureSrc: "",
+      },
+      {
+        uid: "cook-3",
+        userId: "user-3",
+        displayName: "",
+        motto: "",
+        pictureSrc: "",
+      },
+    ],
+    dates: [
+      {
+        uid: "date-1",
+        sortOrder: 0,
+        dateFrom: new Date("2025-07-01"),
+        dateTo: new Date("2025-07-05"),
+      },
+    ],
     createdAt: new Date("2025-06-01"),
     createdBy: "creator-auth-1",
     updatedAt: new Date("2025-06-01"),
@@ -74,8 +103,30 @@ const mockEventDomains = [
     motto: "Gemütlich",
     location: "Bern",
     pictureSrc: "",
-    cooks: [{uid: "cook-4", userId: "user-4", displayName: "", motto: "", pictureSrc: ""}, {uid: "cook-5", userId: "user-5", displayName: "", motto: "", pictureSrc: ""}],
-    dates: [{uid: "date-2", sortOrder: 0, dateFrom: new Date("2025-10-10"), dateTo: new Date("2025-10-11")}],
+    cooks: [
+      {
+        uid: "cook-4",
+        userId: "user-4",
+        displayName: "",
+        motto: "",
+        pictureSrc: "",
+      },
+      {
+        uid: "cook-5",
+        userId: "user-5",
+        displayName: "",
+        motto: "",
+        pictureSrc: "",
+      },
+    ],
+    dates: [
+      {
+        uid: "date-2",
+        sortOrder: 0,
+        dateFrom: new Date("2025-10-10"),
+        dateTo: new Date("2025-10-11"),
+      },
+    ],
     createdAt: new Date("2025-09-01"),
     createdBy: "creator-auth-2",
     updatedAt: new Date("2025-09-01"),
@@ -102,7 +153,7 @@ const renderPage = () =>
   render(
     <DatabaseContext.Provider value={mockDatabase}>
       <OverviewEventsPage />
-    </DatabaseContext.Provider>
+    </DatabaseContext.Provider>,
   );
 
 beforeEach(() => {
@@ -186,7 +237,9 @@ test("6 – 'Anlass Öffnen' navigiert mit Supabase UUID", async () => {
 
   expect(mockNavigate).toHaveBeenCalledWith(
     expect.stringContaining("550e8400-e29b-41d4-a716-446655440000"),
-    expect.objectContaining({state: expect.objectContaining({action: expect.anything()})}),
+    expect.objectContaining({
+      state: expect.objectContaining({action: expect.anything()}),
+    }),
   );
 });
 

@@ -6,9 +6,7 @@
  * computeTrace, countItems.
  */
 import type {Mock} from "vitest";
-import {MaterialList,
-  MaterialListMaterial,
-} from "../materialList.class";
+import {MaterialList, MaterialListMaterial} from "../materialList.class";
 import {Material, MaterialType} from "../../../Material/material.types";
 import {ItemType} from "../../ShoppingList/shoppingList.class";
 import {
@@ -18,7 +16,6 @@ import {
 } from "../../Menuplan/menuplan.types";
 import {RecipeMaterialPosition, RecipeType} from "../../../Recipe/recipe.class";
 import Recipe from "../../../Recipe/recipe.class";
-
 
 vi.mock("@sentry/react", () => ({
   captureException: vi.fn(),
@@ -35,7 +32,9 @@ vi.mock("../../UsedRecipes/usedRecipes.class", () => ({
 // Recipe.scaleMaterials mocken
 vi.mock("../../../Recipe/recipe.class", async () => {
   // Originale Typen beibehalten
-  const actual = (await vi.importActual<typeof import("../../../Recipe/recipe.class")>("../../../Recipe/recipe.class"));
+  const actual = await vi.importActual<
+    typeof import("../../../Recipe/recipe.class")
+  >("../../../Recipe/recipe.class");
   return {
     ...actual,
     __esModule: true,
@@ -54,16 +53,19 @@ vi.mock("../../Menuplan/menuplanService", () => ({
 
 // Utils.generateUid deterministisch machen
 vi.mock("../../../Shared/utils.class", async () => {
-  const actual = (await vi.importActual<
-    typeof import("../../../Shared/utils.class") & {default?: Record<string, unknown>}
-  >("../../../Shared/utils.class"));
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/utils.class") & {
+      default?: Record<string, unknown>;
+    }
+  >("../../../Shared/utils.class");
   return {
     ...actual,
     __esModule: true,
     default: {
       ...actual.default,
       generateUid: vi.fn().mockReturnValue("gen-uid"),
-      areStringArraysEqual: actual.default?.areStringArraysEqual ??
+      areStringArraysEqual:
+        actual.default?.areStringArraysEqual ??
         vi.fn((a: string[], b: string[]) => {
           if (a?.length !== b?.length) return false;
           const sortedA = [...a].sort();
@@ -75,13 +77,15 @@ vi.mock("../../../Shared/utils.class", async () => {
 });
 
 import {UsedRecipes} from "../../UsedRecipes/usedRecipes.class";
-import {getMealsOfMenues, getMenuesOfMeals} from "../../Menuplan/menuplanService";
+import {
+  getMealsOfMenues,
+  getMenuesOfMeals,
+} from "../../Menuplan/menuplanService";
 
 const mockedDefineSelectedRecipes = UsedRecipes.defineSelectedRecipes as Mock;
 const mockedScaleMaterials = Recipe.scaleMaterials as Mock;
 const mockedGetMealsOfMenues = getMealsOfMenues as Mock;
 const mockedGetMenuesOfMeals = getMenuesOfMeals as Mock;
-
 
 const createMaterial = (
   uid: string,
@@ -120,7 +124,10 @@ function createMinimalMenuplan(): MenuplanData {
   return {
     uid: "event-001",
     dates: [new Date("2026-03-15")],
-    mealTypes: {entries: {mt1: {uid: "mt1", name: "Abendessen"}}, order: ["mt1"]},
+    mealTypes: {
+      entries: {mt1: {uid: "mt1", name: "Abendessen"}},
+      order: ["mt1"],
+    },
     meals: {
       "meal-001": {
         uid: "meal-001",
@@ -158,11 +165,11 @@ function createMinimalMenuplan(): MenuplanData {
   };
 }
 
-
 describe("MaterialList (Domain-Klasse)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-  });  describe("createNewList", () => {
+  });
+  describe("createNewList", () => {
     it("should generate items from menuplan recipes using Math.max aggregation", () => {
       const menueplan = createMinimalMenuplan();
 
@@ -249,8 +256,18 @@ describe("MaterialList (Domain-Klasse)", () => {
         menueplan,
         materials: allMaterials,
         recipes: {
-          "recipe-001": {uid: "recipe-001", name: "Pasta", portions: 4, materials: {entries: {}, order: []}} as any,
-          "recipe-002": {uid: "recipe-002", name: "Suppe", portions: 4, materials: {entries: {}, order: []}} as any,
+          "recipe-001": {
+            uid: "recipe-001",
+            name: "Pasta",
+            portions: 4,
+            materials: {entries: {}, order: []},
+          } as any,
+          "recipe-002": {
+            uid: "recipe-002",
+            name: "Suppe",
+            portions: 4,
+            materials: {entries: {}, order: []},
+          } as any,
         },
       });
 
@@ -280,7 +297,12 @@ describe("MaterialList (Domain-Klasse)", () => {
         menueplan,
         materials: allMaterials,
         recipes: {
-          "recipe-001": {uid: "recipe-001", name: "Pasta", portions: 4, materials: {entries: {}, order: []}} as any,
+          "recipe-001": {
+            uid: "recipe-001",
+            name: "Pasta",
+            portions: 4,
+            materials: {entries: {}, order: []},
+          } as any,
         },
       });
 
@@ -307,7 +329,8 @@ describe("MaterialList (Domain-Klasse)", () => {
         }),
       ).toThrow("Die Auswahl beinhaltet keine Rezepte.");
     });
-  });  describe("refreshList", () => {
+  });
+  describe("refreshList", () => {
     it("should detect drift when selectedMeals mismatch and recompute menues", () => {
       const menueplan = createMinimalMenuplan();
       const materialList = new MaterialList();
@@ -343,7 +366,12 @@ describe("MaterialList (Domain-Klasse)", () => {
         menueplan,
         materials: allMaterials,
         recipes: {
-          "recipe-001": {uid: "recipe-001", name: "Pasta", portions: 4, materials: {entries: {}, order: []}} as any,
+          "recipe-001": {
+            uid: "recipe-001",
+            name: "Pasta",
+            portions: 4,
+            materials: {entries: {}, order: []},
+          } as any,
         },
       });
 
@@ -379,7 +407,12 @@ describe("MaterialList (Domain-Klasse)", () => {
         menueplan,
         materials: allMaterials,
         recipes: {
-          "recipe-001": {uid: "recipe-001", name: "Pasta", portions: 4, materials: {entries: {}, order: []}} as any,
+          "recipe-001": {
+            uid: "recipe-001",
+            name: "Pasta",
+            portions: 4,
+            materials: {entries: {}, order: []},
+          } as any,
         },
       });
 
@@ -430,14 +463,20 @@ describe("MaterialList (Domain-Klasse)", () => {
         menueplan,
         materials: allMaterials,
         recipes: {
-          "recipe-001": {uid: "recipe-001", name: "Pasta", portions: 4, materials: {entries: {}, order: []}} as any,
+          "recipe-001": {
+            uid: "recipe-001",
+            name: "Pasta",
+            portions: 4,
+            materials: {entries: {}, order: []},
+          } as any,
         },
       });
 
       const itemNames = result.lists["list-001"].items.map((item) => item.name);
       expect(itemNames).toContain("Manuell hinzugefügt");
     });
-  });  describe("deleteList", () => {
+  });
+  describe("deleteList", () => {
     it("should remove list from deep copy without mutating original", () => {
       const materialList = new MaterialList();
       materialList.lists["list-001"] = {
@@ -468,12 +507,10 @@ describe("MaterialList (Domain-Klasse)", () => {
 
       expect(Object.keys(result.lists)).toEqual(["list-002"]);
       // Original bleibt unverändert
-      expect(Object.keys(materialList.lists)).toEqual([
-        "list-001",
-        "list-002",
-      ]);
+      expect(Object.keys(materialList.lists)).toEqual(["list-001", "list-002"]);
     });
-  });  describe("editListName", () => {
+  });
+  describe("editListName", () => {
     it("should change name in deep copy without mutating original", () => {
       const materialList = new MaterialList();
       materialList.lists["list-001"] = {
@@ -497,7 +534,8 @@ describe("MaterialList (Domain-Klasse)", () => {
       // Original bleibt unverändert
       expect(materialList.lists["list-001"].properties.name).toBe("Alt");
     });
-  });  describe("addMaterialToList", () => {
+  });
+  describe("addMaterialToList", () => {
     it("should add a new material to an empty list", () => {
       const result = MaterialList.addMaterialToList({
         material: matPfanne,
@@ -574,7 +612,8 @@ describe("MaterialList (Domain-Klasse)", () => {
         itemType: ItemType.material,
       });
     });
-  });  describe("deleteMaterialFromList", () => {
+  });
+  describe("deleteMaterialFromList", () => {
     it("should filter out material by uid", () => {
       const list: MaterialListMaterial[] = [
         {
@@ -626,7 +665,8 @@ describe("MaterialList (Domain-Klasse)", () => {
 
       expect(result).toHaveLength(0);
     });
-  });  describe("computeTrace", () => {
+  });
+  describe("computeTrace", () => {
     it("should find recipe materials matching materialUid", () => {
       const menueplan = createMinimalMenuplan();
 
@@ -644,7 +684,12 @@ describe("MaterialList (Domain-Klasse)", () => {
         menueplan,
         materials: allMaterials,
         recipes: {
-          "recipe-001": {uid: "recipe-001", name: "Pasta", portions: 4, materials: {entries: {}, order: []}} as any,
+          "recipe-001": {
+            uid: "recipe-001",
+            name: "Pasta",
+            portions: 4,
+            materials: {entries: {}, order: []},
+          } as any,
         },
       });
 
@@ -666,7 +711,12 @@ describe("MaterialList (Domain-Klasse)", () => {
         menueplan,
         materials: allMaterials,
         recipes: {
-          "recipe-001": {uid: "recipe-001", name: "Pasta", portions: 4, materials: {entries: {}, order: []}} as any,
+          "recipe-001": {
+            uid: "recipe-001",
+            name: "Pasta",
+            portions: 4,
+            materials: {entries: {}, order: []},
+          } as any,
         },
       });
 
@@ -676,7 +726,8 @@ describe("MaterialList (Domain-Klasse)", () => {
       expect(menuTrace).toBeDefined();
       expect(menuTrace?.quantity).toBe(3);
     });
-  });  describe("countItems", () => {
+  });
+  describe("countItems", () => {
     it("should sum items across all lists", () => {
       const materialList = new MaterialList();
       materialList.lists["list-001"] = {
@@ -688,8 +739,24 @@ describe("MaterialList (Domain-Klasse)", () => {
           generated: {date: new Date(), fromUid: "", fromDisplayName: ""},
         },
         items: [
-          {checked: false, name: "X", id: "1", uid: "1", type: MaterialType.usage, quantity: 1, trace: []},
-          {checked: false, name: "Y", id: "2", uid: "2", type: MaterialType.usage, quantity: 2, trace: []},
+          {
+            checked: false,
+            name: "X",
+            id: "1",
+            uid: "1",
+            type: MaterialType.usage,
+            quantity: 1,
+            trace: [],
+          },
+          {
+            checked: false,
+            name: "Y",
+            id: "2",
+            uid: "2",
+            type: MaterialType.usage,
+            quantity: 2,
+            trace: [],
+          },
         ],
       };
       materialList.lists["list-002"] = {
@@ -701,7 +768,15 @@ describe("MaterialList (Domain-Klasse)", () => {
           generated: {date: new Date(), fromUid: "", fromDisplayName: ""},
         },
         items: [
-          {checked: false, name: "Z", id: "3", uid: "3", type: MaterialType.usage, quantity: 3, trace: []},
+          {
+            checked: false,
+            name: "Z",
+            id: "3",
+            uid: "3",
+            type: MaterialType.usage,
+            quantity: 3,
+            trace: [],
+          },
         ],
       };
 

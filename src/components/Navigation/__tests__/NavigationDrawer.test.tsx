@@ -56,12 +56,8 @@ const mockOnClose = vi.fn();
 const renderComponent = (authUser = createAuthUser(), open = true) => {
   return render(
     <MemoryRouter>
-      <NavigationDrawer
-        open={open}
-        onClose={mockOnClose}
-        authUser={authUser}
-      />
-    </MemoryRouter>
+      <NavigationDrawer open={open} onClose={mockOnClose} authUser={authUser} />
+    </MemoryRouter>,
   );
 };
 
@@ -93,7 +89,7 @@ describe("NavigationDrawer", () => {
     expect(within(drawer).queryByText("Produkte")).not.toBeInTheDocument();
     expect(within(drawer).queryByText("Materialien")).not.toBeInTheDocument();
     expect(
-      within(drawer).queryByText("Abteilungen (Einkauf)")
+      within(drawer).queryByText("Abteilungen (Einkauf)"),
     ).not.toBeInTheDocument();
     expect(within(drawer).queryByText("System")).not.toBeInTheDocument();
   });
@@ -105,16 +101,14 @@ describe("NavigationDrawer", () => {
     expect(within(drawer).getByText("Produkte")).toBeInTheDocument();
     expect(within(drawer).getByText("Materialien")).toBeInTheDocument();
     expect(
-      within(drawer).getByText("Abteilungen (Einkauf)")
+      within(drawer).getByText("Abteilungen (Einkauf)"),
     ).toBeInTheDocument();
     expect(within(drawer).getByText("Mengeneinheiten")).toBeInTheDocument();
     expect(within(drawer).getByText("System")).toBeInTheDocument();
   });
 
   test("hat keinen separaten Users-Eintrag im Menü", () => {
-    renderComponent(
-      createAuthUser(["basic", "communityLeader", "admin"])
-    );
+    renderComponent(createAuthUser(["basic", "communityLeader", "admin"]));
 
     const drawer = screen.getByLabelText("Hauptnavigation");
     expect(within(drawer).queryByText("Users")).not.toBeInTheDocument();

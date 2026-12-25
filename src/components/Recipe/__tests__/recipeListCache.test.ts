@@ -18,7 +18,11 @@ const createRecipe = (index: number): RecipeShort => ({
   ...createEmptyRecipeShort(),
   uid: `recipe-${String(index).padStart(4, "0")}`,
   name: `Rezept ${String(index).padStart(4, "0")}`,
-  created: {date: new Date("2026-03-01T12:00:00Z"), fromUid: "u", fromDisplayName: ""},
+  created: {
+    date: new Date("2026-03-01T12:00:00Z"),
+    fromUid: "u",
+    fromDisplayName: "",
+  },
 });
 
 const baseEntry = (recipes: RecipeShort[]) => ({
@@ -46,7 +50,9 @@ describe("saveRecipeListCache / loadRecipeListCache", () => {
     expect(loaded!.searchSettings.searchString).toBe("hornli");
     expect(loaded!.recipes).toHaveLength(2);
     expect(loaded!.recipes[0].created.date).toBeInstanceOf(Date);
-    expect(loaded!.recipes[0].created.date.toISOString()).toBe("2026-03-01T12:00:00.000Z");
+    expect(loaded!.recipes[0].created.date.toISOString()).toBe(
+      "2026-03-01T12:00:00.000Z",
+    );
     expect(loaded!.cursor).toEqual({name: "Rezept 0002", uid: "recipe-0002"});
     expect(loaded!.hasMore).toBe(true);
     expect(loaded!.total).toBe(57);
@@ -89,10 +95,14 @@ describe("saveRecipeListCache / loadRecipeListCache", () => {
   });
 
   test("ein voller sessionStorage wirft keinen Fehler", () => {
-    const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new Error("QuotaExceededError");
-    });
-    expect(() => saveRecipeListCache(baseEntry([createRecipe(1)]))).not.toThrow();
+    const spy = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => {
+        throw new Error("QuotaExceededError");
+      });
+    expect(() =>
+      saveRecipeListCache(baseEntry([createRecipe(1)])),
+    ).not.toThrow();
     spy.mockRestore();
   });
 });

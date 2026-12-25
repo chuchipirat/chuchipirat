@@ -42,7 +42,9 @@ vi.mock("../../../constants/styles", () => ({
 /** useCustomDialog: gibt eine Mock-Funktion zurück */
 const mockCustomDialog = vi.fn();
 vi.mock("../../Shared/customDialogContext", async () => ({
-  ...(await vi.importActual<typeof import("../../Shared/customDialogContext")>("../../Shared/customDialogContext")),
+  ...(await vi.importActual<typeof import("../../Shared/customDialogContext")>(
+    "../../Shared/customDialogContext",
+  )),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
@@ -225,7 +227,10 @@ describe("DialogRequest", () => {
   it("ruft handleRecipeOpen beim Klick auf den Rezept-Link auf", async () => {
     const handleRecipeOpen = vi.fn();
     renderDialog({
-      request: {recipeName: "Testrezept Kartoffelstock", recipeUid: "recipe-uid-xyz"},
+      request: {
+        recipeName: "Testrezept Kartoffelstock",
+        recipeUid: "recipe-uid-xyz",
+      },
       handleRecipeOpen,
     });
 
@@ -246,7 +251,9 @@ describe("DialogRequest", () => {
     const commentInput = screen.getByLabelText("Dein Kommentar");
     await userEvent.type(commentInput, "  Mein Kommentar  ");
 
-    const addButton = screen.getByRole("button", {name: /Kommentar Hinzufügen/i});
+    const addButton = screen.getByRole("button", {
+      name: /Kommentar Hinzufügen/i,
+    });
     await userEvent.click(addButton);
 
     expect(handleAddComment).toHaveBeenCalledTimes(1);
@@ -259,7 +266,9 @@ describe("DialogRequest", () => {
   it("deaktiviert den Kommentar-Button bei leerem Textfeld", () => {
     renderDialog();
 
-    const addButton = screen.getByRole("button", {name: /Kommentar Hinzufügen/i});
+    const addButton = screen.getByRole("button", {
+      name: /Kommentar Hinzufügen/i,
+    });
     expect(addButton).toBeDisabled();
   });
 

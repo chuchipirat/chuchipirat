@@ -12,10 +12,12 @@ describe("PrivacyPolicyPage", () => {
     render(
       <MemoryRouter>
         <PrivacyPolicyPage />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
-    expect(screen.getAllByText("Datenschutzerklärung").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Datenschutzerklärung").length).toBeGreaterThan(
+      0,
+    );
   });
 });
 
@@ -24,29 +26,50 @@ describe("PrivacyPolicyText", () => {
     render(
       <MemoryRouter>
         <PrivacyPolicyText />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
   });
 
   test("rendert alle 10 Abschnitte", () => {
     // Einige Überschriften sind als <strong> in <li>-Elementen,
     // die auch den Fliesstext enthalten — daher getAllByText nutzen.
-    expect(screen.getAllByText(/Verantwortliche Stelle/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Datenschutzbeauftragte/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Erhebung und Verarbeitung/).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(/Verantwortliche Stelle/).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(/Datenschutzbeauftragte/).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(/Erhebung und Verarbeitung/).length,
+    ).toBeGreaterThan(0);
     expect(screen.getAllByText(/Datenübermittlung/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Cookies/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/SSL-Verschlüsselung/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Nutzung von Umami Analytics/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Nutzung von Supabase/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Rechte der betroffenen Person/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Änderungen dieser Datenschutzerklärung/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/SSL-Verschlüsselung/).length).toBeGreaterThan(
+      0,
+    );
+    expect(
+      screen.getAllByText(/Nutzung von Umami Analytics/).length,
+    ).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Nutzung von Supabase/).length).toBeGreaterThan(
+      0,
+    );
+    expect(
+      screen.getAllByText(/Rechte der betroffenen Person/).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(/Änderungen dieser Datenschutzerklärung/).length,
+    ).toBeGreaterThan(0);
   });
 
   test("enthält E-Mail-Link zu hallo@chuchipirat.ch", () => {
-    const emailLinks = screen.getAllByRole("link", {name: "hallo@chuchipirat.ch"});
+    const emailLinks = screen.getAllByRole("link", {
+      name: "hallo@chuchipirat.ch",
+    });
     expect(emailLinks.length).toBeGreaterThan(0);
-    expect(emailLinks[0]).toHaveAttribute("href", "mailto:hallo@chuchipirat.ch");
+    expect(emailLinks[0]).toHaveAttribute(
+      "href",
+      "mailto:hallo@chuchipirat.ch",
+    );
   });
 
   test("informiert über das Protokoll beim Anlegen von Produkten und Materialien", () => {

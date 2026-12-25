@@ -19,7 +19,9 @@ import {
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
 vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
-  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
@@ -97,7 +99,9 @@ describe("SystemMessageRepository", () => {
       expect(domain.title).toBe(systemMessageDomain.title);
       expect(domain.text).toBe(systemMessageDomain.text);
       expect(domain.type).toBe(systemMessageDomain.type);
-      expect(domain.validTo.getTime()).toBe(systemMessageDomain.validTo.getTime());
+      expect(domain.validTo.getTime()).toBe(
+        systemMessageDomain.validTo.getTime(),
+      );
     });
   });
 
@@ -118,7 +122,7 @@ describe("SystemMessageRepository", () => {
       expect(supabaseMock.client.from).toHaveBeenCalledWith("system_messages");
       expect(supabaseMock.queryMock.gte).toHaveBeenCalledWith(
         "valid_to",
-        expect.any(String)
+        expect.any(String),
       );
       expect(supabaseMock.queryMock.order).toHaveBeenCalledWith("valid_to", {
         ascending: true,
@@ -158,7 +162,7 @@ describe("SystemMessageRepository", () => {
       expect(result).toHaveLength(1);
       expect(supabaseMock.queryMock.gte).toHaveBeenCalledWith(
         "valid_to",
-        expect.any(String)
+        expect.any(String),
       );
     });
   });
@@ -223,7 +227,7 @@ describe("SystemMessageRepository", () => {
       const result = await repo.updateMessage(
         messageToUpdate.uid,
         messageToUpdate,
-        authUser
+        authUser,
       );
 
       expect(supabaseMock.queryMock.update).toHaveBeenCalled();
@@ -242,7 +246,11 @@ describe("SystemMessageRepository", () => {
       });
 
       await expect(
-        repo.updateMessage(systemMessageDomain.uid, systemMessageDomain, authUser)
+        repo.updateMessage(
+          systemMessageDomain.uid,
+          systemMessageDomain,
+          authUser,
+        ),
       ).rejects.toEqual({message: "Update failed"});
     });
   });
@@ -262,7 +270,10 @@ describe("SystemMessageRepository", () => {
 
       expect(supabaseMock.client.from).toHaveBeenCalledWith("system_messages");
       expect(supabaseMock.queryMock.delete).toHaveBeenCalled();
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("id", "test-uid-123");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "id",
+        "test-uid-123",
+      );
     });
 
     test("Fehler bei deleteMessage() werfen", async () => {

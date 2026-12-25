@@ -11,7 +11,9 @@ import {
 import {createSupabaseMock} from "../__mocks__/supabaseMock";
 
 vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
-  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
@@ -90,8 +92,10 @@ describe("ShoppingListRepository.saveListItems", () => {
       error: {message: "row-level security violation"},
     });
 
-    await expect(repo.saveListItems(LIST_ID, [insertItem], [])).rejects.toEqual({
-      message: "row-level security violation",
-    });
+    await expect(repo.saveListItems(LIST_ID, [insertItem], [])).rejects.toEqual(
+      {
+        message: "row-level security violation",
+      },
+    );
   });
 });

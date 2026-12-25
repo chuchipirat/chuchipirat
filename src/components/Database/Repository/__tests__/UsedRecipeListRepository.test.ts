@@ -15,7 +15,9 @@ import {createSupabaseMock} from "../__mocks__/supabaseMock";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
 vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
-  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
@@ -210,9 +212,9 @@ describe("UsedRecipeListRepository", () => {
         error: {message: "Not found"},
       });
 
-      await expect(
-        repo.updateListName("list-999", "Name"),
-      ).rejects.toEqual({message: "Not found"});
+      await expect(repo.updateListName("list-999", "Name")).rejects.toEqual({
+        message: "Not found",
+      });
     });
   });
 
@@ -308,10 +310,9 @@ describe("UsedRecipeListRepository", () => {
 
       const result = await repo.getRecipesForList("list-001");
 
-      expect(client.rpc).toHaveBeenCalledWith(
-        "get_used_recipe_list_recipes",
-        {p_list_id: "list-001"},
-      );
+      expect(client.rpc).toHaveBeenCalledWith("get_used_recipe_list_recipes", {
+        p_list_id: "list-001",
+      });
       expect(result).toHaveLength(1);
       expect(result[0]).toEqual({
         recipeId: "recipe-001",

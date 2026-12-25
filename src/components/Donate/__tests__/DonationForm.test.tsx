@@ -103,7 +103,9 @@ describe("DonationForm", () => {
       renderDonationForm();
 
       // Zuerst «Anderer Betrag» anklicken, damit das Custom-Feld erscheint
-      const customToggle = screen.getByText("Anderer Betrag").closest("button")!;
+      const customToggle = screen
+        .getByText("Anderer Betrag")
+        .closest("button")!;
       await userEvent.click(customToggle);
 
       const customInput = screen.getByPlaceholderText("z.B. 15");
@@ -118,7 +120,9 @@ describe("DonationForm", () => {
       renderDonationForm();
 
       // Zuerst «Anderer Betrag» anklicken
-      const customToggle = screen.getByText("Anderer Betrag").closest("button")!;
+      const customToggle = screen
+        .getByText("Anderer Betrag")
+        .closest("button")!;
       await userEvent.click(customToggle);
 
       const customInput = screen.getByPlaceholderText("z.B. 15");
@@ -174,7 +178,9 @@ describe("DonationForm", () => {
       renderDonationForm();
 
       // Zuerst «Anderer Betrag» anklicken
-      const customToggle = screen.getByText("Anderer Betrag").closest("button")!;
+      const customToggle = screen
+        .getByText("Anderer Betrag")
+        .closest("button")!;
       await userEvent.click(customToggle);
 
       const customInput = screen.getByPlaceholderText("z.B. 15");

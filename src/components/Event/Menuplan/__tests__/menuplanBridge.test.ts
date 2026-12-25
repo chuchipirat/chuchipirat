@@ -6,11 +6,7 @@
  * Reine Funktions-Tests ohne Mocks — der Repository wird ohne DB-Client instanziiert.
  */
 import {MenuplanRepository} from "../../../Database/Repository/MenuplanRepository";
-import {
-  PlanedDiet,
-  PlanedIntolerances,
-  GoodsPlanMode,
-} from "../menuplan.types";
+import {PlanedDiet, PlanedIntolerances, GoodsPlanMode} from "../menuplan.types";
 import type {MenuplanData} from "../menuplan.types";
 import {createEmptyMenuplan} from "../menuplanService";
 import {RecipeType} from "../../../Recipe/recipe.class";
@@ -39,9 +35,7 @@ const repo = new MenuplanRepository();
  * @param overrides - Partielle Überschreibungen für einzelne Felder.
  * @returns Ein vollständiges MenuplanDomain-Objekt.
  */
-function buildDomain(
-  overrides: Partial<MenuplanDomain> = {}
-): MenuplanDomain {
+function buildDomain(overrides: Partial<MenuplanDomain> = {}): MenuplanDomain {
   return {
     eventId: "event-1",
     mealTypes: [],
@@ -63,7 +57,7 @@ function buildDomain(
  * @returns Ein vollständiges ItemPlanDomain-Objekt.
  */
 function buildItemPlan(
-  overrides: Partial<ItemPlanDomain> = {}
+  overrides: Partial<ItemPlanDomain> = {},
 ): ItemPlanDomain {
   return {
     uid: "plan-1",
@@ -329,7 +323,12 @@ describe("menuplanDomainToUi", () => {
 
   it("konvertiert Notizen korrekt", () => {
     const notes: NoteDomain[] = [
-      {uid: "n-1", menueId: "menue-1", noteDate: "2026-03-08", text: "Achtung!"},
+      {
+        uid: "n-1",
+        menueId: "menue-1",
+        noteDate: "2026-03-08",
+        text: "Achtung!",
+      },
       {uid: "n-2", menueId: null, noteDate: "2026-03-09", text: "Allgemein"},
     ];
     const domain = buildDomain({notes});
@@ -394,7 +393,7 @@ describe("menuplanDomainToUi", () => {
     const result = repo.menuplanDomainToUi(domain, "event-1");
 
     expect(result.mealRecipes["mr-1"].recipe.variantName).toBe(
-      "Vegane Variante"
+      "Vegane Variante",
     );
   });
 });
@@ -609,13 +608,19 @@ describe("menuplanUiToDomain", () => {
     expect(domain.menues[0].uid).toBe("menue-1");
 
     // Rezepte/Produkte/Materialien des verwaisten Menüs werden ebenfalls übersprungen
-    expect(domain.menueRecipes.map((recipe) => recipe.uid)).not.toContain("orphan-mr");
-    expect(domain.menueProducts.map((product) => product.uid)).not.toContain("orphan-prod");
-    expect(domain.menueMaterials.map((entry) => entry.uid)).not.toContain("orphan-mat");
+    expect(domain.menueRecipes.map((recipe) => recipe.uid)).not.toContain(
+      "orphan-mr",
+    );
+    expect(domain.menueProducts.map((product) => product.uid)).not.toContain(
+      "orphan-prod",
+    );
+    expect(domain.menueMaterials.map((entry) => entry.uid)).not.toContain(
+      "orphan-mat",
+    );
 
     // Warnung wird geloggt
     expect(warnSpy).toHaveBeenCalledWith(
-      expect.stringContaining("orphan-menue")
+      expect.stringContaining("orphan-menue"),
     );
 
     warnSpy.mockRestore();
@@ -807,7 +812,12 @@ describe("Round-Trip: domainToUi → uiToDomain", () => {
         },
       ],
       notes: [
-        {uid: "note-1", menueId: "menue-1", noteDate: "2026-03-08", text: "Tipp"},
+        {
+          uid: "note-1",
+          menueId: "menue-1",
+          noteDate: "2026-03-08",
+          text: "Tipp",
+        },
       ],
       lastSavedAt: new Date("2026-03-08T12:00:00Z"),
     };
@@ -821,19 +831,23 @@ describe("Round-Trip: domainToUi → uiToDomain", () => {
 
     // MealTypes: gleiche UIDs und Namen in gleicher Reihenfolge
     expect(roundTripped.mealTypes.map((mt) => mt.uid)).toEqual(
-      originalDomain.mealTypes.map((mt) => mt.uid)
+      originalDomain.mealTypes.map((mt) => mt.uid),
     );
     expect(roundTripped.mealTypes.map((mt) => mt.name)).toEqual(
-      originalDomain.mealTypes.map((mt) => mt.name)
+      originalDomain.mealTypes.map((mt) => mt.name),
     );
 
     // Meals: gleiche UIDs (Reihenfolge kann abweichen)
-    const originalMealUids = originalDomain.meals.map((entry) => entry.uid).sort();
+    const originalMealUids = originalDomain.meals
+      .map((entry) => entry.uid)
+      .sort();
     const rtMealUids = roundTripped.meals.map((entry) => entry.uid).sort();
     expect(rtMealUids).toEqual(originalMealUids);
 
     // Menues: gleiche UIDs und Namen
-    const originalMenueUids = originalDomain.menues.map((entry) => entry.uid).sort();
+    const originalMenueUids = originalDomain.menues
+      .map((entry) => entry.uid)
+      .sort();
     const rtMenueUids = roundTripped.menues.map((entry) => entry.uid).sort();
     expect(rtMenueUids).toEqual(originalMenueUids);
 
@@ -841,7 +855,9 @@ describe("Round-Trip: domainToUi → uiToDomain", () => {
     const originalRecipeUids = originalDomain.menueRecipes
       .map((recipe) => recipe.uid)
       .sort();
-    const rtRecipeUids = roundTripped.menueRecipes.map((recipe) => recipe.uid).sort();
+    const rtRecipeUids = roundTripped.menueRecipes
+      .map((recipe) => recipe.uid)
+      .sort();
     expect(rtRecipeUids).toEqual(originalRecipeUids);
 
     const rtMr1 = roundTripped.menueRecipes.find((r) => r.uid === "mr-1")!;

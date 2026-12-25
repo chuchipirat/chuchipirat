@@ -49,7 +49,9 @@ const mockDatabase = {
     createUnit: mockCreateUnit,
     updateUnit: mockUpdateUnit,
   },
-} as unknown as ReturnType<typeof import("../../Database/DatabaseContext").useDatabase>;
+} as unknown as ReturnType<
+  typeof import("../../Database/DatabaseContext").useDatabase
+>;
 
 /** Testdaten: zwei Beispiel-Einheiten */
 const mockUnits = [
@@ -70,7 +72,7 @@ const renderUnitsPage = () => {
       <DatabaseContext.Provider value={mockDatabase}>
         <UnitsPage />
       </DatabaseContext.Provider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -132,7 +134,7 @@ describe("UnitsPage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /anpassen/i})
+          screen.getByRole("button", {name: /anpassen/i}),
         ).toBeInTheDocument();
       });
     });
@@ -145,7 +147,9 @@ describe("UnitsPage", () => {
       // Bearbeitungsmodus aktivieren, dann direkt speichern ohne Änderung
       await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
       await waitFor(() =>
-        expect(screen.getByRole("button", {name: /Speichern/i})).toBeInTheDocument()
+        expect(
+          screen.getByRole("button", {name: /Speichern/i}),
+        ).toBeInTheDocument(),
       );
       await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
@@ -174,7 +178,7 @@ describe("UnitsPage", () => {
         expect(mockUpdateUnit).toHaveBeenCalledTimes(1);
         expect(mockUpdateUnit).toHaveBeenCalledWith(
           expect.objectContaining({key: "kg", name: "Kilogramm (geändert)"}),
-          mockAuthUser
+          mockAuthUser,
         );
       });
     });

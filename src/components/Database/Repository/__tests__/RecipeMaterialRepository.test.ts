@@ -15,7 +15,9 @@ import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
 vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
-  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
@@ -135,8 +137,13 @@ describe("RecipeMaterialRepository", () => {
       const result = await repo.getMaterialsForRecipe("recipe-uuid-001");
 
       // Liest von der View statt der Basistabelle
-      expect(supabaseMock.client.from).toHaveBeenCalledWith("recipe_materials_with_names");
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("recipe_id", "recipe-uuid-001");
+      expect(supabaseMock.client.from).toHaveBeenCalledWith(
+        "recipe_materials_with_names",
+      );
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "recipe_id",
+        "recipe-uuid-001",
+      );
       expect(supabaseMock.queryMock.order).toHaveBeenCalledWith("sort_order", {
         ascending: true,
       });
@@ -175,14 +182,20 @@ describe("RecipeMaterialRepository", () => {
       });
 
       const loadMock2 = createQueryMock();
-      loadMock2.order = vi.fn().mockResolvedValue({data: [testRow], error: null});
+      loadMock2.order = vi
+        .fn()
+        .mockResolvedValue({data: [testRow], error: null});
 
       supabaseMock.client.from
-        .mockReturnValueOnce(loadMock1)   // 1. getMaterialsForRecipe
-        .mockReturnValueOnce(upsertMock)  // 2. batchUpsert
-        .mockReturnValueOnce(loadMock2);  // 3. getMaterialsForRecipe (Reload)
+        .mockReturnValueOnce(loadMock1) // 1. getMaterialsForRecipe
+        .mockReturnValueOnce(upsertMock) // 2. batchUpsert
+        .mockReturnValueOnce(loadMock2); // 3. getMaterialsForRecipe (Reload)
 
-      const result = await repo.saveAllForRecipe("recipe-uuid-001", [testDomain], authUser);
+      const result = await repo.saveAllForRecipe(
+        "recipe-uuid-001",
+        [testDomain],
+        authUser,
+      );
 
       expect(upsertMock.upsert).toHaveBeenCalledTimes(1);
       const upsertArg = upsertMock.upsert.mock.calls[0][0];
@@ -217,22 +230,25 @@ describe("RecipeMaterialRepository", () => {
       });
 
       const loadMock2 = createQueryMock();
-      loadMock2.order = vi.fn().mockResolvedValue({data: [testRow], error: null});
+      loadMock2.order = vi
+        .fn()
+        .mockResolvedValue({data: [testRow], error: null});
 
       supabaseMock.client.from
-        .mockReturnValueOnce(loadMock1)   // 1. getMaterialsForRecipe
-        .mockReturnValueOnce(deleteMock)  // 2. batchRemove
-        .mockReturnValueOnce(upsertMock)  // 3. batchUpsert
-        .mockReturnValueOnce(loadMock2);  // 4. getMaterialsForRecipe (Reload)
+        .mockReturnValueOnce(loadMock1) // 1. getMaterialsForRecipe
+        .mockReturnValueOnce(deleteMock) // 2. batchRemove
+        .mockReturnValueOnce(upsertMock) // 3. batchUpsert
+        .mockReturnValueOnce(loadMock2); // 4. getMaterialsForRecipe (Reload)
 
-      const result = await repo.saveAllForRecipe("recipe-uuid-001", [testDomain], authUser);
+      const result = await repo.saveAllForRecipe(
+        "recipe-uuid-001",
+        [testDomain],
+        authUser,
+      );
 
       // batchRemove: delete().in() für die entfernte Position
       expect(deleteMock.delete).toHaveBeenCalled();
-      expect(deleteMock.in).toHaveBeenCalledWith(
-        "id",
-        ["mat-uuid-old"],
-      );
+      expect(deleteMock.in).toHaveBeenCalledWith("id", ["mat-uuid-old"]);
       // batchUpsert: ein Aufruf mit allen Zeilen
       expect(upsertMock.upsert).toHaveBeenCalledTimes(1);
       expect(result).toHaveLength(1);

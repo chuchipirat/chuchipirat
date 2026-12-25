@@ -36,7 +36,9 @@ vi.mock("../../../Session/authUserContext", () => ({
 /** Mock: useCustomDialog — simuliert den Bestätigungsdialog */
 const mockCustomDialog = vi.fn();
 vi.mock("../../../Shared/customDialogContext", async () => ({
-  ...(await vi.importActual<typeof import("../../../Shared/customDialogContext")>("../../../Shared/customDialogContext")),
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
@@ -99,7 +101,7 @@ const renderOverviewPage = (initialEntries = ["/system/systemmessages"]) => {
         <SystemMessageOverviewPage />
         <LocationDisplay />
       </DatabaseContext.Provider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -118,7 +120,9 @@ describe("SystemMessageOverviewPage", () => {
       renderOverviewPage();
 
       await waitFor(() => {
-        expect(screen.getByRole("heading", {name: "Systemmeldungen"})).toBeInTheDocument();
+        expect(
+          screen.getByRole("heading", {name: "Systemmeldungen"}),
+        ).toBeInTheDocument();
       });
     });
 
@@ -127,7 +131,7 @@ describe("SystemMessageOverviewPage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /Neue Systemmeldung/i})
+          screen.getByRole("button", {name: /Neue Systemmeldung/i}),
         ).toBeInTheDocument();
       });
     });
@@ -137,7 +141,7 @@ describe("SystemMessageOverviewPage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByText(/Vergangene Meldungen anzeigen/i)
+          screen.getByText(/Vergangene Meldungen anzeigen/i),
         ).toBeInTheDocument();
       });
     });
@@ -196,12 +200,12 @@ describe("SystemMessageOverviewPage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /Neue Systemmeldung/i})
+          screen.getByRole("button", {name: /Neue Systemmeldung/i}),
         ).toBeInTheDocument();
       });
 
       await userEvent.click(
-        screen.getByRole("button", {name: /Neue Systemmeldung/i})
+        screen.getByRole("button", {name: /Neue Systemmeldung/i}),
       );
 
       expect(testLocation.pathname).toBe(ROUTES.SYSTEM_SYSTEM_MESSAGE_NEW);
@@ -237,7 +241,7 @@ describe("SystemMessageOverviewPage", () => {
       expect(mockCustomDialog).toHaveBeenCalledWith(
         expect.objectContaining({
           dialogType: expect.any(Number),
-        })
+        }),
       );
     });
 

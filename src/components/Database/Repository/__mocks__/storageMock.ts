@@ -23,7 +23,9 @@ export function createStorageMock() {
     }),
     createSignedUrl: vi.fn((path: string) =>
       Promise.resolve({
-        data: {signedUrl: `https://mock.supabase.co/storage/v1/object/sign/${path}?token=test`},
+        data: {
+          signedUrl: `https://mock.supabase.co/storage/v1/object/sign/${path}?token=test`,
+        },
         error: null,
       }),
     ),

@@ -115,7 +115,8 @@ describe("RecipeDrawer", () => {
   // 5. Ohne groupConfiguration (Admin-Kontext) — kein Absturz
   // ------------------------------------------ */
   test("Rendert ohne groupConfiguration (Admin-Kontext)", () => {
-    const {groupConfiguration: _omitted, ...propsWithoutGroup} = baseProps as any;
+    const {groupConfiguration: _omitted, ...propsWithoutGroup} =
+      baseProps as any;
 
     render(<RecipeDrawer {...propsWithoutGroup} />);
 

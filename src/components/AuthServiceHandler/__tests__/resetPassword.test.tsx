@@ -97,7 +97,7 @@ const renderResetPasswordPage = () => {
       <DatabaseContext.Provider value={mockDatabase}>
         <ResetPasswordPage />
       </DatabaseContext.Provider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -138,7 +138,7 @@ describe("ResetPasswordPage", () => {
 
       expect(getPasswordField()).toBeInTheDocument();
       expect(
-        screen.getByRole("button", {name: /Passwort ändern/i})
+        screen.getByRole("button", {name: /Passwort ändern/i}),
       ).toBeInTheDocument();
     });
   });
@@ -203,7 +203,7 @@ describe("ResetPasswordPage", () => {
 
       await userEvent.type(getPasswordField(), "neuesSicheresPasswort");
       await userEvent.click(
-        screen.getByRole("button", {name: /Passwort ändern/i})
+        screen.getByRole("button", {name: /Passwort ändern/i}),
       );
 
       await waitFor(() => {
@@ -211,9 +211,7 @@ describe("ResetPasswordPage", () => {
       });
 
       // Erfolgstexte prüfen
-      expect(
-        screen.getByText(/erfolgreich geändert/i)
-      ).toBeInTheDocument();
+      expect(screen.getByText(/erfolgreich geändert/i)).toBeInTheDocument();
     });
   });
 
@@ -224,21 +222,21 @@ describe("ResetPasswordPage", () => {
           "New password should be different from the old password.",
           422,
           "same_password",
-        )
+        ),
       );
       renderResetPasswordPage();
       triggerSessionEstablished();
 
       await userEvent.type(getPasswordField(), "altesPasswort");
       await userEvent.click(
-        screen.getByRole("button", {name: /Passwort ändern/i})
+        screen.getByRole("button", {name: /Passwort ändern/i}),
       );
 
       await waitFor(() => {
         expect(
           screen.getByText(
-            /New password should be different from the old password/i
-          )
+            /New password should be different from the old password/i,
+          ),
         ).toBeInTheDocument();
       });
 
@@ -254,7 +252,7 @@ describe("ResetPasswordPage", () => {
 
       await userEvent.type(getPasswordField(), "neuesPasswort");
       await userEvent.click(
-        screen.getByRole("button", {name: /Passwort ändern/i})
+        screen.getByRole("button", {name: /Passwort ändern/i}),
       );
 
       await waitFor(() => {
@@ -270,7 +268,7 @@ describe("ResetPasswordPage", () => {
 
       await userEvent.type(getPasswordField(), "neuesPasswort");
       await userEvent.click(
-        screen.getByRole("button", {name: /Passwort ändern/i})
+        screen.getByRole("button", {name: /Passwort ändern/i}),
       );
 
       // Auf den Fehler warten
@@ -281,7 +279,7 @@ describe("ResetPasswordPage", () => {
       // Formular ist weiterhin sichtbar
       expect(getPasswordField()).toBeInTheDocument();
       expect(
-        screen.getByRole("button", {name: /Passwort ändern/i})
+        screen.getByRole("button", {name: /Passwort ändern/i}),
       ).toBeInTheDocument();
     });
   });

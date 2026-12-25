@@ -170,9 +170,10 @@ describe("BaseRepository", () => {
         error: {message: "Insert failed", code: "23505"},
       });
 
-      await expect(repo.insert({value: testDomain, authUser})).rejects.toEqual(
-        {message: "Insert failed", code: "23505"}
-      );
+      await expect(repo.insert({value: testDomain, authUser})).rejects.toEqual({
+        message: "Insert failed",
+        code: "23505",
+      });
     });
   });
 
@@ -190,7 +191,10 @@ describe("BaseRepository", () => {
 
       expect(supabaseMock.client.from).toHaveBeenCalledWith("test_table");
       expect(supabaseMock.queryMock.select).toHaveBeenCalledWith("*");
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("id", "test-id-123");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "id",
+        "test-id-123",
+      );
       expect(result).not.toBeNull();
       expect(result!.uid).toBe("test-id-123");
       expect(result!.name).toBe("Test Item");
@@ -235,8 +239,7 @@ describe("BaseRepository", () => {
       // Auch ohne limit: select() sollte auflösen
       supabaseMock.queryMock.select.mockReturnValue({
         ...supabaseMock.queryMock,
-        then: (resolve: any) =>
-          resolve({data: mockData, error: null}),
+        then: (resolve: any) => resolve({data: mockData, error: null}),
       });
 
       const result = await repo.findMany();
@@ -270,8 +273,7 @@ describe("BaseRepository", () => {
       const mockData = [testRow];
       supabaseMock.queryMock.eq.mockReturnValue({
         ...supabaseMock.queryMock,
-        then: (resolve: any) =>
-          resolve({data: mockData, error: null}),
+        then: (resolve: any) => resolve({data: mockData, error: null}),
       });
 
       const result = await repo.findMany({
@@ -300,7 +302,10 @@ describe("BaseRepository", () => {
       });
 
       expect(supabaseMock.queryMock.update).toHaveBeenCalled();
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("id", "test-id-123");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "id",
+        "test-id-123",
+      );
       expect(result.uid).toBe("test-id-123");
     });
 
@@ -311,7 +316,7 @@ describe("BaseRepository", () => {
       });
 
       await expect(
-        repo.update({id: "test-id", value: testDomain, authUser})
+        repo.update({id: "test-id", value: testDomain, authUser}),
       ).rejects.toEqual({message: "Update failed"});
     });
   });
@@ -334,7 +339,10 @@ describe("BaseRepository", () => {
       expect(supabaseMock.queryMock.update).toHaveBeenCalledWith({
         name: "Updated Name",
       });
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("id", "test-id-123");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "id",
+        "test-id-123",
+      );
     });
 
     test("Fehler bei patch() werfen", async () => {
@@ -344,7 +352,7 @@ describe("BaseRepository", () => {
       });
 
       await expect(
-        repo.patch({id: "test-id", fields: {name: "fail"}})
+        repo.patch({id: "test-id", fields: {name: "fail"}}),
       ).rejects.toEqual({message: "Patch failed"});
     });
   });
@@ -376,7 +384,7 @@ describe("BaseRepository", () => {
       });
 
       await expect(
-        repo.upsert({id: "test-id", value: testDomain, authUser})
+        repo.upsert({id: "test-id", value: testDomain, authUser}),
       ).rejects.toEqual({message: "Upsert failed"});
     });
   });
@@ -394,7 +402,10 @@ describe("BaseRepository", () => {
       await repo.remove("test-id-123");
 
       expect(supabaseMock.queryMock.delete).toHaveBeenCalled();
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("id", "test-id-123");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "id",
+        "test-id-123",
+      );
     });
 
     test("Fehler bei remove() werfen", async () => {
@@ -424,7 +435,7 @@ describe("BaseRepository", () => {
       });
 
       expect(supabaseMock.client.channel).toHaveBeenCalledWith(
-        "test_table:test-id-123"
+        "test_table:test-id-123",
       );
       expect(typeof unsubscribe).toBe("function");
     });
@@ -505,7 +516,7 @@ describe("BaseRepository", () => {
       statusCallback("CHANNEL_ERROR");
 
       expect(onError).toHaveBeenCalledWith(
-        new Error("Realtime subscription error for test_table:test-id-123")
+        new Error("Realtime subscription error for test_table:test-id-123"),
       );
     });
 
@@ -576,7 +587,7 @@ describe("BaseRepository", () => {
     const runWithFilter = async (
       operator: string,
       value: unknown,
-      expectedMethod: string
+      expectedMethod: string,
     ) => {
       supabaseMock = createSupabaseMock();
       repo = new TestRepository();
@@ -595,7 +606,7 @@ describe("BaseRepository", () => {
 
       expect(supabaseMock.queryMock[expectedMethod]).toHaveBeenCalledWith(
         "name",
-        value
+        value,
       );
     };
 
@@ -685,7 +696,7 @@ describe("BaseRepository", () => {
         expect.objectContaining({
           documentUid: "test-id-123",
           value: testDomain,
-        })
+        }),
       );
       spy.mockRestore();
     });
@@ -736,7 +747,7 @@ describe("BaseRepository", () => {
         expect.objectContaining({
           documentUid: "test-id-123",
           value: testDomain,
-        })
+        }),
       );
       spy.mockRestore();
     });
@@ -754,7 +765,7 @@ describe("BaseRepository", () => {
         expect.objectContaining({
           documentUid: "test-id-123",
           value: testDomain,
-        })
+        }),
       );
       spy.mockRestore();
     });
@@ -772,7 +783,7 @@ describe("BaseRepository", () => {
         expect.objectContaining({
           documentUid: "test-id-123",
           value: {name: "New Name"},
-        })
+        }),
       );
       spy.mockRestore();
     });
@@ -790,7 +801,7 @@ describe("BaseRepository", () => {
         expect.objectContaining({
           documentUid: "test-id-123",
           value: testDomain,
-        })
+        }),
       );
       spy.mockRestore();
     });
@@ -804,7 +815,7 @@ describe("BaseRepository", () => {
       expect(spy).toHaveBeenCalledWith(
         expect.objectContaining({
           documentUid: "test-id-123",
-        })
+        }),
       );
       spy.mockRestore();
     });

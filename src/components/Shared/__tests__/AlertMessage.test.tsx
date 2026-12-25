@@ -69,9 +69,7 @@ describe("AlertMessage", () => {
       expect(SupabaseMessageHandler.translateMessage).toHaveBeenCalledWith(
         testError,
       );
-      expect(
-        screen.getByText("Invalid login credentials"),
-      ).toBeInTheDocument();
+      expect(screen.getByText("Invalid login credentials")).toBeInTheDocument();
     });
 
     test("Zeigt keinen Fehlertext an, wenn error null ist", () => {
@@ -93,7 +91,9 @@ describe("AlertMessage", () => {
 
       // MUI AlertTitle wuerde als eigenes Element erscheinen — sollte nicht vorhanden sein
       const alert = screen.getByRole("alert");
-      expect(alert.querySelector(".MuiAlertTitle-root")).not.toBeInTheDocument();
+      expect(
+        alert.querySelector(".MuiAlertTitle-root"),
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -101,9 +101,7 @@ describe("AlertMessage", () => {
     test("Zeigt body als String an", () => {
       renderAlertMessage({body: "Bitte versuche es erneut."});
 
-      expect(
-        screen.getByText("Bitte versuche es erneut."),
-      ).toBeInTheDocument();
+      expect(screen.getByText("Bitte versuche es erneut.")).toBeInTheDocument();
     });
 
     test("Zeigt body als JSX-Element an", () => {

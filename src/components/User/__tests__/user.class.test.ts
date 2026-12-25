@@ -13,7 +13,9 @@ import {UserPublicProfile} from "../user.public.profile.class";
 // imageResize Mock (Canvas ist in jsdom nicht verfügbar)
 // ------------------------------------------ */
 vi.mock("../../Shared/imageResize", () => ({
-  resizeImage: vi.fn().mockResolvedValue(new Blob(["resized"], {type: "image/jpeg"})),
+  resizeImage: vi
+    .fn()
+    .mockResolvedValue(new Blob(["resized"], {type: "image/jpeg"})),
 }));
 
 /* ------------------------------------------
@@ -140,7 +142,7 @@ describe("registerSignIn()", () => {
 
   test("Fehler propagieren", async () => {
     mockDatabase.users.registerSignIn.mockRejectedValue(
-      new Error("register error")
+      new Error("register error"),
     );
     const authUser = createMockAuthUser();
 
@@ -148,7 +150,7 @@ describe("registerSignIn()", () => {
       User.registerSignIn({
         database: mockDatabase as any,
         authUser: authUser,
-      })
+      }),
     ).rejects.toThrow("register error");
   });
 });
@@ -190,7 +192,7 @@ describe("getUidByEmail()", () => {
       User.getUidByEmail({
         database: mockDatabase as any,
         email: "unknown@test.ch",
-      })
+      }),
     ).rejects.toThrow(TEXT_NO_USER_WITH_THIS_EMAIL);
   });
 
@@ -201,7 +203,7 @@ describe("getUidByEmail()", () => {
       User.getUidByEmail({
         database: mockDatabase as any,
         email: "fail@test.ch",
-      })
+      }),
     ).rejects.toThrow("DB error");
   });
 });
@@ -241,7 +243,7 @@ describe("getUser()", () => {
       User.getUser({
         database: mockDatabase as any,
         uid: "nonexistent",
-      })
+      }),
     ).rejects.toThrow("User not found: nonexistent");
   });
 });
@@ -307,14 +309,14 @@ describe("getFullProfile()", () => {
 
   test("Fehler propagieren wenn User nicht gefunden", async () => {
     mockDatabase.users.findFullProfile.mockRejectedValue(
-      new Error("User not found: missing")
+      new Error("User not found: missing"),
     );
 
     await expect(
       User.getFullProfile({
         database: mockDatabase as any,
         uid: "missing",
-      })
+      }),
     ).rejects.toThrow("User not found: missing");
   });
 });
@@ -339,7 +341,7 @@ describe("checkUserProfileData()", () => {
     const profile = {displayName: "", firstName: ""} as UserFullProfile;
 
     expect(() => User.checkUserProfileData(profile)).toThrow(
-      TEXT_USER_PROFILE_ERROR_DISPLAYNAME_MISSING
+      TEXT_USER_PROFILE_ERROR_DISPLAYNAME_MISSING,
     );
   });
 });
@@ -407,7 +409,7 @@ describe("saveFullProfile()", () => {
         fields: expect.objectContaining({
           picture_src: "https://cdn/users/u1.jpg",
         }),
-      })
+      }),
     );
   });
 
@@ -423,7 +425,7 @@ describe("saveFullProfile()", () => {
         fields: expect.objectContaining({
           display_name: "NeuerName",
         }),
-      })
+      }),
     );
   });
 
@@ -439,7 +441,7 @@ describe("saveFullProfile()", () => {
         fields: expect.objectContaining({
           motto: "New motto",
         }),
-      })
+      }),
     );
   });
 });
@@ -466,7 +468,7 @@ describe("uploadPicture()", () => {
     expect(mockDatabase.storage.users.upload).toHaveBeenCalledWith(
       "user-123.jpg",
       expect.any(Blob),
-      "image/jpeg"
+      "image/jpeg",
     );
     expect(result).toBe("https://cdn/users/user-123.jpg");
   });
@@ -488,7 +490,7 @@ describe("deletePicture()", () => {
 
     // Bild aus Supabase Storage löschen
     expect(mockDatabase.storage.users.remove).toHaveBeenCalledWith(
-      "user-123.jpg"
+      "user-123.jpg",
     );
 
     // DB-Patch für leere Bild-URL

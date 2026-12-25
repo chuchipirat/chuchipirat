@@ -36,7 +36,6 @@ vi.mock("../../Database/DatabaseContext", () => ({
   useDatabase: () => ({auth: {signOut: vi.fn()}}),
 }));
 
-
 /** Mock: NavigationValuesContext */
 vi.mock("../navigationContext", () => ({
   NavigationValuesContext: React.createContext(null),
@@ -61,7 +60,7 @@ describe("Navigation", () => {
     render(
       <MemoryRouter>
         <Navigation />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     // NavigationNoAuth zeigt den Anmelde-Button
@@ -79,7 +78,7 @@ describe("Navigation", () => {
     render(
       <MemoryRouter>
         <Navigation />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     // NavigationBar zeigt den App-Namen
@@ -95,8 +94,8 @@ describe("Navigation", () => {
       render(
         <MemoryRouter>
           <Navigation />
-        </MemoryRouter>
-      )
+        </MemoryRouter>,
+      ),
     ).not.toThrow();
   });
 });

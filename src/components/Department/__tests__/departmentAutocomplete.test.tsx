@@ -44,9 +44,7 @@ const defaultProps = {
  *
  * @param overrides - Optionale Prop-Ueberschreibungen
  */
-const renderAutocomplete = (
-  overrides: Partial<typeof defaultProps> = {}
-) => {
+const renderAutocomplete = (overrides: Partial<typeof defaultProps> = {}) => {
   const props = {
     ...defaultProps,
     onChange: vi.fn(),
@@ -118,7 +116,7 @@ describe("DepartmentAutocomplete", () => {
     const input = screen.getByRole("combobox");
     expect(input).toBeDisabled();
     expect(
-      screen.getByText("Artikel kann nicht geändert werden.")
+      screen.getByText("Artikel kann nicht geändert werden."),
     ).toBeInTheDocument();
   });
 
@@ -127,9 +125,7 @@ describe("DepartmentAutocomplete", () => {
       error: {isError: true, errorText: "Bitte Abteilung wählen."},
     } as any);
 
-    expect(
-      screen.getByText("Bitte Abteilung wählen.")
-    ).toBeInTheDocument();
+    expect(screen.getByText("Bitte Abteilung wählen.")).toBeInTheDocument();
   });
 
   test("Leere Optionsliste zeigt 'Keine Einträge' an", async () => {

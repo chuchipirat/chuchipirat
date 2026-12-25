@@ -63,7 +63,9 @@ const mockDatabase = {} as unknown as DatabaseService;
 // =================================================================== */
 
 /** Rendert den Dialog mit Standardprops und optionalen Overrides */
-const renderDialog = (overrides: Partial<React.ComponentProps<typeof DialogAddUser>> = {}) => {
+const renderDialog = (
+  overrides: Partial<React.ComponentProps<typeof DialogAddUser>> = {},
+) => {
   const defaultProps = {
     database: mockDatabase,
     authUser: mockAuthUser,
@@ -141,7 +143,9 @@ describe("DialogAddUser", () => {
   it("zeigt die konkrete Meldung wenn kein User gefunden wird und meldet nicht an Sentry", async () => {
     mockIsEmail.mockReturnValue(true);
     mockGetUidByEmail.mockRejectedValue(
-      new FieldValidationError("Wir kennen keine Person mit dieser E-Mail-Adresse."),
+      new FieldValidationError(
+        "Wir kennen keine Person mit dieser E-Mail-Adresse.",
+      ),
     );
     renderDialog();
 

@@ -59,7 +59,12 @@ describe("DonationRepository.getEventDonations", () => {
     const {client, queryMock} = createSupabaseMock();
     queryMock.order.mockResolvedValue({
       data: null,
-      error: {code: "PGRST303", details: null, hint: null, message: "JWT expired"},
+      error: {
+        code: "PGRST303",
+        details: null,
+        hint: null,
+        message: "JWT expired",
+      },
     });
     const repo = new DonationRepository(client as any);
 
@@ -73,7 +78,12 @@ describe("DonationRepository.getEventDonations", () => {
     const {client, queryMock} = createSupabaseMock();
     queryMock.order.mockResolvedValue({
       data: null,
-      error: {code: "23505", details: null, hint: null, message: "duplicate key"},
+      error: {
+        code: "23505",
+        details: null,
+        hint: null,
+        message: "duplicate key",
+      },
     });
     const repo = new DonationRepository(client as any);
 

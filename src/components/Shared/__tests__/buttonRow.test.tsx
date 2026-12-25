@@ -58,7 +58,7 @@ const createButton = (overrides: Partial<CustomButton> = {}): CustomButton => ({
  * @returns Render-Ergebnis von @testing-library/react.
  */
 const renderButtonRow = (
-  props: Partial<React.ComponentProps<typeof ButtonRow>> = {}
+  props: Partial<React.ComponentProps<typeof ButtonRow>> = {},
 ) => {
   const defaultProps = {
     buttons: [] as CustomButton[],

@@ -17,7 +17,9 @@ import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
 vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
-  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
@@ -315,11 +317,7 @@ describe("ExpenseRepository.subscribeToExpenses", () => {
     const channel = createMockChannel();
     supabaseMock.client.channel.mockReturnValue(channel);
 
-    const {unsubscribe} = repo.subscribeToExpenses(
-      EVENT_ID,
-      vi.fn(),
-      vi.fn(),
-    );
+    const {unsubscribe} = repo.subscribeToExpenses(EVENT_ID, vi.fn(), vi.fn());
     unsubscribe();
 
     expect(supabaseMock.client.removeChannel).toHaveBeenCalledWith(channel);

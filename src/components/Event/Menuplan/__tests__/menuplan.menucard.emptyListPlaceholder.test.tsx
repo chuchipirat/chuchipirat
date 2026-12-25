@@ -35,18 +35,28 @@ import React from "react";
 import {act, render, screen} from "@testing-library/react";
 type DropTargetConfig = {
   element: Element;
-  canDrop?: (args: {source: {data: Record<string | symbol, unknown>}}) => boolean;
-  getData?: (args: {source: {data: Record<string | symbol, unknown>}}) => unknown;
-  onDragEnter?: (args: {source: {data: Record<string | symbol, unknown>}}) => void;
+  canDrop?: (args: {
+    source: {data: Record<string | symbol, unknown>};
+  }) => boolean;
+  getData?: (args: {
+    source: {data: Record<string | symbol, unknown>};
+  }) => unknown;
+  onDragEnter?: (args: {
+    source: {data: Record<string | symbol, unknown>};
+  }) => void;
   onDrag?: (args: {source: {data: Record<string | symbol, unknown>}}) => void;
-  onDragLeave?: (args: {source: {data: Record<string | symbol, unknown>}}) => void;
+  onDragLeave?: (args: {
+    source: {data: Record<string | symbol, unknown>};
+  }) => void;
   onDrop?: (args: {source: {data: Record<string | symbol, unknown>}}) => void;
 };
 
 let registeredDropTargets: DropTargetConfig[] = [];
 
 vi.mock("@atlaskit/pragmatic-drag-and-drop/element/adapter", async () => {
-  const actual = (await vi.importActual<typeof import("@atlaskit/pragmatic-drag-and-drop/element/adapter")>("@atlaskit/pragmatic-drag-and-drop/element/adapter"));
+  const actual = await vi.importActual<
+    typeof import("@atlaskit/pragmatic-drag-and-drop/element/adapter")
+  >("@atlaskit/pragmatic-drag-and-drop/element/adapter");
   return {
     ...actual,
     dropTargetForElements: (config: DropTargetConfig) => {
@@ -78,8 +88,12 @@ vi.mock("../../../../constants/styles", () => ({
 }));
 
 vi.mock("../../../Shared/customDialogContext", async () => ({
-  ...(await vi.importActual<typeof import("../../../Shared/customDialogContext")>("../../../Shared/customDialogContext")),
-  useCustomDialog: () => ({customDialog: vi.fn().mockResolvedValue({valid: false, input: ""})}),
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
+  useCustomDialog: () => ({
+    customDialog: vi.fn().mockResolvedValue({valid: false, input: ""}),
+  }),
 }));
 
 import {MenueListOfMeal} from "../menuplan.menucard";
@@ -156,7 +170,12 @@ function renderMenueCard(menue: Menue) {
 function buildCardListItemSource(itemType: MenuplanDragDropTypes) {
   return {
     data: getCardListItemData({
-      listItem: {id: "dragged-item", primaryText: "", secondaryText: "", type: itemType},
+      listItem: {
+        id: "dragged-item",
+        primaryText: "",
+        secondaryText: "",
+        type: itemType,
+      },
       itemType,
       rect: FAKE_RECT,
       menueUid: MENUE_UID,

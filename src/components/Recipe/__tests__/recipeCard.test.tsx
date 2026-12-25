@@ -78,9 +78,7 @@ describe("RecipeCard", () => {
     expect(screen.getByText("Älplermagronen")).toBeInTheDocument();
 
     // CardMedia rendert ein img-Element mit dem Rezeptbild
-    const cardMedia = document.querySelector(
-      `img[title="Älplermagronen"]`,
-    );
+    const cardMedia = document.querySelector(`img[title="Älplermagronen"]`);
     if (cardMedia) {
       expect(cardMedia).toHaveAttribute("src", mockRecipe.pictureSrc);
     } else {
@@ -111,9 +109,7 @@ describe("RecipeCard", () => {
     const onCardClick = vi.fn();
     render(<RecipeCard {...baseProps} onCardClick={onCardClick} />);
 
-    const actionArea = document.getElementById(
-      "recipeCardActionArea_recipe-1",
-    );
+    const actionArea = document.getElementById("recipeCardActionArea_recipe-1");
     expect(actionArea).toBeInTheDocument();
 
     await userEvent.click(actionArea!);
@@ -137,9 +133,7 @@ describe("RecipeCard", () => {
   // ------------------------------------------ */
   test("Ruft onFabButtonClick auf wenn FAB geklickt wird", async () => {
     const onFabButtonClick = vi.fn();
-    render(
-      <RecipeCard {...baseProps} onFabButtonClick={onFabButtonClick} />,
-    );
+    render(<RecipeCard {...baseProps} onFabButtonClick={onFabButtonClick} />);
 
     const fabButton = document.getElementById("recipeCardFab_recipe-1");
     expect(fabButton).toBeInTheDocument();

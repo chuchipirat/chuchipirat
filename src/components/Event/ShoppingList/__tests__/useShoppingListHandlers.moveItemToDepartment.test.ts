@@ -28,11 +28,7 @@ vi.mock("@react-pdf/types", () => ({}));
 vi.mock("../../../Shared/pdfFontRegistration", () => ({}));
 
 import {moveItemToDepartment} from "../useShoppingListHandlers";
-import {
-  ShoppingList,
-  ShoppingListItem,
-  ItemType,
-} from "../shoppingList.class";
+import {ShoppingList, ShoppingListItem, ItemType} from "../shoppingList.class";
 import Department from "../../../Department/department.class";
 
 /* =====================================================================
@@ -54,7 +50,11 @@ const createItem = (
 });
 
 /** Erzeugt eine Abteilung mit Position und UID. */
-const createDepartment = (pos: number, uid: string, name: string): Department => {
+const createDepartment = (
+  pos: number,
+  uid: string,
+  name: string,
+): Department => {
   const department = new Department();
   department.pos = pos;
   department.uid = uid;

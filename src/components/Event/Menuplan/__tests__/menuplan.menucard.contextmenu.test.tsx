@@ -57,7 +57,9 @@ vi.mock("../../../../constants/styles", () => ({
 
 const mockCustomDialog = vi.fn().mockResolvedValue({valid: false, input: ""});
 vi.mock("../../../Shared/customDialogContext", async () => ({
-  ...(await vi.importActual<typeof import("../../../Shared/customDialogContext")>("../../../Shared/customDialogContext")),
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 

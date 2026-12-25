@@ -102,7 +102,7 @@ const renderDialog = (options: RenderOptions = {}) => {
       products={products}
       handleCreate={handleCreate}
       handleClose={handleClose}
-    />
+    />,
   );
 
   return {handleCreate, handleClose};
@@ -118,7 +118,7 @@ describe("DialogCreateUnitConversion — BASIC", () => {
 
     // Dialog-Titel sichtbar
     expect(
-      screen.getByText("Neue Einheitenumrechnung anlegen")
+      screen.getByText("Neue Einheitenumrechnung anlegen"),
     ).toBeInTheDocument();
 
     // Menge- und Einheitsfelder sichtbar
@@ -149,7 +149,7 @@ describe("DialogCreateUnitConversion — BASIC", () => {
     // Alle Validierungsfehler muessen erscheinen
     await waitFor(() => {
       const greaterZeroErrors = screen.getAllByText(
-        "Bitte Wert grösser 0 angeben."
+        "Bitte Wert grösser 0 angeben.",
       );
       expect(greaterZeroErrors).toHaveLength(2); // denominator + numerator
     });
@@ -212,7 +212,7 @@ describe("DialogCreateUnitConversion — PRODUCT", () => {
 
     // Dialog-Titel sichtbar
     expect(
-      screen.getByText("Neue Einheitenumrechnung anlegen")
+      screen.getByText("Neue Einheitenumrechnung anlegen"),
     ).toBeInTheDocument();
 
     // Produkt-Feld sichtbar
@@ -246,7 +246,7 @@ describe("DialogCreateUnitConversion — PRODUCT", () => {
 
     // Alle anderen Fehler ebenfalls
     const greaterZeroErrors = screen.getAllByText(
-      "Bitte Wert grösser 0 angeben."
+      "Bitte Wert grösser 0 angeben.",
     );
     expect(greaterZeroErrors).toHaveLength(2);
 

@@ -12,7 +12,9 @@
  * `ExpenseReport.build` läuft echt (reine Funktion).
  */
 vi.mock("../receiptLoader", async () => ({
-  ...(await vi.importActual<typeof import("../receiptLoader")>("../receiptLoader")),
+  ...(await vi.importActual<typeof import("../receiptLoader")>(
+    "../receiptLoader",
+  )),
   loadReceipts: vi.fn(),
 }));
 vi.mock("../embedPdfReceipts", () => ({embedPdfReceipts: vi.fn()}));

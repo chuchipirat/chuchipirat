@@ -103,24 +103,20 @@ describe("DialogReauthenticate", () => {
     test("Dialog wird gerendert wenn dialogOpen=true", () => {
       renderDialog();
 
-      expect(
-        screen.getByText(/Ausweis bitte/i)
-      ).toBeInTheDocument();
+      expect(screen.getByText(/Ausweis bitte/i)).toBeInTheDocument();
     });
 
     test("Dialog wird nicht gerendert wenn dialogOpen=false", () => {
       renderDialog({dialogOpen: false});
 
-      expect(
-        screen.queryByText(/Ausweis bitte/i)
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText(/Ausweis bitte/i)).not.toBeInTheDocument();
     });
 
     test("Info-Meldung wird angezeigt", () => {
       renderDialog();
 
       expect(
-        screen.getByText(/authentifiziere dich erneut/i)
+        screen.getByText(/authentifiziere dich erneut/i),
       ).toBeInTheDocument();
     });
 
@@ -190,7 +186,7 @@ describe("DialogReauthenticate", () => {
       await waitFor(() => {
         expect(mockSignInWithPassword).toHaveBeenCalledWith(
           authUserMock.email,
-          "geheim123"
+          "geheim123",
         );
       });
     });
@@ -248,7 +244,7 @@ describe("DialogReauthenticate", () => {
 
     test("Fehlermeldung wird bei falschen Anmeldedaten angezeigt", async () => {
       mockSignInWithPassword.mockRejectedValueOnce(
-        new Error("Invalid login credentials")
+        new Error("Invalid login credentials"),
       );
       renderDialog();
 
@@ -257,14 +253,14 @@ describe("DialogReauthenticate", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByText(/Invalid login credentials/i)
+          screen.getByText(/Invalid login credentials/i),
         ).toBeInTheDocument();
       });
     });
 
     test("handleOk wird bei Fehler nicht aufgerufen", async () => {
       mockSignInWithPassword.mockRejectedValueOnce(
-        new Error("Invalid login credentials")
+        new Error("Invalid login credentials"),
       );
       const handleOk = vi.fn();
       renderDialog({handleOk});
@@ -273,20 +269,22 @@ describe("DialogReauthenticate", () => {
       await userEvent.click(screen.getByRole("button", {name: /anmelden/i}));
 
       await waitFor(() => {
-        expect(screen.getByText(/Invalid login credentials/i)).toBeInTheDocument();
+        expect(
+          screen.getByText(/Invalid login credentials/i),
+        ).toBeInTheDocument();
       });
       expect(handleOk).not.toHaveBeenCalled();
     });
 
     test("Info-Meldung verschwindet wenn Fehler angezeigt wird", async () => {
       mockSignInWithPassword.mockRejectedValueOnce(
-        new Error("Invalid login credentials")
+        new Error("Invalid login credentials"),
       );
       renderDialog();
 
       // Initial: Info-Meldung sichtbar
       expect(
-        screen.getByText(/authentifiziere dich erneut/i)
+        screen.getByText(/authentifiziere dich erneut/i),
       ).toBeInTheDocument();
 
       await userEvent.type(getPasswordField(), "falsch");
@@ -294,7 +292,7 @@ describe("DialogReauthenticate", () => {
 
       await waitFor(() => {
         expect(
-          screen.queryByText(/authentifiziere dich erneut/i)
+          screen.queryByText(/authentifiziere dich erneut/i),
         ).not.toBeInTheDocument();
       });
     });
@@ -305,9 +303,7 @@ describe("DialogReauthenticate", () => {
       const handleClose = vi.fn();
       renderDialog({handleClose});
 
-      await userEvent.click(
-        screen.getByRole("button", {name: /abbrechen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /abbrechen/i}));
 
       expect(handleClose).toHaveBeenCalledTimes(1);
     });

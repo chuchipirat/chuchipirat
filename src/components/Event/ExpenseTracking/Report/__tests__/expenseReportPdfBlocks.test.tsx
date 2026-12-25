@@ -10,7 +10,7 @@
  * 8 auf, damit der Footer prüfbar ist.
  */
 vi.mock("@react-pdf/renderer", async () => {
-  const React = (await vi.importActual<typeof import("react")>("react"));
+  const React = await vi.importActual<typeof import("react")>("react");
   /**
    * Wirft wie react-pdf, wenn ein String direkt in einem Container landet.
    *
@@ -27,7 +27,11 @@ vi.mock("@react-pdf/renderer", async () => {
     }
   };
   return {
-    View: (props: {children?: React.ReactNode; style?: unknown; wrap?: boolean}) => {
+    View: (props: {
+      children?: React.ReactNode;
+      style?: unknown;
+      wrap?: boolean;
+    }) => {
       assertNoStringChild("View", props.children);
       return React.createElement(
         "View",

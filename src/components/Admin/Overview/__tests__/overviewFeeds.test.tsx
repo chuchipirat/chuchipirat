@@ -10,7 +10,13 @@
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
-import {render, screen, waitFor, within, fireEvent} from "@testing-library/react";
+import {
+  render,
+  screen,
+  waitFor,
+  within,
+  fireEvent,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -46,11 +52,12 @@ vi.mock("../../../Session/authUserContext", () => ({
   }),
 }));
 
-
 /** Mock: useCustomDialog — simuliert den Bestätigungsdialog */
 const mockCustomDialog = vi.fn();
 vi.mock("../../../Shared/customDialogContext", async () => ({
-  ...(await vi.importActual<typeof import("../../../Shared/customDialogContext")>("../../../Shared/customDialogContext")),
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
@@ -256,7 +263,9 @@ test("8 – Klick auf Öffnen-Icon zeigt Detail-Dialog mit Feed-Daten", async ()
 
   // Dialog-Titel zeigt den Feed-Typ
   const dialogTitle = within(dialog).getByRole("heading");
-  expect(dialogTitle).toHaveTextContent(/recipePublished|eventCreated|userCreated/);
+  expect(dialogTitle).toHaveTextContent(
+    /recipePublished|eventCreated|userCreated/,
+  );
 });
 
 test("9 – Dialog schliesst bei Klick auf Schliessen", async () => {

@@ -32,7 +32,9 @@ vi.mock("../../Session/authUserContext", () => ({
 }));
 
 vi.mock("../../Shared/customDialogContext", async () => ({
-  ...(await vi.importActual<typeof import("../../Shared/customDialogContext")>("../../Shared/customDialogContext")),
+  ...(await vi.importActual<typeof import("../../Shared/customDialogContext")>(
+    "../../Shared/customDialogContext",
+  )),
   useCustomDialog: () => ({customDialog: vi.fn()}),
 }));
 
@@ -99,7 +101,9 @@ describe("RecipePage — Rezept laden", () => {
 
     renderPage();
 
-    await waitFor(() => expect(Sentry.captureException).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(Sentry.captureException).toHaveBeenCalledTimes(1),
+    );
     const [reportedError] = (Sentry.captureException as Mock).mock.calls[0];
     expect(reportedError).toBeInstanceOf(Error);
   });

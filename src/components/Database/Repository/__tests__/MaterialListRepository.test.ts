@@ -18,7 +18,9 @@ import * as Sentry from "@sentry/react";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
 vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
-  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
@@ -292,7 +294,10 @@ describe("MaterialListRepository", () => {
         .mockReturnValueOnce(queryMock) // event_material_lists
         .mockReturnValueOnce(itemQueryMock); // event_material_list_items
 
-      const header: Omit<MaterialListHeaderDomain, "id" | "eventId" | "updatedAt"> = {
+      const header: Omit<
+        MaterialListHeaderDomain,
+        "id" | "eventId" | "updatedAt"
+      > = {
         name: "Samstag Material",
         selectedMenues: ["menue-001", "menue-002"],
         selectedMeals: ["meal-001"],
@@ -326,7 +331,10 @@ describe("MaterialListRepository", () => {
         error: null,
       });
 
-      const header: Omit<MaterialListHeaderDomain, "id" | "eventId" | "updatedAt"> = {
+      const header: Omit<
+        MaterialListHeaderDomain,
+        "id" | "eventId" | "updatedAt"
+      > = {
         name: "Samstag Material",
         selectedMenues: [],
         selectedMeals: [],
@@ -345,16 +353,19 @@ describe("MaterialListRepository", () => {
         error: {message: "Insert failed"},
       });
 
-      const header: Omit<MaterialListHeaderDomain, "id" | "eventId" | "updatedAt"> = {
+      const header: Omit<
+        MaterialListHeaderDomain,
+        "id" | "eventId" | "updatedAt"
+      > = {
         name: "Test",
         selectedMenues: [],
         selectedMeals: [],
         hasManuallyAddedItems: false,
       };
 
-      await expect(
-        repo.createList(EVENT_ID, header, []),
-      ).rejects.toEqual({message: "Insert failed"});
+      await expect(repo.createList(EVENT_ID, header, [])).rejects.toEqual({
+        message: "Insert failed",
+      });
     });
   });
 
@@ -363,7 +374,11 @@ describe("MaterialListRepository", () => {
   // ===================================================================== */
   describe("saveListItems", () => {
     it("ruft die Diff-RPC save_material_list_items mit list-id, items und knownIds", async () => {
-      await repo.saveListItems("list-001", [testInsertItem], ["row-001", "row-002"]);
+      await repo.saveListItems(
+        "list-001",
+        [testInsertItem],
+        ["row-001", "row-002"],
+      );
 
       expect(client.rpc).toHaveBeenCalledTimes(1);
       expect(client.rpc).toHaveBeenCalledWith("save_material_list_items", {
@@ -459,9 +474,9 @@ describe("MaterialListRepository", () => {
         error: {message: "Update failed"},
       });
 
-      await expect(
-        repo.updateItemChecked("item-001", false),
-      ).rejects.toEqual({message: "Update failed"});
+      await expect(repo.updateItemChecked("item-001", false)).rejects.toEqual({
+        message: "Update failed",
+      });
     });
   });
 
@@ -495,9 +510,9 @@ describe("MaterialListRepository", () => {
         error: {message: "Update failed"},
       });
 
-      await expect(
-        repo.updateItem("item-001", {quantity: 5}),
-      ).rejects.toEqual({message: "Update failed"});
+      await expect(repo.updateItem("item-001", {quantity: 5})).rejects.toEqual({
+        message: "Update failed",
+      });
     });
   });
 
@@ -523,9 +538,9 @@ describe("MaterialListRepository", () => {
         error: {message: "Insert failed"},
       });
 
-      await expect(
-        repo.insertItem("list-001", testInsertItem),
-      ).rejects.toEqual({message: "Insert failed"});
+      await expect(repo.insertItem("list-001", testInsertItem)).rejects.toEqual(
+        {message: "Insert failed"},
+      );
     });
   });
 
@@ -570,9 +585,7 @@ describe("MaterialListRepository", () => {
 
       const {unsubscribe} = repo.subscribeToLists(EVENT_ID, onData, onError);
 
-      expect(client.channel).toHaveBeenCalledWith(
-        `materiallists:${EVENT_ID}`,
-      );
+      expect(client.channel).toHaveBeenCalledWith(`materiallists:${EVENT_ID}`);
       expect(mockChannel.on).toHaveBeenCalledWith(
         "postgres_changes",
         expect.objectContaining({
@@ -701,9 +714,7 @@ describe("MaterialListRepository", () => {
         onError,
       );
 
-      expect(client.channel).toHaveBeenCalledWith(
-        `materiallistitems:list-001`,
-      );
+      expect(client.channel).toHaveBeenCalledWith(`materiallistitems:list-001`);
       expect(mockChannel.on).toHaveBeenCalledWith(
         "postgres_changes",
         expect.objectContaining({

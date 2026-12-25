@@ -41,7 +41,11 @@ vi.mock("../../../../constants/imageRepository", () => ({
 }));
 
 vi.mock("../../../Session/authUserContext", () => ({
-  useAuthUser: () => ({uid: "admin-1", email: "admin@test.ch", roles: ["admin"]}),
+  useAuthUser: () => ({
+    uid: "admin-1",
+    email: "admin@test.ch",
+    roles: ["admin"],
+  }),
 }));
 
 vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
@@ -170,7 +174,9 @@ describe("DeployReadinessPage", () => {
     vi.useFakeTimers();
     try {
       renderPage();
-      await waitFor(() => expect(mockGetRunningEvents).toHaveBeenCalledTimes(1));
+      await waitFor(() =>
+        expect(mockGetRunningEvents).toHaveBeenCalledTimes(1),
+      );
 
       await act(async () => {
         vi.advanceTimersByTime(AUTO_REFRESH_INTERVAL_MS);
@@ -186,7 +192,9 @@ describe("DeployReadinessPage", () => {
     vi.useFakeTimers();
     try {
       const {unmount} = renderPage();
-      await waitFor(() => expect(mockGetRunningEvents).toHaveBeenCalledTimes(1));
+      await waitFor(() =>
+        expect(mockGetRunningEvents).toHaveBeenCalledTimes(1),
+      );
 
       unmount();
       await act(async () => {

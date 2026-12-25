@@ -78,7 +78,9 @@ import {ExpenseReportResult, ReportMode} from "../Report/expenseReport.types";
  */
 const mockCustomDialog = vi.fn();
 vi.mock("../../../Shared/customDialogContext", async () => ({
-  ...(await vi.importActual<typeof import("../../../Shared/customDialogContext")>("../../../Shared/customDialogContext")),
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 /**
@@ -132,7 +134,9 @@ vi.mock("../Export/downloadExpenseZip", () => ({
  * bekommt (Story 7.4, F7).
  */
 vi.mock("../../../Analytics/analyticsService", async () => ({
-  ...(await vi.importActual<typeof import("../../../Analytics/analyticsService")>("../../../Analytics/analyticsService")),
+  ...(await vi.importActual<
+    typeof import("../../../Analytics/analyticsService")
+  >("../../../Analytics/analyticsService")),
   trackEvent: vi.fn(),
 }));
 
@@ -2027,7 +2031,7 @@ describe("EventExpenseTrackingPage: Ausgaben bearbeiten und löschen", () => {
   /** Fehlerform aus Sentry (CHUCHIPIRAT-JT): Budget wurde inzwischen gelöscht. */
   const deletedBudgetError = {
     code: "23503",
-    details: "Key is not present in table \"event_budgets\".",
+    details: 'Key is not present in table "event_budgets".',
     hint: null,
     message:
       'insert or update on table "event_expenses" violates foreign key constraint "event_expenses_budget_id_fkey"',
@@ -2036,9 +2040,16 @@ describe("EventExpenseTrackingPage: Ausgaben bearbeiten und löschen", () => {
   /** Lädt die Abrechnung mit einer bestehenden Ausgabe und öffnet die Liste. */
   const renderWithExistingExpense = async () => {
     mockDatabase.donations.getEventDonations.mockResolvedValueOnce([{}]);
-    mockDatabase.budgets.getBudgetsForEvent.mockResolvedValueOnce([kitchenBudget]);
+    mockDatabase.budgets.getBudgetsForEvent.mockResolvedValueOnce([
+      kitchenBudget,
+    ]);
     mockDatabase.expenses.getExpensesForEvent.mockResolvedValueOnce([
-      {...mockExpense, id: "expense-existing-1", budgetId: kitchenBudget.id, label: "Migros"},
+      {
+        ...mockExpense,
+        id: "expense-existing-1",
+        budgetId: kitchenBudget.id,
+        label: "Migros",
+      },
     ]);
     renderEventExpenseTrackingPage();
     await screen.findByTestId("expense-tracking-unlocked");
@@ -2047,14 +2058,22 @@ describe("EventExpenseTrackingPage: Ausgaben bearbeiten und löschen", () => {
   };
 
   test("Budget inzwischen gelöscht: Anlegen zeigt einen Hinweis und meldet nichts an Sentry", async () => {
-    mockDatabase.expenses.createExpense.mockRejectedValueOnce(deletedBudgetError);
+    mockDatabase.expenses.createExpense.mockRejectedValueOnce(
+      deletedBudgetError,
+    );
     await renderWithExistingExpense();
 
     fireEvent.click(screen.getByRole("button", {name: "Neue Ausgabe"}));
     const dialog = await screen.findByRole("dialog");
-    fireEvent.change(within(dialog).getByLabelText("Bezeichnung"), {target: {value: "Coop"}});
-    fireEvent.change(within(dialog).getByLabelText("Betrag"), {target: {value: "17.80"}});
-    fireEvent.mouseDown(within(dialog).getByRole("combobox", {name: "Währung"}));
+    fireEvent.change(within(dialog).getByLabelText("Bezeichnung"), {
+      target: {value: "Coop"},
+    });
+    fireEvent.change(within(dialog).getByLabelText("Betrag"), {
+      target: {value: "17.80"},
+    });
+    fireEvent.mouseDown(
+      within(dialog).getByRole("combobox", {name: "Währung"}),
+    );
     fireEvent.click(screen.getByRole("option", {name: "CHF"}));
     fireEvent.mouseDown(within(dialog).getByRole("combobox", {name: "Budget"}));
     fireEvent.click(screen.getByRole("option", {name: "Küche"}));
@@ -2067,12 +2086,16 @@ describe("EventExpenseTrackingPage: Ausgaben bearbeiten und löschen", () => {
   });
 
   test("Budget inzwischen gelöscht: Bearbeiten zeigt einen Hinweis und meldet nichts an Sentry", async () => {
-    mockDatabase.expenses.updateExpense.mockRejectedValueOnce(deletedBudgetError);
+    mockDatabase.expenses.updateExpense.mockRejectedValueOnce(
+      deletedBudgetError,
+    );
     await renderWithExistingExpense();
 
     fireEvent.click(screen.getByTestId("expense-expense-existing-1"));
     const dialog = await screen.findByRole("dialog");
-    fireEvent.change(within(dialog).getByLabelText("Bezeichnung"), {target: {value: "Coop"}});
+    fireEvent.change(within(dialog).getByLabelText("Bezeichnung"), {
+      target: {value: "Coop"},
+    });
     fireEvent.click(within(dialog).getByRole("button", {name: "Speichern"}));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -2091,7 +2114,9 @@ describe("EventExpenseTrackingPage: Ausgaben bearbeiten und löschen", () => {
 
     fireEvent.click(screen.getByTestId("expense-expense-existing-1"));
     const dialog = await screen.findByRole("dialog");
-    fireEvent.change(within(dialog).getByLabelText("Bezeichnung"), {target: {value: "Coop"}});
+    fireEvent.change(within(dialog).getByLabelText("Bezeichnung"), {
+      target: {value: "Coop"},
+    });
     fireEvent.click(within(dialog).getByRole("button", {name: "Speichern"}));
 
     expect(await screen.findByRole("alert")).not.toHaveTextContent(

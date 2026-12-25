@@ -34,7 +34,8 @@ export interface PersonalizationVariables {
 }
 
 /** Matcht {{firstName}}, {{lastName}}, {{displayName}}, {{unsubscribeLink}} (mit optionalem Whitespace). */
-const TOKEN_PATTERN = /\{\{\s*(firstName|lastName|displayName|unsubscribeLink)\s*\}\}/g;
+const TOKEN_PATTERN =
+  /\{\{\s*(firstName|lastName|displayName|unsubscribeLink)\s*\}\}/g;
 
 /**
  * Ersetzt Personalisierungs-Tokens in `text` durch die Werte aus `variables`.
@@ -49,7 +50,9 @@ export function personalize(
   text: string,
   variables: PersonalizationVariables,
 ): string {
-  return text.replace(TOKEN_PATTERN, (_match, key: keyof PersonalizationVariables) =>
-    escapeHtml(variables[key] ?? ""),
+  return text.replace(
+    TOKEN_PATTERN,
+    (_match, key: keyof PersonalizationVariables) =>
+      escapeHtml(variables[key] ?? ""),
   );
 }

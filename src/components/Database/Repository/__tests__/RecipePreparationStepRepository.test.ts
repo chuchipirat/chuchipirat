@@ -16,7 +16,9 @@ import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
 vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
-  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
@@ -95,7 +97,9 @@ describe("RecipePreparationStepRepository", () => {
   });
 
   test("getCacheConfig() gibt RECIPE_PREPARATION_STEP zurück", () => {
-    expect(repo.getCacheConfig()).toBe(STORAGE_OBJECT_PROPERTY.RECIPE_PREPARATION_STEP);
+    expect(repo.getCacheConfig()).toBe(
+      STORAGE_OBJECT_PROPERTY.RECIPE_PREPARATION_STEP,
+    );
   });
 
   /* ------------------------------------------
@@ -148,8 +152,13 @@ describe("RecipePreparationStepRepository", () => {
 
       const result = await repo.getStepsForRecipe("recipe-uuid-001");
 
-      expect(supabaseMock.client.from).toHaveBeenCalledWith("recipe_preparation_steps");
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("recipe_id", "recipe-uuid-001");
+      expect(supabaseMock.client.from).toHaveBeenCalledWith(
+        "recipe_preparation_steps",
+      );
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "recipe_id",
+        "recipe-uuid-001",
+      );
       expect(supabaseMock.queryMock.order).toHaveBeenCalledWith("sort_order", {
         ascending: true,
       });
@@ -188,14 +197,20 @@ describe("RecipePreparationStepRepository", () => {
       });
 
       const loadMock2 = createQueryMock();
-      loadMock2.order = vi.fn().mockResolvedValue({data: [testRow], error: null});
+      loadMock2.order = vi
+        .fn()
+        .mockResolvedValue({data: [testRow], error: null});
 
       supabaseMock.client.from
-        .mockReturnValueOnce(loadMock1)   // 1. getStepsForRecipe
-        .mockReturnValueOnce(upsertMock)  // 2. batchUpsert
-        .mockReturnValueOnce(loadMock2);  // 3. getStepsForRecipe (Reload)
+        .mockReturnValueOnce(loadMock1) // 1. getStepsForRecipe
+        .mockReturnValueOnce(upsertMock) // 2. batchUpsert
+        .mockReturnValueOnce(loadMock2); // 3. getStepsForRecipe (Reload)
 
-      const result = await repo.saveAllForRecipe("recipe-uuid-001", [testDomain], authUser);
+      const result = await repo.saveAllForRecipe(
+        "recipe-uuid-001",
+        [testDomain],
+        authUser,
+      );
 
       expect(upsertMock.upsert).toHaveBeenCalledTimes(1);
       const upsertArg = upsertMock.upsert.mock.calls[0][0];
@@ -229,22 +244,25 @@ describe("RecipePreparationStepRepository", () => {
       });
 
       const loadMock2 = createQueryMock();
-      loadMock2.order = vi.fn().mockResolvedValue({data: [testRow], error: null});
+      loadMock2.order = vi
+        .fn()
+        .mockResolvedValue({data: [testRow], error: null});
 
       supabaseMock.client.from
-        .mockReturnValueOnce(loadMock1)   // 1. getStepsForRecipe
-        .mockReturnValueOnce(deleteMock)  // 2. batchRemove
-        .mockReturnValueOnce(upsertMock)  // 3. batchUpsert
-        .mockReturnValueOnce(loadMock2);  // 4. getStepsForRecipe (Reload)
+        .mockReturnValueOnce(loadMock1) // 1. getStepsForRecipe
+        .mockReturnValueOnce(deleteMock) // 2. batchRemove
+        .mockReturnValueOnce(upsertMock) // 3. batchUpsert
+        .mockReturnValueOnce(loadMock2); // 4. getStepsForRecipe (Reload)
 
-      const result = await repo.saveAllForRecipe("recipe-uuid-001", [testDomain], authUser);
+      const result = await repo.saveAllForRecipe(
+        "recipe-uuid-001",
+        [testDomain],
+        authUser,
+      );
 
       // batchRemove: delete().in() für den entfernten Schritt
       expect(deleteMock.delete).toHaveBeenCalled();
-      expect(deleteMock.in).toHaveBeenCalledWith(
-        "id",
-        ["step-uuid-old"],
-      );
+      expect(deleteMock.in).toHaveBeenCalledWith("id", ["step-uuid-old"]);
       // batchUpsert: ein Aufruf mit allen Zeilen
       expect(upsertMock.upsert).toHaveBeenCalledTimes(1);
       expect(result).toHaveLength(1);

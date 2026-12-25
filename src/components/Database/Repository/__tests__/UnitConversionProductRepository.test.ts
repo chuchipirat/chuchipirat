@@ -16,7 +16,9 @@ import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
 vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
-  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
@@ -135,7 +137,9 @@ describe("UnitConversionProductRepository", () => {
     });
 
     test("toDomain(): DB-Zeile mit products-JOIN → Domain mit productName", () => {
-      const domain = repo.toDomain(testRowWithProduct as UnitConversionProductRow);
+      const domain = repo.toDomain(
+        testRowWithProduct as UnitConversionProductRow,
+      );
       expect(domain.productUid).toBe("prod-uuid-001");
       expect(domain.productName).toBe("Tomate");
     });
@@ -169,11 +173,11 @@ describe("UnitConversionProductRepository", () => {
       const result = await repo.getAllConversions();
 
       expect(supabaseMock.client.from).toHaveBeenCalledWith(
-        "unit_conversion_products"
+        "unit_conversion_products",
       );
       // Muss den SELECT mit products-JOIN verwenden
       expect(supabaseMock.queryMock.select).toHaveBeenCalledWith(
-        "*, products(name)"
+        "*, products(name)",
       );
       expect(supabaseMock.queryMock.order).toHaveBeenCalledWith("from_unit", {
         ascending: true,
@@ -230,8 +234,8 @@ describe("UnitConversionProductRepository", () => {
       });
 
       supabaseMock.client.from
-        .mockReturnValueOnce(loadMock)    // 1. getAllConversions
-        .mockReturnValueOnce(deleteMock)  // 2. batchRemove
+        .mockReturnValueOnce(loadMock) // 1. getAllConversions
+        .mockReturnValueOnce(deleteMock) // 2. batchRemove
         .mockReturnValueOnce(upsertMock); // 3. batchUpsert
 
       // Nur testDomain übergeben — testRow2 (pconv-uuid-002) soll gelöscht werden
@@ -239,10 +243,7 @@ describe("UnitConversionProductRepository", () => {
 
       // batchRemove: delete().in() für den entfernten Eintrag
       expect(deleteMock.delete).toHaveBeenCalled();
-      expect(deleteMock.in).toHaveBeenCalledWith(
-        "id",
-        ["pconv-uuid-002"],
-      );
+      expect(deleteMock.in).toHaveBeenCalledWith("id", ["pconv-uuid-002"]);
       // batchUpsert: upsert(rows).select() für den verbleibenden Eintrag
       expect(upsertMock.upsert).toHaveBeenCalledTimes(1);
     });
@@ -261,7 +262,7 @@ describe("UnitConversionProductRepository", () => {
       });
 
       supabaseMock.client.from
-        .mockReturnValueOnce(loadMock)    // 1. getAllConversions
+        .mockReturnValueOnce(loadMock) // 1. getAllConversions
         .mockReturnValueOnce(upsertMock); // 2. batchUpsert
 
       const conversions: UnitConversionProductDomain[] = [
@@ -299,12 +300,12 @@ describe("UnitConversionProductRepository", () => {
       await repo.deleteConversion("pconv-uuid-001");
 
       expect(supabaseMock.client.from).toHaveBeenCalledWith(
-        "unit_conversion_products"
+        "unit_conversion_products",
       );
       expect(supabaseMock.queryMock.delete).toHaveBeenCalled();
       expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
         "id",
-        "pconv-uuid-001"
+        "pconv-uuid-001",
       );
     });
 

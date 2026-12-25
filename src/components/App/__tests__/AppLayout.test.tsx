@@ -35,12 +35,12 @@ const theme = createTheme();
  */
 const renderWithProviders = (
   component: React.ReactElement,
-  initialPath: string = "/"
+  initialPath: string = "/",
 ) => {
   return render(
     <ThemeProvider theme={theme}>
       <MemoryRouter initialEntries={[initialPath]}>{component}</MemoryRouter>
-    </ThemeProvider>
+    </ThemeProvider>,
   );
 };
 

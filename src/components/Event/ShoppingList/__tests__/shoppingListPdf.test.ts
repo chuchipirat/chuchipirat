@@ -10,10 +10,10 @@
  */
 
 vi.mock("@react-pdf/renderer", async () => {
-  const React = (await vi.importActual<typeof import("react")>("react"));
+  const React = await vi.importActual<typeof import("react")>("react");
   const createComponent = (name: string) =>
     React.forwardRef((props: any, _ref: any) =>
-      React.createElement(name, null, props.children)
+      React.createElement(name, null, props.children),
     );
   return {
     Document: createComponent("Document"),
@@ -53,7 +53,10 @@ function buildShoppingList(
         checked: false,
         quantity: itemIndex + 1,
         unit: "kg",
-        item: {uid: `item-${pos}-${itemIndex}`, name: `Artikel ${pos}-${itemIndex}`},
+        item: {
+          uid: `item-${pos}-${itemIndex}`,
+          name: `Artikel ${pos}-${itemIndex}`,
+        },
         type: ItemType.food,
         id: `row-${pos}-${itemIndex}`,
       })),
@@ -110,10 +113,38 @@ describe("formatShoppingList", () => {
           departmentUid: "dept-0",
           departmentName: "Früchte",
           items: [
-            {checked: false, quantity: 1, unit: "kg", item: {uid: "i3", name: "Zitrone"}, type: ItemType.food, id: "r3"},
-            {checked: false, quantity: 1, unit: "kg", item: {uid: "i1", name: "Apfel"}, type: ItemType.food, id: "r1"},
-            {checked: false, quantity: 1, unit: "kg", item: {uid: "i0", name: ""}, type: ItemType.none, id: "r0"},
-            {checked: false, quantity: 1, unit: "kg", item: {uid: "i2", name: "Banane"}, type: ItemType.food, id: "r2"},
+            {
+              checked: false,
+              quantity: 1,
+              unit: "kg",
+              item: {uid: "i3", name: "Zitrone"},
+              type: ItemType.food,
+              id: "r3",
+            },
+            {
+              checked: false,
+              quantity: 1,
+              unit: "kg",
+              item: {uid: "i1", name: "Apfel"},
+              type: ItemType.food,
+              id: "r1",
+            },
+            {
+              checked: false,
+              quantity: 1,
+              unit: "kg",
+              item: {uid: "i0", name: ""},
+              type: ItemType.none,
+              id: "r0",
+            },
+            {
+              checked: false,
+              quantity: 1,
+              unit: "kg",
+              item: {uid: "i2", name: "Banane"},
+              type: ItemType.food,
+              id: "r2",
+            },
           ],
         },
       },

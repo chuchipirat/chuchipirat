@@ -23,9 +23,7 @@ vi.mock("../highlightContext", () => ({
   },
 }));
 vi.mock("../../../../constants/styles", () => ({useCustomStyles: () => ({})}));
-vi.mock("../../../../constants/text", () =>
-  new Proxy({}, {get: () => ""})
-);
+vi.mock("../../../../constants/text", () => new Proxy({}, {get: () => ""}));
 vi.mock("../../../../constants/actions", () => ({
   __esModule: true,
   default: {ADD: "ADD", EDIT: "EDIT", DELETE: "DELETE"},
@@ -61,8 +59,14 @@ import {
 
 // Mock-DOMRect fuer alle Tests
 const mockRect = {
-  x: 0, y: 0, width: 100, height: 50,
-  top: 0, right: 100, bottom: 50, left: 0,
+  x: 0,
+  y: 0,
+  width: 100,
+  height: 50,
+  top: 0,
+  right: 100,
+  bottom: 50,
+  left: 0,
   toJSON: () => {},
 } as DOMRect;
 
@@ -159,7 +163,7 @@ describe("isMenueCardType", () => {
       itemType: MenuplanDragDropTypes.MENU,
     });
     expect(
-      isMenueCardType({source: {data}, cardType: MenuplanDragDropTypes.MENU})
+      isMenueCardType({source: {data}, cardType: MenuplanDragDropTypes.MENU}),
     ).toBe(true);
   });
 
@@ -171,7 +175,10 @@ describe("isMenueCardType", () => {
       itemType: MenuplanDragDropTypes.MENU,
     });
     expect(
-      isMenueCardType({source: {data}, cardType: MenuplanDragDropTypes.PRODUCT})
+      isMenueCardType({
+        source: {data},
+        cardType: MenuplanDragDropTypes.PRODUCT,
+      }),
     ).toBe(false);
   });
 });

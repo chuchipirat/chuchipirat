@@ -318,7 +318,8 @@ describe("subscribeWithRetry", () => {
       expect(Sentry.captureException).toHaveBeenCalledTimes(1);
       expect(Sentry.captureException).toHaveBeenCalledWith(
         expect.objectContaining({
-          message: "Realtime-Verbindung für event:evt-1 seit über 5 Minuten unterbrochen",
+          message:
+            "Realtime-Verbindung für event:evt-1 seit über 5 Minuten unterbrochen",
         }),
         {
           extra: expect.objectContaining({

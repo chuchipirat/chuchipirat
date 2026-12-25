@@ -41,7 +41,8 @@ vi.mock("../../Shared/pageTitle", () => ({
 /** Mock: useNavigate — merkt sich den letzten Aufruf. */
 const mockNavigate = vi.fn();
 vi.mock("react-router", async () => {
-  const actual = (await vi.importActual<typeof import("react-router")>("react-router"));
+  const actual =
+    await vi.importActual<typeof import("react-router")>("react-router");
   return {
     ...actual,
     useNavigate: () => mockNavigate,
@@ -114,7 +115,9 @@ describe("DonationResultPage", () => {
     mockCancelOwnPendingDonation.mockClear();
     mockTrackEvent.mockClear();
     mockInvoke.mockClear();
-    mockInvoke.mockResolvedValue({data: {paymentUrl: "https://payment.example/gw"}});
+    mockInvoke.mockResolvedValue({
+      data: {paymentUrl: "https://payment.example/gw"},
+    });
   });
 
   /* ----- Status: success ----- */
@@ -135,7 +138,9 @@ describe("DonationResultPage", () => {
       renderResult("?status=success");
 
       // Das Icon wird als SVG gerendert (data-testid=CheckCircleOutlinedIcon)
-      const icon = document.querySelector("[data-testid='CheckCircleOutlinedIcon']");
+      const icon = document.querySelector(
+        "[data-testid='CheckCircleOutlinedIcon']",
+      );
       expect(icon).toBeInTheDocument();
     });
   });
@@ -227,7 +232,9 @@ describe("DonationResultPage", () => {
         "?status=cancel&amount=1500&eventId=event-123&donationId=old-donation-id",
       );
 
-      const retryButton = screen.getByRole("button", {name: "Erneut versuchen"});
+      const retryButton = screen.getByRole("button", {
+        name: "Erneut versuchen",
+      });
       await userEvent.click(retryButton);
 
       await waitFor(() => {

@@ -22,7 +22,6 @@ vi.mock("../../../Recipe/RecipeDrawer", () => ({
 // Hook erst nach dem Mock importieren
 import {useMenuplanDialogs} from "../useMenuplanDialogs";
 
-
 /** Prüft, ob alle Dialog-Zustände korrekt initialisiert werden. */
 describe("useMenuplanDialogs – Initialwerte", () => {
   it("sollte recipeSearchDrawerData korrekt initialisieren", () => {
@@ -137,7 +136,6 @@ describe("useMenuplanDialogs – Initialwerte", () => {
   });
 });
 
-
 /** Prüft, ob jeder Setter seinen Dialog-Zustand korrekt aktualisiert. */
 describe("useMenuplanDialogs – Setter", () => {
   it("sollte recipeSearchDrawerData über den Setter aktualisieren", () => {
@@ -216,7 +214,7 @@ describe("useMenuplanDialogs – Setter", () => {
     expect(result.current.dialogSelectMenueData.singleSelection).toBe(true);
     expect(result.current.dialogSelectMenueData.caller).toBe("test-caller");
     expect(
-      result.current.dialogSelectMenueData.dragAndDropHandler.listElementUid
+      result.current.dialogSelectMenueData.dragAndDropHandler.listElementUid,
     ).toBe("uid-1");
   });
 
@@ -253,10 +251,10 @@ describe("useMenuplanDialogs – Setter", () => {
 
     expect(result.current.dialogPlanPortionsData.open).toBe(true);
     expect(result.current.dialogPlanPortionsData.mealRecipeUid).toBe(
-      "recipe-123"
+      "recipe-123",
     );
     expect(result.current.dialogPlanPortionsData.planedObject).toBe(
-      PlanedObject.GOOD
+      PlanedObject.GOOD,
     );
   });
 
@@ -304,7 +302,6 @@ describe("useMenuplanDialogs – Setter", () => {
     expect(result.current.dialogPdfOptionsData).toEqual({open: true});
   });
 });
-
 
 /** Prüft, ob die Konstante GOODS_DATA_DIALOG_INITIAL_DATA korrekt exponiert wird. */
 describe("useMenuplanDialogs – GOODS_DATA_DIALOG_INITIAL_DATA", () => {

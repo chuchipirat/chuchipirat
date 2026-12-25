@@ -41,7 +41,9 @@ describe("ConfirmSecureDialog — Validierung der Eingabe", () => {
 
     fireEvent.change(confirmationInput, {target: {value: "Anlass"}});
 
-    expect(screen.getByText("Die Eingabe stimmt nicht überein")).toBeInTheDocument();
+    expect(
+      screen.getByText("Die Eingabe stimmt nicht überein"),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/\bID\b/)).not.toBeInTheDocument();
   });
 
@@ -50,6 +52,8 @@ describe("ConfirmSecureDialog — Validierung der Eingabe", () => {
 
     fireEvent.change(confirmationInput, {target: {value: "Anlass 1"}});
 
-    expect(screen.queryByText("Die Eingabe stimmt nicht überein")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Die Eingabe stimmt nicht überein"),
+    ).not.toBeInTheDocument();
   });
 });

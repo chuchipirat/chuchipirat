@@ -28,7 +28,10 @@ describe("trackServerEvent", () => {
     });
     global.fetch = fetchMock as unknown as typeof fetch;
 
-    await trackServerEvent("donation_completed", {revenue: 20, currency: "CHF"});
+    await trackServerEvent("donation_completed", {
+      revenue: 20,
+      currency: "CHF",
+    });
 
     expect(fetchMock).toHaveBeenCalledWith(
       "https://umami.example.com/api/send",
@@ -71,9 +74,7 @@ describe("trackServerEvent", () => {
 
     await trackServerEvent("donation_completed");
 
-    expect(errorSpy).toHaveBeenCalledWith(
-      expect.stringContaining("verworfen"),
-    );
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("verworfen"));
   });
 
   test("loggt eine Warnung, wenn Umami einen Fehlerstatus zurückgibt", async () => {
@@ -91,9 +92,7 @@ describe("trackServerEvent", () => {
 
     await trackServerEvent("donation_completed");
 
-    expect(errorSpy).toHaveBeenCalledWith(
-      expect.stringContaining("HTTP 400"),
-    );
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("HTTP 400"));
   });
 
   test("sendet nichts, wenn UMAMI_HOST fehlt", async () => {
@@ -117,10 +116,17 @@ describe("trackServerEvent", () => {
   });
 
   test("wirft nicht, wenn fetch fehlschlägt", async () => {
-    setDenoEnv({UMAMI_HOST: "https://umami.example.com", UMAMI_WEBSITE_ID: "site-123"});
-    global.fetch = vi.fn().mockRejectedValue(new Error("network down")) as unknown as typeof fetch;
+    setDenoEnv({
+      UMAMI_HOST: "https://umami.example.com",
+      UMAMI_WEBSITE_ID: "site-123",
+    });
+    global.fetch = vi
+      .fn()
+      .mockRejectedValue(new Error("network down")) as unknown as typeof fetch;
     vi.spyOn(console, "error").mockImplementation(() => {});
 
-    await expect(trackServerEvent("donation_completed")).resolves.toBeUndefined();
+    await expect(
+      trackServerEvent("donation_completed"),
+    ).resolves.toBeUndefined();
   });
 });

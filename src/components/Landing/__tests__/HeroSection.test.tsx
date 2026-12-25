@@ -22,7 +22,9 @@ const renderHero = (onSignIn = vi.fn(), onSignUp = vi.fn()) => {
 describe("HeroSection", () => {
   test("zeigt den App-Namen als Überschrift an", () => {
     renderHero();
-    expect(screen.getByRole("heading", {level: 1})).toHaveTextContent("chuchipirat");
+    expect(screen.getByRole("heading", {level: 1})).toHaveTextContent(
+      "chuchipirat",
+    );
   });
 
   test("zeigt den Claim-Text als Unterüberschrift an", () => {
@@ -35,7 +37,9 @@ describe("HeroSection", () => {
   test("zeigt Anmelden- und Registrieren-Buttons", () => {
     renderHero();
     expect(screen.getByRole("button", {name: /Anmelden/i})).toBeInTheDocument();
-    expect(screen.getByRole("button", {name: /Registrieren/i})).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {name: /Registrieren/i}),
+    ).toBeInTheDocument();
   });
 
   test("ruft onSignIn beim Klick auf Anmelden auf", async () => {

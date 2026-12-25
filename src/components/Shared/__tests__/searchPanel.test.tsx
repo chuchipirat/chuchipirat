@@ -32,7 +32,7 @@ vi.mock("../../../constants/styles", () => ({
  * @returns Render-Ergebnis von @testing-library/react.
  */
 const renderSearchPanel = (
-  props: Partial<React.ComponentProps<typeof SearchPanel>> = {}
+  props: Partial<React.ComponentProps<typeof SearchPanel>> = {},
 ) => {
   const defaultProps = {
     searchString: "",

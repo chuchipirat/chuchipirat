@@ -157,9 +157,7 @@ describe("VerifyEmailPage", () => {
     renderVerifyEmailPage();
 
     await waitFor(() => {
-      expect(Sentry.captureException).toHaveBeenCalledWith(
-        expect.any(Error),
-      );
+      expect(Sentry.captureException).toHaveBeenCalledWith(expect.any(Error));
     });
 
     // Komponente ist trotz Fehler noch gerendert

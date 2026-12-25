@@ -67,7 +67,6 @@ import authUserMock from "../../Session/__mocks__/authuser.mock";
 // Typisierte Referenz auf die Mock-Funktion
 const mockGetPublicProfile = User.getPublicProfile as Mock;
 
-
 /** Mock-DatabaseService */
 const mockDatabase = {} as any;
 
@@ -293,7 +292,9 @@ describe("PublicProfilePage", () => {
       renderPublicProfilePage({uid: authUserMock.uid});
 
       await waitFor(() => {
-        expect(screen.getByRole("button", {name: /anpassen/i})).toBeInTheDocument();
+        expect(
+          screen.getByRole("button", {name: /anpassen/i}),
+        ).toBeInTheDocument();
       });
 
       await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
@@ -320,12 +321,12 @@ describe("PublicProfilePage", () => {
       });
 
       // Prüfe die konkreten Werte aus den Testdaten
-      expect(screen.getByText("25")).toBeInTheDocument();   // noRecipesPublic
-      expect(screen.getByText("7")).toBeInTheDocument();     // noRecipesPrivate
-      expect(screen.getByText("4")).toBeInTheDocument();     // noRecipesVariants
-      expect(screen.getByText("12")).toBeInTheDocument();    // noEvents
-      expect(screen.getByText("5")).toBeInTheDocument();     // noComments
-      expect(screen.getByText("8")).toBeInTheDocument();     // noRatings
+      expect(screen.getByText("25")).toBeInTheDocument(); // noRecipesPublic
+      expect(screen.getByText("7")).toBeInTheDocument(); // noRecipesPrivate
+      expect(screen.getByText("4")).toBeInTheDocument(); // noRecipesVariants
+      expect(screen.getByText("12")).toBeInTheDocument(); // noEvents
+      expect(screen.getByText("5")).toBeInTheDocument(); // noComments
+      expect(screen.getByText("8")).toBeInTheDocument(); // noRatings
     });
 
     test("Zeigt Bug-Anzahl auf der Profilseite wenn > 0", async () => {
@@ -333,7 +334,7 @@ describe("PublicProfilePage", () => {
 
       await waitFor(() => {
         expect(screen.getByText(/Gefundene Bugs/i)).toBeInTheDocument();
-        expect(screen.getByText("3")).toBeInTheDocument();   // noFoundBugs
+        expect(screen.getByText("3")).toBeInTheDocument(); // noFoundBugs
       });
     });
 

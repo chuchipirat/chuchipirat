@@ -86,10 +86,7 @@ describe("App", () => {
     const addSpy = vi.spyOn(window, "addEventListener");
     render(<App />);
 
-    expect(addSpy).toHaveBeenCalledWith(
-      "beforeunload",
-      expect.any(Function)
-    );
+    expect(addSpy).toHaveBeenCalledWith("beforeunload", expect.any(Function));
     addSpy.mockRestore();
   });
 
@@ -101,7 +98,7 @@ describe("App", () => {
 
     expect(removeSpy).toHaveBeenCalledWith(
       "beforeunload",
-      expect.any(Function)
+      expect.any(Function),
     );
     removeSpy.mockRestore();
   });

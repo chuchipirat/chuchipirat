@@ -123,7 +123,10 @@ const renderNewMode = () => {
     <MemoryRouter initialEntries={["/system/systemmessage/new"]}>
       <DatabaseContext.Provider value={mockDatabase}>
         <Routes>
-          <Route path="/system/systemmessage/:id" element={<SystemMessagePage />} />
+          <Route
+            path="/system/systemmessage/:id"
+            element={<SystemMessagePage />}
+          />
           <Route
             path={ROUTES.SYSTEM_SYSTEM_MESSAGES}
             element={<div data-testid="overview-page">Übersicht</div>}
@@ -131,7 +134,7 @@ const renderNewMode = () => {
         </Routes>
         <LocationDisplay />
       </DatabaseContext.Provider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -143,7 +146,10 @@ const renderEditMode = (messageId = "msg-edit-001") => {
     <MemoryRouter initialEntries={[`/system/systemmessage/${messageId}`]}>
       <DatabaseContext.Provider value={mockDatabase}>
         <Routes>
-          <Route path="/system/systemmessage/:id" element={<SystemMessagePage />} />
+          <Route
+            path="/system/systemmessage/:id"
+            element={<SystemMessagePage />}
+          />
           <Route
             path={ROUTES.SYSTEM_SYSTEM_MESSAGES}
             element={<div data-testid="overview-page">Übersicht</div>}
@@ -151,7 +157,7 @@ const renderEditMode = (messageId = "msg-edit-001") => {
         </Routes>
         <LocationDisplay />
       </DatabaseContext.Provider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -162,7 +168,10 @@ const renderEditMode = (messageId = "msg-edit-001") => {
 beforeEach(() => {
   vi.clearAllMocks();
   mockFindById.mockResolvedValue(existingMessage);
-  mockCreateMessage.mockResolvedValue({id: "new-id-123", value: existingMessage});
+  mockCreateMessage.mockResolvedValue({
+    id: "new-id-123",
+    value: existingMessage,
+  });
   mockUpdateMessage.mockResolvedValue(existingMessage);
 });
 
@@ -171,7 +180,9 @@ describe("SystemMessagePage", () => {
     test("Seitentitel zeigt 'Neue Systemmeldung'", () => {
       renderNewMode();
 
-      expect(screen.getByRole("heading", {name: "Neue Systemmeldung"})).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", {name: "Neue Systemmeldung"}),
+      ).toBeInTheDocument();
     });
 
     test("Titel-Feld ist leer", () => {
@@ -191,7 +202,7 @@ describe("SystemMessagePage", () => {
       renderNewMode();
 
       expect(
-        screen.getByRole("button", {name: /Speichern/i})
+        screen.getByRole("button", {name: /Speichern/i}),
       ).toBeInTheDocument();
     });
 
@@ -203,14 +214,12 @@ describe("SystemMessagePage", () => {
       await userEvent.type(titleField, "Neue Meldung");
 
       // Speichern klicken
-      await userEvent.click(
-        screen.getByRole("button", {name: /Speichern/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
       await waitFor(() => {
         expect(mockCreateMessage).toHaveBeenCalledWith(
           expect.objectContaining({title: "Neue Meldung"}),
-          mockAuthUser
+          mockAuthUser,
         );
       });
     });
@@ -218,9 +227,7 @@ describe("SystemMessagePage", () => {
     test("Nach erfolgreichem Speichern wird zur Übersicht navigiert", async () => {
       renderNewMode();
 
-      await userEvent.click(
-        screen.getByRole("button", {name: /Speichern/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
       await waitFor(() => {
         expect(testLocation.pathname).toBe(ROUTES.SYSTEM_SYSTEM_MESSAGES);
@@ -234,7 +241,7 @@ describe("SystemMessagePage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByRole("heading", {name: "Systemmeldung bearbeiten"})
+          screen.getByRole("heading", {name: "Systemmeldung bearbeiten"}),
         ).toBeInTheDocument();
       });
     });
@@ -264,15 +271,13 @@ describe("SystemMessagePage", () => {
         expect(screen.getByLabelText(/Titel/i)).toHaveValue("Wartung geplant");
       });
 
-      await userEvent.click(
-        screen.getByRole("button", {name: /Speichern/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
       await waitFor(() => {
         expect(mockUpdateMessage).toHaveBeenCalledWith(
           "msg-edit-001",
           expect.objectContaining({title: "Wartung geplant"}),
-          mockAuthUser
+          mockAuthUser,
         );
       });
     });
@@ -322,9 +327,7 @@ describe("SystemMessagePage", () => {
       mockCreateMessage.mockRejectedValue(new Error("Save Fehler"));
       renderNewMode();
 
-      await userEvent.click(
-        screen.getByRole("button", {name: /Speichern/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
       // "Warte mal kurz...." ist der Titel der Fehler-AlertMessage
       await waitFor(() => {
@@ -351,7 +354,7 @@ describe("AlertSystemMessage", () => {
           text: "<p>Inhalt der Meldung</p>",
           type: "info",
         }}
-      />
+      />,
     );
 
     expect(screen.getByText("Testmeldung")).toBeInTheDocument();
@@ -366,7 +369,7 @@ describe("AlertSystemMessage", () => {
           text: "<p>Achtung!</p>",
           type: "warning",
         }}
-      />
+      />,
     );
 
     const alert = screen.getByRole("alert");
@@ -382,11 +385,13 @@ describe("AlertSystemMessage", () => {
           text: "<p>Nur Text</p>",
           type: "success",
         }}
-      />
+      />,
     );
 
     // AlertTitle sollte nicht gerendert werden
-    expect(screen.queryByText("", {selector: ".MuiAlertTitle-root"})).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("", {selector: ".MuiAlertTitle-root"}),
+    ).not.toBeInTheDocument();
     expect(screen.getByText("Nur Text")).toBeInTheDocument();
   });
 });

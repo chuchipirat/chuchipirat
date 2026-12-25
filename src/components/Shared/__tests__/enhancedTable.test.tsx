@@ -15,7 +15,8 @@ import {render, screen} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import EditIcon from "@mui/icons-material/Edit";
 
-import {EnhancedTable,
+import {
+  EnhancedTable,
   Column,
   ColumnTextAlign,
   TableColumnTypes,
@@ -83,7 +84,7 @@ const SIMPLE_COLUMNS: Column[] = [
  * @returns Render-Ergebnis von @testing-library/react
  */
 const renderTable = (
-  props: Partial<React.ComponentProps<typeof EnhancedTable>> = {}
+  props: Partial<React.ComponentProps<typeof EnhancedTable>> = {},
 ) => {
   const defaults: React.ComponentProps<typeof EnhancedTable> = {
     tableData: SIMPLE_DATA,
@@ -247,7 +248,7 @@ describe("EnhancedTable", () => {
       expect(onIconClick).toHaveBeenCalledTimes(1);
       expect(onIconClick).toHaveBeenCalledWith(
         expect.anything(),
-        expect.objectContaining({id: "r1", name: "Zeile"})
+        expect.objectContaining({id: "r1", name: "Zeile"}),
       );
     });
 

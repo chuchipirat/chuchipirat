@@ -65,7 +65,9 @@ import {SHOW as TEXT_SHOW} from "../../../../../constants/text/shared";
 const mockLineChart = vi.fn();
 // Nur LineChart ersetzen; der Rest (z.B. lineClasses für die Styles) bleibt echt
 vi.mock("@mui/x-charts/LineChart", async () => ({
-  ...(await vi.importActual<typeof import("@mui/x-charts/LineChart")>("@mui/x-charts/LineChart")),
+  ...(await vi.importActual<typeof import("@mui/x-charts/LineChart")>(
+    "@mui/x-charts/LineChart",
+  )),
   LineChart: (props: LineChartProps) => {
     mockLineChart(props);
     return <div data-testid="line-chart" />;

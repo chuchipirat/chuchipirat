@@ -25,7 +25,7 @@ const authUser = {uid: "user-1"} as AuthUser;
 
 /** Erzeugt einen DatabaseService-Mock, dessen insertFeed steuerbar ist. */
 const createDatabaseMock = (insertFeed: Mock) =>
-  ({feeds: {insertFeed}} as unknown as DatabaseService);
+  ({feeds: {insertFeed}}) as unknown as DatabaseService;
 
 const baseFeed = {
   feedType: FeedType.shoppingListCreated,

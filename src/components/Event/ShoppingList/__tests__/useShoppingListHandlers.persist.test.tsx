@@ -39,7 +39,9 @@ vi.mock("@sentry/react", () => ({
 
 const customDialogMock = vi.fn();
 vi.mock("../../../Shared/customDialogContext", async () => ({
-  ...(await vi.importActual<typeof import("../../../Shared/customDialogContext")>("../../../Shared/customDialogContext")),
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: customDialogMock}),
 }));
 
@@ -93,7 +95,11 @@ const makeShoppingList = (): ShoppingList => {
   return shoppingList;
 };
 
-type Deferred = {promise: Promise<void>; resolve: () => void; reject: (e: unknown) => void};
+type Deferred = {
+  promise: Promise<void>;
+  resolve: () => void;
+  reject: (e: unknown) => void;
+};
 const defer = (): Deferred => {
   let resolve!: () => void;
   let reject!: (e: unknown) => void;
@@ -208,7 +214,9 @@ describe("useShoppingListHandlers — Kontextmenü-Delete (B3) + Save-Flag (B1a)
     expect(saveListItems).toHaveBeenCalledTimes(1);
     const [listId, rows] = saveListItems.mock.calls[0];
     expect(listId).toBe(LIST_ID);
-    const names = (rows as {free_text_name?: string}[]).map((r) => r.free_text_name);
+    const names = (rows as {free_text_name?: string}[]).map(
+      (r) => r.free_text_name,
+    );
     expect(names).toContain("Artikel A");
     expect(names).not.toContain("Artikel B");
     expect(Sentry.captureException).not.toHaveBeenCalled();
@@ -340,7 +348,8 @@ describe("useShoppingListHandlers — Kontextmenü-Delete (B3) + Save-Flag (B1a)
     // Fehlerform aus Sentry (CHUCHIPIRAT-JM): andere Köch*in hat die Liste gelöscht
     const saveListItems = vi.fn().mockRejectedValue({
       code: "23503",
-      details: 'Key (list_id)=(list-1) is not present in table "event_shopping_lists".',
+      details:
+        'Key (list_id)=(list-1) is not present in table "event_shopping_lists".',
       hint: null,
       message:
         'insert or update on table "event_shopping_list_items" violates foreign key constraint "event_shopping_list_items_list_id_fkey"',
@@ -367,9 +376,9 @@ describe("useShoppingListHandlers — Abhaken einer Position", () => {
    * Hakt die Position `item-a` (Abteilung 0, Einheit kg) ab. Die Checkbox
    * heisst `chk_<Abteilung>_<UID>_<Einheit>`.
    */
-  const clickCheckboxOfItemA = (
-    result: {current: ReturnType<typeof useShoppingListHandlers>},
-  ) => {
+  const clickCheckboxOfItemA = (result: {
+    current: ReturnType<typeof useShoppingListHandlers>;
+  }) => {
     act(() => {
       result.current.onCheckboxClick({
         target: {name: "chk_0_item-a_kg"},
@@ -467,9 +476,9 @@ describe("useShoppingListHandlers — Kontextmenü «Herkunft» (CHUCHIPIRAT-FV)
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi
-      .spyOn(UsedRecipes, "defineSelectedRecipes")
-      .mockReturnValue([{uid: "recipe-1"}] as never);
+    vi.spyOn(UsedRecipes, "defineSelectedRecipes").mockReturnValue([
+      {uid: "recipe-1"},
+    ] as never);
   });
 
   afterEach(() => {
@@ -498,7 +507,10 @@ describe("useShoppingListHandlers — Kontextmenü «Herkunft» (CHUCHIPIRAT-FV)
 
   test("meldet einen echten Fehler beim Rezepte-Laden an Sentry", async () => {
     const {result, onDispatchError} = renderHandlers({
-      database: failingRecipeDatabase({code: "42P01", message: "relation does not exist"}),
+      database: failingRecipeDatabase({
+        code: "42P01",
+        message: "relation does not exist",
+      }),
     });
     openContextMenu(result, "btn_0_item-a_kg");
 

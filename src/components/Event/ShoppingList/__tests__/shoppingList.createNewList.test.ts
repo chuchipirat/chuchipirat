@@ -99,7 +99,10 @@ describe("ShoppingList.createNewList — fehlende Produkte/Materialien (CHUCHIPI
   /**
    * Ruft createNewList mit den Standard-Stammdaten auf.
    */
-  const createList = (params: {menuplan: MenuplanData; departments?: Department[]}) =>
+  const createList = (params: {
+    menuplan: MenuplanData;
+    departments?: Department[];
+  }) =>
     ShoppingList.createNewList({
       selectedMenues: ["menue-1"],
       selectedDepartments: ["dep-1"],
@@ -122,9 +125,9 @@ describe("ShoppingList.createNewList — fehlende Produkte/Materialien (CHUCHIPI
     );
 
   beforeEach(() => {
-    vi
-      .spyOn(UsedRecipes, "defineSelectedRecipes")
-      .mockReturnValue(["recipe-1"] as never);
+    vi.spyOn(UsedRecipes, "defineSelectedRecipes").mockReturnValue([
+      "recipe-1",
+    ] as never);
     vi.spyOn(Recipe, "scaleIngredients").mockReturnValue({} as never);
     vi.spyOn(Recipe, "scaleMaterials").mockReturnValue({} as never);
   });

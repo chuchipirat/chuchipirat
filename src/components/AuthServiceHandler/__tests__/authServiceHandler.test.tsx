@@ -66,7 +66,7 @@ const renderWithUrl = (url: string) => {
   return render(
     <MemoryRouter initialEntries={[url]}>
       <AuthServiceHandlerPage />
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -83,9 +83,11 @@ describe("AuthServiceHandlerPage", () => {
       // Andere Komponenten dürfen nicht angezeigt werden
       expect(screen.queryByTestId("verify-email")).not.toBeInTheDocument();
       expect(
-        screen.queryByTestId("confirm-email-change")
+        screen.queryByTestId("confirm-email-change"),
       ).not.toBeInTheDocument();
-      expect(screen.queryByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE),
+      ).not.toBeInTheDocument();
     });
 
     test("Hash #type=signup rendert VerifyEmail", () => {
@@ -94,20 +96,22 @@ describe("AuthServiceHandlerPage", () => {
       expect(screen.getByTestId("verify-email")).toBeInTheDocument();
       expect(screen.queryByTestId("reset-password")).not.toBeInTheDocument();
       expect(
-        screen.queryByTestId("confirm-email-change")
+        screen.queryByTestId("confirm-email-change"),
       ).not.toBeInTheDocument();
-      expect(screen.queryByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE),
+      ).not.toBeInTheDocument();
     });
 
     test("Hash #type=email_change rendert ConfirmEmailChange", () => {
       renderWithUrl("/action#type=email_change");
 
-      expect(
-        screen.getByTestId("confirm-email-change")
-      ).toBeInTheDocument();
+      expect(screen.getByTestId("confirm-email-change")).toBeInTheDocument();
       expect(screen.queryByTestId("verify-email")).not.toBeInTheDocument();
       expect(screen.queryByTestId("reset-password")).not.toBeInTheDocument();
-      expect(screen.queryByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE),
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -118,20 +122,22 @@ describe("AuthServiceHandlerPage", () => {
       expect(screen.getByTestId("verify-email")).toBeInTheDocument();
       expect(screen.queryByTestId("reset-password")).not.toBeInTheDocument();
       expect(
-        screen.queryByTestId("confirm-email-change")
+        screen.queryByTestId("confirm-email-change"),
       ).not.toBeInTheDocument();
-      expect(screen.queryByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE),
+      ).not.toBeInTheDocument();
     });
 
     test("Query ?code=abc123&type=email_change rendert ConfirmEmailChange", () => {
       renderWithUrl("/action?code=abc123&type=email_change");
 
-      expect(
-        screen.getByTestId("confirm-email-change")
-      ).toBeInTheDocument();
+      expect(screen.getByTestId("confirm-email-change")).toBeInTheDocument();
       expect(screen.queryByTestId("verify-email")).not.toBeInTheDocument();
       expect(screen.queryByTestId("reset-password")).not.toBeInTheDocument();
-      expect(screen.queryByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE),
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -141,7 +147,9 @@ describe("AuthServiceHandlerPage", () => {
 
       expect(screen.queryByTestId("reset-password")).not.toBeInTheDocument();
       expect(screen.queryByTestId("verify-email")).not.toBeInTheDocument();
-      expect(screen.getByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE)).toBeInTheDocument();
+      expect(
+        screen.getByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE),
+      ).toBeInTheDocument();
     });
   });
 
@@ -149,13 +157,17 @@ describe("AuthServiceHandlerPage", () => {
     test("Keine Parameter zeigt generische Fehlermeldung", () => {
       renderWithUrl("/action");
 
-      expect(screen.getByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE)).toBeInTheDocument();
-      expect(screen.getByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE)).toBeInTheDocument();
+      expect(
+        screen.getByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE),
+      ).toBeInTheDocument();
       // Keine Auth-Komponente darf angezeigt werden
       expect(screen.queryByTestId("verify-email")).not.toBeInTheDocument();
       expect(screen.queryByTestId("reset-password")).not.toBeInTheDocument();
       expect(
-        screen.queryByTestId("confirm-email-change")
+        screen.queryByTestId("confirm-email-change"),
       ).not.toBeInTheDocument();
       expect(screen.queryByTestId("recover-email")).not.toBeInTheDocument();
     });
@@ -163,22 +175,26 @@ describe("AuthServiceHandlerPage", () => {
     test("Unbekannter Hash-Typ zeigt generische Fehlermeldung", () => {
       renderWithUrl("/action#type=unknown_type");
 
-      expect(screen.getByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE)).toBeInTheDocument();
-      expect(screen.getByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE)).toBeInTheDocument();
+      expect(
+        screen.getByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE),
+      ).toBeInTheDocument();
     });
   });
 
   describe("Abgelaufene oder ungültige Links", () => {
     test("Query ?error=access_denied zeigt Expired-Link-Meldung", () => {
       renderWithUrl(
-        "/action?error=access_denied&error_description=Email+link+is+invalid+or+has+expired&error_code=otp_expired"
+        "/action?error=access_denied&error_description=Email+link+is+invalid+or+has+expired&error_code=otp_expired",
       );
 
       expect(
-        screen.getByText(TEXT.AUTH_SERVICE_HANDLER_EXPIRED_LINK_TITLE)
+        screen.getByText(TEXT.AUTH_SERVICE_HANDLER_EXPIRED_LINK_TITLE),
       ).toBeInTheDocument();
       expect(
-        screen.getByText(TEXT.AUTH_SERVICE_HANDLER_EXPIRED_LINK_TEXT)
+        screen.getByText(TEXT.AUTH_SERVICE_HANDLER_EXPIRED_LINK_TEXT),
       ).toBeInTheDocument();
       // Keine Auth-Komponente darf angezeigt werden
       expect(screen.queryByTestId("verify-email")).not.toBeInTheDocument();
@@ -187,24 +203,24 @@ describe("AuthServiceHandlerPage", () => {
 
     test("Hash #error=access_denied zeigt Expired-Link-Meldung", () => {
       renderWithUrl(
-        "/action#error=access_denied&error_description=Email+link+is+invalid+or+has+expired"
+        "/action#error=access_denied&error_description=Email+link+is+invalid+or+has+expired",
       );
 
       expect(
-        screen.getByText(TEXT.AUTH_SERVICE_HANDLER_EXPIRED_LINK_TITLE)
+        screen.getByText(TEXT.AUTH_SERVICE_HANDLER_EXPIRED_LINK_TITLE),
       ).toBeInTheDocument();
       expect(
-        screen.getByText(TEXT.AUTH_SERVICE_HANDLER_EXPIRED_LINK_TEXT)
+        screen.getByText(TEXT.AUTH_SERVICE_HANDLER_EXPIRED_LINK_TEXT),
       ).toBeInTheDocument();
     });
 
     test("Expired-Link zeigt NICHT die generische Fehlermeldung", () => {
       renderWithUrl(
-        "/action?error=access_denied&error_description=Email+link+is+invalid+or+has+expired"
+        "/action?error=access_denied&error_description=Email+link+is+invalid+or+has+expired",
       );
 
       expect(
-        screen.queryByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE)
+        screen.queryByText(TEXT.AUTH_SERVICE_HANDLER_NO_MODE_TITLE),
       ).not.toBeInTheDocument();
     });
   });

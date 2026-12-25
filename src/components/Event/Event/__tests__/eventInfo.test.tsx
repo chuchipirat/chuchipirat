@@ -25,7 +25,6 @@ vi.mock("@sentry/react", () => ({
   captureException: vi.fn(),
 }));
 
-
 /** Mock: Utils — Standardwerte für Testumgebung */
 vi.mock("../../../Shared/utils.class", () => ({
   Utils: {
@@ -47,14 +46,16 @@ vi.mock("../../../../constants/styles", () => ({
 
 /** Mock: useCustomDialog */
 vi.mock("../../../Shared/customDialogContext", async () => ({
-  ...(await vi.importActual<typeof import("../../../Shared/customDialogContext")>("../../../Shared/customDialogContext")),
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: vi.fn()}),
   DialogType: {Confirm: "Confirm"},
 }));
 
 /** Mock: NavigationValuesContext */
 vi.mock("../../../Navigation/navigationContext", async () => {
-  const ReactMock = (await vi.importActual<typeof import("react")>("react"));
+  const ReactMock = await vi.importActual<typeof import("react")>("react");
   return {
     NavigationValuesContext: ReactMock.createContext({
       setNavigationValues: vi.fn(),
@@ -79,7 +80,8 @@ vi.mock("../../../User/dialogAddUser", () => ({
 
 /** Mock: Event-Klasse (statische Methoden) */
 vi.mock("../event.class", async () => {
-  const actual = (await vi.importActual<typeof import("../event.class")>("../event.class"));
+  const actual =
+    await vi.importActual<typeof import("../event.class")>("../event.class");
   return {
     ...actual,
     Event: {
@@ -138,7 +140,6 @@ vi.mock("@mui/x-date-pickers", () => ({
   ),
 }));
 
-
 /** Testdaten: Ein Event mit einem Koch und einer Datumsperiode. */
 const mockEvent = {
   uid: "evt-1",
@@ -175,7 +176,6 @@ const mockOnUpdatePicture = vi.fn();
 const mockOnFormValidationUpdate = vi.fn();
 const mockOnError = vi.fn();
 
-
 /**
  * Rendert die EventInfoPage mit Standard-Props.
  * Optionale Overrides koennen uebergeben werden.
@@ -198,7 +198,6 @@ const renderEventInfoPage = (overrides: Record<string, any> = {}) => {
 
   return render(<EventInfoPage {...defaultProps} {...overrides} />);
 };
-
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -246,14 +245,16 @@ describe("EventInfoPage", () => {
 
   test("zeigt Validierungsfehler fuer das Namensfeld an", () => {
     const formValidation = [
-      {priority: 1, fieldName: "name", errorMessage: "Name darf nicht leer sein"},
+      {
+        priority: 1,
+        fieldName: "name",
+        errorMessage: "Name darf nicht leer sein",
+      },
     ];
 
     renderEventInfoPage({formValidation});
 
-    expect(
-      screen.getByText("Name darf nicht leer sein"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Name darf nicht leer sein")).toBeInTheDocument();
   });
 
   test("zeigt den Koch in der Kochliste an", () => {
@@ -301,7 +302,9 @@ describe("EventInfoPage: Bild auswählen", () => {
    * @param file Die auszuwählende Datei.
    */
   const selectPicture = (container: HTMLElement, file: File) => {
-    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const fileInput = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
     fireEvent.change(fileInput, {target: {files: [file]}});
   };
 
@@ -309,10 +312,15 @@ describe("EventInfoPage: Bild auswählen", () => {
     vi.mocked(canDecodeImage).mockResolvedValue(false);
     const {container} = renderEventInfoPage();
 
-    selectPicture(container, new File(["kaputt"], "cover.jpg", {type: "image/jpeg"}));
+    selectPicture(
+      container,
+      new File(["kaputt"], "cover.jpg", {type: "image/jpeg"}),
+    );
 
     await waitFor(() =>
-      expect(mockOnError).toHaveBeenCalledWith(new Error(IMAGE_FORMAT_NOT_SUPPORTED)),
+      expect(mockOnError).toHaveBeenCalledWith(
+        new Error(IMAGE_FORMAT_NOT_SUPPORTED),
+      ),
     );
     expect(mockOnUpdatePicture).not.toHaveBeenCalled();
   });
@@ -324,7 +332,9 @@ describe("EventInfoPage: Bild auswählen", () => {
 
     selectPicture(container, picture);
 
-    await waitFor(() => expect(mockOnUpdatePicture).toHaveBeenCalledWith(picture));
+    await waitFor(() =>
+      expect(mockOnUpdatePicture).toHaveBeenCalledWith(picture),
+    );
     expect(mockOnError).not.toHaveBeenCalled();
   });
 });

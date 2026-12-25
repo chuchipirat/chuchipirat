@@ -8,10 +8,14 @@ import {FeatureSection} from "../FeatureSection";
 import type {LandingFeature} from "../landingFeatures";
 
 // IntersectionObserver-Mock: observe() löst Callback aus (nach Konstruktor-Return)
-type IntersectionCallback = (entries: Partial<IntersectionObserverEntry>[]) => void;
+type IntersectionCallback = (
+  entries: Partial<IntersectionObserverEntry>[],
+) => void;
 
 beforeEach(() => {
-  global.IntersectionObserver = vi.fn(function (callback: IntersectionCallback) {
+  global.IntersectionObserver = vi.fn(function (
+    callback: IntersectionCallback,
+  ) {
     const instance = {
       observe: vi.fn((target: Element) => {
         // Callback nach Konstruktor-Return auslösen
@@ -27,7 +31,6 @@ beforeEach(() => {
     return instance;
   }) as unknown as typeof IntersectionObserver;
 });
-
 
 const theme = createTheme();
 
@@ -64,8 +67,12 @@ describe("FeatureSection", () => {
   test("zeigt Titel und Beschreibung an", () => {
     renderFeature(featureWithImage);
     // Elemente sind im DOM auch wenn durch Fade/Slide noch nicht vollständig sichtbar
-    expect(screen.getByText("Entdecke neue Rezepte", {exact: true})).toBeInTheDocument();
-    expect(screen.getByText("Finde inspirierende Rezepte", {exact: true})).toBeInTheDocument();
+    expect(
+      screen.getByText("Entdecke neue Rezepte", {exact: true}),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Finde inspirierende Rezepte", {exact: true}),
+    ).toBeInTheDocument();
   });
 
   test("zeigt ImageCard wenn imageKey vorhanden", () => {
@@ -77,7 +84,9 @@ describe("FeatureSection", () => {
   test("rendert ohne visuelle Spalte wenn weder imagePath noch animationComponent", () => {
     renderFeature(featureWithoutImage);
     // Titel wird angezeigt, aber kein Bild
-    expect(screen.getByText("Gemeinsam kochen", {exact: true})).toBeInTheDocument();
+    expect(
+      screen.getByText("Gemeinsam kochen", {exact: true}),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 

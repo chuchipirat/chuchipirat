@@ -16,7 +16,9 @@ import {DECISION_SHARE_COLORS} from "../decisionShareColors";
 
 const mockBarChart = vi.fn();
 vi.mock("@mui/x-charts/BarChart", async () => ({
-  ...(await vi.importActual<typeof import("@mui/x-charts/BarChart")>("@mui/x-charts/BarChart")),
+  ...(await vi.importActual<typeof import("@mui/x-charts/BarChart")>(
+    "@mui/x-charts/BarChart",
+  )),
   BarChart: (props: BarChartProps) => {
     mockBarChart(props);
     return <div data-testid="bar-chart" />;

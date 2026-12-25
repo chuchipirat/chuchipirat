@@ -19,7 +19,9 @@ import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
 vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
-  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
@@ -58,7 +60,11 @@ const testDomain: RecipeCommentDomain = {
 
 const authUser = {
   uid: "auth-uuid-123",
-  publicProfile: {displayName: "Müller, Anna", pictureSrc: "https://example.com/avatar.jpg", motto: ""},
+  publicProfile: {
+    displayName: "Müller, Anna",
+    pictureSrc: "https://example.com/avatar.jpg",
+    motto: "",
+  },
 } as unknown as AuthUser;
 
 /** Zeile aus recipe_comments_view (bereits mit user_profiles verknüpft). */
@@ -105,7 +111,9 @@ describe("RecipeCommentRepository", () => {
     test("toRow(): Domain → DB-Zeile (nur recipe_id und comment)", () => {
       const row = repo.toRow(testDomain);
       expect(row.recipe_id).toBe("recipe-uuid-001");
-      expect(row.comment).toBe("Wunderbares Rezept! Habe es gestern ausprobiert.");
+      expect(row.comment).toBe(
+        "Wunderbares Rezept! Habe es gestern ausprobiert.",
+      );
       // display_name und picture_src werden NICHT in der DB gespeichert
       expect((row as any).display_name).toBeUndefined();
       expect((row as any).picture_src).toBeUndefined();
@@ -117,7 +125,9 @@ describe("RecipeCommentRepository", () => {
       const domain = repo.toDomain(testRow);
       expect(domain.uid).toBe(testRow.id);
       expect(domain.recipeId).toBe("recipe-uuid-001");
-      expect(domain.comment).toBe("Wunderbares Rezept! Habe es gestern ausprobiert.");
+      expect(domain.comment).toBe(
+        "Wunderbares Rezept! Habe es gestern ausprobiert.",
+      );
       expect(domain.createdBy).toBe("45e3ab65-7c56-4f0d-8a39-6db543c43dd7");
       // Profilfelder sind leer — werden in getCommentsForRecipe() aus user_profiles ergänzt
       expect(domain.displayName).toBe("");
@@ -126,7 +136,10 @@ describe("RecipeCommentRepository", () => {
     });
 
     test("toDomain(): null created_by → leerer String", () => {
-      const rowWithNullCreator: RecipeCommentRow = {...testRow, created_by: null};
+      const rowWithNullCreator: RecipeCommentRow = {
+        ...testRow,
+        created_by: null,
+      };
       const domain = repo.toDomain(rowWithNullCreator);
       expect(domain.createdBy).toBe("");
     });
@@ -144,8 +157,13 @@ describe("RecipeCommentRepository", () => {
 
       const result = await repo.getCommentsForRecipe("recipe-uuid-001");
 
-      expect(supabaseMock.client.from).toHaveBeenCalledWith("recipe_comments_view");
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("recipe_id", "recipe-uuid-001");
+      expect(supabaseMock.client.from).toHaveBeenCalledWith(
+        "recipe_comments_view",
+      );
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "recipe_id",
+        "recipe-uuid-001",
+      );
       expect(supabaseMock.queryMock.select).toHaveBeenCalledWith("*");
       expect(result).toHaveLength(1);
       expect(result[0].uid).toBe("comment-uuid-001");
@@ -178,7 +196,9 @@ describe("RecipeCommentRepository", () => {
 
     test("Befüllt displayName/pictureSrc leer wenn die View keine Profildaten liefert", async () => {
       supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
-        data: [{...testViewRow, user_display_name: null, user_picture_src: null}],
+        data: [
+          {...testViewRow, user_display_name: null, user_picture_src: null},
+        ],
         error: null,
       });
 
@@ -268,7 +288,10 @@ describe("RecipeCommentRepository", () => {
         .mockRejectedValue(new Error("Network error"));
 
       await expect(
-        repo.insertComment({recipeId: "recipe-uuid-001", comment: "Test"}, authUser),
+        repo.insertComment(
+          {recipeId: "recipe-uuid-001", comment: "Test"},
+          authUser,
+        ),
       ).resolves.toBeDefined();
     });
   });
@@ -300,9 +323,10 @@ describe("RecipeCommentRepository", () => {
     });
 
     test("Wirft Fehler wenn DB-Fehler auftritt", async () => {
-      supabaseMock.queryMock.eq = vi
-        .fn()
-        .mockResolvedValue({data: null, error: {message: "RLS policy violation", code: "42501"}});
+      supabaseMock.queryMock.eq = vi.fn().mockResolvedValue({
+        data: null,
+        error: {message: "RLS policy violation", code: "42501"},
+      });
 
       await expect(
         repo.updateComment("comment-uuid-001", "Test", authUser),

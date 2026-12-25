@@ -17,7 +17,9 @@ import {ItemDeactivationReason} from "../../../Product/Matching/productMatching.
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
 vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
-  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
@@ -239,7 +241,11 @@ describe("ProductRepository", () => {
       const result = await repo.getAllProducts();
 
       expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(1, 0, 999);
-      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(2, 1000, 1999);
+      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(
+        2,
+        1000,
+        1999,
+      );
       expect(result).toHaveLength(1001);
     });
 
@@ -253,7 +259,7 @@ describe("ProductRepository", () => {
       const result = await repo.getAllProducts({withDepartmentName: true});
 
       expect(supabaseMock.queryMock.select).toHaveBeenCalledWith(
-        "*, departments(name)"
+        "*, departments(name)",
       );
       expect(result[0].department.name).toBe("Gemüse");
     });
@@ -284,7 +290,7 @@ describe("ProductRepository", () => {
       });
 
       expect(supabaseMock.queryMock.select).toHaveBeenCalledWith(
-        "*, departments(name)"
+        "*, departments(name)",
       );
       expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("usable", true);
     });

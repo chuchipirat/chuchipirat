@@ -16,7 +16,8 @@ import {DatabaseService} from "../../Database/DatabaseService";
 /** Mock-Funktion fuer useNavigate — wird in AuthorizationGuard-Tests verwendet */
 const mockNavigate = vi.fn();
 vi.mock("react-router", async () => {
-  const actual = (await vi.importActual<typeof import("react-router")>("react-router"));
+  const actual =
+    await vi.importActual<typeof import("react-router")>("react-router");
   return {
     ...actual,
     useNavigate: () => mockNavigate,
@@ -36,7 +37,6 @@ vi.mock("../../../constants/imageRepository", () => ({
     }),
   },
 }));
-
 
 /** Mock-DatabaseService mit minimaler Auth-API */
 const mockGetSession = vi.fn();
@@ -103,7 +103,9 @@ const createAuthUser = (overrides: Partial<AuthUser> = {}): AuthUser => ({
  */
 const AuthUserConsumer: React.FC = () => {
   const authUser = useAuthUser();
-  return <div data-testid="auth-user-value">{authUser ? authUser.uid : "null"}</div>;
+  return (
+    <div data-testid="auth-user-value">{authUser ? authUser.uid : "null"}</div>
+  );
 };
 
 /**
@@ -125,7 +127,9 @@ const renderGuard = (
       <DatabaseContext.Provider value={mockDatabase}>
         <GlobalSettingsContext.Provider value={{maintenanceMode}}>
           <AuthUserContext.Provider value={authUser}>
-            <AuthorizationGuard condition={condition}>{children}</AuthorizationGuard>
+            <AuthorizationGuard condition={condition}>
+              {children}
+            </AuthorizationGuard>
           </AuthUserContext.Provider>
         </GlobalSettingsContext.Provider>
       </DatabaseContext.Provider>
@@ -271,7 +275,9 @@ describe("useAuthUser", () => {
       </AuthUserContext.Provider>,
     );
 
-    expect(screen.getByTestId("auth-user-value")).toHaveTextContent("context-uid-456");
+    expect(screen.getByTestId("auth-user-value")).toHaveTextContent(
+      "context-uid-456",
+    );
   });
 });
 
@@ -309,7 +315,9 @@ describe("isValidCachedAuthUser", () => {
   });
 
   test("lehnt ein Objekt ohne publicProfile ab", () => {
-    expect(isValidCachedAuthUser(cachedUser({publicProfile: null}))).toBe(false);
+    expect(isValidCachedAuthUser(cachedUser({publicProfile: null}))).toBe(
+      false,
+    );
   });
 
   test("lehnt null und primitive Werte ab", () => {
@@ -332,8 +340,7 @@ describe("isValidCachedAuthUser", () => {
 describe("AuthUserProvider — findOwnProfile-Fehlerbehandlung", () => {
   const mockFindOwnProfile = vi.fn();
   let authStateChangeCallback:
-    | ((event: AuthChangeEvent, session: Session | null) => void)
-    | null = null;
+    ((event: AuthChangeEvent, session: Session | null) => void) | null = null;
 
   beforeEach(() => {
     localStorage.clear();
@@ -349,7 +356,10 @@ describe("AuthUserProvider — findOwnProfile-Fehlerbehandlung", () => {
   const triggerSignedIn = async () => {
     // Nur die Felder, die der Listener liest; der Rest einer Session ist hier egal.
     const session = {
-      user: {id: "3f2504e0-4f89-41d3-9a0c-0305e82c3301", email_confirmed_at: "2026-01-01"},
+      user: {
+        id: "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+        email_confirmed_at: "2026-01-01",
+      },
     } as Session;
     authStateChangeCallback?.("SIGNED_IN", session);
     // setTimeout(..., 0) im Listener abwarten

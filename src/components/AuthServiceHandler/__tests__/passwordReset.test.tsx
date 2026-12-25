@@ -51,7 +51,7 @@ const renderPasswordResetPage = () => {
         <PasswordResetPage />
         <LocationDisplay />
       </DatabaseContext.Provider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -63,7 +63,7 @@ const renderForgotPasswordLink = () => {
     <MemoryRouter initialEntries={["/signin"]}>
       <ForgotPasswordLink />
       <LocationDisplay />
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -91,9 +91,7 @@ describe("PasswordResetPage", () => {
     test("Keine Erfolgsmeldung beim Laden angezeigt", () => {
       renderPasswordResetPage();
 
-      expect(
-        screen.queryByText(/magischen Link/i)
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText(/magischen Link/i)).not.toBeInTheDocument();
     });
 
     test("Kein Fehler beim Laden angezeigt", () => {
@@ -193,9 +191,7 @@ describe("PasswordResetPage", () => {
 
   describe("Fehlgeschlagener Reset", () => {
     test("Fehlermeldung wird bei API-Fehler angezeigt", async () => {
-      mockResetPassword.mockRejectedValueOnce(
-        new Error("User not found")
-      );
+      mockResetPassword.mockRejectedValueOnce(new Error("User not found"));
       renderPasswordResetPage();
 
       const emailField = screen.getByLabelText(/e-mail/i);
@@ -210,9 +206,7 @@ describe("PasswordResetPage", () => {
     });
 
     test("Keine Erfolgsmeldung bei Fehler angezeigt", async () => {
-      mockResetPassword.mockRejectedValueOnce(
-        new Error("Network error")
-      );
+      mockResetPassword.mockRejectedValueOnce(new Error("Network error"));
       renderPasswordResetPage();
 
       const emailField = screen.getByLabelText(/e-mail/i);
@@ -236,7 +230,7 @@ describe("ForgotPasswordLink", () => {
     renderForgotPasswordLink();
 
     expect(
-      screen.getByText(/Hast du möglicherweise dein Passwort vergessen/i)
+      screen.getByText(/Hast du möglicherweise dein Passwort vergessen/i),
     ).toBeInTheDocument();
   });
 
@@ -244,7 +238,7 @@ describe("ForgotPasswordLink", () => {
     renderForgotPasswordLink();
 
     expect(
-      screen.getByRole("button", {name: /zurücksetzen/i})
+      screen.getByRole("button", {name: /zurücksetzen/i}),
     ).toBeInTheDocument();
   });
 
@@ -260,9 +254,7 @@ describe("ForgotPasswordLink", () => {
 
 describe("ForgotPasswordLink in einem Formular", () => {
   test("schickt das umgebende Formular nicht ab", async () => {
-    const onSubmit = vi.fn((event: React.FormEvent) =>
-      event.preventDefault(),
-    );
+    const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
     render(
       <MemoryRouter>
         <form onSubmit={onSubmit}>

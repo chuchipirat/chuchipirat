@@ -75,9 +75,7 @@ describe("MealTypeCard", () => {
     const menuButton = screen.getByRole("button", {name: "settings"});
     fireEvent.click(menuButton);
 
-    const moveDownItem = screen
-      .getByText(TEXT_TOOLTIP_MOVE_DOWN)
-      .closest("li");
+    const moveDownItem = screen.getByText(TEXT_TOOLTIP_MOVE_DOWN).closest("li");
     expect(moveDownItem).toHaveAttribute("aria-disabled", "true");
   });
 
@@ -92,7 +90,7 @@ describe("MealTypeCard", () => {
       expect.objectContaining({
         action: expect.anything(),
         mealType: defaultMealType,
-      })
+      }),
     );
   });
 
@@ -107,7 +105,7 @@ describe("MealTypeCard", () => {
       expect.objectContaining({
         direction: "down",
         itemUid: "mt-1",
-      })
+      }),
     );
   });
 

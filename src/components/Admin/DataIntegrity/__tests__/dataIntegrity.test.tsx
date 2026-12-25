@@ -30,7 +30,11 @@ vi.mock("../../../../constants/imageRepository", () => ({
 }));
 
 vi.mock("../../../Session/authUserContext", () => ({
-  useAuthUser: () => ({uid: "admin-1", email: "admin@test.ch", roles: ["admin"]}),
+  useAuthUser: () => ({
+    uid: "admin-1",
+    email: "admin@test.ch",
+    roles: ["admin"],
+  }),
 }));
 
 vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
@@ -98,7 +102,8 @@ const setupRpc = (
   },
 ) => {
   mockRpc.mockImplementation((name: string) => {
-    if (name in checks) return Promise.resolve({data: checks[name], error: null});
+    if (name in checks)
+      return Promise.resolve({data: checks[name], error: null});
     return Promise.resolve(cleanupResult);
   });
 };
@@ -130,8 +135,12 @@ describe("DataIntegrityPage — Events ohne Zeitscheiben", () => {
     await runCheck(userEvent.setup(), CHECK_LABEL);
 
     expect(await screen.findByText("Anlass mit Inhalt B")).toBeInTheDocument();
-    expect(screen.getByText(/^Leer · angelegt 12\.11\.2026 von Anna/)).toBeInTheDocument();
-    expect(screen.getByText(/^Enthält Daten · .*Mahlzeiten 5/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Leer · angelegt 12\.11\.2026 von Anna/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Enthält Daten · .*Mahlzeiten 5/),
+    ).toBeInTheDocument();
   });
 
   test("«Alle löschen» zählt nur leere Anlässe und weist auf die übrigen hin", async () => {
@@ -153,7 +162,9 @@ describe("DataIntegrityPage — Events ohne Zeitscheiben", () => {
     const user = userEvent.setup();
     await runCheck(user, CHECK_LABEL);
 
-    await user.click(await screen.findByRole("button", {name: "2 leere löschen"}));
+    await user.click(
+      await screen.findByRole("button", {name: "2 leere löschen"}),
+    );
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText(/2 leere Anlässe/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", {name: "Löschen"}));
@@ -197,7 +208,9 @@ describe("DataIntegrityPage — Events ohne Zeitscheiben", () => {
     await user.click(screen.getAllByRole("button", {name: "Löschen"})[1]);
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText(/Enthält Daten/)).toBeInTheDocument();
-    expect(within(dialog).getByText(/unwiderruflich gelöscht/)).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/unwiderruflich gelöscht/),
+    ).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", {name: "Löschen"}));
 
     await waitFor(() => expect(cleanupCalls()).toHaveLength(1));
@@ -211,7 +224,10 @@ describe("DataIntegrityPage — Events ohne Zeitscheiben", () => {
   });
 
   test("meldet «nicht gelöscht» und lädt neu, wenn die RPC 0 Zeilen löscht", async () => {
-    setupRpc({check_events_without_dates: [WITH_DATA_B]}, {data: 0, error: null});
+    setupRpc(
+      {check_events_without_dates: [WITH_DATA_B]},
+      {data: 0, error: null},
+    );
     renderPage();
     const user = userEvent.setup();
     await runCheck(user, CHECK_LABEL);
@@ -226,7 +242,9 @@ describe("DataIntegrityPage — Events ohne Zeitscheiben", () => {
     // Prüfung wurde neu ausgeführt: 1x initial + 1x nach dem Löschen
     await waitFor(() =>
       expect(
-        mockRpc.mock.calls.filter(([name]) => name === "check_events_without_dates"),
+        mockRpc.mock.calls.filter(
+          ([name]) => name === "check_events_without_dates",
+        ),
       ).toHaveLength(2),
     );
     expect(screen.getByText("Anlass mit Inhalt B")).toBeInTheDocument();
@@ -270,7 +288,9 @@ describe("DataIntegrityPage — Events ohne Köch:innen", () => {
     const user = userEvent.setup();
     await runCheck(user, "Events ohne Köch:innen");
 
-    await user.click(await screen.findByRole("button", {name: "1 leere löschen"}));
+    await user.click(
+      await screen.findByRole("button", {name: "1 leere löschen"}),
+    );
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", {name: "Löschen"}),
     );
@@ -295,7 +315,9 @@ describe("DataIntegrityPage — bestehende Prüfungen bleiben unverändert", () 
     const user = userEvent.setup();
     await runCheck(user, "Unbenutzte Produkte");
 
-    await user.click(await screen.findByRole("button", {name: "Alle 2 löschen"}));
+    await user.click(
+      await screen.findByRole("button", {name: "Alle 2 löschen"}),
+    );
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", {name: "Löschen"}),
     );
@@ -316,7 +338,9 @@ describe("DataIntegrityPage — bestehende Prüfungen bleiben unverändert", () 
 
     await user.click(screen.getAllByRole("button", {name: "Löschen"})[0]);
     const dialog = screen.getByRole("dialog");
-    expect(within(dialog).queryByText(/unwiderruflich/)).not.toBeInTheDocument();
+    expect(
+      within(dialog).queryByText(/unwiderruflich/),
+    ).not.toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", {name: "Löschen"}));
 
     await waitFor(() => expect(cleanupCalls()).toHaveLength(1));
@@ -349,7 +373,9 @@ describe("DataIntegrityPage — Rezepte ohne Produkt/Material", () => {
   };
 
   test("zeigt pro Rezept Typ, Ersteller, Anzahl und betroffene Zeilen", async () => {
-    setupRpc({check_recipe_ingredients_without_product: [BROKEN_INGREDIENT_RECIPE]});
+    setupRpc({
+      check_recipe_ingredients_without_product: [BROKEN_INGREDIENT_RECIPE],
+    });
     renderPage();
     await runCheck(userEvent.setup(), "Rezept-Zutaten ohne Produkt");
 
@@ -362,7 +388,9 @@ describe("DataIntegrityPage — Rezepte ohne Produkt/Material", () => {
   });
 
   test("«Rezept öffnen» springt zur Rezeptseite", async () => {
-    setupRpc({check_recipe_ingredients_without_product: [BROKEN_INGREDIENT_RECIPE]});
+    setupRpc({
+      check_recipe_ingredients_without_product: [BROKEN_INGREDIENT_RECIPE],
+    });
     renderPage();
     const user = userEvent.setup();
     await runCheck(user, "Rezept-Zutaten ohne Produkt");
@@ -376,31 +404,43 @@ describe("DataIntegrityPage — Rezepte ohne Produkt/Material", () => {
   });
 
   test("nur Anzeige: kein Löschen, kein «Alle löschen», kein Detail-Dialog", async () => {
-    setupRpc({check_recipe_ingredients_without_product: [BROKEN_INGREDIENT_RECIPE]});
+    setupRpc({
+      check_recipe_ingredients_without_product: [BROKEN_INGREDIENT_RECIPE],
+    });
     renderPage();
     await runCheck(userEvent.setup(), "Rezept-Zutaten ohne Produkt");
     await screen.findByText("Spätzli");
 
-    expect(screen.queryByRole("button", {name: "Löschen"})).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", {name: /löschen/i})).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {name: "Löschen"}),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {name: /löschen/i}),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", {name: "Details anzeigen"}),
     ).not.toBeInTheDocument();
   });
 
   test("Materialien-Prüfung ruft die passende RPC auf und beschreibt leere Zeilen", async () => {
-    setupRpc({check_recipe_materials_without_material: [BROKEN_MATERIAL_RECIPE]});
+    setupRpc({
+      check_recipe_materials_without_material: [BROKEN_MATERIAL_RECIPE],
+    });
     renderPage();
     await runCheck(userEvent.setup(), "Rezept-Materialien ohne Material");
 
     expect(
       await screen.findByText("Variante · 1 Materialposition ohne Material"),
     ).toBeInTheDocument();
-    expect(mockRpc).toHaveBeenCalledWith("check_recipe_materials_without_material");
+    expect(mockRpc).toHaveBeenCalledWith(
+      "check_recipe_materials_without_material",
+    );
   });
 
   test("andere Prüfungen zeigen kein «Rezept öffnen»", async () => {
-    setupRpc({check_unused_products: [{product_id: "p1", product_name: "Apfel"}]});
+    setupRpc({
+      check_unused_products: [{product_id: "p1", product_name: "Apfel"}],
+    });
     renderPage();
     await runCheck(userEvent.setup(), "Unbenutzte Produkte");
     await screen.findByText("Apfel");

@@ -4,18 +4,16 @@
  * Testet toRow/toDomain-Mapping sowie die Convenience-Methoden
  * getAllUnits(), createUnit() und saveAllUnits().
  */
-import {
-  UnitRepository,
-  UnitDomain,
-  UnitRow,
-} from "../UnitRepository";
+import {UnitRepository, UnitDomain, UnitRow} from "../UnitRepository";
 import {STORAGE_OBJECT_PROPERTY} from "../../../Shared/sessionStorageHandler.class";
 import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
 vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
-  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
@@ -190,9 +188,9 @@ describe("UnitRepository", () => {
         dimension: "DLS",
       };
 
-      await expect(
-        repo.createUnit(unitToCreate, authUser)
-      ).rejects.toEqual({message: "Insert failed"});
+      await expect(repo.createUnit(unitToCreate, authUser)).rejects.toEqual({
+        message: "Insert failed",
+      });
     });
   });
 

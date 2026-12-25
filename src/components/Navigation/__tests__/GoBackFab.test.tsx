@@ -41,7 +41,7 @@ describe("GoBackFab", () => {
     render(
       <MemoryRouter>
         <GoBackFab />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(screen.getByRole("button", {name: "Zurück"})).toBeInTheDocument();
@@ -51,7 +51,7 @@ describe("GoBackFab", () => {
     render(
       <MemoryRouter>
         <GoBackFab />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     const backButton = screen.getByRole("button", {name: "Zurück"});

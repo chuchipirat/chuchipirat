@@ -72,7 +72,7 @@ const renderComponent = (authUser = createAuthUser()) => {
   return render(
     <MemoryRouter initialEntries={["/home"]}>
       <NavigationBar authUser={authUser as any} />
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -110,9 +110,7 @@ describe("NavigationBar", () => {
     await userEvent.click(menuButton);
 
     // Der Drawer enthält die Hauptnavigation (aria-label)
-    expect(
-      screen.getByLabelText("Hauptnavigation")
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Hauptnavigation")).toBeInTheDocument();
   });
 
   test("öffnet das Benutzermenü beim Klick auf das Konto-Icon", async () => {
@@ -136,7 +134,7 @@ describe("NavigationBar", () => {
 
     expect(mockNavigate).toHaveBeenCalledWith(
       "/profile/test-uid-123",
-      expect.objectContaining({state: {action: "VIEW"}})
+      expect.objectContaining({state: {action: "VIEW"}}),
     );
   });
 
@@ -153,7 +151,9 @@ describe("NavigationBar", () => {
   });
 
   test("öffnet die Hilfe-Seite beim Klick auf den Hilfe-Button", async () => {
-    const windowOpenSpy = vi.spyOn(window, "open").mockImplementation(() => null);
+    const windowOpenSpy = vi
+      .spyOn(window, "open")
+      .mockImplementation(() => null);
     renderComponent();
 
     const helpButton = screen.getByRole("button", {
@@ -163,7 +163,7 @@ describe("NavigationBar", () => {
 
     expect(windowOpenSpy).toHaveBeenCalledWith(
       "https://help.chuchipirat.ch/docs/home/home",
-      "_blank"
+      "_blank",
     );
     windowOpenSpy.mockRestore();
   });
@@ -179,13 +179,17 @@ describe("NavigationBar", () => {
   describe("Original-Farbschema-Umschalter", () => {
     test("wird für Community Leader in der Testumgebung angezeigt", async () => {
       mockIsTestEnvironment = true;
-      const communityLeader = createAuthUser({roles: ["basic", "communityLeader"]});
+      const communityLeader = createAuthUser({
+        roles: ["basic", "communityLeader"],
+      });
       renderComponent(communityLeader);
 
       const accountButton = screen.getByRole("button", {name: "Benutzerkonto"});
       await userEvent.click(accountButton);
 
-      expect(screen.getByText("Original-Farbschema verwenden")).toBeInTheDocument();
+      expect(
+        screen.getByText("Original-Farbschema verwenden"),
+      ).toBeInTheDocument();
     });
 
     test("wird für Admin in der Testumgebung angezeigt", async () => {
@@ -196,7 +200,9 @@ describe("NavigationBar", () => {
       const accountButton = screen.getByRole("button", {name: "Benutzerkonto"});
       await userEvent.click(accountButton);
 
-      expect(screen.getByText("Original-Farbschema verwenden")).toBeInTheDocument();
+      expect(
+        screen.getByText("Original-Farbschema verwenden"),
+      ).toBeInTheDocument();
     });
 
     test("wird für Basic-User nicht angezeigt, auch in der Testumgebung", async () => {
@@ -207,7 +213,7 @@ describe("NavigationBar", () => {
       await userEvent.click(accountButton);
 
       expect(
-        screen.queryByText("Original-Farbschema verwenden")
+        screen.queryByText("Original-Farbschema verwenden"),
       ).not.toBeInTheDocument();
     });
 
@@ -220,7 +226,7 @@ describe("NavigationBar", () => {
       await userEvent.click(accountButton);
 
       expect(
-        screen.queryByText("Original-Farbschema verwenden")
+        screen.queryByText("Original-Farbschema verwenden"),
       ).not.toBeInTheDocument();
     });
 

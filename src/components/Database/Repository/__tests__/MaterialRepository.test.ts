@@ -16,7 +16,9 @@ import {ItemDeactivationReason} from "../../../Product/Matching/productMatching.
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
 vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
-  const actual = (await vi.importActual<typeof import("../../../Shared/sessionStorageHandler.class")>("../../../Shared/sessionStorageHandler.class"));
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
@@ -196,10 +198,13 @@ describe("MaterialRepository", () => {
     });
 
     test("Lädt eine zweite Seite nach, wenn die erste Seite voll ist", async () => {
-      const fullPage: MaterialRow[] = Array.from({length: 1000}, (_, index) => ({
-        ...testRow,
-        id: `mat-uuid-${index}`,
-      }));
+      const fullPage: MaterialRow[] = Array.from(
+        {length: 1000},
+        (_, index) => ({
+          ...testRow,
+          id: `mat-uuid-${index}`,
+        }),
+      );
       const secondPage = [testRow2];
 
       supabaseMock.queryMock.range = vi
@@ -210,7 +215,11 @@ describe("MaterialRepository", () => {
       const result = await repo.getAllMaterials();
 
       expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(1, 0, 999);
-      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(2, 1000, 1999);
+      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(
+        2,
+        1000,
+        1999,
+      );
       expect(result).toHaveLength(1001);
     });
   });
@@ -364,7 +373,14 @@ describe("MaterialRepository", () => {
 
       const materials: MaterialDomain[] = [
         testDomain,
-        {uid: "mat-uuid-002", name: "Müllsack", type: 1, usable: false, qaChecked: false, qaCheckedAt: null},
+        {
+          uid: "mat-uuid-002",
+          name: "Müllsack",
+          type: 1,
+          usable: false,
+          qaChecked: false,
+          qaCheckedAt: null,
+        },
       ];
       await repo.saveAllMaterials(materials, authUser);
 

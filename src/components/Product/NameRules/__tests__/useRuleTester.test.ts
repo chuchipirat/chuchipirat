@@ -36,7 +36,9 @@ vi.mock("@sentry/react", () => ({
 // Echter Index, aber jeder Aufbau wird gezählt
 const mockIndexBuilt = vi.fn();
 vi.mock("../../Matching/productMatchIndex.class", async () => {
-  const actual = (await vi.importActual<typeof import("../../Matching/productMatchIndex.class")>("../../Matching/productMatchIndex.class"));
+  const actual = await vi.importActual<
+    typeof import("../../Matching/productMatchIndex.class")
+  >("../../Matching/productMatchIndex.class");
   class CountingProductMatchIndex extends actual.ProductMatchIndex {
     constructor(
       ...args: ConstructorParameters<typeof actual.ProductMatchIndex>

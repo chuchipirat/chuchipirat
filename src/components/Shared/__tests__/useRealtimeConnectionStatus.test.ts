@@ -30,9 +30,7 @@ describe("aggregateRealtimeStatus", () => {
   });
 
   test("liefert 'failed', sobald eine Subscription endgültig aufgegeben hat — auch neben 'reconnecting'", () => {
-    expect(aggregateRealtimeStatus(["reconnecting", "failed"])).toBe(
-      "failed",
-    );
+    expect(aggregateRealtimeStatus(["reconnecting", "failed"])).toBe("failed");
     expect(aggregateRealtimeStatus(["connected", "failed"])).toBe("failed");
   });
 });

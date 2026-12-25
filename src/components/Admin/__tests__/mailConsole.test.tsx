@@ -36,7 +36,9 @@ vi.mock("../../Session/authUserContext", () => ({
 }));
 
 vi.mock("../../Shared/customDialogContext", async () => ({
-  ...(await vi.importActual<typeof import("../../Shared/customDialogContext")>("../../Shared/customDialogContext")),
+  ...(await vi.importActual<typeof import("../../Shared/customDialogContext")>(
+    "../../Shared/customDialogContext",
+  )),
   useCustomDialog: () => ({customDialog: vi.fn().mockResolvedValue(true)}),
 }));
 
@@ -49,7 +51,7 @@ vi.mock("../../Database/supabaseClient", () => ({
 
 /** TipTap-Editor durch ein einfaches Textfeld ersetzen (jsdom). */
 vi.mock("../../Shared/RichTextEditor", async () => {
-  const ReactModule = (await vi.importActual<typeof React>("react"));
+  const ReactModule = await vi.importActual<typeof React>("react");
   return {
     RichTextEditor: ({onChange}: {onChange: (value: string) => void}) =>
       ReactModule.createElement("textarea", {
@@ -67,7 +69,8 @@ const mockDatabase = {
 
 const DRAFT_STORAGE_KEY = "chuchipirat_mail_draft";
 const FOOTER_LABEL = "Abmelde-Footer anhängen";
-const FOOTER_PREVIEW = "Du möchtest keine Newsletter mehr erhalten? Hier abmelden.";
+const FOOTER_PREVIEW =
+  "Du möchtest keine Newsletter mehr erhalten? Hier abmelden.";
 
 const renderPage = () =>
   render(

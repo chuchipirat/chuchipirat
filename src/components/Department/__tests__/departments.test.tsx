@@ -30,7 +30,9 @@ vi.mock("../../Session/authUserContext", () => ({
 /** Mock: useCustomDialog — simuliert den Bestaetigungsdialog */
 const mockCustomDialog = vi.fn();
 vi.mock("../../Shared/customDialogContext", async () => ({
-  ...(await vi.importActual<typeof import("../../Shared/customDialogContext")>("../../Shared/customDialogContext")),
+  ...(await vi.importActual<typeof import("../../Shared/customDialogContext")>(
+    "../../Shared/customDialogContext",
+  )),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
@@ -75,7 +77,7 @@ const renderDepartmentsPage = () => {
       <DatabaseContext.Provider value={mockDatabase}>
         <DepartmentsPage />
       </DatabaseContext.Provider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -101,8 +103,8 @@ describe("DepartmentsPage", () => {
       await waitFor(() => {
         expect(
           screen.getByText(
-            "Damit du im Laden nicht kreuz und quer umherirrst."
-          )
+            "Damit du im Laden nicht kreuz und quer umherirrst.",
+          ),
         ).toBeInTheDocument();
       });
     });
@@ -144,9 +146,7 @@ describe("DepartmentsPage", () => {
       });
 
       // Bearbeitungsmodus aktivieren, damit die Position-Dropdowns sichtbar werden
-      await userEvent.click(
-        screen.getByRole("button", {name: /anpassen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
 
       // Aenderung vornehmen, damit changedKeys nicht leer ist
       const nameField = screen.getByDisplayValue("Gemuese");
@@ -154,16 +154,14 @@ describe("DepartmentsPage", () => {
       await userEvent.type(nameField, "Gemuese");
 
       // Speichern klicken — gespeicherte Daten müssen normalisierte Positionen haben
-      await userEvent.click(
-        screen.getByRole("button", {name: /Speichern/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
       await waitFor(() => {
         expect(mockSaveAllDepartments).toHaveBeenCalledWith(
           expect.arrayContaining([
             expect.objectContaining({uid: "dept-1", pos: 1}),
           ]),
-          mockAuthUser
+          mockAuthUser,
         );
       });
     });
@@ -175,7 +173,7 @@ describe("DepartmentsPage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /anpassen/i})
+          screen.getByRole("button", {name: /anpassen/i}),
         ).toBeInTheDocument();
       });
     });
@@ -189,9 +187,7 @@ describe("DepartmentsPage", () => {
       });
 
       // Bearbeitungsmodus aktivieren
-      await userEvent.click(
-        screen.getByRole("button", {name: /anpassen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
 
       // Aenderung an einer Abteilung vornehmen
       const nameField = screen.getByDisplayValue("Gemuese");
@@ -199,16 +195,14 @@ describe("DepartmentsPage", () => {
       await userEvent.type(nameField, "Gemueserenamed");
 
       // Speichern klicken
-      await userEvent.click(
-        screen.getByRole("button", {name: /Speichern/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
       await waitFor(() => {
         expect(mockSaveAllDepartments).toHaveBeenCalledWith(
           expect.arrayContaining([
             expect.objectContaining({uid: "dept-1", name: "Gemueserenamed"}),
           ]),
-          mockAuthUser
+          mockAuthUser,
         );
         // Nur die geaenderte Abteilung wird gespeichert
         expect(mockSaveAllDepartments.mock.calls[0][0]).toHaveLength(1);
@@ -223,9 +217,7 @@ describe("DepartmentsPage", () => {
       });
 
       // Bearbeitungsmodus aktivieren
-      await userEvent.click(
-        screen.getByRole("button", {name: /anpassen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
 
       // Name aendern
       const nameField = screen.getByDisplayValue("Gemuese");
@@ -233,14 +225,10 @@ describe("DepartmentsPage", () => {
       await userEvent.type(nameField, "Obst");
 
       // Abbrechen klicken
-      await userEvent.click(
-        screen.getByRole("button", {name: /Abbrechen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /Abbrechen/i}));
 
       // Bearbeitungsmodus erneut aktivieren, um die Werte zu prüfen
-      await userEvent.click(
-        screen.getByRole("button", {name: /anpassen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
 
       // Urspruenglicher Name muss wiederhergestellt sein
       await waitFor(() => {
@@ -256,9 +244,7 @@ describe("DepartmentsPage", () => {
       });
 
       // Bearbeitungsmodus aktivieren
-      await userEvent.click(
-        screen.getByRole("button", {name: /anpassen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
 
       // Alle Switches finden (beide Abteilungen haben usable: true)
       const switches = screen.getAllByRole("switch");
@@ -268,16 +254,14 @@ describe("DepartmentsPage", () => {
       await userEvent.click(switches[0]);
 
       // Speichern klicken
-      await userEvent.click(
-        screen.getByRole("button", {name: /Speichern/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
       await waitFor(() => {
         expect(mockSaveAllDepartments).toHaveBeenCalledWith(
           expect.arrayContaining([
             expect.objectContaining({uid: "dept-1", usable: false}),
           ]),
-          mockAuthUser
+          mockAuthUser,
         );
       });
     });
@@ -290,14 +274,10 @@ describe("DepartmentsPage", () => {
       });
 
       // Bearbeitungsmodus aktivieren
-      await userEvent.click(
-        screen.getByRole("button", {name: /anpassen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
 
       // Direkt speichern ohne Aenderungen
-      await userEvent.click(
-        screen.getByRole("button", {name: /Speichern/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
       expect(mockSaveAllDepartments).not.toHaveBeenCalled();
     });
@@ -311,9 +291,7 @@ describe("DepartmentsPage", () => {
       });
 
       // Bearbeitungsmodus aktivieren
-      await userEvent.click(
-        screen.getByRole("button", {name: /anpassen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
 
       // Aenderung vornehmen, damit changedKeys nicht leer ist
       const nameField = screen.getByDisplayValue("Gemuese");
@@ -321,9 +299,7 @@ describe("DepartmentsPage", () => {
       await userEvent.type(nameField, "GemuseNeu");
 
       // Speichern klicken
-      await userEvent.click(
-        screen.getByRole("button", {name: /Speichern/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
       await waitFor(() => {
         expect(screen.getByRole("alert")).toBeInTheDocument();

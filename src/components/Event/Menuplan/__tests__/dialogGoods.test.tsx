@@ -24,7 +24,6 @@ import {
   MATERIAL as TEXT_MATERIAL,
 } from "../../../../constants/text";
 
-
 // Supabase Mocks
 // Prüfung der Seite: ein fester Stand, damit die Weitergabe prüfbar ist
 const mockCheckBase = {index: "index", vocabulary: "vocabulary"};
@@ -58,8 +57,7 @@ vi.mock("../../../Product/dialogProduct", () => ({
 }));
 vi.mock("../../../Material/dialogMaterial", () => ({
   __esModule: true,
-  DialogMaterial: (props: Record<string, unknown>) =>
-    mockDialogMaterial(props),
+  DialogMaterial: (props: Record<string, unknown>) => mockDialogMaterial(props),
   MATERIAL_POP_UP_VALUES_INITIAL_STATE: {
     name: "",
     uid: "",
@@ -81,7 +79,6 @@ vi.mock("../../../Material/materialAutocomplete", () => ({
 vi.mock("../../../Unit/unitAutocomplete", () => ({
   UnitAutocomplete: () => <div data-testid="unit-autocomplete" />,
 }));
-
 
 function buildAuthUser(): AuthUser {
   const user = new AuthUser();
@@ -124,9 +121,7 @@ describe("DialogGoods", () => {
   });
 
   it("sollte den Dialog für Materialien rendern", () => {
-    render(
-      <DialogGoods {...defaultProps} goodsType={GoodsType.MATERIAL} />
-    );
+    render(<DialogGoods {...defaultProps} goodsType={GoodsType.MATERIAL} />);
 
     expect(screen.getByText(TEXT_MATERIAL)).toBeInTheDocument();
   });

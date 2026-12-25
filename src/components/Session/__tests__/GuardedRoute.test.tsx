@@ -14,18 +14,18 @@ import {render, screen} from "@testing-library/react";
  * Kann in einzelnen Tests ueberschrieben werden.
  */
 vi.mock("../authUserContext", () => ({
-  AuthorizationGuard: vi.fn(
-    ({children}: {children: React.ReactNode}) => <>{children}</>,
-  ),
+  AuthorizationGuard: vi.fn(({children}: {children: React.ReactNode}) => (
+    <>{children}</>
+  )),
 }));
 
 /**
  * Mock fuer EmailVerificationGuard — rendert standardmaessig die Kinder durch.
  */
 vi.mock("../emailVerificationGuard", () => ({
-  EmailVerificationGuard: vi.fn(
-    ({children}: {children: React.ReactNode}) => <>{children}</>,
-  ),
+  EmailVerificationGuard: vi.fn(({children}: {children: React.ReactNode}) => (
+    <>{children}</>
+  )),
 }));
 
 /* ===================================================================
@@ -75,8 +75,6 @@ describe("GuardedRoute", () => {
       </GuardedRoute>,
     );
 
-    expect(
-      screen.queryByText("Geschuetzter Inhalt"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Geschuetzter Inhalt")).not.toBeInTheDocument();
   });
 });

@@ -86,7 +86,11 @@ const buildEvent = (): Event => {
 const runDownload = (
   expenses: ExpenseDomain[] = [EXPENSE_WITH_RECEIPT, EXPENSE_WITHOUT_RECEIPT],
 ) =>
-  downloadExpenseCsv({expenses, budgets: [KITCHEN_BUDGET], event: buildEvent()});
+  downloadExpenseCsv({
+    expenses,
+    budgets: [KITCHEN_BUDGET],
+    event: buildEvent(),
+  });
 
 /**
  * Liefert den Blob und den Dateinamen aus dem einzigen `saveAs`-Aufruf.

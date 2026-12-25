@@ -27,7 +27,9 @@ vi.mock("@sentry/react", () => ({
 }));
 
 vi.mock("../../../constants/styles", () => ({
-  useCustomStyles: vi.fn(() => ({fabBottom: {position: "fixed", bottom: 16, right: 16}})),
+  useCustomStyles: vi.fn(() => ({
+    fabBottom: {position: "fixed", bottom: 16, right: 16},
+  })),
 }));
 
 vi.mock("../../Shared/icons", () => ({

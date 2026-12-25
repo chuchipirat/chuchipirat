@@ -20,7 +20,6 @@ import {CreateEventPage} from "../createNewEvent";
 import {DatabaseContext} from "../../../Database/DatabaseContext";
 import {captureException} from "@sentry/react";
 
-
 /** Mock: @sentry/react — captureException wird als noop-Spy erfasst. */
 vi.mock("@sentry/react", () => ({
   captureException: vi.fn(),
@@ -46,7 +45,9 @@ vi.mock("../../../Session/authUserContext", () => ({
 
 /** Mock: useCustomDialog */
 vi.mock("../../../Shared/customDialogContext", async () => ({
-  ...(await vi.importActual<typeof import("../../../Shared/customDialogContext")>("../../../Shared/customDialogContext")),
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: vi.fn()}),
 }));
 
@@ -59,7 +60,6 @@ vi.mock("../../../../constants/imageRepository", () => ({
     }),
   },
 }));
-
 
 /** Mock: NavigationValuesContext */
 vi.mock("../../../Navigation/navigationContext", () => ({
@@ -105,10 +105,10 @@ vi.mock("../event.class", () => {
   const EventMock = Object.assign(
     vi.fn().mockImplementation(function () {
       return {
-      uid: "",
-      name: "",
-      dates: [],
-      cooks: [],
+        uid: "",
+        name: "",
+        dates: [],
+        cooks: [],
       };
     }),
     {
@@ -129,11 +129,11 @@ vi.mock("../../GroupConfiguration/groupConfiguration.class", () => {
     __esModule: true,
     EventGroupConfiguration: vi.fn().mockImplementation(function () {
       return {
-      diets: {entries: {}, order: []},
-      intolerances: {entries: {}, order: []},
-      portions: {},
-      totalPortions: 0,
-      lastChange: {date: new Date(0)},
+        diets: {entries: {}, order: []},
+        intolerances: {entries: {}, order: []},
+        portions: {},
+        totalPortions: 0,
+        lastChange: {date: new Date(0)},
       };
     }),
   };
@@ -173,7 +173,9 @@ vi.mock("../../../Database/Repository/EventGroupConfigRepository", () => ({
  * (aufgerufen via useDatabase(), nicht nur via Context.Provider) im Test
  * greifbar ist. */
 vi.mock("../../../Database/DatabaseContext", async () => ({
-  ...(await vi.importActual<typeof import("../../../Database/DatabaseContext")>("../../../Database/DatabaseContext")),
+  ...(await vi.importActual<typeof import("../../../Database/DatabaseContext")>(
+    "../../../Database/DatabaseContext",
+  )),
   useDatabase: () => mockDatabase,
   DatabaseContext: React.createContext({}),
 }));
@@ -187,7 +189,6 @@ const mockDatabase = {
     createEvent: mockCreateEvent,
   },
 } as any;
-
 
 /**
  * Rendert die CreateEventPage innerhalb eines MemoryRouters und
@@ -203,7 +204,6 @@ const renderCreateEventPage = () => {
   );
 };
 
-
 beforeEach(() => {
   vi.clearAllMocks();
   mockEventFactory.mockReturnValue({
@@ -218,9 +218,7 @@ describe("CreateEventPage", () => {
   test("zeigt Stepper mit allen 3 Schritt-Labels an", () => {
     renderCreateEventPage();
 
-    expect(
-      screen.getByText("Informationen zum Anlass"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Informationen zum Anlass")).toBeInTheDocument();
     expect(
       screen.getByText("Informationen zur Mengenberechnung"),
     ).toBeInTheDocument();
@@ -244,9 +242,8 @@ describe("CreateEventPage", () => {
 
   test("zeigt Fehlermeldung wenn Validierung fehlschlaegt", async () => {
     // FieldValidationError aus dem Mock-Modul verwenden
-    const {FieldValidationError} = await import(
-      "../../../Shared/fieldValidation.error.class"
-    );
+    const {FieldValidationError} =
+      await import("../../../Shared/fieldValidation.error.class");
     mockCheckEventData.mockImplementation(() => {
       throw new FieldValidationError("Validierungsfehler", [
         {priority: 1, fieldName: "name", errorMessage: "Name ist erforderlich"},

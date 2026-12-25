@@ -36,7 +36,7 @@ vi.mock("../../../constants/styles", () => ({
  * @returns Render-Ergebnis von @testing-library/react.
  */
 const renderFormListItem = (
-  props: Partial<React.ComponentProps<typeof FormListItem>> = {}
+  props: Partial<React.ComponentProps<typeof FormListItem>> = {},
 ) => {
   const defaultProps = {
     value: "",
@@ -111,7 +111,7 @@ describe("FormListItem", () => {
     });
   });
 
-  describe("Schalter-Modus (type=\"switch\")", () => {
+  describe('Schalter-Modus (type="switch")', () => {
     test("Rendert Label und Schalter im selben Spalten-Layout wie andere Felder", () => {
       renderFormListItem({
         type: "switch",

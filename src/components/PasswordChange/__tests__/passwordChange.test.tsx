@@ -477,9 +477,7 @@ describe("PasswordChangePage", () => {
       );
 
       await waitFor(() => {
-        expect(
-          screen.getByText(/Bestätigung/i),
-        ).toBeInTheDocument();
+        expect(screen.getByText(/Bestätigung/i)).toBeInTheDocument();
       });
     });
 
@@ -489,16 +487,16 @@ describe("PasswordChangePage", () => {
 
       // E-Mail ist bereits mit authUser-E-Mail vorausgefüllt — direkt absenden
       await waitFor(() => {
-        expect(screen.getByLabelText(/e-mail/i)).toHaveValue(authUserMock.email);
+        expect(screen.getByLabelText(/e-mail/i)).toHaveValue(
+          authUserMock.email,
+        );
       });
       await userEvent.click(
         screen.getByRole("button", {name: /e-mail.*ändern/i}),
       );
 
       await waitFor(() => {
-        expect(
-          screen.getByText(/identisch/i),
-        ).toBeInTheDocument();
+        expect(screen.getByText(/identisch/i)).toBeInTheDocument();
       });
     });
 

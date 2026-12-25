@@ -347,9 +347,7 @@ describe("SignUpPage", () => {
 
       await userEvent.type(screen.getByLabelText(/e-mail/i), "ungueltig");
 
-      expect(
-        screen.queryByText(/gültige E-Mail/i),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText(/gültige E-Mail/i)).not.toBeInTheDocument();
     });
 
     test("Validierungsfehler wird nach Blur bei ungueltiger E-Mail angezeigt", async () => {
@@ -429,7 +427,9 @@ describe("SignUpPage", () => {
 
       await fillFormAndSubmit();
 
-      await waitFor(() => expect(Sentry.captureException).toHaveBeenCalledTimes(1));
+      await waitFor(() =>
+        expect(Sentry.captureException).toHaveBeenCalledTimes(1),
+      );
     });
 
     test("Fehlermeldung wird bei API-Fehler angezeigt", async () => {

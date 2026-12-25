@@ -10,7 +10,13 @@
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 import React from "react";
-import {fireEvent, render, screen, waitFor, within} from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 /* ===================================================================
 // ======================== Mock-Setup ================================
 // =================================================================== */
@@ -197,9 +203,7 @@ describe("UserPaymentDetailsCard: Anzeige", () => {
     const address = screen.getByText(/Musterstrasse 1/);
     expect(address).toHaveTextContent("Test Jest");
     expect(address).toHaveTextContent("1234 Hinterpfuffikon");
-    expect(
-      screen.getByRole("button", {name: TEXT_EDIT}),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", {name: TEXT_EDIT})).toBeInTheDocument();
     expect(screen.getByRole("button", {name: TEXT_DELETE})).toBeInTheDocument();
   });
 
@@ -231,7 +235,9 @@ describe("UserPaymentDetailsCard: Speichern", () => {
     mockSavePaymentDetails.mockResolvedValue(storedDetails);
     await renderCard();
 
-    fireEvent.click(screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}));
+    fireEvent.click(
+      screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}),
+    );
     fillForm({
       street: "  Musterstrasse 1 ",
       postalCode: " 1234",
@@ -327,7 +333,9 @@ describe("UserPaymentDetailsCard: Speichern", () => {
     mockSavePaymentDetails.mockResolvedValue(storedDetails);
     await renderCard();
 
-    fireEvent.click(screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}));
+    fireEvent.click(
+      screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}),
+    );
     fillForm({
       street: "Musterstrasse 1",
       postalCode: "1234",
@@ -345,7 +353,9 @@ describe("UserPaymentDetailsCard: Speichern", () => {
   test("Validierungsfehler: nichts gespeichert, Dialog bleibt offen, kein Sentry", async () => {
     await renderCard();
 
-    fireEvent.click(screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}));
+    fireEvent.click(
+      screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}),
+    );
     fillForm({
       street: "Musterstrasse 1",
       postalCode: "1234",
@@ -370,7 +380,9 @@ describe("UserPaymentDetailsCard: Speichern", () => {
     mockSavePaymentDetails.mockRejectedValue(new Error("permission denied"));
     await renderCard();
 
-    fireEvent.click(screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}));
+    fireEvent.click(
+      screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}),
+    );
     fillForm({
       street: "Musterstrasse 1",
       postalCode: "1234",
@@ -391,7 +403,9 @@ describe("UserPaymentDetailsCard: Speichern", () => {
     mockSavePaymentDetails.mockRejectedValue(new Error("permission denied"));
     await renderCard();
 
-    fireEvent.click(screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}));
+    fireEvent.click(
+      screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}),
+    );
     fillForm({
       street: "Musterstrasse 1",
       postalCode: "1234",
@@ -406,7 +420,9 @@ describe("UserPaymentDetailsCard: Speichern", () => {
         name: TEXT_CANCEL,
       }),
     );
-    fireEvent.click(screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}));
+    fireEvent.click(
+      screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}),
+    );
 
     expect(screen.queryByText("permission denied")).not.toBeInTheDocument();
     // frischer Entwurf — die abgebrochene Eingabe ist weg

@@ -35,12 +35,12 @@ vi.mock("../../../constants/styles", () => ({
  * @returns Render-Ergebnis von @testing-library/react.
  */
 const renderPageTitle = (
-  props: Partial<React.ComponentProps<typeof PageTitle>> = {}
+  props: Partial<React.ComponentProps<typeof PageTitle>> = {},
 ) => {
   return render(
     <MemoryRouter>
       <PageTitle {...props} />
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -161,7 +161,7 @@ describe("PageTitle", () => {
 describe("Ribbon (Einzelkomponente)", () => {
   test("Rendert den Text mit der uebergebenen CSS-Klasse", () => {
     const {container} = render(
-      <Ribbon text="BETA" cssProperty="ribbon-beta" />
+      <Ribbon text="BETA" cssProperty="ribbon-beta" />,
     );
 
     expect(screen.getByText("BETA")).toBeInTheDocument();
