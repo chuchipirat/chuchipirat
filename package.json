@@ -57,7 +57,7 @@
     "format:changed:check": "node scripts/formatChanged.mjs --check",
     "test": "vitest --coverage",
     "test:coverage": "vitest run --coverage",
-    "test:report": "vitest run --reporter=default --reporter=html --outputFile.html=html-report/index.html && vite preview --outDir html-report",
+    "test:report": "vitest run --reporter=default --reporter=html && vite preview --outDir .vitest",
     "test:ui": "vitest --ui"
   },
   "devDependencies": {
