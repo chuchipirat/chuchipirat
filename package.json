@@ -58,7 +58,7 @@
     "test": "vitest --coverage",
     "test:coverage": "vitest run --coverage",
     "test:report": "vitest run --reporter=default --reporter=html && vite preview --outDir .vitest",
-    "test:ui": "vitest --ui"
+    "test:ui": "vitest --ui --watch"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
