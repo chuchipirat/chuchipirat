@@ -184,8 +184,7 @@ const CollaborationAnimationBase = ({isActive}: {isActive: boolean}) => {
               gap: 0.5,
               // Neue Benutzer poppen ein
               opacity: index < state.onlineCount ? 1 : 0,
-              transform:
-                index < state.onlineCount ? "scale(1)" : "scale(0.7)",
+              transform: index < state.onlineCount ? "scale(1)" : "scale(0.7)",
               transition: "opacity 0.3s ease, transform 0.3s ease",
             }}
           >
@@ -218,11 +217,12 @@ const CollaborationAnimationBase = ({isActive}: {isActive: boolean}) => {
           const isShoppingList = index === 1;
           const isNotes = index === 2;
 
-          const editingUser = isMenuplan && state.sarahEditing
-            ? USERS[0]
-            : isShoppingList && state.marcoEditing
-              ? USERS[1]
-              : null;
+          const editingUser =
+            isMenuplan && state.sarahEditing
+              ? USERS[0]
+              : isShoppingList && state.marcoEditing
+                ? USERS[1]
+                : null;
 
           const isDone =
             (isMenuplan && state.sarahDone) ||
@@ -265,7 +265,10 @@ const CollaborationAnimationBase = ({isActive}: {isActive: boolean}) => {
                   </Typography>
                   <Typography
                     variant="body2"
-                    sx={{fontWeight: 600, fontSize: {xs: "0.7rem", md: "0.8rem"}}}
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: {xs: "0.7rem", md: "0.8rem"},
+                    }}
                   >
                     {activity.label}
                   </Typography>
@@ -290,7 +293,9 @@ const CollaborationAnimationBase = ({isActive}: {isActive: boolean}) => {
 
               {/* Status / Inhalt */}
               {isNotes ? (
-                <Box sx={{display: "flex", alignItems: "center", minHeight: 20}}>
+                <Box
+                  sx={{display: "flex", alignItems: "center", minHeight: 20}}
+                >
                   <Typography
                     variant="caption"
                     sx={{
@@ -303,21 +308,22 @@ const CollaborationAnimationBase = ({isActive}: {isActive: boolean}) => {
                       ? `"${NOTE_TEXT.slice(0, state.noteChars)}"`
                       : ""}
                   </Typography>
-                  {state.noteChars > 0 && state.noteChars < NOTE_TEXT.length && (
-                    <Box
-                      sx={{
-                        width: 2,
-                        height: 12,
-                        bgcolor: USERS[2].color,
-                        ml: 0.25,
-                        "@keyframes blink": {
-                          "0%, 100%": {opacity: 1},
-                          "50%": {opacity: 0},
-                        },
-                        animation: "blink 1s step-end infinite",
-                      }}
-                    />
-                  )}
+                  {state.noteChars > 0 &&
+                    state.noteChars < NOTE_TEXT.length && (
+                      <Box
+                        sx={{
+                          width: 2,
+                          height: 12,
+                          bgcolor: USERS[2].color,
+                          ml: 0.25,
+                          "@keyframes blink": {
+                            "0%, 100%": {opacity: 1},
+                            "50%": {opacity: 0},
+                          },
+                          animation: "blink 1s step-end infinite",
+                        }}
+                      />
+                    )}
                 </Box>
               ) : (
                 <Typography

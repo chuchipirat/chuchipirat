@@ -62,9 +62,7 @@ const getDisplayedText = (elapsed: number): string => {
   if (elapsed < PHASE.ERASE_END) {
     const eraseProgress =
       (elapsed - PHASE.FILTER_HOLD) / (PHASE.ERASE_END - PHASE.FILTER_HOLD);
-    const charCount = Math.floor(
-      (1 - eraseProgress) * SEARCH_TERM.length,
-    );
+    const charCount = Math.floor((1 - eraseProgress) * SEARCH_TERM.length);
     return SEARCH_TERM.slice(0, charCount);
   }
 
@@ -98,10 +96,7 @@ const StarRating = ({rating}: StarRatingProps) => (
   <Box sx={{display: "flex", gap: 0.25}}>
     {Array.from({length: 5}, (_, index) =>
       index < rating ? (
-        <StarIcon
-          key={index}
-          sx={{fontSize: 12, color: "warning.main"}}
-        />
+        <StarIcon key={index} sx={{fontSize: 12, color: "warning.main"}} />
       ) : (
         <StarBorderIcon
           key={index}
@@ -327,7 +322,9 @@ const RecipeSearchAnimationBase = ({isActive}: {isActive: boolean}) => {
         })}
       >
         <SearchIcon sx={{color: "action.active", fontSize: 20}} />
-        <Box sx={{flex: 1, display: "flex", alignItems: "center", minHeight: 24}}>
+        <Box
+          sx={{flex: 1, display: "flex", alignItems: "center", minHeight: 24}}
+        >
           <Typography
             variant="body2"
             sx={{

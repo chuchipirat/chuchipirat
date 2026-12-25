@@ -62,7 +62,8 @@ import {
 } from "./requestOverviewReducer";
 import type {State} from "./requestOverviewReducer";
 import {AlertMessage} from "../Shared/AlertMessage";
-import {EnhancedTable,
+import {
+  EnhancedTable,
   TableColumnTypes,
   ColumnTextAlign,
 } from "../Shared/enhancedTable";
@@ -95,7 +96,6 @@ interface RequestUi {
   _domain: RequestDomain;
 }
 
-
 interface RequestTableProps {
   requests: RequestDomain[];
   onClick: (
@@ -114,7 +114,6 @@ interface RequestTableProps {
 interface StatusChipsProps {
   status: string;
 }
-
 
 /* ===================================================================
 // =============================== Page ==============================
@@ -171,10 +170,13 @@ export const RequestOverviewPage = () => {
   // Wird ausgelöst durch /requestoverview/:id (z.B. aus E-Mail-Link)
   // ------------------------------------------ */
   React.useEffect(() => {
-    if (!deepLinkRequestId || state.isLoading || requestPopupValues.open) return;
+    if (!deepLinkRequestId || state.isLoading || requestPopupValues.open)
+      return;
 
     // Antrag in aktiven Requests suchen
-    let targetRequest = state.requests.find((request) => request.uid === deepLinkRequestId);
+    let targetRequest = state.requests.find(
+      (request) => request.uid === deepLinkRequestId,
+    );
 
     if (targetRequest) {
       // Gefunden — Dialog öffnen
@@ -307,7 +309,9 @@ export const RequestOverviewPage = () => {
         {status: nextStatus},
       );
 
-      const resolveDate = Request.isClosedStatus(nextStatus) ? new Date() : undefined;
+      const resolveDate = Request.isClosedStatus(nextStatus)
+        ? new Date()
+        : undefined;
 
       const updated = await database.requests.updateStatus(
         request.uid,
@@ -535,11 +539,7 @@ export const StatusChips = ({status}: StatusChipsProps) => {
   })();
 
   return (
-    <Chip
-      label={Request.translateStatus(status)}
-      sx={chipStyle}
-      size="small"
-    />
+    <Chip label={Request.translateStatus(status)} sx={chipStyle} size="small" />
   );
 };
 

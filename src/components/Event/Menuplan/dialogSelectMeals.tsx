@@ -50,7 +50,7 @@ export const DialogSelectMeals = ({
   const theme = useTheme();
 
   const [selectedMeal, setSelectedMeal] = React.useState<Meal["uid"] | null>(
-    null
+    null,
   );
 
   // ------------------------------------------
@@ -62,7 +62,7 @@ export const DialogSelectMeals = ({
   // ------------------------------------------
   const onRadioChange = (
     _: React.ChangeEvent<HTMLInputElement>,
-    value: string
+    value: string,
   ) => {
     setSelectedMeal(value);
   };

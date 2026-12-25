@@ -403,7 +403,9 @@ const WhereUsedPage = () => {
     }
 
     const urlItemId = searchParams.get("itemId");
-    const urlItemType = searchParams.get("itemType") as WhereUsedItemType | null;
+    const urlItemType = searchParams.get(
+      "itemType",
+    ) as WhereUsedItemType | null;
 
     if (!urlItemId || !urlItemType) {
       return;
@@ -421,19 +423,30 @@ const WhereUsedPage = () => {
         });
       }
     } else if (urlItemType === "product") {
-      const product = state.products.find((product) => product.uid === urlItemId);
+      const product = state.products.find(
+        (product) => product.uid === urlItemId,
+      );
       if (product) {
         dispatch({
           type: ReducerActions.UPDATE_SELECTION,
-          payload: {selectedItem: {...product, itemType: ItemType.food} as ProductItem},
+          payload: {
+            selectedItem: {...product, itemType: ItemType.food} as ProductItem,
+          },
         });
       }
     } else if (urlItemType === "material") {
-      const material = state.materials.find((material) => material.uid === urlItemId);
+      const material = state.materials.find(
+        (material) => material.uid === urlItemId,
+      );
       if (material) {
         dispatch({
           type: ReducerActions.UPDATE_SELECTION,
-          payload: {selectedItem: {...material, itemType: ItemType.material} as MaterialItem},
+          payload: {
+            selectedItem: {
+              ...material,
+              itemType: ItemType.material,
+            } as MaterialItem,
+          },
         });
       }
     }

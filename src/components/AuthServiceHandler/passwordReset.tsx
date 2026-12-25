@@ -107,8 +107,7 @@ export const PasswordResetPage = () => {
   const location = useLocation();
 
   // E-Mail aus Navigation-State übernehmen (z.B. von der Sign-In-Seite)
-  const prefillEmail =
-    (location.state as {email?: string} | null)?.email ?? "";
+  const prefillEmail = (location.state as {email?: string} | null)?.email ?? "";
 
   const [state, dispatch] = React.useReducer(passwordResetReducer, {
     ...initialState,

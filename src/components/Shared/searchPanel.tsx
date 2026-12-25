@@ -16,7 +16,7 @@ import * as TEXT from "../../constants/text";
 interface SearchPanelProps {
   searchString: string;
   onUpdateSearchString: (
-    event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
+    event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
   ) => void;
   onClearSearchString: () => void;
 }

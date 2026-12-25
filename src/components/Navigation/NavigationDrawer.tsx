@@ -50,12 +50,12 @@ export const NavigationDrawer = ({
       navigate(route);
       onClose();
     },
-    [navigate, onClose]
+    [navigate, onClose],
   );
 
   // Menüeinträge nach Rollen-Guards filtern
   const visibleItems = navigationMenuItems.filter(
-    (item) => !item.guard || item.guard(authUser)
+    (item) => !item.guard || item.guard(authUser),
   );
 
   return (

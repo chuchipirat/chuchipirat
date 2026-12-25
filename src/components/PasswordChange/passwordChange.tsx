@@ -115,7 +115,10 @@ type DispatchAction =
   | {type: ReducerActions.SUCCESS_PW_CHANGE}
   | {type: ReducerActions.SUCCESS_REAUTHENTICATION}
   | {type: ReducerActions.SNACKBAR_CLOSE}
-  | {type: ReducerActions.SET_SUBMITTING; payload: {field: "email" | "password"; value: boolean}};
+  | {
+      type: ReducerActions.SET_SUBMITTING;
+      payload: {field: "email" | "password"; value: boolean};
+    };
 
 const initialState: State = {
   passwordChangeData: {
@@ -284,7 +287,10 @@ const PasswordChangePage: React.FC<PasswordChangePageProps> = ({oobCode}) => {
 
     // Supabase sendet automatisch eine Bestätigungs-E-Mail an die neue Adresse.
     // DB- und localStorage-Update erfolgen erst nach Bestätigung (confirmEmailChange).
-    dispatch({type: ReducerActions.SET_SUBMITTING, payload: {field: "email", value: true}});
+    dispatch({
+      type: ReducerActions.SET_SUBMITTING,
+      payload: {field: "email", value: true},
+    });
     try {
       await database.auth.updateEmail(state.passwordChangeData.email);
       trackEvent(AnalyticsEvent.EMAIL_CHANGED);
@@ -304,7 +310,10 @@ const PasswordChangePage: React.FC<PasswordChangePageProps> = ({oobCode}) => {
   const onPwChange = async () => {
     // Supabase Auth: updatePassword funktioniert sowohl für eingeloggte User
     // als auch nach Token-Verifizierung (Recovery-Link)
-    dispatch({type: ReducerActions.SET_SUBMITTING, payload: {field: "password", value: true}});
+    dispatch({
+      type: ReducerActions.SET_SUBMITTING,
+      payload: {field: "password", value: true},
+    });
     try {
       await database.auth.updatePassword(state.passwordChangeData.password);
       trackEvent(AnalyticsEvent.PASSWORD_CHANGED);
@@ -315,7 +324,10 @@ const PasswordChangePage: React.FC<PasswordChangePageProps> = ({oobCode}) => {
       if (!isAuthApiError(error)) {
         Sentry.captureException(error, {extra: {context: "Passwort ändern"}});
       }
-      dispatch({type: ReducerActions.PASSWORD_ERROR, payload: error as AuthError});
+      dispatch({
+        type: ReducerActions.PASSWORD_ERROR,
+        payload: error as AuthError,
+      });
     }
   };
   /* ------------------------------------------
@@ -549,10 +561,7 @@ const PasswordChangeCard = ({
   const showMismatchError = passwordConfirm.length > 0 && !passwordsMatch;
 
   const isButtonDisabled =
-    password.length < 6 ||
-    !passwordsMatch ||
-    successPwChange ||
-    isSubmitting;
+    password.length < 6 || !passwordsMatch || successPwChange || isSubmitting;
 
   /** Endornment für Passwort-Sichtbarkeit (gemeinsam für beide Felder). */
   const passwordVisibilityAdornment = (
@@ -585,7 +594,9 @@ const PasswordChangeCard = ({
           align="center"
           component="h2"
         >
-          {resetCode ? TEXT_PASSWORD_CHANGE_ARE_YOU_READY : TEXT_CHANGE_PASSWORD}
+          {resetCode
+            ? TEXT_PASSWORD_CHANGE_ARE_YOU_READY
+            : TEXT_CHANGE_PASSWORD}
         </Typography>
         {successPwChange && (
           <Alert severity="success">
@@ -664,5 +675,10 @@ export const PasswordChangeLink = () => (
   </Typography>
 );
 
-export {PasswordChangePage, passwordChangeReducer, ReducerActions, initialState};
+export {
+  PasswordChangePage,
+  passwordChangeReducer,
+  ReducerActions,
+  initialState,
+};
 export type {State, DispatchAction};

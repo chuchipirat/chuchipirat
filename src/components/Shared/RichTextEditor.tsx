@@ -53,7 +53,11 @@ type RichTextEditorProps = {
  * @param onChange Callback bei jeder Inhaltsänderung.
  * @param style Optionale CSS-Styles für den Container.
  */
-export const RichTextEditor = ({value, onChange, style}: RichTextEditorProps) => {
+export const RichTextEditor = ({
+  value,
+  onChange,
+  style,
+}: RichTextEditorProps) => {
   const theme = useTheme();
 
   const editor = useEditor({
@@ -105,12 +109,7 @@ export const RichTextEditor = ({value, onChange, style}: RichTextEditorProps) =>
       return;
     }
 
-    editor
-      .chain()
-      .focus()
-      .extendMarkRange("link")
-      .setLink({href: url})
-      .run();
+    editor.chain().focus().extendMarkRange("link").setLink({href: url}).run();
   };
 
   return (

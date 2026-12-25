@@ -24,7 +24,7 @@ interface UnitAutocompleteProps {
     event: React.ChangeEvent<HTMLInputElement>,
     newValue: Unit | null,
     action: AutocompleteChangeReason,
-    objectId: string
+    objectId: string,
   ) => void;
   size?: TextFieldSize;
 }
@@ -75,7 +75,7 @@ const UnitAutocomplete = ({
           event as unknown as React.ChangeEvent<HTMLInputElement>,
           newValue,
           action,
-          componentKey ? "unit_" + componentKey : "unit"
+          componentKey ? "unit_" + componentKey : "unit",
         );
       }}
       fullWidth

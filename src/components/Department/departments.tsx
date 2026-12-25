@@ -26,7 +26,8 @@ import {
 } from "../../constants/text";
 
 import {useDatabase} from "../Database/DatabaseContext";
-import {CustomSnackbar,
+import {
+  CustomSnackbar,
   SNACKBAR_INITIAL_STATE_VALUES,
   SnackbarState,
 } from "../Shared/customSnackbar";
@@ -53,7 +54,8 @@ import Typography from "@mui/material/Typography";
 import {SelectChangeEvent} from "@mui/material/Select";
 import {SnackbarCloseReason} from "@mui/material/Snackbar";
 import {AlertMessage} from "../Shared/AlertMessage";
-import {EnhancedTable,
+import {
+  EnhancedTable,
   Column,
   ColumnTextAlign,
   TableColumnTypes,
@@ -167,7 +169,9 @@ const reorderDepartment = (
   newPos: number,
 ): DepartmentDomain[] | undefined => {
   const sorted = [...departments].sort((deptA, deptB) => deptA.pos - deptB.pos);
-  const currentIndex = sorted.findIndex((department) => department.uid === departmentUid);
+  const currentIndex = sorted.findIndex(
+    (department) => department.uid === departmentUid,
+  );
   if (currentIndex === -1) {
     return undefined;
   }
@@ -230,7 +234,9 @@ const departmentsReducer = (state: State, action: ReducerAction): State => {
     }
     case ReducerActions.SET_NEW_POSITION_FOR_DEPARTMENT: {
       // Position geändert — alle Abteilungen als geändert markieren
-      const allKeys = new Set(action.payload.map((department) => department.uid));
+      const allKeys = new Set(
+        action.payload.map((department) => department.uid),
+      );
       return {
         ...state,
         departments: action.payload,
@@ -294,7 +300,7 @@ const departmentsReducer = (state: State, action: ReducerAction): State => {
       // neuer ReducerActions-Wert nicht behandelt wird.
       const _exhaustiveCheck: never = action;
       throw new Error(
-        `Unbekannter ActionType: ${JSON.stringify(_exhaustiveCheck)}`
+        `Unbekannter ActionType: ${JSON.stringify(_exhaustiveCheck)}`,
       );
     }
   }
@@ -388,7 +394,9 @@ export const DepartmentsPage = () => {
    * verworfen werden können.
    */
   const onEditClick = () => {
-    departmentsSnapshot.current = state.departments.map((department) => ({...department}));
+    departmentsSnapshot.current = state.departments.map((department) => ({
+      ...department,
+    }));
     setEditMode(true);
   };
 

@@ -39,7 +39,7 @@ const App = () => {
 
   const theme = useMemo(
     () => createTheme({palette: getTheme(prefersDarkMode)}),
-    [prefersDarkMode]
+    [prefersDarkMode],
   );
 
   // Beim Neuladen der Seite den Session-Storage leeren, damit

@@ -44,11 +44,7 @@ export const SelectOptionsDialog = ({
   onCancel,
 }: SelectOptionsDialogProps) => {
   return (
-    <Dialog
-      open={visible}
-      onClose={onCancel}
-      aria-labelledby="confirm-dialog"
-    >
+    <Dialog open={visible} onClose={onCancel} aria-labelledby="confirm-dialog">
       <DialogTitle id="confirm-dialog-title">{title}</DialogTitle>
       <DialogContent>
         <DialogContentText id="alert-dialog-description">

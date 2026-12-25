@@ -57,7 +57,7 @@ const getPasswordLabel = (result: {score: number}): string => {
  */
 const getProgressColor = (
   score: number,
-  hasPassword: boolean
+  hasPassword: boolean,
 ): LinearProgressProps["color"] => {
   if (!hasPassword) return "primary";
   if (score <= 1) return "error";
@@ -109,9 +109,7 @@ const PasswordStrengthMeter = ({password}: PasswordStrengthMeterProps) => {
 
       <Typography>
         {TEXT.PASSWORD_HOW_STRONG_IS_IT}
-        {password.length > 0 && (
-          <strong>{getPasswordLabel({score})}</strong>
-        )}
+        {password.length > 0 && <strong>{getPasswordLabel({score})}</strong>}
       </Typography>
     </React.Fragment>
   );

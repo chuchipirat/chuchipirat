@@ -27,7 +27,10 @@ import {
   MenuplanProduct,
   MenuplanMaterial,
 } from "./menuplan.types";
-import type {DialogGoodsValues, OnAddGoodToMenuProps} from "./menuplan.page.types";
+import type {
+  DialogGoodsValues,
+  OnAddGoodToMenuProps,
+} from "./menuplan.page.types";
 
 import {Unit} from "../../Unit/unit.class";
 import {UnitAutocomplete} from "../../Unit/unitAutocomplete";
@@ -40,7 +43,8 @@ import {
 } from "../../Product/dialogProduct";
 import {Material} from "../../Material/material.types";
 import {MaterialAutocomplete} from "../../Material/materialAutocomplete";
-import {DialogMaterial,
+import {
+  DialogMaterial,
   MATERIAL_POP_UP_VALUES_INITIAL_STATE,
   MaterialDialog,
 } from "../../Material/dialogMaterial";

@@ -20,7 +20,10 @@ import {useDatabase} from "../Database/DatabaseContext";
 import {WhereUsedEntry} from "../Database/Repository/AdminOperationsRepository";
 import {WhereUsedResultPanel} from "../Admin/whereUsedResultPanel";
 import {AlertMessage} from "../Shared/AlertMessage";
-import {CLOSE as TEXT_CLOSE, ALERT_TITLE_UUPS as TEXT_ALERT_TITLE_UUPS} from "../../constants/text";
+import {
+  CLOSE as TEXT_CLOSE,
+  ALERT_TITLE_UUPS as TEXT_ALERT_TITLE_UUPS,
+} from "../../constants/text";
 import {WHERE_USED_PRODUCT_TITLE as TEXT_WHERE_USED_PRODUCT_TITLE} from "../../constants/text/productQa";
 
 /**

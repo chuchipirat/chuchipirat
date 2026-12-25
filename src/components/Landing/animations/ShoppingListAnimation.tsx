@@ -87,9 +87,7 @@ const getAnimationState = (elapsed: number) => {
   let checkedCount = 0;
   if (elapsed >= PHASE.CHECK_START) {
     checkedCount = Math.min(
-      Math.floor(
-        (elapsed - PHASE.CHECK_START) / PHASE.CHECK_INTERVAL,
-      ) + 1,
+      Math.floor((elapsed - PHASE.CHECK_START) / PHASE.CHECK_INTERVAL) + 1,
       TOTAL_ITEMS,
     );
   }
@@ -206,11 +204,8 @@ const ShoppingListAnimationBase = ({isActive}: {isActive: boolean}) => {
                   py: 0.5,
                   px: 0.5,
                   opacity: isVisible ? 1 : 0,
-                  transform: isVisible
-                    ? "translateX(0)"
-                    : "translateX(-12px)",
-                  transition:
-                    "opacity 0.3s ease, transform 0.3s ease",
+                  transform: isVisible ? "translateX(0)" : "translateX(-12px)",
+                  transition: "opacity 0.3s ease, transform 0.3s ease",
                 }}
               >
                 {/* Checkbox */}

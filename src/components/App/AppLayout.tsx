@@ -33,7 +33,7 @@ const matchesPath = (pathname: string, routePath: string): boolean => {
  */
 const getLayoutForPath = (pathname: string): RouteLayout | undefined => {
   const matchedRoute = routeConfig.find((route) =>
-    matchesPath(pathname, route.path)
+    matchesPath(pathname, route.path),
   );
   return matchedRoute?.layout;
 };

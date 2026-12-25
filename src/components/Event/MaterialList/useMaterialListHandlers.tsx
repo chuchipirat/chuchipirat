@@ -31,13 +31,13 @@ import {
   MenueCoordinates,
   MenuplanData,
 } from "../Menuplan/menuplan.types";
-import {getMealsOfMenues, getMenuesOfMeals, sortSelectedMenues} from "../Menuplan/menuplanService";
-import {MaterialList,
-  MaterialListMaterial,
-} from "./materialList.class";
 import {
-  materialListItemsToInsertRows,
-} from "./materialListAdapter";
+  getMealsOfMenues,
+  getMenuesOfMeals,
+  sortSelectedMenues,
+} from "../Menuplan/menuplanService";
+import {MaterialList, MaterialListMaterial} from "./materialList.class";
+import {materialListItemsToInsertRows} from "./materialListAdapter";
 import Recipe, {Recipes} from "../../Recipe/recipe.class";
 import {Action} from "../../../constants/actions";
 import {Utils} from "../../Shared/utils.class";
@@ -69,16 +69,16 @@ import {MaterialListPdf} from "./materialListPdf";
 import {trackEvent} from "../../Analytics/analyticsService";
 import {AnalyticsEvent} from "../../Analytics/analyticsEvents";
 
-
 export interface ContextMenuSelectedItemProps {
   anchor: HTMLElement | null;
   materialUid: Material["uid"];
 }
 
-export const CONTEXT_MENU_SELECTED_ITEM_INITIAL_STATE: ContextMenuSelectedItemProps = {
-  anchor: null,
-  materialUid: "",
-};
+export const CONTEXT_MENU_SELECTED_ITEM_INITIAL_STATE: ContextMenuSelectedItemProps =
+  {
+    anchor: null,
+    materialUid: "",
+  };
 
 export const DIALOG_SELECT_MENUE_DATA_INITIAL_DATA = {
   open: false,
@@ -100,7 +100,6 @@ export const TRACE_ITEM_DIALOG_INITIAL_VALUES = {
   hasBeenManuallyEdited: false,
 };
 
-
 interface UseMaterialListHandlersProps {
   authUser: AuthUser;
   event: Event;
@@ -119,7 +118,6 @@ interface UseMaterialListHandlersProps {
   onDispatchError: (error: Error) => void;
   onDispatchSnackbar: (severity: AlertColor, message: string) => void;
 }
-
 
 /**
  * Hook für alle Materiallisten-Operationen.
@@ -168,7 +166,9 @@ export function useMaterialListHandlers({
   // Rezepte für Menüs laden (Supabase)
   // ------------------------------------------ */
   const loadRecipesForMenues = React.useCallback(
-    async (selectedMenues: Menue["uid"][]): Promise<{[key: string]: Recipe}> => {
+    async (
+      selectedMenues: Menue["uid"][],
+    ): Promise<{[key: string]: Recipe}> => {
       const recipeList = UsedRecipes.defineSelectedRecipes({
         selectedMenues,
         menueplan: menuplan,
@@ -176,7 +176,9 @@ export function useMaterialListHandlers({
 
       if (recipeList.length === 0) return {};
 
-      const uniqueRecipeIds = [...new Set(recipeList.map((recipeEntry) => recipeEntry.uid))];
+      const uniqueRecipeIds = [
+        ...new Set(recipeList.map((recipeEntry) => recipeEntry.uid)),
+      ];
       const recipeMap: {[key: string]: Recipe} = {};
 
       await Promise.all(
@@ -187,12 +189,13 @@ export function useMaterialListHandlers({
             return;
           }
 
-          const [header, ingredients, steps, recipeMaterials] = await Promise.all([
-            database.recipes.getRecipe(recipeId),
-            database.recipeIngredients.getIngredientsForRecipe(recipeId),
-            database.recipePreparationSteps.getStepsForRecipe(recipeId),
-            database.recipeMaterials.getMaterialsForRecipe(recipeId),
-          ]);
+          const [header, ingredients, steps, recipeMaterials] =
+            await Promise.all([
+              database.recipes.getRecipe(recipeId),
+              database.recipeIngredients.getIngredientsForRecipe(recipeId),
+              database.recipePreparationSteps.getStepsForRecipe(recipeId),
+              database.recipeMaterials.getMaterialsForRecipe(recipeId),
+            ]);
 
           if (header) {
             recipeMap[recipeId] = Recipe.fromRepositoryData(
@@ -217,7 +220,11 @@ export function useMaterialListHandlers({
     async (listId: string, items: MaterialListMaterial[]) => {
       saveInProgressRef.current = true;
       try {
-        const insertRows = materialListItemsToInsertRows(items, listId, materials);
+        const insertRows = materialListItemsToInsertRows(
+          items,
+          listId,
+          materials,
+        );
         await database.materialLists.saveListItems(
           listId,
           insertRows,
@@ -227,7 +234,12 @@ export function useMaterialListHandlers({
         // Eine andere Köch*in hat die Liste inzwischen gelöscht: Es gibt
         // nichts mehr zu speichern, und Realtime entfernt die Liste gleich
         // aus der Ansicht. Erwartbar beim gemeinsamen Arbeiten, kein Bug.
-        if (isForeignKeyViolationOn(error, "event_material_list_items_list_id_fkey")) {
+        if (
+          isForeignKeyViolationOn(
+            error,
+            "event_material_list_items_list_id_fkey",
+          )
+        ) {
           Sentry.addBreadcrumb({
             category: "materialList",
             message: "Speichern übersprungen: Liste inzwischen gelöscht",
@@ -236,7 +248,9 @@ export function useMaterialListHandlers({
           return;
         }
         captureUnexpectedError(error);
-        onDispatchError(error instanceof Error ? error : new Error(String(error)));
+        onDispatchError(
+          error instanceof Error ? error : new Error(String(error)),
+        );
       } finally {
         // Kurzes Nachlauf-Fenster: die WAL-Events des eigenen Saves treffen
         // asynchron ein und würden sonst einen vollständigen Reload + Re-Render
@@ -246,7 +260,13 @@ export function useMaterialListHandlers({
         }, 400);
       }
     },
-    [database, saveInProgressRef, materials, getPersistedItemIds, onDispatchError],
+    [
+      database,
+      saveInProgressRef,
+      materials,
+      getPersistedItemIds,
+      onDispatchError,
+    ],
   );
 
   const persistCollectionHeader = React.useCallback(
@@ -263,7 +283,9 @@ export function useMaterialListHandlers({
         await database.materialLists.updateListHeader(listId, updates);
       } catch (error) {
         captureUnexpectedError(error);
-        onDispatchError(error instanceof Error ? error : new Error(String(error)));
+        onDispatchError(
+          error instanceof Error ? error : new Error(String(error)),
+        );
       }
     },
     [database, onDispatchError],
@@ -299,8 +321,8 @@ export function useMaterialListHandlers({
       singleTextInputProperties: {
         initialValue:
           dialogSelectMenueData.operationType === OperationType.Update
-            ? materialList.lists[dialogSelectMenueData.selectedListUid]
-                ?.properties.name ?? ""
+            ? (materialList.lists[dialogSelectMenueData.selectedListUid]
+                ?.properties.name ?? "")
             : "",
         textInputLabel: TEXT_NAME,
       },
@@ -347,14 +369,20 @@ export function useMaterialListHandlers({
           onMaterialListUpdate(updatedMaterialList);
           // Neu erstellte Liste direkt auswählen
           onSelectList(header.id);
-          trackEvent(AnalyticsEvent.MATERIAL_LIST_GENERATED, {eventUid: event.uid});
+          trackEvent(AnalyticsEvent.MATERIAL_LIST_GENERATED, {
+            eventUid: event.uid,
+          });
           onDispatchLoading(false);
         } catch (error) {
-          if ((error as Error).toString().includes(TEXT_ERROR_NO_RECIPES_FOUND)) {
+          if (
+            (error as Error).toString().includes(TEXT_ERROR_NO_RECIPES_FOUND)
+          ) {
             onDispatchSnackbar("info", TEXT_ERROR_NO_RECIPES_FOUND);
           } else {
             captureUnexpectedError(error);
-            onDispatchError(error instanceof Error ? error : new Error(String(error)));
+            onDispatchError(
+              error instanceof Error ? error : new Error(String(error)),
+            );
           }
         }
       } else if (dialogSelectMenueData.operationType === OperationType.Update) {
@@ -403,7 +431,9 @@ export function useMaterialListHandlers({
     onDispatchLoading(true);
 
     try {
-      const materialListToRefresh = JSON.parse(JSON.stringify(materialList)) as MaterialList;
+      const materialListToRefresh = JSON.parse(
+        JSON.stringify(materialList),
+      ) as MaterialList;
 
       if (dialogSelectMenueData.operationType === OperationType.Update) {
         materialListToRefresh.lists[
@@ -421,7 +451,8 @@ export function useMaterialListHandlers({
         setDialogSelectMenueData(DIALOG_SELECT_MENUE_DATA_INITIAL_DATA);
       }
 
-      const listProps = materialListToRefresh.lists[selectedListItem].properties;
+      const listProps =
+        materialListToRefresh.lists[selectedListItem].properties;
       const allMenuesForMeals = getMenuesOfMeals({
         menuplan: menuplan,
         meals: listProps.selectedMeals,
@@ -454,7 +485,9 @@ export function useMaterialListHandlers({
       onDispatchLoading(false);
     } catch (error) {
       captureUnexpectedError(error);
-      onDispatchError(error instanceof Error ? error : new Error(String(error)));
+      onDispatchError(
+        error instanceof Error ? error : new Error(String(error)),
+      );
     }
   };
 
@@ -474,7 +507,9 @@ export function useMaterialListHandlers({
       if (!material) return;
 
       material.checked = !material.checked;
-      onMaterialListUpdate(JSON.parse(JSON.stringify(materialList)) as MaterialList);
+      onMaterialListUpdate(
+        JSON.parse(JSON.stringify(materialList)) as MaterialList,
+      );
 
       // Granulares Update in Supabase
       if (material.supabaseId) {
@@ -517,7 +552,8 @@ export function useMaterialListHandlers({
       switch (action) {
         case Action.EDIT:
           material = materials.find(
-            (candidate) => candidate.uid === contextMenuSelectedItem.materialUid,
+            (candidate) =>
+              candidate.uid === contextMenuSelectedItem.materialUid,
           );
 
           if (!material) {
@@ -535,7 +571,8 @@ export function useMaterialListHandlers({
           }
 
           quantity = materialList.lists[selectedListItem]?.items.find(
-            (candidate) => candidate.uid === contextMenuSelectedItem.materialUid,
+            (candidate) =>
+              candidate.uid === contextMenuSelectedItem.materialUid,
           )?.quantity;
 
           setHandleMaterialDialogValues({
@@ -550,7 +587,8 @@ export function useMaterialListHandlers({
           if (!items) break;
 
           const _itemToDelete = items.find(
-            (candidate) => candidate.uid === contextMenuSelectedItem.materialUid,
+            (candidate) =>
+              candidate.uid === contextMenuSelectedItem.materialUid,
           );
 
           materialList.lists[selectedListItem].items =
@@ -558,7 +596,9 @@ export function useMaterialListHandlers({
               list: items,
               materialUid: contextMenuSelectedItem.materialUid,
             });
-          onMaterialListUpdate(JSON.parse(JSON.stringify(materialList)) as MaterialList);
+          onMaterialListUpdate(
+            JSON.parse(JSON.stringify(materialList)) as MaterialList,
+          );
 
           // Persistieren
           persistListItems(
@@ -571,7 +611,8 @@ export function useMaterialListHandlers({
           // Trace on-demand berechnen
           const listProps = materialList.lists[selectedListItem]?.properties;
           const item = materialList.lists[selectedListItem]?.items.find(
-            (candidate) => candidate.uid === contextMenuSelectedItem.materialUid,
+            (candidate) =>
+              candidate.uid === contextMenuSelectedItem.materialUid,
           );
 
           // In-memory Trace vorhanden? (nach createNewList/refresh)
@@ -579,15 +620,17 @@ export function useMaterialListHandlers({
 
           // Synthetischen Trace für manuell hinzugefügte Items erzeugen
           const manualTrace: ProductTrace[] = item?.manualAdd
-            ? [{
-                menueUid: "",
-                recipe: {uid: "", name: ""},
-                planedPortions: 0,
-                quantity: item.quantity,
-                unit: "",
-                manualAdd: true,
-                itemType: ItemType.material,
-              }]
+            ? [
+                {
+                  menueUid: "",
+                  recipe: {uid: "", name: ""},
+                  planedPortions: 0,
+                  quantity: item.quantity,
+                  unit: "",
+                  manualAdd: true,
+                  itemType: ItemType.material,
+                },
+              ]
             : [];
 
           if (traceData.length === 0 && !item?.manualAdd && listProps) {
@@ -749,7 +792,9 @@ export function useMaterialListHandlers({
       }
 
       // Tiefe Kopie für React State-Update (memo-safe)
-      const updatedList = JSON.parse(JSON.stringify(materialList)) as MaterialList;
+      const updatedList = JSON.parse(
+        JSON.stringify(materialList),
+      ) as MaterialList;
       onMaterialListUpdate(updatedList);
 
       // Persistieren: Solange das Item keine supabaseId hat, wurde es noch
@@ -758,7 +803,11 @@ export function useMaterialListHandlers({
       if (!item.supabaseId) {
         // Neues Item erst persistieren, sobald ein Material ausgewählt wurde
         if (item.name && !pendingInsertUidsRef.current.has(item.uid)) {
-          const rows = materialListItemsToInsertRows([item], selectedListItem, materials);
+          const rows = materialListItemsToInsertRows(
+            [item],
+            selectedListItem,
+            materials,
+          );
           if (rows.length > 0) {
             saveInProgressRef.current = true;
             pendingInsertUidsRef.current.add(item.uid);
@@ -784,7 +833,9 @@ export function useMaterialListHandlers({
           updates.edit_source = "manual_edit";
         } else {
           // Material-Wechsel: material_id oder free_text_name updaten
-          const knownMaterial = materials.find((candidate) => candidate.uid === item!.uid);
+          const knownMaterial = materials.find(
+            (candidate) => candidate.uid === item!.uid,
+          );
           if (knownMaterial) {
             updates.material_id = item.uid;
             updates.free_text_name = null;
@@ -829,7 +880,9 @@ export function useMaterialListHandlers({
         trackEvent(AnalyticsEvent.MATERIAL_LIST_DELETED, {eventUid: event.uid});
       } catch (error) {
         captureUnexpectedError(error);
-        onDispatchError(error instanceof Error ? error : new Error(String(error)));
+        onDispatchError(
+          error instanceof Error ? error : new Error(String(error)),
+        );
       }
     },
     [materialList, onMaterialListUpdate, database, onDispatchError],
@@ -841,7 +894,8 @@ export function useMaterialListHandlers({
       const selectedListUid = event.currentTarget.dataset.uid;
       if (!selectedListUid) return;
 
-      const selectedMenuesForDialog: DialogSelectMenuesForRecipeDialogValues = {};
+      const selectedMenuesForDialog: DialogSelectMenuesForRecipeDialogValues =
+        {};
 
       let selectedMenues =
         materialList.lists[selectedListUid]?.properties.selectedMenues ?? [];
@@ -858,12 +912,15 @@ export function useMaterialListHandlers({
         selectedMenues.length !==
           getMenuesOfMeals({
             menuplan: menuplan,
-            meals: materialList.lists[selectedListUid]?.properties.selectedMeals ?? [],
+            meals:
+              materialList.lists[selectedListUid]?.properties.selectedMeals ??
+              [],
           }).length
       ) {
         selectedMenues = getMenuesOfMeals({
           menuplan: menuplan,
-          meals: materialList.lists[selectedListUid]?.properties.selectedMeals ?? [],
+          meals:
+            materialList.lists[selectedListUid]?.properties.selectedMeals ?? [],
         });
       }
 
@@ -912,7 +969,9 @@ export function useMaterialListHandlers({
         materialInList.manualEdit = true;
       }
 
-      onMaterialListUpdate(JSON.parse(JSON.stringify(materialList)) as MaterialList);
+      onMaterialListUpdate(
+        JSON.parse(JSON.stringify(materialList)) as MaterialList,
+      );
       persistListItems(
         selectedListItem,
         materialList.lists[selectedListItem].items,
@@ -938,14 +997,18 @@ export function useMaterialListHandlers({
   /**
    * Berechnet den Trace on-demand für das aktuell ausgewählte Material.
    */
-  const computeTraceOnDemand = React.useCallback(async (): Promise<ProductTrace[]> => {
+  const computeTraceOnDemand = React.useCallback(async (): Promise<
+    ProductTrace[]
+  > => {
     if (!selectedListItem || !contextMenuSelectedItem.materialUid) return [];
 
     const listProps = materialList.lists[selectedListItem]?.properties;
     if (!listProps) return [];
 
     try {
-      const loadedRecipes = await loadRecipesForMenues(listProps.selectedMenues);
+      const loadedRecipes = await loadRecipesForMenues(
+        listProps.selectedMenues,
+      );
 
       return MaterialList.computeTrace({
         materialUid: contextMenuSelectedItem.materialUid,
@@ -1001,7 +1064,14 @@ export function useMaterialListHandlers({
       captureUnexpectedError(error);
       onDispatchError(error as Error);
     }
-  }, [materialList, selectedListItem, menuplan, event.name, authUser, onDispatchError]);
+  }, [
+    materialList,
+    selectedListItem,
+    menuplan,
+    event.name,
+    authUser,
+    onDispatchError,
+  ]);
 
   /* ------------------------------------------
   // Cook-Zuordnung ändern
@@ -1019,7 +1089,9 @@ export function useMaterialListHandlers({
       item.assignedCookId = cookId;
       item.assignedCookName = cookName;
       item.resolvedCookName = cookName;
-      onMaterialListUpdate(JSON.parse(JSON.stringify(materialList)) as MaterialList);
+      onMaterialListUpdate(
+        JSON.parse(JSON.stringify(materialList)) as MaterialList,
+      );
 
       // Granulares Update in Supabase
       if (item.supabaseId) {

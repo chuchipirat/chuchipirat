@@ -147,9 +147,7 @@ function buildInitialSlices(sourceDates: SourceDateSlice[]): SliceState[] {
       sourceDate.dateTo,
     );
     const newFrom =
-      index === 0
-        ? today
-        : suggestNextSliceStart(originalSlices, today, index);
+      index === 0 ? today : suggestNextSliceStart(originalSlices, today, index);
 
     return {
       originalFrom: sourceDate.dateFrom,
@@ -334,9 +332,7 @@ const CopyEventDialog = ({
         extra: {context: "Event kopieren"},
       });
       setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : TEXT_COPY_EVENT_ERROR,
+        error instanceof Error ? error.message : TEXT_COPY_EVENT_ERROR,
       );
       setIsSubmitting(false);
     }

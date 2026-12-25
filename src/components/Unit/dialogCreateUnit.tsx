@@ -143,7 +143,12 @@ const DialogCreateUnit = ({
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={onCancelClick} color="primary" variant="outlined" type="button">
+          <Button
+            onClick={onCancelClick}
+            color="primary"
+            variant="outlined"
+            type="button"
+          >
             {TEXT_CANCEL}
           </Button>
           <Button color="primary" variant="contained" type="submit">

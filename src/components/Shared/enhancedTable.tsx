@@ -103,10 +103,10 @@ type Order = "asc" | "desc";
  */
 function stableSort(
   array: RowData[],
-  comparator: (a: RowData, b: RowData) => number
+  comparator: (a: RowData, b: RowData) => number,
 ): RowData[] {
   const stabilizedThis = array.map(
-    (el, index) => [el, index] as [RowData, number]
+    (el, index) => [el, index] as [RowData, number],
   );
   stabilizedThis.sort((a, b) => {
     const order = comparator(a[0], b[0]);
@@ -139,7 +139,7 @@ function descendingComparator<T>(a: T, b: T, orderBy: keyof T): number {
  */
 function getComparator(
   order: Order,
-  orderBy: string
+  orderBy: string,
 ): (a: RowData, b: RowData) => number {
   return order === "desc"
     ? (a, b) => descendingComparator(a, b, orderBy)
@@ -168,11 +168,11 @@ interface EnhancedTableProps {
   keyColum: string;
   onIconClick?: (
     event: React.MouseEvent<HTMLSpanElement, MouseEvent>,
-    row: RowData
+    row: RowData,
   ) => void;
   onRowClick?: (
     event: React.MouseEvent<HTMLTableRowElement, MouseEvent>,
-    rowId: string
+    rowId: string,
   ) => void;
 }
 
@@ -197,7 +197,7 @@ const EnhancedTable = ({
 
   const handleRequestSort = (
     _event: React.MouseEvent<unknown>,
-    property: string
+    property: string,
   ) => {
     const isAsc = orderBy === property && order === "asc";
     setOrder(isAsc ? "desc" : "asc");
@@ -302,7 +302,7 @@ const EnhancedTableHead = ({
                 {column.label}
               </TableSortLabel>
             </TableCell>
-          ) : null
+          ) : null,
         )}
       </TableRow>
     </TableHead>
@@ -332,11 +332,11 @@ interface EnhancedTableBodyProps {
   orderBy: string;
   onIconClick?: (
     event: React.MouseEvent<HTMLSpanElement, MouseEvent>,
-    row: RowData
+    row: RowData,
   ) => void;
   onRowClick?: (
     event: React.MouseEvent<HTMLTableRowElement, MouseEvent>,
-    rowKey: string
+    rowKey: string,
   ) => void;
 }
 
@@ -408,7 +408,9 @@ const EnhancedTableBody = ({
                     <TableCell
                       align={column.textAlign}
                       key={cellKey}
-                      sx={column.monoSpaces ? classes.typographyCode : undefined}
+                      sx={
+                        column.monoSpaces ? classes.typographyCode : undefined
+                      }
                     >
                       {cellValue as React.ReactNode}
                     </TableCell>
@@ -460,10 +462,7 @@ const EnhancedTableBody = ({
                 case TableColumnTypes.chip:
                   return (
                     <TableCell align={column.textAlign} key={cellKey}>
-                      <Chip
-                        label={cellValue as React.ReactNode}
-                        size="small"
-                      />
+                      <Chip label={cellValue as React.ReactNode} size="small" />
                     </TableCell>
                   );
                 case TableColumnTypes.JSX:

@@ -177,7 +177,7 @@ const DialogReauthenticate = ({
     try {
       await database.auth.signInWithPassword(
         state.reAuthData.email,
-        state.reAuthData.password
+        state.reAuthData.password,
       );
     } catch (error) {
       // Ein falsches Passwort ist ein Eingabefehler, kein Bug
@@ -236,7 +236,9 @@ const DialogReauthenticate = ({
   const handleClickShowPassword = () => {
     setShowPassword(!showPassword);
   };
-  const handleMouseDownPassword = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleMouseDownPassword = (
+    event: React.MouseEvent<HTMLButtonElement>,
+  ) => {
     event.preventDefault();
   };
   return (
@@ -257,9 +259,7 @@ const DialogReauthenticate = ({
             body={TEXT_SIGN_IN_WHY_REAUTHENTICATE}
           />
         )}
-        {state.error && (
-          <AlertMessage error={state.error} />
-        )}
+        {state.error && <AlertMessage error={state.error} />}
         {/* Mailadresse */}
         <TextField
           disabled={!!authUser}

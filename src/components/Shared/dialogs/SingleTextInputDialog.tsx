@@ -73,9 +73,7 @@ export const SingleTextInputDialog = ({
 
   return (
     <Dialog open={visible} maxWidth="xs" fullWidth>
-      {title !== "" && (
-        <DialogTitle id="dialogTitle">{title}</DialogTitle>
-      )}
+      {title !== "" && <DialogTitle id="dialogTitle">{title}</DialogTitle>}
       <DialogContent>
         <Typography sx={{marginBottom: theme.spacing(1)}}>{text}</Typography>
         <TextField

@@ -47,9 +47,12 @@ const CYCLE_DURATION = 10000;
 
 /** Reihenfolge, in der die Basiszellen gefüllt werden (Zeile, Spalte). */
 const FILL_ORDER: [number, number][] = [
-  [0, 0], [0, 1],
-  [1, 0], [1, 1],
-  [2, 0], [2, 1],
+  [0, 0],
+  [0, 1],
+  [1, 0],
+  [1, 1],
+  [2, 0],
+  [2, 1],
 ];
 
 /** Zeitpunkte der Animationsphasen in ms. */
@@ -301,9 +304,7 @@ const GroupConfigAnimationBase = ({isActive}: {isActive: boolean}) => {
                 transition: "opacity 0.4s ease, transform 0.4s ease",
               }}
             >
-              <Typography
-                sx={{fontSize: "0.85rem", lineHeight: 1, mb: 0.25}}
-              >
+              <Typography sx={{fontSize: "0.85rem", lineHeight: 1, mb: 0.25}}>
                 {diet.emoji}
               </Typography>
               <Typography
@@ -331,7 +332,11 @@ const GroupConfigAnimationBase = ({isActive}: {isActive: boolean}) => {
           >
             <Typography
               variant="caption"
-              sx={{fontWeight: 700, fontSize: "0.6rem", color: "text.secondary"}}
+              sx={{
+                fontWeight: 700,
+                fontSize: "0.6rem",
+                color: "text.secondary",
+              }}
             >
               Total
             </Typography>
@@ -398,9 +403,7 @@ const GroupConfigAnimationBase = ({isActive}: {isActive: boolean}) => {
                   );
                 } else {
                   isFilled = isBaseCellFilled(rowIndex, colIndex, state);
-                  cellValue = isFilled
-                    ? BASE_PORTIONS[rowIndex][colIndex]
-                    : 0;
+                  cellValue = isFilled ? BASE_PORTIONS[rowIndex][colIndex] : 0;
                   const orderIdx = FILL_ORDER.findIndex(
                     ([fillRow, fillCol]) =>
                       fillRow === rowIndex && fillCol === colIndex,
@@ -463,9 +466,7 @@ const GroupConfigAnimationBase = ({isActive}: {isActive: boolean}) => {
                           fontWeight: 600,
                           fontVariantNumeric: "tabular-nums",
                           fontSize: {xs: "0.65rem", md: "0.75rem"},
-                          color: isFilled
-                            ? "text.primary"
-                            : "text.disabled",
+                          color: isFilled ? "text.primary" : "text.disabled",
                         }}
                       >
                         {cellValue}

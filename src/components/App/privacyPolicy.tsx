@@ -176,8 +176,8 @@ const PrivacyPolicyText = () => {
               abgebrochen). Damit prüfen wir, ob die Hinweise doppelte Einträge
               verhindern, und verbessern sie. Diese Angaben sind mit deinem
               Konto verknüpft und nur für Administrator*innen einsehbar. Nach
-              zwei Jahren entfernen wir die Verknüpfung mit deinem Konto und
-              die eingegebenen Namen.
+              zwei Jahren entfernen wir die Verknüpfung mit deinem Konto und die
+              eingegebenen Namen.
             </Box>
           </Box>
         </Box>

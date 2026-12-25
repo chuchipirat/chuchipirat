@@ -2,7 +2,10 @@ import React from "react";
 
 import TextField from "@mui/material/TextField";
 import Autocomplete from "@mui/material/Autocomplete";
-import {AutocompleteChangeReason, createFilterOptions} from "@mui/material/Autocomplete";
+import {
+  AutocompleteChangeReason,
+  createFilterOptions,
+} from "@mui/material/Autocomplete";
 
 import {IngredientProduct} from "../Recipe/recipe.class";
 import {Product, createEmptyProduct} from "./product.types";
@@ -30,7 +33,7 @@ import {DropdownGroupList} from "./NameCheck/dropdownGroupList";
  * @param label - Optionales Label fuer das Textfeld (Standard: "Zutat").
  * @param allowCreateNewProduct - Ob die Option "Hinzufuegen" angezeigt wird (Standard: true).
  * @param size - Groesse des Textfelds (Standard: medium).
- * @param checkBase - Prüfung der Seite; mit ihr schlägt das Dropdown bei wenigen Treffern Produkte vor. 
+ * @param checkBase - Prüfung der Seite; mit ihr schlägt das Dropdown bei wenigen Treffern Produkte vor.
  * @param onChange - Callback bei Aenderung der Auswahl.
  */
 interface ProductAutocompleteProps {

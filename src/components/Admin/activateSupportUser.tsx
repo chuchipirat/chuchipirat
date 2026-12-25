@@ -40,7 +40,8 @@ import {useCustomStyles} from "../../constants/styles";
 // =================================================================== */
 
 /** Support-User-ID aus Umgebungsvariable. */
-const SUPPORT_USER_ID = import.meta.env.VITE_SUPPORT_USER_ID as string | undefined;
+const SUPPORT_USER_ID = import.meta.env.VITE_SUPPORT_USER_ID as
+  string | undefined;
 
 /* ===================================================================
 // ======================== Reducer ==================================
@@ -83,17 +84,32 @@ const initialState: State = {
  */
 const activateSupportUserReducer = (
   state: State,
-  action: DispatchAction
+  action: DispatchAction,
 ): State => {
   switch (action.type) {
     case ReducerActions.EVENT_UID_UPDATE:
-      return {...state, eventUid: action.payload, activationComplete: false, error: null};
+      return {
+        ...state,
+        eventUid: action.payload,
+        activationComplete: false,
+        error: null,
+      };
     case ReducerActions.ACTIVATE_SUPPORT_USER_START:
-      return {...state, isActivating: true, activationComplete: false, error: null};
+      return {
+        ...state,
+        isActivating: true,
+        activationComplete: false,
+        error: null,
+      };
     case ReducerActions.ACTIVATE_SUPPORT_USER_FINISHED:
       return {...state, isActivating: false, activationComplete: true};
     case ReducerActions.GENERIC_ERROR:
-      return {...state, isActivating: false, activationComplete: true, error: action.payload};
+      return {
+        ...state,
+        isActivating: false,
+        activationComplete: true,
+        error: action.payload,
+      };
     default:
       throw new Error("Unbekannter ActionType");
   }
@@ -114,12 +130,12 @@ const ActivateSupportUserPage = () => {
 
   const [state, dispatch] = React.useReducer(
     activateSupportUserReducer,
-    initialState
+    initialState,
   );
 
   /** Event-UID Eingabefeld aktualisieren. */
   const onChangeEventUidField = (
-    event: React.ChangeEvent<HTMLInputElement>
+    event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     dispatch({
       type: ReducerActions.EVENT_UID_UPDATE,
@@ -155,7 +171,11 @@ const ActivateSupportUserPage = () => {
   return (
     <React.Fragment>
       {/*===== HEADER ===== */}
-      <PageTitle title={TEXT_ACTIVATE_SUPPORT_USER} subTitle="" breadcrumbs={[SYSTEM_BREADCRUMB]} />
+      <PageTitle
+        title={TEXT_ACTIVATE_SUPPORT_USER}
+        subTitle=""
+        breadcrumbs={[SYSTEM_BREADCRUMB]}
+      />
       {/* ===== BODY ===== */}
       <Container sx={classes.container} component="main" maxWidth="sm">
         <Stack spacing={2}>

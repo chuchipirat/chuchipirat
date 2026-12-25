@@ -33,7 +33,7 @@ interface CustomSnackbarProps {
   snackbarOpen: boolean;
   handleClose: (
     event: Event | SyntheticEvent<Element, Event>,
-    reason: SnackbarCloseReason
+    reason: SnackbarCloseReason,
   ) => void;
 }
 
@@ -44,7 +44,7 @@ interface CustomSnackbarProps {
 const CustomAlert = React.forwardRef<HTMLDivElement, AlertProps>(
   function CustomAlert(props, ref) {
     return <Alert elevation={6} ref={ref} {...props} />;
-  }
+  },
 );
 
 /* ===================================================================

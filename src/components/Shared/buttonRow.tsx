@@ -84,7 +84,7 @@ const ButtonRow = ({buttons, buttonGroup, splitButtons}: ButtonRowProps) => {
   };
   const handleSplitButtonMenuItemClick = (
     _event: React.MouseEvent<HTMLLIElement, MouseEvent>,
-    index: number
+    index: number,
   ) => {
     if (splitButtons) {
       setSelectedSplitButtonIndex(index);

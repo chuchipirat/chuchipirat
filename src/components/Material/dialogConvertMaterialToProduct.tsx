@@ -28,9 +28,7 @@ import {DepartmentAutocomplete} from "../Department/departmentAutocomplete";
 import {UnitAutocomplete} from "../Unit/unitAutocomplete";
 import {useDatabase} from "../Database/DatabaseContext";
 import {AutocompleteChangeReason} from "@mui/material/Autocomplete";
-import {
-  CONVERT_TO_PRODUCT as TEXT_CONVERT_TO_PRODUCT,
-} from "../../constants/text/materialQa";
+import {CONVERT_TO_PRODUCT as TEXT_CONVERT_TO_PRODUCT} from "../../constants/text/materialQa";
 import {
   INTOLERANCES as TEXT_INTOLERANCES,
   HAS_LACTOSE as TEXT_HAS_LACTOSE,
@@ -139,12 +137,15 @@ export const DialogConvertMaterialToProduct = ({
     }
   };
 
-  const handleAllergenChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    const updated = {...dietProperties, allergens: [...dietProperties.allergens]};
+  const handleAllergenChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const updated = {
+      ...dietProperties,
+      allergens: [...dietProperties.allergens],
+    };
     const allergen =
-      event.target.id === "containsLactose" ? Allergen.Lactose : Allergen.Gluten;
+      event.target.id === "containsLactose"
+        ? Allergen.Lactose
+        : Allergen.Gluten;
 
     if (event.target.checked) {
       updated.allergens.push(allergen);

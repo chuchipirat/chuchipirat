@@ -64,7 +64,7 @@ export const DialogPublishRecipe = ({
   // Change Ereignis Felder
   // ------------------------------------------ */
   const onChangeField = (
-    event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
+    event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
   ) => {
     setFormFields({
       ...formFields,
@@ -108,7 +108,7 @@ export const DialogPublishRecipe = ({
                 </ListItemIcon>
                 <ListItemText>{bulletPoint}</ListItemText>
               </ListItem>
-            )
+            ),
           )}
         </List>
         <Typography>{TEXT_PUBLISH_RECIPE_RULES_PART2}</Typography>
@@ -145,4 +145,3 @@ export const DialogPublishRecipe = ({
     </Dialog>
   );
 };
-

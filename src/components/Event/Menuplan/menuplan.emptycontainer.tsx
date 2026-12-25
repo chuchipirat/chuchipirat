@@ -15,7 +15,7 @@ export type TEmptyContainerData = {
 };
 
 export function isEmptyContainerData(
-  data: Record<string | symbol, unknown>
+  data: Record<string | symbol, unknown>,
 ): data is TEmptyContainerData {
   return data[emptyContainerKey] === true;
 }
@@ -62,7 +62,7 @@ export const EmptyMealContainer = ({
         onDragEnter: () => setStateType(draggedOverState),
         onDragLeave: () => setStateType(idleState),
         onDrop: () => setStateType(idleState),
-      })
+      }),
     );
   }, [mealUid]);
 

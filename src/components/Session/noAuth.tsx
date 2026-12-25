@@ -63,10 +63,7 @@ export const NoAuthPage = () => {
             {TEXT_NO_AUTH_REDIRECT_TO_HOME}
             <br />
             {TEXT_OR_CLICK}
-            <Link
-              component="button"
-              onClick={() => navigate(redirectTarget)}
-            >
+            <Link component="button" onClick={() => navigate(redirectTarget)}>
               {TEXT_HERE}
             </Link>
             {", "}

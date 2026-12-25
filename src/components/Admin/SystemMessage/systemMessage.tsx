@@ -50,7 +50,8 @@ import {
 import * as ROUTES from "../../../constants/routes";
 import {useCustomStyles} from "../../../constants/styles";
 import {RichTextEditor} from "../../Shared/RichTextEditor";
-import {CustomSnackbar,
+import {
+  CustomSnackbar,
   SNACKBAR_INITIAL_STATE_VALUES,
   SnackbarState,
 } from "../../Shared/customSnackbar";
@@ -69,8 +70,14 @@ enum ReducerActions {
 /** Diskriminierte Union für typsichere Reducer-Aktionen. */
 type DispatchAction =
   | {type: ReducerActions.SYSTEM_MESSAGE_FETCH_INIT}
-  | {type: ReducerActions.SYSTEM_MESSAGE_FETCH_SUCCESS; payload: SystemMessageDomain}
-  | {type: ReducerActions.SYSTEM_MESSAGE_FIELD_UPDATE; payload: {key: string; value: unknown}}
+  | {
+      type: ReducerActions.SYSTEM_MESSAGE_FETCH_SUCCESS;
+      payload: SystemMessageDomain;
+    }
+  | {
+      type: ReducerActions.SYSTEM_MESSAGE_FIELD_UPDATE;
+      payload: {key: string; value: unknown};
+    }
   | {type: ReducerActions.SYSTEM_MESSAGE_SAVE}
   | {type: ReducerActions.SNACKBAR_CLOSE}
   | {type: ReducerActions.GENERIC_ERROR; payload: Error};
@@ -227,14 +234,11 @@ const SystemMessagePage = () => {
   // ------------------------------------------ */
   const onSave = () => {
     const savePromise = isNewMode
-      ? database.systemMessages.createMessage(
-          state.systemMessage,
-          authUser!
-        )
+      ? database.systemMessages.createMessage(state.systemMessage, authUser!)
       : database.systemMessages.updateMessage(
           state.systemMessage.uid,
           state.systemMessage,
-          authUser!
+          authUser!,
         );
 
     savePromise
@@ -262,7 +266,7 @@ const SystemMessagePage = () => {
   // ------------------------------------------ */
   const handleSnackbarClose = (
     _event: React.SyntheticEvent | Event,
-    reason?: string
+    reason?: string,
   ) => {
     if (reason === "clickaway") {
       return;
@@ -270,7 +274,9 @@ const SystemMessagePage = () => {
     dispatch({type: ReducerActions.SNACKBAR_CLOSE});
   };
 
-  const pageTitle = isNewMode ? TEXT_NEW_SYSTEM_MESSAGE : TEXT_EDIT_SYSTEM_MESSAGE;
+  const pageTitle = isNewMode
+    ? TEXT_NEW_SYSTEM_MESSAGE
+    : TEXT_EDIT_SYSTEM_MESSAGE;
   if (!authUser) {
     return null;
   }
@@ -404,7 +410,11 @@ const SystemMessageForm = ({
  * @param systemMessage - Meldungsobjekt mit title, text und type
  */
 interface PreviewProps {
-  systemMessage: {title: string; text: string; type: "success" | "info" | "warning" | "error"};
+  systemMessage: {
+    title: string;
+    text: string;
+    type: "success" | "info" | "warning" | "error";
+  };
 }
 
 /**
@@ -416,7 +426,11 @@ export const AlertSystemMessage = ({systemMessage}: PreviewProps) => {
     <Alert severity={systemMessage.type}>
       {systemMessage.title && <AlertTitle>{systemMessage.title}</AlertTitle>}
       {/* HTML wird bereinigt um XSS-Angriffe zu verhindern */}
-      <div dangerouslySetInnerHTML={{__html: DOMPurify.sanitize(systemMessage.text)}} />
+      <div
+        dangerouslySetInnerHTML={{
+          __html: DOMPurify.sanitize(systemMessage.text),
+        }}
+      />
     </Alert>
   );
 };

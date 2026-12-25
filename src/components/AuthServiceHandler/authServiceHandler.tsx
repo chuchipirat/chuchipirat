@@ -73,13 +73,22 @@ function detectMode(search: string, hash: string): DetectedMode {
     const type = hashParams.get("type");
 
     if (type === "recovery") {
-      return {mode: AUTH_SERVICE_HANDLER_MODE.RESET_PASSWORD, errorDescription: ""};
+      return {
+        mode: AUTH_SERVICE_HANDLER_MODE.RESET_PASSWORD,
+        errorDescription: "",
+      };
     }
     if (type === "signup") {
-      return {mode: AUTH_SERVICE_HANDLER_MODE.VERIFY_EMAIL, errorDescription: ""};
+      return {
+        mode: AUTH_SERVICE_HANDLER_MODE.VERIFY_EMAIL,
+        errorDescription: "",
+      };
     }
     if (type === "email_change") {
-      return {mode: AUTH_SERVICE_HANDLER_MODE.EMAIL_CHANGE, errorDescription: ""};
+      return {
+        mode: AUTH_SERVICE_HANDLER_MODE.EMAIL_CHANGE,
+        errorDescription: "",
+      };
     }
   }
 
@@ -91,9 +100,15 @@ function detectMode(search: string, hash: string): DetectedMode {
     if (searchParams.has("code")) {
       const type = searchParams.get("type");
       if (type === "email_change") {
-        return {mode: AUTH_SERVICE_HANDLER_MODE.EMAIL_CHANGE, errorDescription: ""};
+        return {
+          mode: AUTH_SERVICE_HANDLER_MODE.EMAIL_CHANGE,
+          errorDescription: "",
+        };
       }
-      return {mode: AUTH_SERVICE_HANDLER_MODE.VERIFY_EMAIL, errorDescription: ""};
+      return {
+        mode: AUTH_SERVICE_HANDLER_MODE.VERIFY_EMAIL,
+        errorDescription: "",
+      };
     }
   }
 
@@ -118,19 +133,19 @@ export const AuthServiceHandlerPage = () => {
     detectMode(
       initialAuthCallbackSearch || location.search,
       initialAuthCallbackHash || location.hash,
-    )
+    ),
   ).current;
 
   return (
     <>
       {mode === AUTH_SERVICE_HANDLER_MODE.VERIFY_EMAIL && <VerifyEmailPage />}
-      {mode === AUTH_SERVICE_HANDLER_MODE.RESET_PASSWORD && <ResetPasswordPage />}
+      {mode === AUTH_SERVICE_HANDLER_MODE.RESET_PASSWORD && (
+        <ResetPasswordPage />
+      )}
       {mode === AUTH_SERVICE_HANDLER_MODE.EMAIL_CHANGE && (
         <ConfirmEmailChangePage />
       )}
-      {!mode && (
-        <AuthServiceHandlerError errorDescription={errorDescription} />
-      )}
+      {!mode && <AuthServiceHandlerError errorDescription={errorDescription} />}
     </>
   );
 };

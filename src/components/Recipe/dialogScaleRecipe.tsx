@@ -97,7 +97,7 @@ export const DialogScaleRecipe = ({
   // Change Ereignis Felder
   // ------------------------------------------ */
   const onChangeField = (
-    event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
+    event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
   ) => {
     setFormFields({
       ...formFields,
@@ -194,4 +194,3 @@ export const DialogScaleRecipe = ({
     </Dialog>
   );
 };
-

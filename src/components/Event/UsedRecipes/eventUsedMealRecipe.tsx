@@ -42,7 +42,6 @@ import {
 } from "../../Recipe/recipe.view";
 import {useEventMasterData} from "../Event/eventMasterDataContext";
 
-
 interface EventUsedMealRecipeProps {
   recipe: Recipe;
   mealRecipe: MealRecipe;
@@ -144,7 +143,6 @@ const EventUsedMealRecipe = React.memo(function EventUsedMealRecipe({
   );
 });
 
-
 interface EventUsedMealRecipeTitleProps {
   recipe: Recipe;
   menueCoordinate: MenueCoordinates;
@@ -215,7 +213,6 @@ const EventUsedMealRecipeTitle = React.memo(function EventUsedMealRecipeTitle({
   );
 });
 
-
 interface EventUsedMealRecipeInfoBlockProps {
   recipe: Recipe;
   menueCoordinate: MenueCoordinates;
@@ -265,11 +262,7 @@ const EventUsedMealRecipeInfoBlock = React.memo(
               label={TEXT_PLANED_FOR}
             />
             {recipe.note && (
-              <FormListItem
-                id={"note"}
-                value={recipe.note}
-                label={TEXT_NOTE}
-              />
+              <FormListItem id={"note"} value={recipe.note} label={TEXT_NOTE} />
             )}
             {recipe.type == RecipeType.variant &&
               recipe.variantProperties?.note && (
@@ -285,7 +278,6 @@ const EventUsedMealRecipeInfoBlock = React.memo(
     );
   },
 );
-
 
 interface EventUsedMealRecipeIngredientBlockProps {
   recipe: Recipe;
@@ -336,7 +328,6 @@ const EventUsedMealRecipeIngredientBlock = React.memo(
     );
   },
 );
-
 
 interface EventUsedMealRecipeMaterialBlockProps {
   recipe: Recipe;

@@ -62,7 +62,7 @@ export const ConfirmSecureDialog = ({
 
   // Ref für setTimeout-Cleanup
   const matchTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(
-    null
+    null,
   );
 
   React.useEffect(() => {

@@ -50,9 +50,8 @@ type ResetState = "waitingForSession" | "ready" | "success";
  * mit Countdown zur Anmeldeseite weiter (der User ist bereits eingeloggt).
  */
 export const ResetPasswordPage = () => {
-  const [resetState, setResetState] = React.useState<ResetState>(
-    "waitingForSession",
-  );
+  const [resetState, setResetState] =
+    React.useState<ResetState>("waitingForSession");
   const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
   const [error, setError] = React.useState("");
@@ -103,8 +102,7 @@ export const ResetPasswordPage = () => {
       if (!isAuthApiError(err)) {
         Sentry.captureException(err);
       }
-      const message =
-        err instanceof Error ? err.message : "Unbekannter Fehler";
+      const message = err instanceof Error ? err.message : "Unbekannter Fehler";
       setError(SupabaseMessageHandler.translateMessage({message}));
     }
   };

@@ -45,7 +45,7 @@ export const DialogReportError = ({
   // Change Ereignis Felder
   // ------------------------------------------ */
   const onChangeField = (
-    event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
+    event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
   ) => {
     setFormFields({
       ...formFields,
@@ -113,4 +113,3 @@ export const DialogReportError = ({
     </Dialog>
   );
 };
-

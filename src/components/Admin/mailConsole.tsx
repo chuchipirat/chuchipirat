@@ -96,7 +96,8 @@ import {
 } from "../../constants/text";
 import {Role} from "../../constants/roles";
 import {RichTextEditor} from "../Shared/RichTextEditor";
-import {CustomSnackbar,
+import {
+  CustomSnackbar,
   SNACKBAR_INITIAL_STATE_VALUES,
   SnackbarState,
 } from "../Shared/customSnackbar";
@@ -509,10 +510,7 @@ const MailConsolePage = () => {
 
   // Rollenbasierte Empfängeranzahl laden, wenn eine Rolle gewählt wird
   React.useEffect(() => {
-    if (
-      state.recipientType !== RecipientType.role ||
-      !state.recipients
-    ) {
+    if (state.recipientType !== RecipientType.role || !state.recipients) {
       setRoleCount(null);
       return;
     }

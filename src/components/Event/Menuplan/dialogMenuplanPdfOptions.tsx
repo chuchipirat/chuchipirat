@@ -24,7 +24,6 @@ import {
   MENUPLAN_PDF_SHOW_PORTIONS as TEXT_MENUPLAN_PDF_SHOW_PORTIONS,
 } from "../../../constants/text";
 
-
 /**
  * Optionen für den Menüplan-PDF-Export.
  *
@@ -58,7 +57,6 @@ interface DialogMenuplanPdfOptionsProps {
   onCancel: () => void;
 }
 
-
 /**
  * Dialog mit Schaltern für die Menüplan-PDF-Exportoptionen.
  *
@@ -75,7 +73,7 @@ const DialogMenuplanPdfOptions = ({
   onCancel,
 }: DialogMenuplanPdfOptionsProps) => {
   const [options, setOptions] = useState<MenuplanPdfOptions>(
-    MENUPLAN_PDF_OPTIONS_INITIAL
+    MENUPLAN_PDF_OPTIONS_INITIAL,
   );
 
   const handleToggle = (key: keyof MenuplanPdfOptions) => {

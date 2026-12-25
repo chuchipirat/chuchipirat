@@ -167,10 +167,7 @@ const ScalingAnimationBase = ({isActive}: {isActive: boolean}) => {
       })}
     >
       {/* Rezepttitel */}
-      <Typography
-        variant="subtitle2"
-        sx={{fontWeight: 700, mb: 1.5}}
-      >
+      <Typography variant="subtitle2" sx={{fontWeight: 700, mb: 1.5}}>
         🍝 Hörnli und Ghackets
       </Typography>
 

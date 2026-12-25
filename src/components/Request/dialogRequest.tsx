@@ -76,7 +76,10 @@ import {USER_PUBLIC_PROFILE as ROUTES_USER_PUBLIC_PROFILE} from "../../constants
 import {Action} from "../../constants/actions";
 
 import {Request, RequestStatus, RequestAction} from "./request.class";
-import {RequestDomain, ChangeLogEntry} from "../Database/Repository/RequestRepository";
+import {
+  RequestDomain,
+  ChangeLogEntry,
+} from "../Database/Repository/RequestRepository";
 import {RequestCommentDomain} from "../Database/Repository/RequestCommentRepository";
 import AuthUser from "../Session/authUser.class";
 import {Role} from "../../constants/roles";
@@ -148,7 +151,8 @@ const translateChangeLogAction = (entry: ChangeLogEntry): string => {
     case RequestAction.changeState: {
       const statusKey = (entry.newValue as Record<string, string>).status;
       const statusName =
-        TEXT_STATUS_NAME[statusKey as keyof typeof TEXT_STATUS_NAME] ?? statusKey;
+        TEXT_STATUS_NAME[statusKey as keyof typeof TEXT_STATUS_NAME] ??
+        statusKey;
       return `Status: ${statusName}`;
     }
     default:
@@ -221,7 +225,8 @@ export const DialogRequest = ({
 
     // Bestätigungsdialog für andere Transitionen
     const statusName =
-      TEXT_STATUS_NAME[nextStatus as keyof typeof TEXT_STATUS_NAME] ?? nextStatus;
+      TEXT_STATUS_NAME[nextStatus as keyof typeof TEXT_STATUS_NAME] ??
+      nextStatus;
     const confirmed = await customDialog({
       dialogType: DialogType.Confirm,
       title: TEXT_REQUEST_CONFIRM_STATUS_CHANGE_TITLE,
@@ -271,10 +276,7 @@ export const DialogRequest = ({
     }
     setBackToAuthorReasonError(false);
     setPendingBackToAuthor(false);
-    handleUpdateStatus(
-      RequestStatus.backToAuthor,
-      backToAuthorReason.trim(),
-    );
+    handleUpdateStatus(RequestStatus.backToAuthor, backToAuthorReason.trim());
     setBackToAuthorReason("");
   };
 
@@ -342,11 +344,7 @@ export const DialogRequest = ({
       >
         {stepperSteps.map((label, index) => (
           <Step key={label}>
-            <StepLabel
-              error={isDeclined && index === 1}
-            >
-              {label}
-            </StepLabel>
+            <StepLabel error={isDeclined && index === 1}>{label}</StepLabel>
           </Step>
         ))}
       </Stepper>
@@ -482,7 +480,8 @@ export const DialogRequest = ({
                       value={declineReason}
                       onChange={(event) => {
                         setDeclineReason(event.target.value);
-                        if (event.target.value.trim()) setDeclineReasonError(false);
+                        if (event.target.value.trim())
+                          setDeclineReasonError(false);
                       }}
                       error={declineReasonError}
                       helperText={
@@ -699,13 +698,16 @@ export const DialogRequest = ({
                         >
                           {requestComment.userDisplayName}
                         </Typography>
-                        {` — ${requestComment.createdAt.toLocaleString("de-CH", {
-                          year: "numeric",
-                          month: "2-digit",
-                          day: "2-digit",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}`}
+                        {` — ${requestComment.createdAt.toLocaleString(
+                          "de-CH",
+                          {
+                            year: "numeric",
+                            month: "2-digit",
+                            day: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          },
+                        )}`}
                       </React.Fragment>
                     }
                   />
@@ -757,7 +759,9 @@ export const DialogRequest = ({
                   <ListItem key={`changelog_${index}`}>
                     <ListItemText
                       primary={translateChangeLogAction(entry)}
-                      secondary={`${entry.userDisplayName} — ${new Date(entry.date).toLocaleString("de-CH", {
+                      secondary={`${entry.userDisplayName} — ${new Date(
+                        entry.date,
+                      ).toLocaleString("de-CH", {
                         year: "numeric",
                         month: "2-digit",
                         day: "2-digit",

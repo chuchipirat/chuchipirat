@@ -214,7 +214,7 @@ const mergeItemsReducer = (state: State, action: DispatchAction): State => {
     case ReducerActions.PRODUCT_MERGE_FINISHED: {
       // Quellprodukt aus der lokalen Liste entfernen
       const products = state.products.filter(
-        (product) => product.uid !== state.product_A.uid
+        (product) => product.uid !== state.product_A.uid,
       );
       return {
         ...state,
@@ -229,7 +229,7 @@ const mergeItemsReducer = (state: State, action: DispatchAction): State => {
     case ReducerActions.MATERIAL_MERGE_FINISHED: {
       // Quellmaterial aus der lokalen Liste entfernen
       const materials = state.materials.filter(
-        (material) => material.uid !== state.material_A.uid
+        (material) => material.uid !== state.material_A.uid,
       );
       return {
         ...state,
@@ -336,7 +336,7 @@ const MegeItemsPage = () => {
   const onChangeProductSelection = (
     event: React.ChangeEvent<HTMLInputElement>,
     newValue?: string | Product | null,
-    action?: AutocompleteChangeReason
+    action?: AutocompleteChangeReason,
   ) => {
     if (action === "blur") {
       return;
@@ -357,7 +357,7 @@ const MegeItemsPage = () => {
   const onChangeMaterialSelection = (
     event: React.ChangeEvent<HTMLInputElement>,
     newValue?: string | Material | null,
-    action?: AutocompleteChangeReason
+    action?: AutocompleteChangeReason,
   ) => {
     if (action === "blur") {
       return;
@@ -388,7 +388,7 @@ const MegeItemsPage = () => {
     try {
       const mergeResult = await database.adminOps.mergeProducts(
         state.product_A.uid,
-        state.product_B.uid
+        state.product_B.uid,
       );
       dispatch({
         type: ReducerActions.PRODUCT_MERGE_FINISHED,
@@ -419,7 +419,7 @@ const MegeItemsPage = () => {
     try {
       const mergeResult = await database.adminOps.mergeMaterials(
         state.material_A.uid,
-        state.material_B.uid
+        state.material_B.uid,
       );
       dispatch({
         type: ReducerActions.MATERIAL_MERGE_FINISHED,
@@ -438,16 +438,18 @@ const MegeItemsPage = () => {
   // Tab-Handler
   // ------------------------------------------ */
   const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
-    setTabValue(
-      newValue === 0 ? TabValue.products : TabValue.materials
-    );
+    setTabValue(newValue === 0 ? TabValue.products : TabValue.materials);
     dispatch({type: ReducerActions.CLEAR_MERGE_PROTOCOL});
   };
 
   return (
     <React.Fragment>
       {/*===== HEADER ===== */}
-      <PageTitle title={TEXT_MERGE_ITEMS} subTitle={TEXT_TIME_TO_CLEAN_UP} breadcrumbs={[SYSTEM_BREADCRUMB]} />
+      <PageTitle
+        title={TEXT_MERGE_ITEMS}
+        subTitle={TEXT_TIME_TO_CLEAN_UP}
+        breadcrumbs={[SYSTEM_BREADCRUMB]}
+      />
       {/* ===== BODY ===== */}
       <Container sx={classes.container} component="main" maxWidth="sm">
         <Backdrop sx={classes.backdrop} open={state.isLoading}>
@@ -507,7 +509,7 @@ type PanelMergeProductsProps = {
     event: React.ChangeEvent<HTMLInputElement>,
     newValue?: string | Product | null,
     action?: AutocompleteChangeReason,
-    objectId?: string
+    objectId?: string,
   ) => void;
   onMergeProducts: () => void;
   mergeProtocol: MergeProductsResult | null;
@@ -716,7 +718,7 @@ type PanelMergeMaterialsProps = {
     event: React.ChangeEvent<HTMLInputElement>,
     newValue?: string | Material | null,
     action?: AutocompleteChangeReason,
-    objectId?: string
+    objectId?: string,
   ) => void;
   onMergeMaterials: () => void;
   mergeProtocol: MergeMaterialsResult | null;
@@ -809,11 +811,7 @@ const PanelMergeMaterials = ({
  * Zeigt das Ergebnis einer Material-Zusammenführung als Liste
  * mit Anzahl betroffener Zeilen pro Tabelle.
  */
-const MergeMaterialsResultList = ({
-  result,
-}: {
-  result: MergeMaterialsResult;
-}) => {
+const MergeMaterialsResultList = ({result}: {result: MergeMaterialsResult}) => {
   return (
     <React.Fragment>
       <br />

@@ -13,7 +13,11 @@ import DialogActions from "@mui/material/DialogActions";
 import {Utils} from "../Shared/utils.class";
 import {FieldValidationError} from "../Shared/fieldValidation.error.class";
 import {User} from "./user.class";
-import {isMissingSessionError, isTransientNetworkError, toError} from "../../utils/errorUtils";
+import {
+  isMissingSessionError,
+  isTransientNetworkError,
+  toError,
+} from "../../utils/errorUtils";
 
 import {
   GIVE_VALID_EMAIL as TEXT_GIVE_VALID_EMAIL,
@@ -114,7 +118,10 @@ const DialogAddUser = ({
           // Vorübergehende Netzfehler und abgelaufene Sitzungen sind
           // erwartbar — dem Nutzer trotzdem anzeigen, aber nicht an Sentry
           // melden.
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error));
           }
           setInfoBox({visible: true, text: TEXT_ERROR_GENERIC});
