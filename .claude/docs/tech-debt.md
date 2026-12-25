@@ -235,6 +235,18 @@ Dateien mit >1'000 LOC, die in kleinere Einheiten aufgeteilt werden sollten. Än
 
 ## Convention
 
+- **Text-Imports mit `X as TEXT_X`** — 203 Dateien importieren Texte einzeln mit Alias (1870 Alias-Zeilen, zum Beispiel 30 in `src/components/Product/products.tsx`). Neue Regel in `conventions.md` (UI Texts): `import * as TEXT from ".../constants/text"` und `TEXT.X`. Schrittweise umstellen, wenn eine Datei ohnehin bearbeitet wird; kein Sammel-Commit, solange andere Branches offen sind.
+  **Priorität:** tief · **Komplexität:** klein (pro Datei mechanisch)
+
+- **Sammel-Textdateien nach Art statt nach Funktion** — `src/constants/text/mappings.ts` (Rollen, Feed-Texte, Statistik, Supabase-Fehler, Footer), `shared.ts` (12 Abschnitte von Navigation bis Bilder) und `admin.ts` (Mail-Konsole, Deploy-Check, Übersichten …) enthalten Texte einzelner Funktionen. Beim Arbeiten an einer Funktion ihren Abschnitt in eine eigene Textdatei verschieben (zum Beispiel Feed-Texte → `feed.ts`, Mail-Konsole → `mailConsole.ts`). Über den Barrel ändert das keine Komponente, sobald sie `TEXT.X` nutzt.
+  **Priorität:** tief · **Komplexität:** klein pro Abschnitt
+
+- **`materialQa.ts` fehlt im Text-Barrel** — `src/constants/text/materialQa.ts` ist nicht in `index.ts`, weil `QA_STATUS_ALL` auch in `productQa.ts` existiert (gleicher Wert «Alle»). Komponenten importieren die Datei darum direkt. Fix: den Begriff einmal in `fields.ts` führen (heute steht `ALL = "Alle"` in `menuplan.ts`), die beiden `QA_STATUS_ALL` darauf umstellen, `materialQa` in den Barrel aufnehmen.
+  **Priorität:** tief · **Komplexität:** klein
+
+- **Doppelte und ungenutzte Textkonstanten** — 82 Texte haben denselben Wortlaut unter mehreren Namen (zum Beispiel «Einheit» als `UNIT` und `FIELD_UNIT`, «Alle» viermal, der Spenden-Text in `donations.ts` und `events.ts`), 31 Konstanten nutzt kein Code mehr (Stand 2026-12-25). Ungenutzte: mit einem Werkzeug für ungenutzte Exporte finden (zum Beispiel `knip`) und löschen. Doppelte: beim Bearbeiten auf den Begriff in `fields.ts`/`buttons.ts` umstellen.
+  **Priorität:** tief · **Komplexität:** klein
+
 - **`recipe.class.ts` default → named export** — 62 Dateien importieren diese Klasse. Konvertierung sollte ein eigenständiger Commit/PR sein wegen massivem Blast-Radius.
   **Priorität:** mittel · **Komplexität:** mittel (mechanisch, aber hoher Blast-Radius)
 

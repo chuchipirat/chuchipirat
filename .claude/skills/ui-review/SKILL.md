@@ -20,7 +20,7 @@ Nur die geänderten Komponenten (`git diff --name-only develop...` bzw. die Date
   | Situation | Muster |
   |---|---|
   | Leicht wiederherstellbar (z.B. Listenzeile) | kein Dialog |
-  | Normales Löschen, Änderungen verwerfen | `DialogType.Confirm` mit `destructive: true` und `buttonTextConfirm: TEXT_DELETE` (nie «OK» auf rotem Button) |
+  | Normales Löschen, Änderungen verwerfen | `DialogType.Confirm` mit `destructive: true` und `buttonTextConfirm: TEXT.DELETE` (nie «OK» auf rotem Button) |
   | Gross und unumkehrbar (Anlass, Rezept, Einheit) | `DialogType.ConfirmSecure` (Name eintippen) |
 
   Kein eigenes Muster bauen (z.B. Gedrückt-halten-Buttons): auf dem Handy kollidiert langes Drücken mit Textauswahl/Kontextmenü, und es ist schlecht auffindbar.
