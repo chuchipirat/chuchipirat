@@ -5,6 +5,12 @@ This file tracks code that violates current conventions but is not urgent enough
 **Priority:** hoch (every release), mittel (when area is touched), tief (when time allows)
 **Complexity:** klein (< 30 min, isolated change), mittel (1–3h, multiple files), gross (half day+, cross-cutting, needs thorough testing)
 
+**Finished entries are deleted**, in the same commit as the fix. Git keeps the history (`git log -S "<words from the title>" -- .claude/docs/tech-debt.md`), the fix is documented in its commit or PR. No strike-through, no «GELÖST».
+
+- **Partly done:** shorten the entry to what is still open; don't list what is already fixed.
+- **In progress:** add «In Arbeit: Branch `fix/…`» so nobody starts it twice; the entry goes away with the merge.
+- **A lesson worth keeping** (for example a pattern that prevents the bug elsewhere) goes into `CLAUDE.md` (Anti-Patterns) or `.claude/tasks/lessons.md`, not into this file.
+
 ---
 
 ## Enums
@@ -45,9 +51,6 @@ Numeric TypeScript enums that need conversion to string enums matching PostgreSQ
 
 - **`userPaymentDetailsCard.tsx:152` — Speicherfehler roh an Sentry** (gefunden bei Story 7.4, 2026-10-25) — `Sentry.captureException(error)` schickt den Supabase-Fehler unverändert. Lehnt ein CHECK-Constraint die Zeile ab, trägt `error.details` sie mit («Failing row contains (…, IBAN)»), also Adresse und IBAN. Praktisch selten, weil vorher `validatePaymentDetails` + `normalize` laufen. Fix wie in `Report/useOwnPaymentDetails.ts`: nur `new Error(toError(error).message)` melden (auch nicht `toError(error)`, das hängt den Rohfehler als `cause` an).
   **Priorität:** mittel · **Komplexität:** klein
-
-- **Belege im öffentlichen `media`-Bucket** (gefunden beim Security-Review Story 8.4, 2026-10-31) — Belege liegen unter `events/<eventUid>/expenses/<expenseUid>.<ext>` im **öffentlichen** Bucket und werden per `getPublicUrl` geladen (Anzeige, PDF, ZIP). Wer beide UUIDs kennt, liest den Beleg ohne Login. Belege können Namen, Adressen oder Kartenendziffern zeigen. Die UUIDs sind kaum zu erraten, darum kein akutes Loch. Besser: privater Bucket bzw. SELECT-Policy mit `is_event_cook` und signierte URLs; dann `handleGetAttachmentUrl` (`expenseTracking.tsx`) auf `createSignedUrl` umstellen (async, betrifft Vorschau, PDF und ZIP). Wird in Epic 10 (Story 10.0) behoben.
-  **Priorität:** mittel · **Komplexität:** gross
 
 - **`created_by` beim Einfügen in weiteren Tabellen frei wählbar** (Security-Review Tech-Debt, 2026-12-24) — `fix/created-by-on-insert` bindet `created_by` bei `events`, `recipes`, `products`, `materials`, `product_duplicate_dismissals`, `recipe_comments`, `request_comments` und `feeds`. Noch frei: `requests_insert` (bindet nur `author_uid`), `recipe_ratings_insert` (nur `user_id`), `donations_insert_own` (nur `donor_uid`). Wirkung kosmetisch: Die App und die Edge Functions (`notify-request` nutzt `author_uid`) lesen dort `created_by` nicht. Fix: `created_by = (SELECT auth.uid())` in diese drei Policies aufnehmen, Prüfskript wie `.claude/tasks/Tech Debt/checks/created_by_on_insert_check.sql`.
   **Priorität:** tief · **Komplexität:** klein
@@ -235,6 +238,18 @@ Dateien mit >1'000 LOC, die in kleinere Einheiten aufgeteilt werden sollten. Än
 
 ## Convention
 
+- **Text-Imports mit `X as TEXT_X`** — 203 Dateien importieren Texte einzeln mit Alias (1870 Alias-Zeilen, zum Beispiel 30 in `src/components/Product/products.tsx`). Neue Regel in `conventions.md` (UI Texts): `import * as TEXT from ".../constants/text"` und `TEXT.X`. Schrittweise umstellen, wenn eine Datei ohnehin bearbeitet wird; kein Sammel-Commit, solange andere Branches offen sind.
+  **Priorität:** tief · **Komplexität:** klein (pro Datei mechanisch)
+
+- **Sammel-Textdateien nach Art statt nach Funktion** — `src/constants/text/mappings.ts` (Rollen, Feed-Texte, Statistik, Supabase-Fehler, Footer), `shared.ts` (12 Abschnitte von Navigation bis Bilder) und `admin.ts` (Mail-Konsole, Deploy-Check, Übersichten …) enthalten Texte einzelner Funktionen. Beim Arbeiten an einer Funktion ihren Abschnitt in eine eigene Textdatei verschieben (zum Beispiel Feed-Texte → `feed.ts`, Mail-Konsole → `mailConsole.ts`). Über den Barrel ändert das keine Komponente, sobald sie `TEXT.X` nutzt.
+  **Priorität:** tief · **Komplexität:** klein pro Abschnitt
+
+- **`materialQa.ts` fehlt im Text-Barrel** — `src/constants/text/materialQa.ts` ist nicht in `index.ts`, weil `QA_STATUS_ALL` auch in `productQa.ts` existiert (gleicher Wert «Alle»). Komponenten importieren die Datei darum direkt. Fix: den Begriff einmal in `fields.ts` führen (heute steht `ALL = "Alle"` in `menuplan.ts`), die beiden `QA_STATUS_ALL` darauf umstellen, `materialQa` in den Barrel aufnehmen.
+  **Priorität:** tief · **Komplexität:** klein
+
+- **Doppelte und ungenutzte Textkonstanten** — 82 Texte haben denselben Wortlaut unter mehreren Namen (zum Beispiel «Einheit» als `UNIT` und `FIELD_UNIT`, «Alle» viermal, der Spenden-Text in `donations.ts` und `events.ts`), 31 Konstanten nutzt kein Code mehr (Stand 2026-12-25). Ungenutzte: mit einem Werkzeug für ungenutzte Exporte finden (zum Beispiel `knip`) und löschen. Doppelte: beim Bearbeiten auf den Begriff in `fields.ts`/`buttons.ts` umstellen.
+  **Priorität:** tief · **Komplexität:** klein
+
 - **`recipe.class.ts` default → named export** — 62 Dateien importieren diese Klasse. Konvertierung sollte ein eigenständiger Commit/PR sein wegen massivem Blast-Radius.
   **Priorität:** mittel · **Komplexität:** mittel (mechanisch, aber hoher Blast-Radius)
 
@@ -277,11 +292,8 @@ Dateien mit >1'000 LOC, die in kleinere Einheiten aufgeteilt werden sollten. Än
 - **Menuplan-Editor mutiert State in-place** — Gleiche Klasse wie der `recipe.edit`-Reducer. `menuplanService.ts`-Funktionen (`addMealType` war betroffen, gefixt; `deleteMealType`, `onMealTypeUpdate`/`tempMealTypes` in `useMenuplanHandlers.tsx` u.a.) kopieren `{...mealTypes}` flach und mutieren dann `.order`/`.entries`. `order.push()` ohne Guard konnte eine `uid` doppelt in `mealTypes.order` legen → beim Speichern `duplicate key … event_meal_types_pkey` (23505, CHUCHIPIRAT-GE). Übergangsweise: `addMealType` immutabel + `!order.includes`-Guard, und `MenuplanRepository.saveMenuplan` dedupliziert alle Collections via `dedupeByUid` (heilt auch bereits verdoppelten Client-State). Es existiert bereits eine Render-Zeit-Telemetrie (`menuplan.tsx` Z. ~219: `captureMessage("Doppelte MealTypes im Menüplan")`). Sauberer Fix: `useMenuplanHandlers` + `menuplanService` durchgängig immutabel — bleibt offen (verbessert React-Renderverhalten/Korrektheit generell, ist aber für die 23505-Fehlerklasse nicht mehr die kritische Ursache, siehe folgender Eintrag).
   **Priorität:** tief · **Komplexität:** gross
 
-- **~~`save_menuplan()` hatte keine Sperre gegen konkurrierende Aufrufe~~ — GELÖST (CHUCHIPIRAT-H8, 2026-09-18)** — Trotz des `dedupeByUid`-Fixes oben (Aug 28) trat `duplicate key … event_meal_types_pkey` am 9. Sept. erneut auf. Root Cause war nicht (nur) In-Place-Mutation: `dedupeByUid` schützt nur vor Duplikaten INNERHALB eines Aufrufs, nicht vor zwei echten, unabhängigen `save_menuplan`-Aufrufen für dasselbe Event (mehrere Köch:innen/Tabs, schnelle Doppel-Saves) — unter READ COMMITTED sehen sich zwei gleichzeitige Transaktionen nicht, beide löschen "alles", beide fügen dieselbe (stabile, clientseitig wiederverwendete) mealType-UID neu ein, wer zuletzt committet verletzt den Unique-Key. `save_shopping_list_items()` hatte exakt dasselbe Muster bereits am 6. Sept. mit einem transaktionsgebundenen Advisory Lock (`pg_advisory_xact_lock(hashtext(p_list_id))`) gelöst — dessen Migrationskommentar nennt `save_menuplan` sogar explizit als Vorbild, wurde aber nie nachgezogen. Gefixt in `20260918000001_save_menuplan_advisory_lock.sql` (gleiches Muster, Lock-Key = `event_id`). Lokal verifiziert: zwei Sessions mit `pg_advisory_xact_lock` auf dieselbe `event_id` serialisieren korrekt (zweite Session blockiert bis COMMIT der ersten).
-
-- **~~Einkaufsliste/Materialliste: Item-Edits über whole-list delete+re-insert~~ — GELÖST (PR #227)** — Track B (`fix/shopping-list-save-race`, RPC mit `pg_advisory_xact_lock`, Save-Zähler, Realtime-Skip, Kontextmenü-Delete-Persist, Subscription-Leak) hat die reproduzierten Symptome entschärft. Track A (`refactor/shopping-list-surgical-writes`, PR #227) hat das Grundmuster ersetzt: **stabile client-generierte Row-IDs** (`crypto.randomUUID()`, Muster `save_menuplan`) ab Erstellung + `ShoppingList/MaterialList.carryOverItemIds` bei der Neuberechnung; **nebenläufigkeitssichere Diff-RPCs** `save_shopping_list_items` / `save_material_list_items(p_list_id, p_items, p_known_ids)` — löschen serverseitig nur IDs, die der Client kannte und weglässt (Fremd-Adds überleben), `ON CONFLICT DO UPDATE … WHERE row-is-distinct` (unveränderte Zeilen = kein Write/Echo); `knownIds` aus DB-Snapshot-Refs (`shoppingListRef` / neuer `materialListRef`) via `getPersistedItemIds`-Prop; `shoppingListItemKey`/Render-Keys/Highlight auf `item.id`; Materiallisten-Positionen jetzt für alle angezeigten Listen live (`subscribeToItemsForLists`); `moveItemToDepartment`-unit-Bug mitgefixt. Statt per-Handler-Chirurgie bewusst „Client schickt weiterhin die ganze Liste, Server difft" — hält das Regressionsrisiko am 1800-Zeilen-Handler klein. Toten `ShoppingListRepository.updateItem` entfernt (Checkbox-Schnellspur `updateItemChecked` bleibt).
-  **Offener Rest:** `state.shoppingList.unsubscribe` / `SHOPPINGLIST_FETCH_SUCCESS_LISTENER` (durch `shoppingListItemsUnsubRef` abgelöst, aber noch als toter State im Reducer); `createList` weiterhin direkter Insert; Debounce für rapide Saves (Diff-RPC macht jeden Call billig — nur bei Bedarf).
-  **Priorität:** tief (nur noch Restcleanup) · **Komplexität:** klein
+- **Einkaufsliste: Reste nach dem Umbau auf Diff-RPCs** (`src/components/Event/Event/event.tsx`) — `state.shoppingList.unsubscribe` und die Aktion `SHOPPINGLIST_FETCH_SUCCESS_LISTENER` sind durch `shoppingListItemsUnsubRef` abgelöst, werden aber noch gesetzt (toter State im Reducer). `createList` schreibt weiterhin direkt per Insert statt über die RPC. Ein Debounce für schnell aufeinanderfolgende Speichervorgänge fehlt; nur nötig, falls es Probleme macht, die Diff-RPC hält jeden Aufruf billig.
+  **Priorität:** tief · **Komplexität:** klein
 
 - **Antworten der API sind vermutlich unkomprimiert** — Weder nginx (`infra/app/`), Kong (`supabase/volumes/api/kong.yml`) noch die Compose-Dateien schalten gzip ein, PostgREST komprimiert selbst nicht. Ob PROD komprimiert, hängt vom Proxy vor der API ab (nicht im Repo) und ist unbekannt. Lokal gemessen: 5.9-fach kleinere JSON-Antworten; die Rezeptliste von 570 Rezepten wäre statt 272 KB nur 23 KB gross. Vor dem Umsetzen im Browser prüfen: DevTools → Network → Header `Content-Encoding` der Anfrage `recipes`. Betrifft alle Listen (Produkte, Materialien, Events …), nicht nur Rezepte.
   **Priorität:** mittel · **Komplexität:** klein
