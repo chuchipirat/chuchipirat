@@ -81,6 +81,7 @@ Z.B. „Hauptthread blockiert beim Laden der Event-Seite" — Ursache ist oft ei
 - Mock-Factories in `vi.mock` werden vor die Importe gehoben. Variablen aus der Datei darin nur lazy verwenden (`(...args) => mockFn(...args)`) oder per `vi.hoisted` anlegen. Factories müssen ein Objekt liefern; `requireActual` heisst `async (importOriginal) => ({...(await importOriginal()), …})` bzw. `await vi.importActual<typeof import("…")>("…")`.
 - Mocks, die mit `new` aufgerufen werden (Klassen, `IntersectionObserver`), brauchen `vi.fn(function () {…})`, keine Pfeilfunktion.
 - `beforeEach(() => mock.mockReset())` gibt den Mock zurück, und Vitest ruft eine zurückgegebene Funktion als Aufräum-Hook nach dem Test auf. Hooks mit Blockkörper schreiben.
+- Die Tests laufen im Pool `vmThreads`: jede Testdatei in einem eigenen VM-Kontext. Objekte, die Node-APIs erzeugen (zum Beispiel `Buffer`, Ergebnisse von `TextEncoder` aus `util`), stammen aus einem anderen Realm; `instanceof` und `toStrictEqual` schlagen dann trotz gleichem Inhalt fehl. Für `structuredClone` gleicht `src/test/setup.ts` das aus.
 - `process.env.TZ` wirkt unter Vitest wirklich. Beim Zurücksetzen `delete process.env.TZ`, wenn der Wert vorher `undefined` war (sonst gilt der String "undefined" = UTC).
 - Manche `useDatabase`-Mocks in bestehenden Testdateien geben ein hartkodiertes `{}` zurück und ignorieren den Wert aus `DatabaseContext.Provider` komplett — vor dem Schreiben neuer Tests gegen echte Repository-Methoden prüfen, ob der Mock das tatsächlich durchreicht.
 
