@@ -19,14 +19,12 @@ import {
   useTheme,
 } from "@mui/material";
 
-import {
-  LocalActivity as LocalActivityIcon,
-  HowToReg as HowToRegIcon,
-  AssignmentInd as AssignmentIndIcon,
-  PhotoCamera as PhotoCameraIcon,
-  Delete as DeleteIcon,
-  FileDownload as FileDownloadIcon,
-} from "@mui/icons-material";
+import LocalActivityIcon from "@mui/icons-material/LocalActivity";
+import HowToRegIcon from "@mui/icons-material/HowToReg";
+import AssignmentIndIcon from "@mui/icons-material/AssignmentInd";
+import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
+import DeleteIcon from "@mui/icons-material/Delete";
+import FileDownloadIcon from "@mui/icons-material/FileDownload";
 
 import {PASSWORD_CHANGE as ROUTE_PASSWORD_CHANGE} from "../../constants/routes";
 import {

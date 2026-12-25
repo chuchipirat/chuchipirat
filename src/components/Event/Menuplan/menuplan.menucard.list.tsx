@@ -35,12 +35,10 @@ import {
 import {createPortal} from "react-dom";
 import {useCustomStyles} from "../../../constants/styles";
 
-import {
-  DragIndicator as DragIndicatorIcon,
-  ArrowDownward as ArrowDownwardIcon,
-  ArrowUpward as ArrowUpwardIcon,
-  ArrowForward as ArrowForwardIcon,
-} from "@mui/icons-material";
+import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import invariant from "tiny-invariant";
 import {combine} from "@atlaskit/pragmatic-drag-and-drop/combine";
 import {

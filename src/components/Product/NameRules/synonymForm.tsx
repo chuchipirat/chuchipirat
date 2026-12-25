@@ -3,7 +3,7 @@
  */
 import React from "react";
 import {Box, Button, TextField} from "@mui/material";
-import {SwapHorizOutlined} from "@mui/icons-material";
+import SwapHorizOutlined from "@mui/icons-material/SwapHorizOutlined";
 
 import {
   BUTTON_ADD as TEXT_BUTTON_ADD,

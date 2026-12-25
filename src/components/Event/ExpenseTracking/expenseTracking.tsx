@@ -68,14 +68,12 @@ import {BudgetWithProgress} from "./Budget/budget.types";
 import {CustomSnackbar} from "../../Shared/customSnackbar";
 import {AlertMessage} from "../../Shared/AlertMessage";
 
-import {
-  AddOutlined,
-  ArrowDropDown,
-  FileDownloadOutlined,
-  FolderZipOutlined,
-  PictureAsPdfOutlined,
-  TableChartOutlined,
-} from "@mui/icons-material";
+import AddOutlined from "@mui/icons-material/AddOutlined";
+import ArrowDropDown from "@mui/icons-material/ArrowDropDown";
+import FileDownloadOutlined from "@mui/icons-material/FileDownloadOutlined";
+import FolderZipOutlined from "@mui/icons-material/FolderZipOutlined";
+import PictureAsPdfOutlined from "@mui/icons-material/PictureAsPdfOutlined";
+import TableChartOutlined from "@mui/icons-material/TableChartOutlined";
 
 import {EventGroupConfiguration} from "../GroupConfiguration/groupConfiguration.class";
 import {useRealtimeConnectionStatus} from "../../Shared/useRealtimeConnectionStatus";

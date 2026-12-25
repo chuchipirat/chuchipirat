@@ -63,16 +63,14 @@ import {ButtonRow} from "../Shared/buttonRow";
 import {DialogProduct, ProductDialog} from "./dialogProduct";
 import {AlertMessage} from "../Shared/AlertMessage";
 
-import {
-  Edit as EditIcon,
-  MoreVert as MoreVertIcon,
-  Cached as CachedIcon,
-  Warning as WarningIcon,
-  FindReplace as FindReplaceIcon,
-  CheckCircleOutlined as CheckCircleOutlineIcon,
-  Delete as DeleteIcon,
-  ZoomOutMap as ZoomOutMapIcon,
-} from "@mui/icons-material";
+import EditIcon from "@mui/icons-material/Edit";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import CachedIcon from "@mui/icons-material/Cached";
+import WarningIcon from "@mui/icons-material/Warning";
+import FindReplaceIcon from "@mui/icons-material/FindReplace";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlined";
+import DeleteIcon from "@mui/icons-material/Delete";
+import ZoomOutMapIcon from "@mui/icons-material/ZoomOutMap";
 
 import {CustomSnackbar} from "../Shared/customSnackbar";
 import {useCustomStyles} from "../../constants/styles";

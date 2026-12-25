@@ -33,16 +33,14 @@ import {
   Tooltip,
   Divider,
 } from "@mui/material";
-import {
-  PlayArrow as PlayArrowIcon,
-  PlaylistPlay as PlaylistPlayIcon,
-  CheckCircle as CheckCircleIcon,
-  Warning as WarningIcon,
-  Info as InfoIcon,
-  Delete as DeleteIcon,
-  DeleteSweep as DeleteSweepIcon,
-  OpenInNew as OpenInNewIcon,
-} from "@mui/icons-material";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import PlaylistPlayIcon from "@mui/icons-material/PlaylistPlay";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import WarningIcon from "@mui/icons-material/Warning";
+import InfoIcon from "@mui/icons-material/Info";
+import DeleteIcon from "@mui/icons-material/Delete";
+import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 
 import {
   DATA_INTEGRITY as TEXT_DATA_INTEGRITY,

@@ -10,7 +10,7 @@ import {
   Container,
   Typography,
 } from "@mui/material";
-import {Add as AddIcon} from "@mui/icons-material";
+import AddIcon from "@mui/icons-material/Add";
 import Grid from "@mui/material/Grid";
 
 import {PageTitle} from "../../Shared/pageTitle";

@@ -39,11 +39,9 @@ import {
   ToggleButtonGroup,
   ToggleButton,
 } from "@mui/material";
-import {
-  LocationOn as LocationOnIcon,
-  ViewModule as ViewModuleIcon,
-  ViewList as ViewListIcon,
-} from "@mui/icons-material";
+import LocationOnIcon from "@mui/icons-material/LocationOn";
+import ViewModuleIcon from "@mui/icons-material/ViewModule";
+import ViewListIcon from "@mui/icons-material/ViewList";
 import {DataGrid, GridColDef} from "@mui/x-data-grid";
 import {deDE} from "@mui/x-data-grid/locales";
 import * as Sentry from "@sentry/react";

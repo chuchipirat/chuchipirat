@@ -16,11 +16,9 @@ import {
   Skeleton,
   Box,
 } from "@mui/material";
-import {
-  Info as InfoIcon,
-  Add as AddIcon,
-  ChatBubbleOutlined as ChatBubbleOutlineIcon,
-} from "@mui/icons-material";
+import InfoIcon from "@mui/icons-material/Info";
+import AddIcon from "@mui/icons-material/Add";
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutlined";
 
 import {RecipeShort} from "./recipe.types";
 import {ImageRepository} from "../../constants/imageRepository";

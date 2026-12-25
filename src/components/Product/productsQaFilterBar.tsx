@@ -18,10 +18,8 @@ import {
   InputLabel,
   SelectChangeEvent,
 } from "@mui/material";
-import {
-  Search as SearchIcon,
-  Clear as ClearIcon,
-} from "@mui/icons-material";
+import SearchIcon from "@mui/icons-material/Search";
+import ClearIcon from "@mui/icons-material/Clear";
 import {
   QA_STATUS_ALL,
   QA_STATUS_CHECKED,

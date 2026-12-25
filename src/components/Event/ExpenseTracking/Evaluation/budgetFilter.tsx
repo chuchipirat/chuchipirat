@@ -9,7 +9,7 @@ import {
   MenuItem,
   Typography,
 } from "@mui/material";
-import {ArrowDropDown} from "@mui/icons-material";
+import ArrowDropDown from "@mui/icons-material/ArrowDropDown";
 
 import {BudgetDomain} from "../Budget/budget.types";
 import {

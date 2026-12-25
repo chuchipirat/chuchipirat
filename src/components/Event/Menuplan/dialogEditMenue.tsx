@@ -21,7 +21,7 @@ import ListSubheader from "@mui/material/ListSubheader";
 import ListItemText from "@mui/material/ListItemText";
 import {useTheme} from "@mui/material/styles";
 import DeleteIcon from "@mui/icons-material/Delete";
-import {Edit} from "@mui/icons-material";
+import Edit from "@mui/icons-material/Edit";
 
 import {
   Menue,

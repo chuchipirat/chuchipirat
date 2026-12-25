@@ -12,10 +12,8 @@ import {
   Typography,
   Drawer,
 } from "@mui/material";
-import {
-  Add as AddIcon,
-  Close as CloseIcon,
-} from "@mui/icons-material";
+import AddIcon from "@mui/icons-material/Add";
+import CloseIcon from "@mui/icons-material/Close";
 
 import {useCustomStyles} from "../../../constants/styles";
 import {RECIPES_DRAWER_TITLE as TEXT_RECIPES_DRAWER_TITLE} from "../../../constants/text";

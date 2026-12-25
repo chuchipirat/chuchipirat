@@ -21,7 +21,8 @@ import {
   SHOW_EXPENSE_RECEIPT as TEXT_SHOW_EXPENSE_RECEIPT,
   EXPENSE_RECEIPT_MISSING as TEXT_EXPENSE_RECEIPT_MISSING,
 } from "../../../../constants/text/expenseTracking";
-import {ReceiptLongOutlined, ReportProblemOutlined} from "@mui/icons-material";
+import ReceiptLongOutlined from "@mui/icons-material/ReceiptLongOutlined";
+import ReportProblemOutlined from "@mui/icons-material/ReportProblemOutlined";
 import {formatDisplayDate} from "../../../../utils/dateUtils";
 
 /**

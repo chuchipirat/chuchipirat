@@ -20,7 +20,8 @@ import {
   NAME_PROPERTY as TEXT_NAME_PROPERTY,
   NAME_WORD_SPOKEN_MAPPING as TEXT_NAME_WORD_SPOKEN_MAPPING,
 } from "../../../constants/text";
-import {ArrowRightAltOutlined, DeleteOutlined} from "@mui/icons-material";
+import ArrowRightAltOutlined from "@mui/icons-material/ArrowRightAltOutlined";
+import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
 import {useCustomStyles} from "../../../constants/styles";
 
 /**

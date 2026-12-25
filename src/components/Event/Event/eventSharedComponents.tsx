@@ -39,13 +39,11 @@ import {
   THE_QUANTITY_HAS_BEEN_MANUALY_EDITED as TEXT_THE_QUANTITY_HAS_BEEN_MANUALY_EDITED,
 } from "../../../constants/text";
 
-import {
-  Edit as EditIcon,
-  Delete as DeleteIcon,
-  ErrorOutlined as ErrorOutlineIcon,
-  CallSplit as CallSplitIcon,
-  Info as InfoIcon,
-} from "@mui/icons-material";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlined";
+import CallSplitIcon from "@mui/icons-material/CallSplit";
+import InfoIcon from "@mui/icons-material/Info";
 
 import {decodeSelectedMeals} from "../Menuplan/dialogSelectMenues";
 import {ShoppingListCollection,

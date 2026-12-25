@@ -80,12 +80,10 @@ import {useCustomStyles} from "../../../../constants/styles";
 import dayjs, {Dayjs} from "dayjs";
 import {BudgetDomain} from "../Budget/budget.types";
 import {Cook} from "../../Event/event.class";
-import {
-  CloudUploadOutlined,
-  DeleteOutlined,
-  OpenInNewOutlined,
-  UndoOutlined,
-} from "@mui/icons-material";
+import CloudUploadOutlined from "@mui/icons-material/CloudUploadOutlined";
+import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
+import OpenInNewOutlined from "@mui/icons-material/OpenInNewOutlined";
+import UndoOutlined from "@mui/icons-material/UndoOutlined";
 
 /**
  * Props des Ausgaben-Dialogs.

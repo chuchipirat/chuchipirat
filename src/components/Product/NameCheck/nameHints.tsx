@@ -38,7 +38,8 @@ import {
 } from "../../../constants/text";
 import {visibleHints} from "./nameHintDisplay";
 import {hintText, hintTitle} from "./nameHintTexts";
-import {ExpandLessOutlined, ExpandMoreOutlined} from "@mui/icons-material";
+import ExpandLessOutlined from "@mui/icons-material/ExpandLessOutlined";
+import ExpandMoreOutlined from "@mui/icons-material/ExpandMoreOutlined";
 import {useCustomStyles} from "../../../constants/styles";
 import {DietProperties} from "../product.types";
 import {findPropertyConflict} from "./propertyConflict";

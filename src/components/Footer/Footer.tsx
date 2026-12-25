@@ -5,7 +5,7 @@ import Divider from "@mui/material/Divider";
 import Grid from "@mui/material/Grid";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import {Instagram as IconInstagram} from "@mui/icons-material";
+import IconInstagram from "@mui/icons-material/Instagram";
 
 import {Link as RouterLink} from "react-router";
 

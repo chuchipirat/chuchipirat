@@ -46,12 +46,10 @@ import {
   EVENTS as TEXT_EVENTS,
 } from "../../../constants/text";
 
-import {
-  OpenInNew as OpenInNewIcon,
-  Add as AddIcon,
-  Remove as RemoveIcon,
-  Event as EventIcon,
-} from "@mui/icons-material";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import AddIcon from "@mui/icons-material/Add";
+import RemoveIcon from "@mui/icons-material/Remove";
+import EventIcon from "@mui/icons-material/Event";
 
 import {PageTitle} from "../../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "../system";

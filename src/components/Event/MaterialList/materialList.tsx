@@ -41,7 +41,7 @@ import {
   FIELD_RESPONSIBLE as TEXT_FIELD_RESPONSIBLE,
 } from "../../../constants/text";
 
-import {MoreVert as MoreVertIcon} from "@mui/icons-material";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 import {useCustomStyles} from "../../../constants/styles";
 

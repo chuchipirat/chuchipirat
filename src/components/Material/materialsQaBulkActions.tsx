@@ -13,9 +13,7 @@ import {
   Box,
   Chip,
 } from "@mui/material";
-import {
-  MergeType as MergeTypeIcon,
-} from "@mui/icons-material";
+import MergeTypeIcon from "@mui/icons-material/MergeType";
 import {
   MATERIALS_SELECTED,
   BULK_QA_CHECK,

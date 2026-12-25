@@ -15,9 +15,7 @@ import {
   Box,
   Chip,
 } from "@mui/material";
-import {
-  MergeType as MergeTypeIcon,
-} from "@mui/icons-material";
+import MergeTypeIcon from "@mui/icons-material/MergeType";
 import {Diet} from "./product.types";
 import Department from "../Department/department.class";
 import {

@@ -64,7 +64,7 @@ import {useDeactivationRequest} from "../Product/Deactivation/useDeactivationReq
 import {DialogDeactivateItem} from "../Product/Deactivation/dialogDeactivateItem";
 import {SharedNameCheck} from "../Product/NameCheck/nameCheck.types";
 import {useCustomStyles} from "../../constants/styles";
-import {LockOutlined} from "@mui/icons-material";
+import LockOutlined from "@mui/icons-material/LockOutlined";
 import {CreateButtonState} from "../Product/NameCheck/nameHintDisplay";
 import {
   ItemDeactivation,

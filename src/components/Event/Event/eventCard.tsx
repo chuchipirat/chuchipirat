@@ -18,10 +18,8 @@ import {
   ListItemButton,
   Checkbox,
 } from "@mui/material";
-import {
-  MoreVert as MoreVertIcon,
-  ContentCopy as ContentCopyIcon,
-} from "@mui/icons-material";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 
 import {ImageRepository} from "../../../constants/imageRepository";
 import {useCustomStyles} from "../../../constants/styles";

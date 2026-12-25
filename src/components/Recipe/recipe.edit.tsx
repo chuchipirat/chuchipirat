@@ -75,10 +75,8 @@ import AddIcon from "@mui/icons-material/Add";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import ViewDayIcon from "@mui/icons-material/ViewDay";
 import DeleteIcon from "@mui/icons-material/Delete";
-import {
-  ArrowUpward as ArrowUpwardIcon,
-  ArrowDownward as ArrowDownwardIcon,
-} from "@mui/icons-material";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import {CustomSnackbar, SnackbarState} from "../Shared/customSnackbar";
 import {ButtonRow} from "../Shared/buttonRow";
 import {FormListItem} from "../Shared/formListItem";

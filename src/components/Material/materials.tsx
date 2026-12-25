@@ -68,14 +68,12 @@ import {RENAME_ALIAS_SKIPPED as TEXT_RENAME_ALIAS_SKIPPED} from "../../constants
 import {AlertMessage} from "../Shared/AlertMessage";
 import {MaterialsQaBulkActions} from "./materialsQaBulkActions";
 
-import {
-  Edit as EditIcon,
-  MoreVert as MoreVertIcon,
-  Warning as WarningIcon,
-  Delete as DeleteIcon,
-  Cached as CachedIcon,
-  ZoomOutMap as ZoomOutMapIcon,
-} from "@mui/icons-material";
+import EditIcon from "@mui/icons-material/Edit";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import WarningIcon from "@mui/icons-material/Warning";
+import DeleteIcon from "@mui/icons-material/Delete";
+import CachedIcon from "@mui/icons-material/Cached";
+import ZoomOutMapIcon from "@mui/icons-material/ZoomOutMap";
 
 import {
   CustomSnackbar,

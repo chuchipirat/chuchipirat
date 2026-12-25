@@ -18,7 +18,7 @@
  */
 import React from "react";
 import {Container, Drawer, IconButton} from "@mui/material";
-import {Close as CloseIcon} from "@mui/icons-material";
+import CloseIcon from "@mui/icons-material/Close";
 import {useCustomStyles} from "../../constants/styles";
 import {RecipeView} from "./recipe.view";
 import type {OnAddToEvent} from "./recipe.view";

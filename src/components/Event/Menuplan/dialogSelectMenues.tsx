@@ -24,7 +24,7 @@ import {Utils} from "../../Shared/utils.class";
 import {useCustomStyles} from "../../../constants/styles";
 import {FormValidationFieldError} from "../../Shared/fieldValidation.error.class";
 
-import {DoneAll as DoneAllIcon} from "@mui/icons-material";
+import DoneAllIcon from "@mui/icons-material/DoneAll";
 
 import {
   NO_MENUES_MARKED as TEXT_NO_MENUES_MARKED,

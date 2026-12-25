@@ -25,11 +25,9 @@ import {
   CircularProgress,
   Alert,
 } from "@mui/material";
-import {
-  CheckCircleOutlined as CheckCircleIcon,
-  ErrorOutlined as ErrorIcon,
-  WarningAmber as WarningIcon,
-} from "@mui/icons-material";
+import CheckCircleIcon from "@mui/icons-material/CheckCircleOutlined";
+import ErrorIcon from "@mui/icons-material/ErrorOutlined";
+import WarningIcon from "@mui/icons-material/WarningAmber";
 
 import {PageTitle} from "../Shared/pageTitle";
 

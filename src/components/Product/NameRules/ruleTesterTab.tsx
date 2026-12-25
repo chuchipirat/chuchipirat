@@ -16,7 +16,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import {InfoOutlined} from "@mui/icons-material";
+import InfoOutlined from "@mui/icons-material/InfoOutlined";
 
 import {
   DuplicateResult,

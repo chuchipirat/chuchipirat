@@ -35,7 +35,7 @@ import {
 } from "@mui/material";
 import Grid from "@mui/material/Grid";
 
-import {Info as InfoIcon} from "@mui/icons-material";
+import InfoIcon from "@mui/icons-material/Info";
 
 import {
   Menue,

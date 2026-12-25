@@ -18,7 +18,7 @@ import {
   CircularProgress,
   Alert,
 } from "@mui/material";
-import {SwapHoriz as SwapHorizIcon} from "@mui/icons-material";
+import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import {Product} from "./product.types";
 import {MergeProductsResult} from "../Database/Repository/AdminOperationsRepository";
 import {ReferenceCount, useReferenceCounts} from "../Shared/useReferenceCounts";

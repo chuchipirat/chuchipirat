@@ -10,7 +10,8 @@ import {
   ListItemText,
   Box,
 } from "@mui/material";
-import {DeleteOutlined, SwapHorizOutlined} from "@mui/icons-material";
+import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
+import SwapHorizOutlined from "@mui/icons-material/SwapHorizOutlined";
 
 import {ProductSynonymDomain} from "../../Database/Repository/ProductSynonymRepository";
 import {EntryStatus} from "./entryStatus";

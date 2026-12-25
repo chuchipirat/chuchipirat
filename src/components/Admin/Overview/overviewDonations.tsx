@@ -23,7 +23,7 @@ import Grid from "@mui/material/Grid";
 import {DataGrid, GridColDef} from "@mui/x-data-grid";
 import {deDE} from "@mui/x-data-grid/locales";
 import * as Sentry from "@sentry/react";
-import {AddOutlined} from "@mui/icons-material";
+import AddOutlined from "@mui/icons-material/AddOutlined";
 
 import {PageTitle} from "../../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "../system";

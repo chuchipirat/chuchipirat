@@ -15,19 +15,17 @@ import {
   Typography,
   useTheme,
 } from "@mui/material";
-import {
-  MoreVert as MoreVertIcon,
-  Edit as EditIcon,
-  Delete as DeleteIcon,
-  Add as AddIcon,
-  ShoppingCart as ShoppingCartIcon,
-  Build as BuildIcon,
-  Notes as NotesIcon,
-  DeleteSweep as DeleteSweepIcon,
-  ArrowDownward as ArrowDownwardIcon,
-  ArrowUpward as ArrowUpwardIcon,
-  ArrowForward as ArrowForwardIcon,
-} from "@mui/icons-material";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import AddIcon from "@mui/icons-material/Add";
+import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
+import BuildIcon from "@mui/icons-material/Build";
+import NotesIcon from "@mui/icons-material/Notes";
+import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import {
   MENUE as TEXT_MENUE,
   ADD_RECIPE as TEXT_ADD_RECIPE,

@@ -29,7 +29,7 @@ import {
 } from "@mui/material";
 
 import Grid from "@mui/material/Grid";
-import {Add as AddIcon} from "@mui/icons-material";
+import AddIcon from "@mui/icons-material/Add";
 
 import {PageTitle} from "../Shared/pageTitle";
 import {AlertMessage} from "../Shared/AlertMessage";

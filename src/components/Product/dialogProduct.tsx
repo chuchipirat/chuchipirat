@@ -79,7 +79,7 @@ import {
 import {NameHints} from "./NameCheck/nameHints";
 import {CreateButtonState} from "./NameCheck/nameHintDisplay";
 import {useCustomStyles} from "../../constants/styles";
-import {LockOutlined} from "@mui/icons-material";
+import LockOutlined from "@mui/icons-material/LockOutlined";
 import {useCreationNameCheck} from "./NameCheck/useCreationNameCheck";
 import {useDeactivationRequest} from "./Deactivation/useDeactivationRequest";
 import {DialogDeactivateItem} from "./Deactivation/dialogDeactivateItem";

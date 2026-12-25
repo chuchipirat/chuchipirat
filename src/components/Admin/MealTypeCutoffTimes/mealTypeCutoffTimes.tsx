@@ -32,7 +32,8 @@ import {
   SnackbarCloseReason,
 } from "@mui/material";
 import Grid from "@mui/material/Grid";
-import {Add as AddIcon, Delete as DeleteIcon} from "@mui/icons-material";
+import AddIcon from "@mui/icons-material/Add";
+import DeleteIcon from "@mui/icons-material/Delete";
 import * as Sentry from "@sentry/react";
 
 import {PageTitle} from "../../Shared/pageTitle";

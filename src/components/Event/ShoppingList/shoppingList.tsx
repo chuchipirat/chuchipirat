@@ -56,7 +56,7 @@ import {
   SHOPPING_MODE as TEXT_SHOPPING_MODE,
   EDIT_MODE as TEXT_EDIT_MODE,
 } from "../../../constants/text";
-import {MoreVert as MoreVertIcon} from "@mui/icons-material";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 import {useCustomStyles} from "../../../constants/styles";
 import AuthUser from "../../Session/authUser.class";

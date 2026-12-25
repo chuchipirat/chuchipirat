@@ -42,12 +42,10 @@ import {
   Box,
   List,
 } from "@mui/material";
-import {
-  Lock as LockIcon,
-  Public as PublicIcon,
-  Search as SearchIcon,
-  Category as CategoryIcon,
-} from "@mui/icons-material";
+import LockIcon from "@mui/icons-material/Lock";
+import PublicIcon from "@mui/icons-material/Public";
+import SearchIcon from "@mui/icons-material/Search";
+import CategoryIcon from "@mui/icons-material/Category";
 
 import {PageTitle} from "../../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "../system";

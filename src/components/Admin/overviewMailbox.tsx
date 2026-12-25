@@ -32,7 +32,7 @@ import {
   MAIL_BODY as TEXT_MAIL_BODY,
 } from "../../constants/text";
 
-import {OpenInNew as OpenInNewIcon} from "@mui/icons-material";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 
 import {PageTitle} from "../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "./system";

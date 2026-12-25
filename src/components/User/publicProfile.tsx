@@ -14,16 +14,14 @@ import {
   Box,
 } from "@mui/material";
 
-import {
-  Today as TodayIcon,
-  LocalActivity as LocalActivityIcon,
-  HowToReg as HowToRegIcon,
-  Fastfood as FastfoodIcon,
-  BugReport as BugReportIcon,
-  Comment as CommentIcon,
-  Star as StarIcon,
-  ContentCopy as ContentCopyIcon,
-} from "@mui/icons-material";
+import TodayIcon from "@mui/icons-material/Today";
+import LocalActivityIcon from "@mui/icons-material/LocalActivity";
+import HowToRegIcon from "@mui/icons-material/HowToReg";
+import FastfoodIcon from "@mui/icons-material/Fastfood";
+import BugReportIcon from "@mui/icons-material/BugReport";
+import CommentIcon from "@mui/icons-material/Comment";
+import StarIcon from "@mui/icons-material/Star";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 
 import {PageTitle} from "../Shared/pageTitle";
 import {ButtonRow} from "../Shared/buttonRow";

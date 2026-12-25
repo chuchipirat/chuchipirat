@@ -92,7 +92,8 @@ import {RecipeCard, RecipeCardLoading} from "./recipeCard";
 import {AlertMessage} from "../Shared/AlertMessage";
 import {CustomSnackbar, SnackbarState} from "../Shared/customSnackbar";
 
-import {Lock as LockIcon, Category as CategoryIcon} from "@mui/icons-material";
+import LockIcon from "@mui/icons-material/Lock";
+import CategoryIcon from "@mui/icons-material/Category";
 
 import {Allergen, Diet} from "../Product/product.types";
 import {useAuthUser} from "../Session/authUserContext";

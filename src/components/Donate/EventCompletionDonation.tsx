@@ -30,10 +30,8 @@ import {
   Alert,
   Link,
 } from "@mui/material";
-import {
-  Info as InfoIcon,
-  ArrowForward as ArrowForwardIcon,
-} from "@mui/icons-material";
+import InfoIcon from "@mui/icons-material/Info";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 
 import {supabase} from "../Database/supabaseClient";
 import {useAuthUser} from "../Session/authUserContext";

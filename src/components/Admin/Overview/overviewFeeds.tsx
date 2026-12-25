@@ -22,7 +22,7 @@ import {
   CLOSE as TEXT_CLOSE,
 } from "../../../constants/text";
 
-import {OpenInNew as OpenInNewIcon} from "@mui/icons-material";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 
 import {PageTitle} from "../../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "../system";

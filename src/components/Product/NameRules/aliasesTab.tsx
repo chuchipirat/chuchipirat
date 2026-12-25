@@ -19,7 +19,7 @@ import {
   ToggleButtonGroup,
   Typography,
 } from "@mui/material";
-import {DeleteOutlined} from "@mui/icons-material";
+import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
 
 import {ItemAliasDomain} from "../../Database/Repository/ItemAliasRepository";
 import {Material} from "../../Material/material.types";
