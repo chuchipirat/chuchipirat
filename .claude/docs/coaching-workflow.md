@@ -90,7 +90,7 @@ Feature, das über mehrere Pakete läuft. Einstieg über den Skill `/coach`.
 
 Allgemein, jedes Paket:
 
-- [ ] `npx tsc --noEmit`, `npm run lint`, `npx jest <Muster> --watchAll=false` grün
+- [ ] `npx tsc --noEmit`, `npm run lint`, `npx vitest run <Muster>` grün
 - [ ] `git status` durchgesehen: nur Dateien des Pakets, kein Formatter-Rauschen, keine Reste
 - [ ] Dateinamen == Hauptexport; JSDoc-`@example` zeigt existierende Methodennamen
 - [ ] Editor formatiert beim Speichern mit Prettier (nicht dem TypeScript-Formatter); nach dem
@@ -172,7 +172,7 @@ UI/Komponenten:
 
 Tests:
 
-- [ ] `jest.mock` nur auf oberster Ebene; `...Once`-Warteschlangen per `mockReset` in `beforeEach`
+- [ ] `vi.mock` nur auf oberster Ebene; `...Once`-Warteschlangen per `mockReset` in `beforeEach`
       leeren (`clearAllMocks` leert sie nicht)
 - [ ] Realtime/Callbacks: Callback aus dem Mock lesen und selbst aufrufen
 - [ ] Mutationsprobe gemacht: Code absichtlich kaputt → Test wird rot

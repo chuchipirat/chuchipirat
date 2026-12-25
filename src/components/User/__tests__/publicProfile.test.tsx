@@ -1,11 +1,11 @@
 // Polyfill für jsdom (react-router benötigt TextEncoder/TextDecoder)
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import "@testing-library/jest-dom";
 import {MemoryRouter, Routes, Route} from "react-router";
 
 /* ===================================================================
@@ -13,15 +13,15 @@ import {MemoryRouter, Routes, Route} from "react-router";
 // =================================================================== */
 
 /** Mock: User-Klasse (statische Methoden) */
-jest.mock("../user.class", () => ({
+vi.mock("../user.class", () => ({
   __esModule: true,
   User: {
-    getPublicProfile: jest.fn(),
+    getPublicProfile: vi.fn(),
   },
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({
       CARD_PLACEHOLDER_MEDIA: "placeholder.png",
@@ -30,13 +30,13 @@ jest.mock("../../../constants/imageRepository", () => ({
 }));
 
 /** Mock: imageUrl — gibt URL unverändert zurück */
-jest.mock("../../Shared/imageUrl", () => ({
+vi.mock("../../Shared/imageUrl", () => ({
   getImageUrl: (url: string) => url,
   ImageSize: {AVATAR: 50, PROFILE_CARD: 600, FULL: 1200},
 }));
 
 /** Mock: SupabaseMessageHandler — gibt error.message direkt zurück */
-jest.mock("../../Database/supabaseMessageHandler.class", () => ({
+vi.mock("../../Database/supabaseMessageHandler.class", () => ({
   __esModule: true,
   default: {
     translateMessage: (error: {message: string}) => error.message,
@@ -44,9 +44,9 @@ jest.mock("../../Database/supabaseMessageHandler.class", () => ({
 }));
 
 /** Mock: react-router navigate — um onEditClick zu prüfen */
-const mockNavigate = jest.fn();
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
+const mockNavigate = vi.fn();
+vi.mock("react-router", async () => ({
+  ...(await vi.importActual<typeof import("react-router")>("react-router")),
   useNavigate: () => mockNavigate,
 }));
 
@@ -65,8 +65,7 @@ import {UserPublicProfile} from "../user.public.profile.class";
 import authUserMock from "../../Session/__mocks__/authuser.mock";
 
 // Typisierte Referenz auf die Mock-Funktion
-const mockGetPublicProfile = User.getPublicProfile as jest.Mock;
-
+const mockGetPublicProfile = User.getPublicProfile as Mock;
 
 /** Mock-DatabaseService */
 const mockDatabase = {} as any;
@@ -162,7 +161,7 @@ const renderAchievedRewardsList = (userProfile: UserPublicProfile) => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetPublicProfile.mockResolvedValue(publicProfile);
 });
 
@@ -293,7 +292,9 @@ describe("PublicProfilePage", () => {
       renderPublicProfilePage({uid: authUserMock.uid});
 
       await waitFor(() => {
-        expect(screen.getByRole("button", {name: /anpassen/i})).toBeInTheDocument();
+        expect(
+          screen.getByRole("button", {name: /anpassen/i}),
+        ).toBeInTheDocument();
       });
 
       await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
@@ -320,12 +321,12 @@ describe("PublicProfilePage", () => {
       });
 
       // Prüfe die konkreten Werte aus den Testdaten
-      expect(screen.getByText("25")).toBeInTheDocument();   // noRecipesPublic
-      expect(screen.getByText("7")).toBeInTheDocument();     // noRecipesPrivate
-      expect(screen.getByText("4")).toBeInTheDocument();     // noRecipesVariants
-      expect(screen.getByText("12")).toBeInTheDocument();    // noEvents
-      expect(screen.getByText("5")).toBeInTheDocument();     // noComments
-      expect(screen.getByText("8")).toBeInTheDocument();     // noRatings
+      expect(screen.getByText("25")).toBeInTheDocument(); // noRecipesPublic
+      expect(screen.getByText("7")).toBeInTheDocument(); // noRecipesPrivate
+      expect(screen.getByText("4")).toBeInTheDocument(); // noRecipesVariants
+      expect(screen.getByText("12")).toBeInTheDocument(); // noEvents
+      expect(screen.getByText("5")).toBeInTheDocument(); // noComments
+      expect(screen.getByText("8")).toBeInTheDocument(); // noRatings
     });
 
     test("Zeigt Bug-Anzahl auf der Profilseite wenn > 0", async () => {
@@ -333,7 +334,7 @@ describe("PublicProfilePage", () => {
 
       await waitFor(() => {
         expect(screen.getByText(/Gefundene Bugs/i)).toBeInTheDocument();
-        expect(screen.getByText("3")).toBeInTheDocument();   // noFoundBugs
+        expect(screen.getByText("3")).toBeInTheDocument(); // noFoundBugs
       });
     });
 

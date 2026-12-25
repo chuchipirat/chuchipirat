@@ -15,16 +15,18 @@ import {createSupabaseMock, createQueryMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual("../../../Shared/sessionStorageHandler.class");
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -135,7 +137,9 @@ describe("UnitConversionProductRepository", () => {
     });
 
     test("toDomain(): DB-Zeile mit products-JOIN → Domain mit productName", () => {
-      const domain = repo.toDomain(testRowWithProduct as UnitConversionProductRow);
+      const domain = repo.toDomain(
+        testRowWithProduct as UnitConversionProductRow,
+      );
       expect(domain.productUid).toBe("prod-uuid-001");
       expect(domain.productName).toBe("Tomate");
     });
@@ -161,7 +165,7 @@ describe("UnitConversionProductRepository", () => {
   describe("getAllConversions()", () => {
     test("Verwendet Custom-Query mit products-JOIN", async () => {
       const mockData = [testRowWithProduct, testRowWithProduct2];
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -169,11 +173,11 @@ describe("UnitConversionProductRepository", () => {
       const result = await repo.getAllConversions();
 
       expect(supabaseMock.client.from).toHaveBeenCalledWith(
-        "unit_conversion_products"
+        "unit_conversion_products",
       );
       // Muss den SELECT mit products-JOIN verwenden
       expect(supabaseMock.queryMock.select).toHaveBeenCalledWith(
-        "*, products(name)"
+        "*, products(name)",
       );
       expect(supabaseMock.queryMock.order).toHaveBeenCalledWith("from_unit", {
         ascending: true,
@@ -184,7 +188,7 @@ describe("UnitConversionProductRepository", () => {
     });
 
     test("Gibt leeres Array zurück wenn keine Umrechnungen vorhanden", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [],
         error: null,
       });
@@ -194,7 +198,7 @@ describe("UnitConversionProductRepository", () => {
     });
 
     test("Fehler bei getAllConversions() werfen", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: null,
         error: {message: "Query failed"},
       });
@@ -215,23 +219,23 @@ describe("UnitConversionProductRepository", () => {
       // 2. batchRemove — delete().in()
       // 3. batchUpsert — upsert().select()
       const loadMock = createQueryMock();
-      loadMock.order = jest.fn().mockResolvedValue({
+      loadMock.order = vi.fn().mockResolvedValue({
         data: [testRowWithProduct, testRowWithProduct2],
         error: null,
       });
 
       const deleteMock = createQueryMock();
-      deleteMock.in = jest.fn().mockResolvedValue({error: null});
+      deleteMock.in = vi.fn().mockResolvedValue({error: null});
 
       const upsertMock = createQueryMock();
-      upsertMock.select = jest.fn().mockResolvedValue({
+      upsertMock.select = vi.fn().mockResolvedValue({
         data: [testRowWithProduct],
         error: null,
       });
 
       supabaseMock.client.from
-        .mockReturnValueOnce(loadMock)    // 1. getAllConversions
-        .mockReturnValueOnce(deleteMock)  // 2. batchRemove
+        .mockReturnValueOnce(loadMock) // 1. getAllConversions
+        .mockReturnValueOnce(deleteMock) // 2. batchRemove
         .mockReturnValueOnce(upsertMock); // 3. batchUpsert
 
       // Nur testDomain übergeben — testRow2 (pconv-uuid-002) soll gelöscht werden
@@ -239,10 +243,7 @@ describe("UnitConversionProductRepository", () => {
 
       // batchRemove: delete().in() für den entfernten Eintrag
       expect(deleteMock.delete).toHaveBeenCalled();
-      expect(deleteMock.in).toHaveBeenCalledWith(
-        "id",
-        ["pconv-uuid-002"],
-      );
+      expect(deleteMock.in).toHaveBeenCalledWith("id", ["pconv-uuid-002"]);
       // batchUpsert: upsert(rows).select() für den verbleibenden Eintrag
       expect(upsertMock.upsert).toHaveBeenCalledTimes(1);
     });
@@ -252,16 +253,16 @@ describe("UnitConversionProductRepository", () => {
       // 1. getAllConversions — select().order()
       // 2. batchUpsert — upsert().select()
       const loadMock = createQueryMock();
-      loadMock.order = jest.fn().mockResolvedValue({data: [], error: null});
+      loadMock.order = vi.fn().mockResolvedValue({data: [], error: null});
 
       const upsertMock = createQueryMock();
-      upsertMock.select = jest.fn().mockResolvedValue({
+      upsertMock.select = vi.fn().mockResolvedValue({
         data: [testRowWithProduct, testRowWithProduct2],
         error: null,
       });
 
       supabaseMock.client.from
-        .mockReturnValueOnce(loadMock)    // 1. getAllConversions
+        .mockReturnValueOnce(loadMock) // 1. getAllConversions
         .mockReturnValueOnce(upsertMock); // 2. batchUpsert
 
       const conversions: UnitConversionProductDomain[] = [
@@ -291,7 +292,7 @@ describe("UnitConversionProductRepository", () => {
   // ------------------------------------------ */
   describe("deleteConversion()", () => {
     test("Löscht eine Umrechnung anhand der UID", async () => {
-      supabaseMock.queryMock.eq = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.eq = vi.fn().mockResolvedValue({
         data: null,
         error: null,
       });
@@ -299,17 +300,17 @@ describe("UnitConversionProductRepository", () => {
       await repo.deleteConversion("pconv-uuid-001");
 
       expect(supabaseMock.client.from).toHaveBeenCalledWith(
-        "unit_conversion_products"
+        "unit_conversion_products",
       );
       expect(supabaseMock.queryMock.delete).toHaveBeenCalled();
       expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
         "id",
-        "pconv-uuid-001"
+        "pconv-uuid-001",
       );
     });
 
     test("Fehler bei deleteConversion() werfen", async () => {
-      supabaseMock.queryMock.eq = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.eq = vi.fn().mockResolvedValue({
         data: null,
         error: {message: "Delete failed"},
       });

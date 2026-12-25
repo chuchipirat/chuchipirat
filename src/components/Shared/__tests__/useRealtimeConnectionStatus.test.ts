@@ -30,9 +30,7 @@ describe("aggregateRealtimeStatus", () => {
   });
 
   test("liefert 'failed', sobald eine Subscription endgültig aufgegeben hat — auch neben 'reconnecting'", () => {
-    expect(aggregateRealtimeStatus(["reconnecting", "failed"])).toBe(
-      "failed",
-    );
+    expect(aggregateRealtimeStatus(["reconnecting", "failed"])).toBe("failed");
     expect(aggregateRealtimeStatus(["connected", "failed"])).toBe("failed");
   });
 });
@@ -69,8 +67,8 @@ describe("useRealtimeConnectionStatus", () => {
 
   test("retryAll ruft alle registrierten reconnect()-Funktionen auf", () => {
     const {result} = renderHook(() => useRealtimeConnectionStatus());
-    const reconnectEvent = jest.fn();
-    const reconnectMenuplan = jest.fn();
+    const reconnectEvent = vi.fn();
+    const reconnectMenuplan = vi.fn();
 
     act(() => {
       result.current.register("event", reconnectEvent);
@@ -85,7 +83,7 @@ describe("useRealtimeConnectionStatus", () => {
 
   test("retryAll ruft eine abgemeldete Subscription nicht mehr auf", () => {
     const {result} = renderHook(() => useRealtimeConnectionStatus());
-    const reconnectEvent = jest.fn();
+    const reconnectEvent = vi.fn();
 
     act(() => {
       result.current.register("event", reconnectEvent);

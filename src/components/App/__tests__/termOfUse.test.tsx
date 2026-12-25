@@ -4,7 +4,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {TermOfUsePage, TermOfUseText} from "../termOfUse";
 import {MemoryRouter} from "react-router";
 
@@ -13,10 +12,12 @@ describe("TermOfUsePage", () => {
     render(
       <MemoryRouter>
         <TermOfUsePage />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
-    expect(screen.getAllByText("Nutzungsbedingungen").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Nutzungsbedingungen").length).toBeGreaterThan(
+      0,
+    );
   });
 });
 
@@ -25,16 +26,20 @@ describe("TermOfUseText", () => {
     render(
       <MemoryRouter>
         <TermOfUseText />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
   });
 
   test("rendert Kostenhinweis-Abschnitt", () => {
-    expect(screen.getByText("Kostenhinweis für die Nutzung")).toBeInTheDocument();
+    expect(
+      screen.getByText("Kostenhinweis für die Nutzung"),
+    ).toBeInTheDocument();
   });
 
   test("rendert Haftungsausschluss-Abschnitt", () => {
-    expect(screen.getByText("Allgemeiner Haftungsausschluss")).toBeInTheDocument();
+    expect(
+      screen.getByText("Allgemeiner Haftungsausschluss"),
+    ).toBeInTheDocument();
   });
 
   test("enthält Stand-Datum", () => {

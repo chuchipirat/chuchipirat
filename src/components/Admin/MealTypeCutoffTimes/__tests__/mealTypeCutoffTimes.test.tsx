@@ -11,7 +11,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor, fireEvent} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -28,22 +27,24 @@ const mockAuthUser = {
   email: "admin@chuchipirat.ch",
   roles: ["admin"],
 };
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock: useCustomDialog */
-const mockCustomDialog = jest.fn();
-jest.mock("../../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../../Shared/customDialogContext"),
+const mockCustomDialog = vi.fn();
+vi.mock("../../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
 /** Mock: MenuplanRepository-Methoden (Cutoff-Zeiten-CRUD) */
-const mockGetCutoffTimes = jest.fn();
-const mockCreateCutoffTime = jest.fn();
-const mockUpdateCutoffTime = jest.fn();
-const mockDeleteCutoffTime = jest.fn();
+const mockGetCutoffTimes = vi.fn();
+const mockCreateCutoffTime = vi.fn();
+const mockUpdateCutoffTime = vi.fn();
+const mockDeleteCutoffTime = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
@@ -70,7 +71,7 @@ const renderPage = () => {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetCutoffTimes.mockResolvedValue([
     {id: "c1", names: ["Zmittag"], cutoffTime: "13:00", sortOrder: 1},
   ]);

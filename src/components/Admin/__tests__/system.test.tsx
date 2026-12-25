@@ -9,7 +9,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -19,14 +18,14 @@ import SystemPage from "../system";
 // ======================== Mocks =====================================
 // =================================================================== */
 
-const mockNavigate = jest.fn();
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
+const mockNavigate = vi.fn();
+vi.mock("react-router", async () => ({
+  ...(await vi.importActual<typeof import("react-router")>("react-router")),
   useNavigate: () => mockNavigate,
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({SIGN_IN_HEADER: "test-image.png"}),
   },
@@ -42,7 +41,7 @@ const createMockAuthUser = (roles: string[]) => ({
 
 let mockAuthUser: ReturnType<typeof createMockAuthUser> | null = null;
 
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
@@ -66,7 +65,7 @@ const renderSystemPage = () => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockAuthUser = null;
 });
 

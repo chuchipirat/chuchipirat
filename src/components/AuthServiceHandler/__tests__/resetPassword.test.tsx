@@ -1,26 +1,26 @@
 // Polyfill für jsdom (react-router benötigt TextEncoder/TextDecoder)
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
 import {DatabaseContext} from "../../Database/DatabaseContext";
 
 /** Mock: Utils — Standardwerte für Testumgebung */
-jest.mock("../../Shared/utils.class", () => ({
+vi.mock("../../Shared/utils.class", () => ({
   Utils: {
-    isTestEnvironment: jest.fn(() => false),
-    isDevEnvironment: jest.fn(() => true),
-    isProductionEnvironment: jest.fn(() => false),
-    getEnvironment: jest.fn(() => "DEV"),
-    isUrl: jest.fn(() => false),
-    getDomain: jest.fn(() => ""),
-    sortArray: jest.fn(({array}: {array: unknown[]}) => array),
-    generateUid: jest.fn(() => "mock-uid"),
+    isTestEnvironment: vi.fn(() => false),
+    isDevEnvironment: vi.fn(() => true),
+    isProductionEnvironment: vi.fn(() => false),
+    getEnvironment: vi.fn(() => "DEV"),
+    isUrl: vi.fn(() => false),
+    getDomain: vi.fn(() => ""),
+    sortArray: vi.fn(({array}: {array: unknown[]}) => array),
+    generateUid: vi.fn(() => "mock-uid"),
   },
 }));
 
@@ -31,37 +31,37 @@ jest.mock("../../Shared/utils.class", () => ({
 let authChangeCallback: (...args: unknown[]) => void;
 
 /** Mock für onAuthStateChange — speichert den Callback und gibt eine Unsubscribe-Funktion zurück */
-const mockUnsubscribe = jest.fn();
-const mockOnAuthStateChange = jest.fn((cb: (...args: unknown[]) => void) => {
+const mockUnsubscribe = vi.fn();
+const mockOnAuthStateChange = vi.fn((cb: (...args: unknown[]) => void) => {
   authChangeCallback = cb;
   return mockUnsubscribe;
 });
 
 /** Mock für updatePassword */
-const mockUpdatePassword = jest.fn();
+const mockUpdatePassword = vi.fn();
 
 /** Mock-DatabaseService mit Auth-Methoden */
 const mockDatabase = {
   auth: {
-    signInWithPassword: jest.fn(),
-    signUp: jest.fn(),
-    signOut: jest.fn(),
-    resetPassword: jest.fn(),
+    signInWithPassword: vi.fn(),
+    signUp: vi.fn(),
+    signOut: vi.fn(),
+    resetPassword: vi.fn(),
     updatePassword: mockUpdatePassword,
     onAuthStateChange: mockOnAuthStateChange,
-    getUser: jest.fn(),
-    getSession: jest.fn(),
+    getUser: vi.fn(),
+    getSession: vi.fn(),
   },
   users: {},
 } as any;
 
 /** Mock: useCustomStyles — gibt ein leeres Styles-Objekt zurueck. */
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({})),
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({})),
 }));
 
 /** Mock: SupabaseMessageHandler — gibt error.message direkt zurück */
-jest.mock("../../Database/supabaseMessageHandler.class", () => ({
+vi.mock("../../Database/supabaseMessageHandler.class", () => ({
   __esModule: true,
   default: {
     translateMessage: (error: {message: string}) => error.message,
@@ -69,7 +69,7 @@ jest.mock("../../Database/supabaseMessageHandler.class", () => ({
 }));
 
 /** Mock: PasswordStrengthMeter — vereinfacht als einfaches div */
-jest.mock("../../Shared/passwordStrengthMeter", () => ({
+vi.mock("../../Shared/passwordStrengthMeter", () => ({
   PasswordStrengthMeter: ({password}: {password: string}) => (
     <div data-testid="password-strength">
       {password.length >= 6 ? "Stark" : "Schwach"}
@@ -78,15 +78,15 @@ jest.mock("../../Shared/passwordStrengthMeter", () => ({
 }));
 
 /** Mock: @sentry/react — captureException wird als noop-Spy erfasst. */
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 import * as Sentry from "@sentry/react";
 import {AuthApiError} from "@supabase/supabase-js";
 import {ResetPasswordPage} from "../resetPassword";
 
-const mockCaptureException = Sentry.captureException as jest.Mock;
+const mockCaptureException = Sentry.captureException as Mock;
 
 /**
  * Rendert die ResetPasswordPage mit allen nötigen Context-Providern.
@@ -97,7 +97,7 @@ const renderResetPasswordPage = () => {
       <DatabaseContext.Provider value={mockDatabase}>
         <ResetPasswordPage />
       </DatabaseContext.Provider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -119,7 +119,7 @@ const getPasswordField = () => {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe("ResetPasswordPage", () => {
@@ -138,7 +138,7 @@ describe("ResetPasswordPage", () => {
 
       expect(getPasswordField()).toBeInTheDocument();
       expect(
-        screen.getByRole("button", {name: /Passwort ändern/i})
+        screen.getByRole("button", {name: /Passwort ändern/i}),
       ).toBeInTheDocument();
     });
   });
@@ -203,7 +203,7 @@ describe("ResetPasswordPage", () => {
 
       await userEvent.type(getPasswordField(), "neuesSicheresPasswort");
       await userEvent.click(
-        screen.getByRole("button", {name: /Passwort ändern/i})
+        screen.getByRole("button", {name: /Passwort ändern/i}),
       );
 
       await waitFor(() => {
@@ -211,9 +211,7 @@ describe("ResetPasswordPage", () => {
       });
 
       // Erfolgstexte prüfen
-      expect(
-        screen.getByText(/erfolgreich geändert/i)
-      ).toBeInTheDocument();
+      expect(screen.getByText(/erfolgreich geändert/i)).toBeInTheDocument();
     });
   });
 
@@ -224,21 +222,21 @@ describe("ResetPasswordPage", () => {
           "New password should be different from the old password.",
           422,
           "same_password",
-        )
+        ),
       );
       renderResetPasswordPage();
       triggerSessionEstablished();
 
       await userEvent.type(getPasswordField(), "altesPasswort");
       await userEvent.click(
-        screen.getByRole("button", {name: /Passwort ändern/i})
+        screen.getByRole("button", {name: /Passwort ändern/i}),
       );
 
       await waitFor(() => {
         expect(
           screen.getByText(
-            /New password should be different from the old password/i
-          )
+            /New password should be different from the old password/i,
+          ),
         ).toBeInTheDocument();
       });
 
@@ -254,7 +252,7 @@ describe("ResetPasswordPage", () => {
 
       await userEvent.type(getPasswordField(), "neuesPasswort");
       await userEvent.click(
-        screen.getByRole("button", {name: /Passwort ändern/i})
+        screen.getByRole("button", {name: /Passwort ändern/i}),
       );
 
       await waitFor(() => {
@@ -270,7 +268,7 @@ describe("ResetPasswordPage", () => {
 
       await userEvent.type(getPasswordField(), "neuesPasswort");
       await userEvent.click(
-        screen.getByRole("button", {name: /Passwort ändern/i})
+        screen.getByRole("button", {name: /Passwort ändern/i}),
       );
 
       // Auf den Fehler warten
@@ -281,7 +279,7 @@ describe("ResetPasswordPage", () => {
       // Formular ist weiterhin sichtbar
       expect(getPasswordField()).toBeInTheDocument();
       expect(
-        screen.getByRole("button", {name: /Passwort ändern/i})
+        screen.getByRole("button", {name: /Passwort ändern/i}),
       ).toBeInTheDocument();
     });
   });

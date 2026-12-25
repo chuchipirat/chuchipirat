@@ -213,7 +213,7 @@ describe("UserRepository", () => {
         },
       ];
 
-      supabaseMock.queryMock.range = jest
+      supabaseMock.queryMock.range = vi
         .fn()
         .mockResolvedValueOnce({data: fullPage, error: null})
         .mockResolvedValueOnce({data: secondPage, error: null});
@@ -479,10 +479,9 @@ describe("UserRepository", () => {
       const rpcError = {message: "RPC failed", code: "42000"};
       supabaseMock.client.rpc.mockResolvedValue({data: null, error: rpcError});
 
-      await expect(
-        repo.incrementFoundBugs("user-123", 1),
-      ).rejects.toEqual(rpcError);
+      await expect(repo.incrementFoundBugs("user-123", 1)).rejects.toEqual(
+        rpcError,
+      );
     });
   });
-
 });

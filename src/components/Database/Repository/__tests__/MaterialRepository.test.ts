@@ -15,16 +15,18 @@ import {AuthUser} from "../../../Session/authUser.class";
 import {ItemDeactivationReason} from "../../../Product/Matching/productMatching.types";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual("../../../Shared/sessionStorageHandler.class");
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -152,7 +154,7 @@ describe("MaterialRepository", () => {
   describe("getAllMaterials()", () => {
     test("Lädt alle Materialien ohne Filter (Standard)", async () => {
       const mockData = [testRow, testRow2];
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -173,7 +175,7 @@ describe("MaterialRepository", () => {
 
     test("Lädt nur aktive Materialien wenn onlyUsable=true", async () => {
       const mockData = [testRow];
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -186,7 +188,7 @@ describe("MaterialRepository", () => {
     });
 
     test("Gibt leeres Array zurück wenn keine Materialien vorhanden", async () => {
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: [],
         error: null,
       });
@@ -196,13 +198,16 @@ describe("MaterialRepository", () => {
     });
 
     test("Lädt eine zweite Seite nach, wenn die erste Seite voll ist", async () => {
-      const fullPage: MaterialRow[] = Array.from({length: 1000}, (_, index) => ({
-        ...testRow,
-        id: `mat-uuid-${index}`,
-      }));
+      const fullPage: MaterialRow[] = Array.from(
+        {length: 1000},
+        (_, index) => ({
+          ...testRow,
+          id: `mat-uuid-${index}`,
+        }),
+      );
       const secondPage = [testRow2];
 
-      supabaseMock.queryMock.range = jest
+      supabaseMock.queryMock.range = vi
         .fn()
         .mockResolvedValueOnce({data: fullPage, error: null})
         .mockResolvedValueOnce({data: secondPage, error: null});
@@ -210,7 +215,11 @@ describe("MaterialRepository", () => {
       const result = await repo.getAllMaterials();
 
       expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(1, 0, 999);
-      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(2, 1000, 1999);
+      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(
+        2,
+        1000,
+        1999,
+      );
       expect(result).toHaveLength(1001);
     });
   });
@@ -259,7 +268,7 @@ describe("MaterialRepository", () => {
 
   describe("getDeactivatedMaterials()", () => {
     test("lädt ID, Name und Deaktivierung der deaktivierten Materialien, nach Name", async () => {
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: [BAG_DEACTIVATION_COLUMNS],
         error: null,
       });
@@ -278,7 +287,7 @@ describe("MaterialRepository", () => {
     });
 
     test("liefert uid, Name und Deaktivierung, sonst nichts", async () => {
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: [BAG_DEACTIVATION_COLUMNS],
         error: null,
       });
@@ -303,7 +312,7 @@ describe("MaterialRepository", () => {
         id: `mat-uuid-${index}`,
         name: `Material ${index}`,
       }));
-      supabaseMock.queryMock.range = jest
+      supabaseMock.queryMock.range = vi
         .fn()
         .mockResolvedValueOnce({data: fullPage, error: null})
         .mockResolvedValueOnce({
@@ -323,7 +332,7 @@ describe("MaterialRepository", () => {
     });
 
     test("wirft den Fehler der Abfrage weiter", async () => {
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: null,
         error: {message: "Query failed"},
       });
@@ -364,7 +373,14 @@ describe("MaterialRepository", () => {
 
       const materials: MaterialDomain[] = [
         testDomain,
-        {uid: "mat-uuid-002", name: "Müllsack", type: 1, usable: false, qaChecked: false, qaCheckedAt: null},
+        {
+          uid: "mat-uuid-002",
+          name: "Müllsack",
+          type: 1,
+          usable: false,
+          qaChecked: false,
+          qaCheckedAt: null,
+        },
       ];
       await repo.saveAllMaterials(materials, authUser);
 

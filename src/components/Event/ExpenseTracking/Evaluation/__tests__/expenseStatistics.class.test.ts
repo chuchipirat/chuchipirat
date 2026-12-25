@@ -627,7 +627,12 @@ describe("ExpenseStatistics.cumulativeByEventDay", () => {
       process.env.TZ = "Europe/Zurich";
     });
     afterAll(() => {
-      process.env.TZ = originalTimeZone;
+      // `process.env.TZ = undefined` würde den String "undefined" setzen (= UTC).
+      if (originalTimeZone === undefined) {
+        delete process.env.TZ;
+      } else {
+        process.env.TZ = originalTimeZone;
+      }
     });
 
     test("Tage über die Umstellung hinweg: genau 5 Werte bis heute", () => {

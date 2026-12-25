@@ -1,14 +1,14 @@
 // Polyfill für jsdom (react-router benötigt TextEncoder/TextDecoder)
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 // URL.createObjectURL/revokeObjectURL existieren nicht in jsdom
-global.URL.createObjectURL = jest.fn(() => "blob:mock-url");
-global.URL.revokeObjectURL = jest.fn();
+global.URL.createObjectURL = vi.fn(() => "blob:mock-url");
+global.URL.revokeObjectURL = vi.fn();
 
 import React from "react";
 import {render, screen, waitFor, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -17,7 +17,7 @@ import {MemoryRouter} from "react-router";
 // =================================================================== */
 
 /** Mock: User-Klasse (statische Methoden) */
-jest.mock("../user.class", () => {
+vi.mock("../user.class", () => {
   // Konstruktor als Funktion (wird für initialState benötigt)
   function MockUser(this: Record<string, unknown>) {
     this.uid = "";
@@ -27,17 +27,17 @@ jest.mock("../user.class", () => {
     this.noLogins = 0;
     this.roles = [];
   }
-  MockUser.getFullProfile = jest.fn();
-  MockUser.saveFullProfile = jest.fn();
-  MockUser.uploadPicture = jest.fn();
-  MockUser.deletePicture = jest.fn();
-  MockUser.checkUserProfileData = jest.fn();
+  MockUser.getFullProfile = vi.fn();
+  MockUser.saveFullProfile = vi.fn();
+  MockUser.uploadPicture = vi.fn();
+  MockUser.deletePicture = vi.fn();
+  MockUser.checkUserProfileData = vi.fn();
 
   return {__esModule: true, User: MockUser};
 });
 
 /** Mock: ImageRepository */
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({
       CARD_PLACEHOLDER_MEDIA: "placeholder.png",
@@ -46,21 +46,21 @@ jest.mock("../../../constants/imageRepository", () => ({
 }));
 
 /** Mock: imageUrl — gibt URL unverändert zurück */
-jest.mock("../../Shared/imageUrl", () => ({
+vi.mock("../../Shared/imageUrl", () => ({
   getImageUrl: (url: string) => url,
   ImageSize: {AVATAR: 50, PROFILE_CARD: 600, FULL: 1200},
 }));
 
 /** Mock: imageResize (Canvas ist in jsdom nicht verfügbar) */
-jest.mock("../../Shared/imageResize", () => ({
-  resizeImage: jest
+vi.mock("../../Shared/imageResize", () => ({
+  resizeImage: vi
     .fn()
     .mockResolvedValue(new Blob(["resized"], {type: "image/jpeg"})),
 }));
 
 /** Mock: customDialogContext — nur benötigte Exporte */
-const mockCustomDialog = jest.fn();
-jest.mock("../../Shared/customDialogContext", () => ({
+const mockCustomDialog = vi.fn();
+vi.mock("../../Shared/customDialogContext", () => ({
   DialogType: {
     None: 0,
     Confirm: 1,
@@ -72,7 +72,7 @@ jest.mock("../../Shared/customDialogContext", () => ({
 }));
 
 /** Mock: SupabaseMessageHandler — gibt error.message direkt zurück */
-jest.mock("../../Database/supabaseMessageHandler.class", () => ({
+vi.mock("../../Database/supabaseMessageHandler.class", () => ({
   __esModule: true,
   default: {
     translateMessage: (error: {message: string}) => error.message,
@@ -80,8 +80,8 @@ jest.mock("../../Database/supabaseMessageHandler.class", () => ({
 }));
 
 /** Mock: @react-pdf/renderer — wird transitiv über DonationReceiptPdf importiert */
-jest.mock("@react-pdf/renderer", () => ({
-  StyleSheet: {create: jest.fn((styles: unknown) => styles)},
+vi.mock("@react-pdf/renderer", () => ({
+  StyleSheet: {create: vi.fn((styles: unknown) => styles)},
   Document: "Document",
   Page: "Page",
   View: "View",
@@ -89,13 +89,13 @@ jest.mock("@react-pdf/renderer", () => ({
   Image: "Image",
   Svg: "Svg",
   Path: "Path",
-  Font: {register: jest.fn()},
-  pdf: jest.fn(),
+  Font: {register: vi.fn()},
+  pdf: vi.fn(),
 }));
 
 /** Mock: file-saver */
-jest.mock("file-saver", () => ({
-  saveAs: jest.fn(),
+vi.mock("file-saver", () => ({
+  saveAs: vi.fn(),
 }));
 
 /* ===================================================================
@@ -114,19 +114,19 @@ import {
 } from "../../../constants/text";
 
 // Typisierte Referenzen auf die Mock-Funktionen
-const mockGetFullProfile = User.getFullProfile as jest.Mock;
-const mockSaveFullProfile = User.saveFullProfile as jest.Mock;
-const mockUploadPicture = User.uploadPicture as jest.Mock;
-const mockDeletePicture = User.deletePicture as jest.Mock;
-const mockCheckUserProfileData = User.checkUserProfileData as jest.Mock;
+const mockGetFullProfile = User.getFullProfile as Mock;
+const mockSaveFullProfile = User.saveFullProfile as Mock;
+const mockUploadPicture = User.uploadPicture as Mock;
+const mockDeletePicture = User.deletePicture as Mock;
+const mockCheckUserProfileData = User.checkUserProfileData as Mock;
 
 /** Mock-DatabaseService */
-const mockGetMyDonations = jest.fn().mockResolvedValue([]);
+const mockGetMyDonations = vi.fn().mockResolvedValue([]);
 const mockDatabase = {
   donations: {getMyDonations: mockGetMyDonations},
   userPaymentDetails: {
-    getPaymentDetails: jest.fn().mockResolvedValue(null),
-    deletePaymentDetails: jest.fn(),
+    getPaymentDetails: vi.fn().mockResolvedValue(null),
+    deletePaymentDetails: vi.fn(),
   },
 } as any;
 
@@ -212,7 +212,7 @@ const renderUserProfilePage = (authUser = authUserMock) => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   localStorage.clear();
   // Standard: getFullProfile liefert Profildaten
   mockGetFullProfile.mockResolvedValue(fullProfile);
@@ -548,7 +548,7 @@ describe("UserProfilePage", () => {
       mockCheckUserProfileData.mockImplementation(() => {});
       mockSaveFullProfile.mockResolvedValue(undefined);
 
-      const removeItemSpy = jest.spyOn(Storage.prototype, "removeItem");
+      const removeItemSpy = vi.spyOn(Storage.prototype, "removeItem");
 
       renderUserProfilePage();
 

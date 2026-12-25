@@ -1,6 +1,5 @@
 import React from "react";
 import {render, screen, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {CustomDialog} from "../customDialog";
@@ -45,7 +44,7 @@ const OpenDialogButton = ({
 
 describe("customDialog", () => {
   test("reicht hideCancel an den Bestätigungsdialog weiter", async () => {
-    const onAnswer = jest.fn();
+    const onAnswer = vi.fn();
     render(
       <CustomDialogContextProvider>
         <React.Fragment>

@@ -14,8 +14,8 @@ import {
   CreationItemType,
 } from "../../../Product/CreationLog/creationLog.types";
 
-const mockGetCreationStats = jest.fn();
-const mockGetLogSizes = jest.fn();
+const mockGetCreationStats = vi.fn();
+const mockGetLogSizes = vi.fn();
 // Stabile Instanz wie im echten Context
 const mockDatabase = {
   itemCreationLogs: {
@@ -23,12 +23,12 @@ const mockDatabase = {
     getLogSizes: mockGetLogSizes,
   },
 };
-jest.mock("../../../Database/DatabaseContext", () => ({
+vi.mock("../../../Database/DatabaseContext", () => ({
   useDatabase: () => mockDatabase,
 }));
 
-const mockCaptureException = jest.fn();
-jest.mock("@sentry/react", () => ({
+const mockCaptureException = vi.fn();
+vi.mock("@sentry/react", () => ({
   captureException: (...args: unknown[]) => mockCaptureException(...args),
 }));
 
@@ -60,7 +60,7 @@ const deferred = <Value>() => {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetCreationStats.mockResolvedValue([GROUP]);
   mockGetLogSizes.mockResolvedValue(SIZES);
 });

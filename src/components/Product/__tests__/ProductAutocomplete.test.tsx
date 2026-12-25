@@ -9,7 +9,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {ProductAutocomplete} from "../productAutocomplete";
@@ -23,14 +22,14 @@ import {NAME_CHECK_DID_YOU_MEAN} from "../../../constants/text/nameCheck";
 // =================================================================== */
 
 /** sortArray gibt das Array unveraendert zurueck */
-jest.mock("../../Shared/utils.class", () => ({
+vi.mock("../../Shared/utils.class", () => ({
   Utils: {
     sortArray: ({array}: {array: unknown[]}) => array,
   },
 }));
 
 /** IngredientProduct wird direkt aus recipe.class importiert — Mock genuegt */
-jest.mock("../../Recipe/recipe.class", () => ({
+vi.mock("../../Recipe/recipe.class", () => ({
   __esModule: true,
 }));
 
@@ -71,7 +70,7 @@ function defaultProps(
     componentKey: "test-key",
     product: createTestProduct({uid: "okt0", name: "Oktopus"}),
     products: mockProducts,
-    onChange: jest.fn(),
+    onChange: vi.fn(),
     ...overrides,
   };
 }
@@ -91,9 +90,7 @@ describe("ProductAutocomplete", () => {
   test('Zeigt "hinzufuegen"-Option wenn allowCreateNewProduct=true und neuer Name eingegeben wird', async () => {
     const user = userEvent.setup();
     render(
-      <ProductAutocomplete
-        {...defaultProps({allowCreateNewProduct: true})}
-      />,
+      <ProductAutocomplete {...defaultProps({allowCreateNewProduct: true})} />,
     );
 
     const input = screen.getByRole("combobox");
@@ -111,9 +108,7 @@ describe("ProductAutocomplete", () => {
   test('Zeigt keine "hinzufuegen"-Option wenn allowCreateNewProduct=false', async () => {
     const user = userEvent.setup();
     render(
-      <ProductAutocomplete
-        {...defaultProps({allowCreateNewProduct: false})}
-      />,
+      <ProductAutocomplete {...defaultProps({allowCreateNewProduct: false})} />,
     );
 
     const input = screen.getByRole("combobox");
@@ -122,14 +117,12 @@ describe("ProductAutocomplete", () => {
 
     // Kurz warten, damit das Dropdown aktualisiert wird
     await waitFor(() => {
-      expect(
-        screen.queryByText(/hinzufügen/),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText(/hinzufügen/)).not.toBeInTheDocument();
     });
   });
 
   test("Ruft onChange mit korrekten Parametern auf bei Produktauswahl", async () => {
-    const handleChange = jest.fn();
+    const handleChange = vi.fn();
     const user = userEvent.setup();
 
     render(
@@ -162,11 +155,7 @@ describe("ProductAutocomplete", () => {
   });
 
   test("Rendert mit benutzerdefiniertem Label", () => {
-    render(
-      <ProductAutocomplete
-        {...defaultProps({label: "Spezialzutat"})}
-      />,
-    );
+    render(<ProductAutocomplete {...defaultProps({label: "Spezialzutat"})} />);
 
     expect(screen.getByLabelText("Spezialzutat")).toBeInTheDocument();
   });
@@ -192,7 +181,7 @@ describe("ProductAutocomplete mit Prüfung der Seite", () => {
     text: string,
     overrides: Partial<React.ComponentProps<typeof ProductAutocomplete>> = {},
   ) => {
-    const handleChange = jest.fn();
+    const handleChange = vi.fn();
     const user = userEvent.setup();
     render(
       <ProductAutocomplete
@@ -223,7 +212,9 @@ describe("ProductAutocomplete mit Prüfung der Seite", () => {
   test("Tippfehler: «Meinst du …?» mit dem Produkt vor «hinzufügen»", async () => {
     await typeInDropdown("Tomatem");
 
-    expect(await screen.findByText(NAME_CHECK_DID_YOU_MEAN)).toBeInTheDocument();
+    expect(
+      await screen.findByText(NAME_CHECK_DID_YOU_MEAN),
+    ).toBeInTheDocument();
     expect(optionTexts()).toEqual(["Tomaten", '"Tomatem" hinzufügen']);
     // Nur die Vorschläge haben eine Überschrift, «hinzufügen» nicht
     expect(groupHeaders()).toHaveLength(1);
@@ -232,7 +223,9 @@ describe("ProductAutocomplete mit Prüfung der Seite", () => {
   test("Synonym: «Rüebli» findet «Karotten»", async () => {
     await typeInDropdown("Rüebli");
 
-    expect(await screen.findByText(NAME_CHECK_DID_YOU_MEAN)).toBeInTheDocument();
+    expect(
+      await screen.findByText(NAME_CHECK_DID_YOU_MEAN),
+    ).toBeInTheDocument();
     expect(screen.getByRole("option", {name: "Karotten"})).toBeInTheDocument();
   });
 

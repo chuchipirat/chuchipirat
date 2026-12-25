@@ -5,16 +5,16 @@ Object.assign(global, {TextEncoder, TextDecoder});
 import {SessionStorageHandler} from "../../Shared/sessionStorageHandler.class";
 
 /** Mock: Utils — Standardwerte für Testumgebung */
-jest.mock("../../Shared/utils.class", () => ({
+vi.mock("../../Shared/utils.class", () => ({
   Utils: {
-    isTestEnvironment: jest.fn(() => false),
-    isDevEnvironment: jest.fn(() => true),
-    isProductionEnvironment: jest.fn(() => false),
-    getEnvironment: jest.fn(() => 2),
-    isUrl: jest.fn(() => false),
-    getDomain: jest.fn(() => ""),
-    sortArray: jest.fn(({array}: {array: unknown[]}) => array),
-    generateUid: jest.fn(() => "mock-uid"),
+    isTestEnvironment: vi.fn(() => false),
+    isDevEnvironment: vi.fn(() => true),
+    isProductionEnvironment: vi.fn(() => false),
+    getEnvironment: vi.fn(() => 2),
+    isUrl: vi.fn(() => false),
+    getDomain: vi.fn(() => ""),
+    sortArray: vi.fn(({array}: {array: unknown[]}) => array),
+    generateUid: vi.fn(() => "mock-uid"),
   },
   Environment: {
     development: 0,
@@ -24,38 +24,38 @@ jest.mock("../../Shared/utils.class", () => ({
 }));
 
 // Mocks müssen vor dem Import der Komponente definiert werden
-jest.mock("../../Navigation/navigation", () => ({
+vi.mock("../../Navigation/navigation", () => ({
   Navigation: () => <div>Navigation</div>,
 }));
-jest.mock("../../Navigation/scrollToTop", () => ({
+vi.mock("../../Navigation/scrollToTop", () => ({
   ScrollToTop: () => null,
 }));
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({fabBottom: {}})),
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({fabBottom: {}})),
 }));
-jest.mock("../../Shared/fallbackLoading", () => ({
+vi.mock("../../Shared/fallbackLoading", () => ({
   FallbackLoading: () => <div>Loading...</div>,
 }));
-jest.mock("../../Shared/customDialog", () => ({
+vi.mock("../../Shared/customDialog", () => ({
   CustomDialog: () => null,
 }));
-jest.mock("../AppRoutes", () => ({
+vi.mock("../AppRoutes", () => ({
   AppRoutes: () => <div>Routes</div>,
 }));
-jest.mock("../AppLayout", () => ({
+vi.mock("../AppLayout", () => ({
   ConditionalGoBackFab: () => null,
   ConditionalFeedbackFab: () => null,
   ConditionalFooter: () => null,
 }));
-jest.mock("@sentry/react", () => ({
-  feedbackIntegration: () => ({attachTo: jest.fn()}),
+vi.mock("@sentry/react", () => ({
+  feedbackIntegration: () => ({attachTo: vi.fn()}),
 }));
-jest.mock("../../Shared/sessionStorageHandler.class", () => ({
+vi.mock("../../Shared/sessionStorageHandler.class", () => ({
   SessionStorageHandler: {
-    clearAll: jest.fn(),
+    clearAll: vi.fn(),
   },
 }));
-jest.mock("../../../constants/text", () => ({
+vi.mock("../../../constants/text", () => ({
   FEEDBACK: {
     title: "Feedback",
     submitButton: "Senden",
@@ -73,7 +73,6 @@ jest.mock("../../../constants/text", () => ({
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {App} from "../App";
 
 describe("App", () => {
@@ -84,25 +83,22 @@ describe("App", () => {
   });
 
   test("registriert beforeunload Event-Listener beim Mount", () => {
-    const addSpy = jest.spyOn(window, "addEventListener");
+    const addSpy = vi.spyOn(window, "addEventListener");
     render(<App />);
 
-    expect(addSpy).toHaveBeenCalledWith(
-      "beforeunload",
-      expect.any(Function)
-    );
+    expect(addSpy).toHaveBeenCalledWith("beforeunload", expect.any(Function));
     addSpy.mockRestore();
   });
 
   test("entfernt beforeunload Listener beim Unmount", () => {
-    const removeSpy = jest.spyOn(window, "removeEventListener");
+    const removeSpy = vi.spyOn(window, "removeEventListener");
     const {unmount} = render(<App />);
 
     unmount();
 
     expect(removeSpy).toHaveBeenCalledWith(
       "beforeunload",
-      expect.any(Function)
+      expect.any(Function),
     );
     removeSpy.mockRestore();
   });

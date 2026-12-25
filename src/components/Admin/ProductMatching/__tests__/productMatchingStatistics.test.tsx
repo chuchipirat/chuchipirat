@@ -5,8 +5,6 @@
 import React from "react";
 import {render, screen, within} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import "@testing-library/jest-dom";
-
 import {
   CreationDecision,
   CreationItemType,
@@ -21,21 +19,21 @@ import {UseDecisionLogsReturn} from "../useDecisionLogs";
 import {ItemDecisionEvent} from "../../../Product/Matching/productMatching.types";
 import {StatisticsPeriod} from "../statisticsPeriod";
 
-const mockUseCreationStatistics = jest.fn();
-jest.mock("../useCreationStatistics", () => ({
+const mockUseCreationStatistics = vi.fn();
+vi.mock("../useCreationStatistics", () => ({
   useCreationStatistics: (period: StatisticsPeriod) =>
     mockUseCreationStatistics(period),
 }));
-const mockUseDecisionLogs = jest.fn();
-jest.mock("../useDecisionLogs", () => ({
+const mockUseDecisionLogs = vi.fn();
+vi.mock("../useDecisionLogs", () => ({
   DECISION_LOG_LIMIT: 200,
   useDecisionLogs: (period: StatisticsPeriod) => mockUseDecisionLogs(period),
 }));
-jest.mock("../../../Shared/pageTitle", () => ({
+vi.mock("../../../Shared/pageTitle", () => ({
   PageTitle: ({title}: {title: string}) => <h1>{title}</h1>,
 }));
 // Die System-Seite zieht viel nach sich; hier zählt nur der Breadcrumb
-jest.mock("../../system", () => ({
+vi.mock("../../system", () => ({
   SYSTEM_BREADCRUMB: {label: "Admin", route: "/system"},
 }));
 
@@ -130,7 +128,7 @@ const openHistory = async (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole("tab", {name: "Historie"}));
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockUseCreationStatistics.mockReturnValue(loaded());
   mockUseDecisionLogs.mockReturnValue(HISTORY);
 });

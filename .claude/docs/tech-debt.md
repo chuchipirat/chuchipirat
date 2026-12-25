@@ -338,9 +338,6 @@ Dateien mit >1'000 LOC, die in kleinere Einheiten aufgeteilt werden sollten. Än
 - **Frontend-Deploy räumt alte Build-Dateien nie auf** (`.github/workflows/deploy-test.yml`, Schritt „Copy build to server": `scp` nach `/opt/chuchipirat/test/app/html/` ohne vorheriges Löschen) — Auf TEST liegen alle je gebauten Chunks (Stand 2026-11-11: 7497 Dateien in `assets/`, zurück bis Juni). Vorteil: offene alte Tabs finden ihre Chunks weiterhin, darum treten fehlgeschlagene Chunk-Importe nach einem Deploy praktisch nicht auf. Die Annahme in `index.jsx`/`sentryOptions.ts` („Chunk nach Deploy gelöscht") stimmt deshalb nicht. Nachteil: Speicher wächst unbegrenzt. Lösung: beim Deploy Dateien älter als z.B. 14 Tage löschen, dann bleiben alte Tabs trotzdem eine Weile lauffähig. PROD-Workflow (`deploy-prod.yml`) auf dasselbe Verhalten prüfen (nicht direkt auf dem Server).
   **Priorität:** tief · **Komplexität:** klein
 
-- **Jest-Polyfill für `structuredClone` verliert Dates** (`src/__mocks__/jestSetup.ts`) — Der Polyfill ist `JSON.parse(JSON.stringify(value))` und macht aus `Date` einen String, aus Klasseninstanzen plain Objects und verliert `undefined`/`Map`/`Set`. Browser klonen korrekt, Tests sehen damit ein anderes Verhalten als die App. Aufgefallen bei der Gruppenkonfiguration: Vergleiche mit einem Snapshot mussten beide Seiten durch `structuredClone` schicken. Ersatz z.B. über `v8.serialize`/`deserialize` oder `core-js`, danach prüfen, ob Tests auf die String-Dates angewiesen sind.
-  **Priorität:** tief · **Komplexität:** klein
-
 - **Gruppenkonfiguration: Client-UUIDs als DB-IDs mit `upsert` auf `id`** (`src/components/Database/Repository/EventGroupConfigRepository.ts`, `saveGroupConfig`; RLS-Policy `event_groupconfiguration_diets_update`/`_intolerances_update`) — Der Client schickt seine `crypto.randomUUID()`-IDs als `id` und speichert per `upsert(..., {onConflict: "id"})`. Die UPDATE-Policies prüfen nur `is_event_cook(event_id)`, ein Upsert darf eine Zeile also auf ein anderes Event umhängen, wenn man in beiden Koch ist. Genau das ist passiert, als der Erstellungsassistent IDs zwischen zwei Anlässen wiederverwendete (behoben im Assistenten). Absicherung in der DB: `event_id` per Trigger unveränderlich machen oder die Policy um einen `WITH CHECK` gegen Wechsel ergänzen. Ausserdem stimmt der Kommentar in `createNewEvent.tsx` (`mapGroupConfigToGroupConfigDomain`, „Repository erkennt anhand der Länge …") nicht mehr, seit die IDs volle UUIDs sind.
   **Priorität:** mittel · **Komplexität:** mittel
 
@@ -396,3 +393,22 @@ Dateien mit >1'000 LOC, die in kleinere Einheiten aufgeteilt werden sollten. Än
   **Priorität:** tief · **Komplexität:** klein
 
 _(Claude Code: append entries here for anything that doesn't fit the categories above. If a pattern repeats, create a new category.)_
+
+## Tests (nach Vitest-Umstellung)
+
+Aufgefallen bei der Umstellung von Jest auf Vitest (#271). Die Tests wurden dabei bewusst nur umgestellt, nicht inhaltlich geändert.
+
+- **`@react-pdf/renderer`-Mocks evtl. überflüssig** (zum Beispiel `src/components/Recipe/__tests__/recipe.edit.clampQuantity.test.ts`, `src/components/Event/Event/__tests__/event.reducer.test.ts`, `src/components/Event/Menuplan/__tests__/useMenuplanDragDrop.test.ts`; `grep -rn "von Jest nicht transformiert\|nicht von Jest" src`) — Die Kommentare begründen den Mock mit «ESM-only, Jest transformiert es nicht». Vitest lädt ESM, die Begründung stimmt nicht mehr. Pro Datei prüfen, ob der Mock wegkann; wo er bleibt (zum Beispiel weil echtes PDF-Rendering zu langsam ist), den Kommentar anpassen.
+  **Priorität:** tief · **Komplexität:** mittel
+- **`structuredClone`-Umwege wegen des alten Jest-Polyfills** (`src/components/Event/GroupConfiguration/__tests__/groupConfiguration.class.test.ts:266`, `groupConfiguration.test.tsx:323`, `src/components/Event/ExpenseTracking/Evaluation/__tests__/expenseStatistics.class.test.ts:611`) — Vergleiche schicken beide Seiten durch `structuredClone`, weil der Polyfill Dates zu Strings machte. Unter Vitest bleiben Dates erhalten; Vergleiche vereinfachen und Kommentare anpassen.
+  **Priorität:** tief · **Komplexität:** klein
+- **jsdom auf 26 gepinnt** (`package.json`) — jsdom 31 wertet `matchMedia` mit 1024 px Fensterbreite aus; MUI-`useMediaQuery` schaltet damit auf das Tablet-Layout (zum Beispiel `ButtonRow` zeigt weniger Buttons, `src/components/Product/__tests__/products.test.tsx` «Speichern ohne Änderungen» findet den Speichern-Button nicht). Jest lief mit jsdom 26 ohne `matchMedia`. Für ein Update: Fensterbreite im Setup festlegen oder die betroffenen Tests auf das Layout ausrichten.
+  **Priorität:** tief · **Komplexität:** mittel
+- **Toter `default`-Mock für `utils.class`** (`src/components/Event/MaterialList/__tests__/materialList.class.test.ts`, `vi.mock("../../../Shared/utils.class")`) — Mockt `default.generateUid`, das Modul hat aber keinen Default-Export; `Utils` (benannt) bleibt echt. War unter Jest schon wirkungslos. Entweder `Utils.generateUid` richtig mocken oder den Mock löschen.
+  **Priorität:** tief · **Komplexität:** klein
+- **Veralteter Kommentar zu `import.meta.env`** (`src/components/Admin/Overview/__tests__/overviewFeeds.test.tsx:27`) — Der Styles-Mock «umgeht den import.meta.env-Fehler». Den Fehler gibt es unter Vitest nicht mehr; prüfen, ob der Mock nötig ist.
+  **Priorität:** tief · **Komplexität:** klein
+- **Coverage-Zahlen nicht mit Jest vergleichbar** — Seit der Umstellung misst v8 statt istanbul. Stand 2026-12-25 (gleiche Tests): Statements 68.9 → 64.1 %, Branches 54.9 → 54.3 %, Functions 62.9 → 63.2 %, Lines 69.2 → 64.8 %. Neue Basislinie ist der Vitest-Wert.
+  **Priorität:** tief · **Komplexität:** klein
+- **Vitest langsamer als Jest** (`vite.config.ts`) — Gleiche 335 Dateien: lokal ca. 75–80 s statt 52 s, CI-Job «Tests» 6:48 min statt ca. 3 min. Gut die Hälfte der Zeit ist Modul-Import (MUI und Co. werden pro Testdatei neu ausgewertet). `deps.optimizer` (client/ssr) und `pool: "threads"` bringen nichts Messbares. Grösster Hebel wäre `isolate: false` (Vitest schätzt ca. 19 s weniger), teilt aber Modulzustand zwischen Testdateien; vorher prüfen, welche Tests auf frische Module angewiesen sind. Alternative: CI auf mehrere Shards (`--shard`) verteilen.
+  **Priorität:** tief · **Komplexität:** mittel

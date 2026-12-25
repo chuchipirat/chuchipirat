@@ -20,18 +20,18 @@ import {STORAGE_OBJECT_PROPERTY} from "../../../Shared/sessionStorageHandler.cla
 import {createSupabaseMock} from "../__mocks__/supabaseMock";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual(
-    "../../../Shared/sessionStorageHandler.class",
-  );
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -160,7 +160,7 @@ describe("ItemCreationLogRepository", () => {
   // ------------------------------------------ */
   describe("logCreation()", () => {
     test("fügt genau eine Zeile in item_creation_logs ein", async () => {
-      supabaseMock.queryMock.insert = jest
+      supabaseMock.queryMock.insert = vi
         .fn()
         .mockResolvedValue({data: null, error: null});
 
@@ -176,7 +176,7 @@ describe("ItemCreationLogRepository", () => {
     });
 
     test("liest die eingefügte Zeile nicht zurück (RLS: lesen nur Admins)", async () => {
-      supabaseMock.queryMock.insert = jest
+      supabaseMock.queryMock.insert = vi
         .fn()
         .mockResolvedValue({data: null, error: null});
 
@@ -187,7 +187,7 @@ describe("ItemCreationLogRepository", () => {
     });
 
     test("gibt nichts zurück", async () => {
-      supabaseMock.queryMock.insert = jest
+      supabaseMock.queryMock.insert = vi
         .fn()
         .mockResolvedValue({data: null, error: null});
 
@@ -199,7 +199,7 @@ describe("ItemCreationLogRepository", () => {
         code: "23514",
         message: "violates check constraint",
       };
-      supabaseMock.queryMock.insert = jest
+      supabaseMock.queryMock.insert = vi
         .fn()
         .mockResolvedValue({data: null, error: databaseError});
 

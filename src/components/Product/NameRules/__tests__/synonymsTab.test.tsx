@@ -5,7 +5,6 @@
  */
 import React from "react";
 import {render, screen, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {SynonymsTab} from "../synonymsTab";
@@ -35,9 +34,9 @@ import {BUTTON_ADD, BUTTON_CANCEL} from "../../../../constants/text/buttons";
 /* =====================================================================
 // Hilfen
 // ===================================================================== */
-const mockOnAdd = jest.fn();
-const mockOnReplace = jest.fn();
-const mockOnRemove = jest.fn();
+const mockOnAdd = vi.fn();
+const mockOnReplace = vi.fn();
+const mockOnRemove = vi.fn();
 
 // Screenreader hören «gleichbedeutend mit» statt des Pfeils
 const RUEEBLI_LABEL = SYNONYM_SPOKEN_PAIR("Rüebli", "Karotten");
@@ -100,11 +99,11 @@ const expectPair = (item: HTMLElement, nameA: string, nameB: string) => {
 };
 
 // jsdom kennt kein Scrollen; ohne Ersatz bräche jeder Klick auf eine Zeile ab
-const mockScrollIntoView = jest.fn();
+const mockScrollIntoView = vi.fn();
 Element.prototype.scrollIntoView = mockScrollIntoView;
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 /* =====================================================================

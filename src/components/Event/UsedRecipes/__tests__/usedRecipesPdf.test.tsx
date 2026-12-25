@@ -11,9 +11,8 @@
  * @react-pdf/renderer wird gemockt (wie menuplanPdf.test.tsx).
  */
 
-
-jest.mock("@react-pdf/renderer", () => {
-  const React = jest.requireActual("react");
+vi.mock("@react-pdf/renderer", async () => {
+  const React = await vi.importActual<typeof import("react")>("react");
   const createComponent = (name: string) =>
     React.forwardRef((props: any, _ref: any) =>
       React.createElement(name, props, props.children),
@@ -24,8 +23,8 @@ jest.mock("@react-pdf/renderer", () => {
     View: createComponent("View"),
     Text: createComponent("Text"),
     Font: {
-      register: jest.fn(),
-      registerEmojiSource: jest.fn(),
+      register: vi.fn(),
+      registerEmojiSource: vi.fn(),
     },
     StyleSheet: {
       create: <T extends Record<string, any>>(styles: T): T => styles,
@@ -33,23 +32,26 @@ jest.mock("@react-pdf/renderer", () => {
   };
 });
 
-jest.mock("@react-pdf/types", () => ({}));
-jest.mock("../../../Shared/pdfFontRegistration", () => {});
+vi.mock("@react-pdf/types", () => ({}));
+vi.mock("../../../Shared/pdfFontRegistration", () => ({}));
 
 // pdfComponents — minimale Stubs
-jest.mock("../../../Shared/pdfComponents", () => {
-  const React = jest.requireActual("react");
+vi.mock("../../../Shared/pdfComponents", async () => {
+  const React = await vi.importActual<typeof import("react")>("react");
   return {
     Header: (_props: any) =>
-      React.createElement("Header", {"data-testid": "header", "data-text": _props.text}),
+      React.createElement("Header", {
+        "data-testid": "header",
+        "data-text": _props.text,
+      }),
     Footer: (_props: any) =>
       React.createElement("Footer", {"data-testid": "footer"}),
   };
 });
 
 // recipePdf — minimale Stubs mit testbaren data-Attributen
-jest.mock("../../../Recipe/recipePdf", () => {
-  const React = jest.requireActual("react");
+vi.mock("../../../Recipe/recipePdf", async () => {
+  const React = await vi.importActual<typeof import("react")>("react");
   return {
     RecipeHeader: (props: any) =>
       React.createElement("RecipeHeader", {
@@ -80,17 +82,18 @@ jest.mock("../../../Recipe/recipePdf", () => {
 });
 
 // Recipe.scaleIngredients und scaleMaterials mocken
-const mockScaleIngredients = jest.fn().mockReturnValue({entries: {}, order: []});
-const mockScaleMaterials = jest.fn().mockReturnValue({entries: {}, order: []});
+const mockScaleIngredients = vi.fn().mockReturnValue({entries: {}, order: []});
+const mockScaleMaterials = vi.fn().mockReturnValue({entries: {}, order: []});
 
-jest.mock("../../../Recipe/recipe.class", () => {
-  const actual = jest.requireActual("../../../Recipe/recipe.class");
+vi.mock("../../../Recipe/recipe.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../Recipe/recipe.class")
+  >("../../../Recipe/recipe.class");
   // Klasse mit gemockten statischen Methoden
   class MockRecipe extends actual.default {}
   MockRecipe.scaleIngredients = (...args: any[]) =>
     mockScaleIngredients(...args);
-  MockRecipe.scaleMaterials = (...args: any[]) =>
-    mockScaleMaterials(...args);
+  MockRecipe.scaleMaterials = (...args: any[]) => mockScaleMaterials(...args);
   return {
     __esModule: true,
     ...actual,
@@ -110,7 +113,6 @@ import type {
 } from "../../Menuplan/menuplan.types";
 import type AuthUser from "../../../Session/authUser.class";
 import type {UsedRecipeListEntry} from "../usedRecipes.class";
-
 
 const buildAuthUser = (): AuthUser =>
   ({
@@ -174,17 +176,38 @@ const buildMenuplanData = (
   }) as unknown as MenuplanData;
 
 const buildDefaultProps = () => {
-  const mr1 = buildMealRecipe({uid: "mr-1", recipe: {recipeUid: "r-1", name: "Pasta", type: RecipeType.public, createdFromUid: ""}, totalPortions: 20});
+  const mr1 = buildMealRecipe({
+    uid: "mr-1",
+    recipe: {
+      recipeUid: "r-1",
+      name: "Pasta",
+      type: RecipeType.public,
+      createdFromUid: "",
+    },
+    totalPortions: 20,
+  });
 
   return {
     list: {
-      properties: {uid: "list-1", name: "Testliste", selectedMeals: [], selectedMenues: ["menue-1"], generated: {date: new Date(), fromUid: "", fromDisplayName: ""}},
+      properties: {
+        uid: "list-1",
+        name: "Testliste",
+        selectedMeals: [],
+        selectedMenues: ["menue-1"],
+        generated: {date: new Date(), fromUid: "", fromDisplayName: ""},
+      },
       recipes: {"r-1": buildRecipe("r-1", {name: "Pasta"})},
     } as UsedRecipeListEntry,
     sortedMenueList: [buildMenueCoordinate({menueUid: "menue-1"})],
     menueplan: buildMenuplanData({
       menues: {
-        "menue-1": {uid: "menue-1", name: "Menü 1", mealRecipeOrder: ["mr-1"], materialOrder: [], productOrder: []},
+        "menue-1": {
+          uid: "menue-1",
+          name: "Menü 1",
+          mealRecipeOrder: ["mr-1"],
+          materialOrder: [],
+          productOrder: [],
+        },
       },
       mealRecipes: {"mr-1": mr1},
     }),
@@ -197,12 +220,12 @@ const buildDefaultProps = () => {
   };
 };
 
-
 describe("UsedRecipesPdf", () => {
   beforeEach(() => {
     mockScaleIngredients.mockClear();
     mockScaleMaterials.mockClear();
-  });  describe("Dokumenten-Metadaten", () => {
+  });
+  describe("Dokumenten-Metadaten", () => {
     it("should set correct title, subject and keywords with 'Mengenberechnung'", () => {
       const props = buildDefaultProps();
 
@@ -233,7 +256,8 @@ describe("UsedRecipesPdf", () => {
       const doc = container.querySelector("Document");
       expect(doc!.getAttribute("author")).toBe("Test Koch");
     });
-  });  describe("Filter-Logik", () => {
+  });
+  describe("Filter-Logik", () => {
     it("should render a RecipePage for each valid meal recipe", () => {
       const props = buildDefaultProps();
 
@@ -245,7 +269,9 @@ describe("UsedRecipesPdf", () => {
     it("should skip menu coordinates with missing menue (stale coordinate)", () => {
       const props = buildDefaultProps();
       // menueUid zeigt auf nicht existierendes Menü
-      props.sortedMenueList = [buildMenueCoordinate({menueUid: "non-existent"})];
+      props.sortedMenueList = [
+        buildMenueCoordinate({menueUid: "non-existent"}),
+      ];
 
       expect(() => render(<UsedRecipesPdf {...props} />)).not.toThrow();
       expect(screen.queryByTestId(/recipe-header/)).toBeNull();
@@ -262,7 +288,13 @@ describe("UsedRecipesPdf", () => {
       const props = buildDefaultProps();
       props.menueplan = buildMenuplanData({
         menues: {
-          "menue-1": {uid: "menue-1", name: "Menü 1", mealRecipeOrder: ["mr-broken"], materialOrder: [], productOrder: []},
+          "menue-1": {
+            uid: "menue-1",
+            name: "Menü 1",
+            mealRecipeOrder: ["mr-broken"],
+            materialOrder: [],
+            productOrder: [],
+          },
         },
         mealRecipes: {"mr-broken": mrNoRecipe},
       });
@@ -272,12 +304,26 @@ describe("UsedRecipesPdf", () => {
     });
 
     it("should skip recipes not present in list.recipes", () => {
-      const mr = buildMealRecipe({uid: "mr-1", recipe: {recipeUid: "r-unloaded", name: "Unbekannt", type: RecipeType.public, createdFromUid: ""}});
+      const mr = buildMealRecipe({
+        uid: "mr-1",
+        recipe: {
+          recipeUid: "r-unloaded",
+          name: "Unbekannt",
+          type: RecipeType.public,
+          createdFromUid: "",
+        },
+      });
 
       const props = buildDefaultProps();
       props.menueplan = buildMenuplanData({
         menues: {
-          "menue-1": {uid: "menue-1", name: "Menü 1", mealRecipeOrder: ["mr-1"], materialOrder: [], productOrder: []},
+          "menue-1": {
+            uid: "menue-1",
+            name: "Menü 1",
+            mealRecipeOrder: ["mr-1"],
+            materialOrder: [],
+            productOrder: [],
+          },
         },
         mealRecipes: {"mr-1": mr},
       });
@@ -290,8 +336,24 @@ describe("UsedRecipesPdf", () => {
     });
 
     it("should render recipes from multiple menus", () => {
-      const mr1 = buildMealRecipe({uid: "mr-1", recipe: {recipeUid: "r-1", name: "Pasta", type: RecipeType.public, createdFromUid: ""}});
-      const mr2 = buildMealRecipe({uid: "mr-2", recipe: {recipeUid: "r-2", name: "Risotto", type: RecipeType.public, createdFromUid: ""}});
+      const mr1 = buildMealRecipe({
+        uid: "mr-1",
+        recipe: {
+          recipeUid: "r-1",
+          name: "Pasta",
+          type: RecipeType.public,
+          createdFromUid: "",
+        },
+      });
+      const mr2 = buildMealRecipe({
+        uid: "mr-2",
+        recipe: {
+          recipeUid: "r-2",
+          name: "Risotto",
+          type: RecipeType.public,
+          createdFromUid: "",
+        },
+      });
 
       const props = buildDefaultProps();
       props.sortedMenueList = [
@@ -300,8 +362,20 @@ describe("UsedRecipesPdf", () => {
       ];
       props.menueplan = buildMenuplanData({
         menues: {
-          "menue-1": {uid: "menue-1", name: "Menü 1", mealRecipeOrder: ["mr-1"], materialOrder: [], productOrder: []},
-          "menue-2": {uid: "menue-2", name: "Menü 2", mealRecipeOrder: ["mr-2"], materialOrder: [], productOrder: []},
+          "menue-1": {
+            uid: "menue-1",
+            name: "Menü 1",
+            mealRecipeOrder: ["mr-1"],
+            materialOrder: [],
+            productOrder: [],
+          },
+          "menue-2": {
+            uid: "menue-2",
+            name: "Menü 2",
+            mealRecipeOrder: ["mr-2"],
+            materialOrder: [],
+            productOrder: [],
+          },
         },
         mealRecipes: {"mr-1": mr1, "mr-2": mr2},
       });
@@ -315,7 +389,8 @@ describe("UsedRecipesPdf", () => {
       expect(screen.getByTestId("recipe-header-r-1")).toBeDefined();
       expect(screen.getByTestId("recipe-header-r-2")).toBeDefined();
     });
-  });  describe("Scaling", () => {
+  });
+  describe("Scaling", () => {
     it("should call scaleIngredients with correct portions", () => {
       const props = buildDefaultProps();
 
@@ -342,7 +417,8 @@ describe("UsedRecipesPdf", () => {
         }),
       );
     });
-  });  describe("Bedingte Darstellung", () => {
+  });
+  describe("Bedingte Darstellung", () => {
     it("should render RecipeNote when recipe has note", () => {
       const props = buildDefaultProps();
       props.list.recipes["r-1"] = buildRecipe("r-1", {
@@ -423,7 +499,11 @@ describe("UsedRecipesPdf", () => {
         name: "Pasta",
         materials: {
           entries: {
-            "mat-1": {uid: "mat-1", quantity: 1, material: {uid: "m-topf", name: "Topf"}},
+            "mat-1": {
+              uid: "mat-1",
+              quantity: 1,
+              material: {uid: "m-topf", name: "Topf"},
+            },
           },
           order: ["mat-1"],
         },
@@ -452,7 +532,11 @@ describe("UsedRecipesPdf", () => {
         name: "Pasta",
         materials: {
           entries: {
-            "mat-placeholder": {uid: "", quantity: 0, material: {uid: "", name: ""}},
+            "mat-placeholder": {
+              uid: "",
+              quantity: 0,
+              material: {uid: "", name: ""},
+            },
           },
           order: ["mat-placeholder"],
         },
@@ -462,7 +546,8 @@ describe("UsedRecipesPdf", () => {
 
       expect(screen.queryByTestId("recipe-material")).toBeNull();
     });
-  });  describe("Smoke-Tests", () => {
+  });
+  describe("Smoke-Tests", () => {
     it("should render without error with empty sortedMenueList", () => {
       const props = buildDefaultProps();
       props.sortedMenueList = [];

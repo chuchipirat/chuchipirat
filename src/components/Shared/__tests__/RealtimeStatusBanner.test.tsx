@@ -3,19 +3,18 @@
  */
 import {render, screen} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import "@testing-library/jest-dom";
 import {RealtimeStatusBanner} from "../RealtimeStatusBanner";
 
 describe("RealtimeStatusBanner", () => {
   test("rendert nichts bei status 'connected'", () => {
     const {container} = render(
-      <RealtimeStatusBanner status="connected" onRetry={jest.fn()} />,
+      <RealtimeStatusBanner status="connected" onRetry={vi.fn()} />,
     );
     expect(container).toBeEmptyDOMElement();
   });
 
   test("zeigt einen Reconnect-Hinweis bei status 'reconnecting'", () => {
-    render(<RealtimeStatusBanner status="reconnecting" onRetry={jest.fn()} />);
+    render(<RealtimeStatusBanner status="reconnecting" onRetry={vi.fn()} />);
 
     expect(
       screen.getByText(/Verbindung wird wiederhergestellt/i),
@@ -26,7 +25,7 @@ describe("RealtimeStatusBanner", () => {
   });
 
   test("zeigt einen Fehler-Hinweis mit Retry-Button bei status 'failed'", async () => {
-    const onRetry = jest.fn();
+    const onRetry = vi.fn();
     render(<RealtimeStatusBanner status="failed" onRetry={onRetry} />);
 
     expect(

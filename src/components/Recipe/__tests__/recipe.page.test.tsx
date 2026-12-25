@@ -6,6 +6,7 @@
  * message}`) wurde ungefiltert an Sentry gemeldet.
  */
 // Polyfill für jsdom (react-router benötigt TextEncoder/TextDecoder)
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
@@ -18,31 +19,33 @@ import {RecipePage} from "../recipe";
 import {DatabaseContext} from "../../Database/DatabaseContext";
 import {DatabaseService} from "../../Database/DatabaseService";
 
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
-  captureMessage: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
+  captureMessage: vi.fn(),
 }));
 
 // RecipeView zieht @react-pdf/renderer (ESM-only) nach — für diese Tests irrelevant
-jest.mock("../recipe.view", () => ({RecipeView: () => null}));
+vi.mock("../recipe.view", () => ({RecipeView: () => null}));
 
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => ({uid: "user-1", roles: ["basic"]}),
 }));
 
-jest.mock("../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../Shared/customDialogContext"),
-  useCustomDialog: () => ({customDialog: jest.fn()}),
+vi.mock("../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<typeof import("../../Shared/customDialogContext")>(
+    "../../Shared/customDialogContext",
+  )),
+  useCustomDialog: () => ({customDialog: vi.fn()}),
 }));
 
-const mockGetRecipe = jest.fn();
+const mockGetRecipe = vi.fn();
 const mockDatabase = {
   recipes: {getRecipe: mockGetRecipe},
-  recipeIngredients: {getIngredientsForRecipe: jest.fn().mockResolvedValue([])},
-  recipePreparationSteps: {getStepsForRecipe: jest.fn().mockResolvedValue([])},
-  recipeMaterials: {getMaterialsForRecipe: jest.fn().mockResolvedValue([])},
-  recipeRatings: {getRatingForUser: jest.fn().mockResolvedValue(null)},
-  users: {findDisplayNamesByIds: jest.fn().mockResolvedValue(new Map())},
+  recipeIngredients: {getIngredientsForRecipe: vi.fn().mockResolvedValue([])},
+  recipePreparationSteps: {getStepsForRecipe: vi.fn().mockResolvedValue([])},
+  recipeMaterials: {getMaterialsForRecipe: vi.fn().mockResolvedValue([])},
+  recipeRatings: {getRatingForUser: vi.fn().mockResolvedValue(null)},
+  users: {findDisplayNamesByIds: vi.fn().mockResolvedValue(new Map())},
 } as unknown as DatabaseService;
 
 /** Rendert die Rezeptseite für eine bestehende Rezept-UID. */
@@ -56,7 +59,7 @@ const renderPage = () =>
   );
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe("RecipePage — Rezept laden", () => {
@@ -98,8 +101,10 @@ describe("RecipePage — Rezept laden", () => {
 
     renderPage();
 
-    await waitFor(() => expect(Sentry.captureException).toHaveBeenCalledTimes(1));
-    const [reportedError] = (Sentry.captureException as jest.Mock).mock.calls[0];
+    await waitFor(() =>
+      expect(Sentry.captureException).toHaveBeenCalledTimes(1),
+    );
+    const [reportedError] = (Sentry.captureException as Mock).mock.calls[0];
     expect(reportedError).toBeInstanceOf(Error);
   });
 });

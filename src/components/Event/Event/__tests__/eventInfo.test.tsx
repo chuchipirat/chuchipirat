@@ -12,61 +12,60 @@ Object.assign(global, {TextEncoder, TextDecoder});
 import React from "react";
 import {render, screen, fireEvent, waitFor} from "@testing-library/react";
 import * as Sentry from "@sentry/react";
-import "@testing-library/jest-dom";
-
 import {EventInfoPage} from "../eventInfo";
 import {IMAGE_FORMAT_NOT_SUPPORTED} from "../../../../constants/text/events";
 import {canDecodeImage} from "../../../Shared/imageResize";
 
 /** Mock: Lesbarkeit des Bildes steuert der jeweilige Test */
-jest.mock("../../../Shared/imageResize", () => ({
-  canDecodeImage: jest.fn(),
+vi.mock("../../../Shared/imageResize", () => ({
+  canDecodeImage: vi.fn(),
 }));
 
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
-
 
 /** Mock: Utils — Standardwerte für Testumgebung */
-jest.mock("../../../Shared/utils.class", () => ({
+vi.mock("../../../Shared/utils.class", () => ({
   Utils: {
-    isTestEnvironment: jest.fn(() => false),
-    isDevEnvironment: jest.fn(() => true),
-    isProductionEnvironment: jest.fn(() => false),
-    getEnvironment: jest.fn(() => "DEV"),
-    isUrl: jest.fn(() => false),
-    getDomain: jest.fn(() => ""),
-    sortArray: jest.fn(({array}: {array: unknown[]}) => array),
-    generateUid: jest.fn(() => "mock-uid"),
+    isTestEnvironment: vi.fn(() => false),
+    isDevEnvironment: vi.fn(() => true),
+    isProductionEnvironment: vi.fn(() => false),
+    getEnvironment: vi.fn(() => "DEV"),
+    isUrl: vi.fn(() => false),
+    getDomain: vi.fn(() => ""),
+    sortArray: vi.fn(({array}: {array: unknown[]}) => array),
+    generateUid: vi.fn(() => "mock-uid"),
   },
 }));
 
 /** Mock: useCustomStyles — gibt ein leeres Styles-Objekt zurueck. */
-jest.mock("../../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({})),
+vi.mock("../../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({})),
 }));
 
 /** Mock: useCustomDialog */
-jest.mock("../../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../../Shared/customDialogContext"),
-  useCustomDialog: () => ({customDialog: jest.fn()}),
+vi.mock("../../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
+  useCustomDialog: () => ({customDialog: vi.fn()}),
   DialogType: {Confirm: "Confirm"},
 }));
 
 /** Mock: NavigationValuesContext */
-jest.mock("../../../Navigation/navigationContext", () => {
-  const ReactMock = jest.requireActual("react");
+vi.mock("../../../Navigation/navigationContext", async () => {
+  const ReactMock = await vi.importActual<typeof import("react")>("react");
   return {
     NavigationValuesContext: ReactMock.createContext({
-      setNavigationValues: jest.fn(),
+      setNavigationValues: vi.fn(),
     }),
     NavigationObject: {eventSettings: "eventSettings"},
   };
 });
 
 /** Mock: ImageRepository */
-jest.mock("../../../../constants/imageRepository", () => ({
+vi.mock("../../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({
       CARD_PLACEHOLDER_MEDIA: "test-placeholder.png",
@@ -75,62 +74,63 @@ jest.mock("../../../../constants/imageRepository", () => ({
 }));
 
 /** Mock: DialogAddUser – als leere Komponente */
-jest.mock("../../../User/dialogAddUser", () => ({
+vi.mock("../../../User/dialogAddUser", () => ({
   DialogAddUser: () => null,
 }));
 
 /** Mock: Event-Klasse (statische Methoden) */
-jest.mock("../event.class", () => {
-  const actual = jest.requireActual("../event.class");
+vi.mock("../event.class", async () => {
+  const actual =
+    await vi.importActual<typeof import("../event.class")>("../event.class");
   return {
     ...actual,
     Event: {
       ...(actual.Event || {}),
-      validateDates: jest.fn().mockReturnValue([]),
-      createDateEntry: jest.fn().mockReturnValue({
+      validateDates: vi.fn().mockReturnValue([]),
+      createDateEntry: vi.fn().mockReturnValue({
         uid: "new-date",
         pos: 0,
         from: new Date(0),
         to: new Date(0),
       }),
-      deletePicture: jest.fn().mockResolvedValue(undefined),
-      addCookToEvent: jest.fn().mockResolvedValue([]),
-      removeCookFromEvent: jest.fn().mockResolvedValue([]),
+      deletePicture: vi.fn().mockResolvedValue(undefined),
+      addCookToEvent: vi.fn().mockResolvedValue([]),
+      removeCookFromEvent: vi.fn().mockResolvedValue([]),
     },
   };
 });
 
 /** Mock: User-Klasse */
-jest.mock("../../../User/user.class", () => ({
+vi.mock("../../../User/user.class", () => ({
   __esModule: true,
-  default: {getPublicProfile: jest.fn()},
+  default: {getPublicProfile: vi.fn()},
 }));
 
 /** Mock: @react-pdf/renderer */
-jest.mock("@react-pdf/renderer", () => ({
-  StyleSheet: {create: jest.fn((styles: unknown) => styles)},
+vi.mock("@react-pdf/renderer", () => ({
+  StyleSheet: {create: vi.fn((styles: unknown) => styles)},
   Document: "Document",
   Page: "Page",
   View: "View",
   Text: "Text",
   Image: "Image",
-  Font: {register: jest.fn()},
-  pdf: jest.fn(),
+  Font: {register: vi.fn()},
+  pdf: vi.fn(),
 }));
 
 /** Mock: file-saver */
-jest.mock("file-saver", () => ({
-  saveAs: jest.fn(),
+vi.mock("file-saver", () => ({
+  saveAs: vi.fn(),
 }));
 
 /** Mock: getImageUrl */
-jest.mock("../../../Shared/imageUrl", () => ({
-  getImageUrl: jest.fn((url: string) => url),
+vi.mock("../../../Shared/imageUrl", () => ({
+  getImageUrl: vi.fn((url: string) => url),
   ImageSize: {AVATAR: "avatar"},
 }));
 
 /** Mock: DatePicker – vereinfachte Input-Komponente */
-jest.mock("@mui/x-date-pickers", () => ({
+vi.mock("@mui/x-date-pickers", () => ({
   DatePicker: (props: any) => (
     <input
       data-testid={`datepicker-${props.label}`}
@@ -139,7 +139,6 @@ jest.mock("@mui/x-date-pickers", () => ({
     />
   ),
 }));
-
 
 /** Testdaten: Ein Event mit einem Koch und einer Datumsperiode. */
 const mockEvent = {
@@ -168,15 +167,14 @@ const mockEvent = {
 
 const mockDatabase = {
   donations: {
-    getEventDonations: jest.fn().mockResolvedValue([]),
+    getEventDonations: vi.fn().mockResolvedValue([]),
   },
 } as any;
 const mockAuthUser = {uid: "user-123", roles: []} as any;
-const mockOnUpdateEvent = jest.fn();
-const mockOnUpdatePicture = jest.fn();
-const mockOnFormValidationUpdate = jest.fn();
-const mockOnError = jest.fn();
-
+const mockOnUpdateEvent = vi.fn();
+const mockOnUpdatePicture = vi.fn();
+const mockOnFormValidationUpdate = vi.fn();
+const mockOnError = vi.fn();
 
 /**
  * Rendert die EventInfoPage mit Standard-Props.
@@ -201,9 +199,8 @@ const renderEventInfoPage = (overrides: Record<string, any> = {}) => {
   return render(<EventInfoPage {...defaultProps} {...overrides} />);
 };
 
-
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe("EventInfoPage", () => {
@@ -248,14 +245,16 @@ describe("EventInfoPage", () => {
 
   test("zeigt Validierungsfehler fuer das Namensfeld an", () => {
     const formValidation = [
-      {priority: 1, fieldName: "name", errorMessage: "Name darf nicht leer sein"},
+      {
+        priority: 1,
+        fieldName: "name",
+        errorMessage: "Name darf nicht leer sein",
+      },
     ];
 
     renderEventInfoPage({formValidation});
 
-    expect(
-      screen.getByText("Name darf nicht leer sein"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Name darf nicht leer sein")).toBeInTheDocument();
   });
 
   test("zeigt den Koch in der Kochliste an", () => {
@@ -303,30 +302,39 @@ describe("EventInfoPage: Bild auswählen", () => {
    * @param file Die auszuwählende Datei.
    */
   const selectPicture = (container: HTMLElement, file: File) => {
-    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const fileInput = container.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
     fireEvent.change(fileInput, {target: {files: [file]}});
   };
 
   test("übernimmt ein JPEG nicht, das der Browser nicht lesen kann", async () => {
-    jest.mocked(canDecodeImage).mockResolvedValue(false);
+    vi.mocked(canDecodeImage).mockResolvedValue(false);
     const {container} = renderEventInfoPage();
 
-    selectPicture(container, new File(["kaputt"], "cover.jpg", {type: "image/jpeg"}));
+    selectPicture(
+      container,
+      new File(["kaputt"], "cover.jpg", {type: "image/jpeg"}),
+    );
 
     await waitFor(() =>
-      expect(mockOnError).toHaveBeenCalledWith(new Error(IMAGE_FORMAT_NOT_SUPPORTED)),
+      expect(mockOnError).toHaveBeenCalledWith(
+        new Error(IMAGE_FORMAT_NOT_SUPPORTED),
+      ),
     );
     expect(mockOnUpdatePicture).not.toHaveBeenCalled();
   });
 
   test("übernimmt ein lesbares JPEG (Gegenprobe)", async () => {
-    jest.mocked(canDecodeImage).mockResolvedValue(true);
+    vi.mocked(canDecodeImage).mockResolvedValue(true);
     const {container} = renderEventInfoPage();
     const picture = new File(["ok"], "cover.jpg", {type: "image/jpeg"});
 
     selectPicture(container, picture);
 
-    await waitFor(() => expect(mockOnUpdatePicture).toHaveBeenCalledWith(picture));
+    await waitFor(() =>
+      expect(mockOnUpdatePicture).toHaveBeenCalledWith(picture),
+    );
     expect(mockOnError).not.toHaveBeenCalled();
   });
 });

@@ -15,12 +15,10 @@ describe("AdminOperationsRepository.convertMaterialToProduct", () => {
 
   beforeEach(() => {
     supabaseMock = createSupabaseMock();
-    supabaseMock.client.rpc = jest
+    supabaseMock.client.rpc = vi
       .fn()
       .mockResolvedValue({data: {new_product_id: "p-new"}, error: null});
-    repo = new AdminOperationsRepository(
-      supabaseMock.client as never,
-    );
+    repo = new AdminOperationsRepository(supabaseMock.client as never);
   });
 
   test("übersetzt die gewählte Diät und Allergene in DB-ENUM-Werte", async () => {
@@ -66,7 +64,7 @@ describe("AdminOperationsRepository.convertMaterialToProduct", () => {
   });
 
   test("propagiert einen RPC-Fehler", async () => {
-    supabaseMock.client.rpc = jest
+    supabaseMock.client.rpc = vi
       .fn()
       .mockResolvedValue({data: null, error: {message: "boom"}});
 
@@ -81,7 +79,7 @@ describe("AdminOperationsRepository — Deploy-Check", () => {
   let repo: AdminOperationsRepository;
 
   const mockRpc = (data: unknown, error: {message: string} | null = null) => {
-    supabaseMock.client.rpc = jest.fn().mockResolvedValue({data, error});
+    supabaseMock.client.rpc = vi.fn().mockResolvedValue({data, error});
   };
 
   beforeEach(() => {

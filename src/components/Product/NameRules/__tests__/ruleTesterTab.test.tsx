@@ -7,7 +7,6 @@
  */
 import React from "react";
 import {render, screen, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {RuleTesterTab} from "../ruleTesterTab";
@@ -91,8 +90,8 @@ const createTester = (
   isCalculating: false,
   hasMaterialLoadError: false,
   hasCalculationError: false,
-  testName: jest.fn().mockResolvedValue(undefined),
-  searchDuplicates: jest.fn().mockResolvedValue(undefined),
+  testName: vi.fn().mockResolvedValue(undefined),
+  searchDuplicates: vi.fn().mockResolvedValue(undefined),
   ...overrides,
 });
 

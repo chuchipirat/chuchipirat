@@ -1,5 +1,5 @@
 /**
- * Vestaboard-Nachricht bei einer neuen Spende (Deno- und Jest-kompatibel,
+ * Vestaboard-Nachricht bei einer neuen Spende (Deno- und Vitest-kompatibel,
  * ohne Deno-Imports).
  *
  * Layout (6 × 22):

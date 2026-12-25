@@ -21,22 +21,24 @@ import {NameHintKind} from "../../Matching/nameHint.types";
 import {createEmptyProduct, Product} from "../../product.types";
 import {createEmptyMaterial, Material} from "../../../Material/material.types";
 
-const mockGetAllMaterials = jest.fn();
+const mockGetAllMaterials = vi.fn();
 // Stabile Instanz wie im echten Context
 const mockDatabase = {materials: {getAllMaterials: mockGetAllMaterials}};
-jest.mock("../../../Database/DatabaseContext", () => ({
+vi.mock("../../../Database/DatabaseContext", () => ({
   useDatabase: () => mockDatabase,
 }));
 
-const mockCaptureException = jest.fn();
-jest.mock("@sentry/react", () => ({
+const mockCaptureException = vi.fn();
+vi.mock("@sentry/react", () => ({
   captureException: (...args: unknown[]) => mockCaptureException(...args),
 }));
 
 // Echter Index, aber jeder Aufbau wird gezählt
-const mockIndexBuilt = jest.fn();
-jest.mock("../../Matching/productMatchIndex.class", () => {
-  const actual = jest.requireActual("../../Matching/productMatchIndex.class");
+const mockIndexBuilt = vi.fn();
+vi.mock("../../Matching/productMatchIndex.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../Matching/productMatchIndex.class")
+  >("../../Matching/productMatchIndex.class");
   class CountingProductMatchIndex extends actual.ProductMatchIndex {
     constructor(
       ...args: ConstructorParameters<typeof actual.ProductMatchIndex>
@@ -123,7 +125,7 @@ const pairNames = (pair: {
 }) => [pair.productA.name, pair.productB.name].sort();
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetAllMaterials.mockReset();
   mockGetAllMaterials.mockResolvedValue([ALUFOLIE]);
 });

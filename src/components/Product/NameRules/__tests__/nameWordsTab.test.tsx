@@ -5,7 +5,6 @@
  */
 import React from "react";
 import {render, screen, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {NameWordsTab} from "../nameWordsTab";
@@ -45,9 +44,9 @@ import {BUTTON_ADD, BUTTON_CANCEL} from "../../../../constants/text/buttons";
 /* =====================================================================
 // Hilfen
 // ===================================================================== */
-const mockOnAdd = jest.fn();
-const mockOnReplace = jest.fn();
-const mockOnRemove = jest.fn();
+const mockOnAdd = vi.fn();
+const mockOnReplace = vi.fn();
+const mockOnRemove = vi.fn();
 
 /** Tab mit echtem Formular-Hook, wie im Dialog verdrahtet. */
 const TabWithForm = ({
@@ -165,11 +164,11 @@ const rowOf = (word: string, target?: string): HTMLElement => {
 };
 
 // jsdom kennt kein Scrollen; ohne Ersatz bräche jeder Klick auf eine Zeile ab
-const mockScrollIntoView = jest.fn();
+const mockScrollIntoView = vi.fn();
 Element.prototype.scrollIntoView = mockScrollIntoView;
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 /* =====================================================================

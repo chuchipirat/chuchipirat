@@ -3,7 +3,7 @@ import {Environment} from "../../Shared/utils.class";
 // Mock für Utils — muss vor dem Import von customTheme stehen
 let mockEnvironment = Environment.production;
 
-jest.mock("../../Shared/utils.class", () => {
+vi.mock("../../Shared/utils.class", () => {
   const actualEnvironment = {
     development: 0,
     test: 1,

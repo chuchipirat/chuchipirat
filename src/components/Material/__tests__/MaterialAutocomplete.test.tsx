@@ -9,7 +9,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {MaterialAutocomplete} from "../materialAutocomplete";
@@ -23,9 +22,30 @@ import {NAME_CHECK_DID_YOU_MEAN} from "../../../constants/text/nameCheck";
 // =================================================================== */
 
 const mockMaterials: Material[] = [
-  {uid: "mat-1", name: "Schwingbesen", type: MaterialType.usage, usable: true, qaChecked: false, qaCheckedAt: null},
-  {uid: "mat-2", name: "Servietten", type: MaterialType.consumable, usable: true, qaChecked: false, qaCheckedAt: null},
-  {uid: "mat-3", name: "Teller", type: MaterialType.usage, usable: true, qaChecked: false, qaCheckedAt: null},
+  {
+    uid: "mat-1",
+    name: "Schwingbesen",
+    type: MaterialType.usage,
+    usable: true,
+    qaChecked: false,
+    qaCheckedAt: null,
+  },
+  {
+    uid: "mat-2",
+    name: "Servietten",
+    type: MaterialType.consumable,
+    usable: true,
+    qaChecked: false,
+    qaCheckedAt: null,
+  },
+  {
+    uid: "mat-3",
+    name: "Teller",
+    type: MaterialType.usage,
+    usable: true,
+    qaChecked: false,
+    qaCheckedAt: null,
+  },
 ];
 
 /* ===================================================================
@@ -34,21 +54,21 @@ const mockMaterials: Material[] = [
 
 describe("MaterialAutocomplete", () => {
   test("Rendert mit ausgewaehltem Material-Wert", () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(
       <MaterialAutocomplete
         material={mockMaterials[0]}
         materials={mockMaterials}
         disabled={false}
         onChange={onChange}
-      />
+      />,
     );
 
     expect(screen.getByDisplayValue("Schwingbesen")).toBeInTheDocument();
   });
 
   test("Zeigt 'Hinzufügen'-Option wenn allowCreateNewMaterial=true und Eingabe nicht existiert", async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(
       <MaterialAutocomplete
         material={null}
@@ -56,7 +76,7 @@ describe("MaterialAutocomplete", () => {
         disabled={false}
         allowCreateNewMaterial={true}
         onChange={onChange}
-      />
+      />,
     );
 
     const input = screen.getByRole("combobox");
@@ -67,7 +87,7 @@ describe("MaterialAutocomplete", () => {
   });
 
   test("Zeigt KEINE 'Hinzufügen'-Option wenn allowCreateNewMaterial=false", async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(
       <MaterialAutocomplete
         material={null}
@@ -75,7 +95,7 @@ describe("MaterialAutocomplete", () => {
         disabled={false}
         allowCreateNewMaterial={false}
         onChange={onChange}
-      />
+      />,
     );
 
     const input = screen.getByRole("combobox");
@@ -86,24 +106,24 @@ describe("MaterialAutocomplete", () => {
   });
 
   test("Zeigt deaktivierten Zustand mit Hilfstext", () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(
       <MaterialAutocomplete
         material={mockMaterials[0]}
         materials={mockMaterials}
         disabled={true}
         onChange={onChange}
-      />
+      />,
     );
 
     expect(screen.getByRole("combobox")).toBeDisabled();
     expect(
-      screen.getByText("Artikel kann nicht geändert werden.")
+      screen.getByText("Artikel kann nicht geändert werden."),
     ).toBeInTheDocument();
   });
 
   test("Zeigt Fehlerzustand mit Fehlertext", () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(
       <MaterialAutocomplete
         material={null}
@@ -111,23 +131,21 @@ describe("MaterialAutocomplete", () => {
         disabled={false}
         onChange={onChange}
         error={{isError: true, errorText: "Material ist Pflichtfeld"}}
-      />
+      />,
     );
 
-    expect(
-      screen.getByText("Material ist Pflichtfeld")
-    ).toBeInTheDocument();
+    expect(screen.getByText("Material ist Pflichtfeld")).toBeInTheDocument();
   });
 
   test("Ruft onChange mit korrekten Parametern bei Auswahl auf", async () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(
       <MaterialAutocomplete
         material={null}
         materials={mockMaterials}
         disabled={false}
         onChange={onChange}
-      />
+      />,
     );
 
     const input = screen.getByRole("combobox");
@@ -152,7 +170,7 @@ describe("MaterialAutocomplete mit Prüfung der Seite", () => {
 
   /** Rendert das Dropdown leer, mit Prüfung, und tippt einen Namen. */
   const typeInDropdown = async (text: string) => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     render(
       <MaterialAutocomplete
         material={null}
@@ -169,7 +187,9 @@ describe("MaterialAutocomplete mit Prüfung der Seite", () => {
   test("Tippfehler: «Meinst du …?» mit dem Material vor «hinzufügen»", async () => {
     await typeInDropdown("Schwingbesn");
 
-    expect(await screen.findByText(NAME_CHECK_DID_YOU_MEAN)).toBeInTheDocument();
+    expect(
+      await screen.findByText(NAME_CHECK_DID_YOU_MEAN),
+    ).toBeInTheDocument();
     expect(
       screen.getAllByRole("option").map((option) => option.textContent),
     ).toEqual(["Schwingbesen", '"Schwingbesn" hinzufügen']);

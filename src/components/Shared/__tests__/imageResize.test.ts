@@ -79,31 +79,47 @@ const stubImageDecoding = (decodable: boolean) => {
       setTimeout(() => (decodable ? this.onload?.() : this.onerror?.()), 0);
     }
   }
-  Object.defineProperty(globalThis, "Image", {configurable: true, value: ImageStub});
+  Object.defineProperty(globalThis, "Image", {
+    configurable: true,
+    value: ImageStub,
+  });
 };
 
 describe("canDecodeImage()", () => {
   const originalImage = globalThis.Image;
 
   beforeEach(() => {
-    Object.defineProperty(URL, "createObjectURL", {configurable: true, value: jest.fn(() => "blob:test")});
-    Object.defineProperty(URL, "revokeObjectURL", {configurable: true, value: jest.fn()});
+    Object.defineProperty(URL, "createObjectURL", {
+      configurable: true,
+      value: vi.fn(() => "blob:test"),
+    });
+    Object.defineProperty(URL, "revokeObjectURL", {
+      configurable: true,
+      value: vi.fn(),
+    });
   });
 
   afterEach(() => {
-    Object.defineProperty(globalThis, "Image", {configurable: true, value: originalImage});
+    Object.defineProperty(globalThis, "Image", {
+      configurable: true,
+      value: originalImage,
+    });
   });
 
   test("liefert true, wenn der Browser das Bild lesen kann", async () => {
     stubImageDecoding(true);
 
-    await expect(canDecodeImage(new Blob(["x"], {type: "image/jpeg"}))).resolves.toBe(true);
+    await expect(
+      canDecodeImage(new Blob(["x"], {type: "image/jpeg"})),
+    ).resolves.toBe(true);
   });
 
   test("liefert false statt zu werfen, wenn das Bild nicht lesbar ist", async () => {
     stubImageDecoding(false);
 
-    await expect(canDecodeImage(new Blob(["x"], {type: "image/jpeg"}))).resolves.toBe(false);
+    await expect(
+      canDecodeImage(new Blob(["x"], {type: "image/jpeg"})),
+    ).resolves.toBe(false);
   });
 
   test("gibt die Objekt-URL in beiden Fällen wieder frei", async () => {

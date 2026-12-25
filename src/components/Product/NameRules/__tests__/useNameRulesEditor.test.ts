@@ -23,9 +23,9 @@ import {
 } from "../../Matching/productMatching.types";
 import {AnalyticsEvent} from "../../../Analytics/analyticsEvents";
 
-const mockGetAllNameWords = jest.fn();
-const mockGetAllSynonyms = jest.fn();
-const mockGetAllAliases = jest.fn();
+const mockGetAllNameWords = vi.fn();
+const mockGetAllSynonyms = vi.fn();
+const mockGetAllAliases = vi.fn();
 
 // Stabile Instanzen wie im echten Context
 const mockDatabase = {
@@ -33,28 +33,28 @@ const mockDatabase = {
   productSynonyms: {getAllSynonyms: mockGetAllSynonyms},
   itemAliases: {getAllAliases: mockGetAllAliases},
 };
-jest.mock("../../../Database/DatabaseContext", () => ({
+vi.mock("../../../Database/DatabaseContext", () => ({
   useDatabase: () => mockDatabase,
 }));
 
 const mockAuthUser = {uid: "user-admin", roles: []};
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
-const mockSaveNameRulesChanges = jest.fn();
-jest.mock("../saveNameRulesChanges", () => ({
+const mockSaveNameRulesChanges = vi.fn();
+vi.mock("../saveNameRulesChanges", () => ({
   saveNameRulesChanges: (...args: unknown[]) =>
     mockSaveNameRulesChanges(...args),
 }));
 
-const mockTrackEvent = jest.fn();
-jest.mock("../../../Analytics/analyticsService", () => ({
+const mockTrackEvent = vi.fn();
+vi.mock("../../../Analytics/analyticsService", () => ({
   trackEvent: (...args: unknown[]) => mockTrackEvent(...args),
   getAnalyticsRole: () => "admin",
 }));
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 import {useNameRulesEditor} from "../useNameRulesEditor";
 
@@ -93,9 +93,9 @@ const renderLoadedEditor = async () => {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   uuidCounter = 0;
-  jest.spyOn(crypto, "randomUUID").mockImplementation(() => {
+  vi.spyOn(crypto, "randomUUID").mockImplementation(() => {
     uuidCounter++;
     return `uuid-${uuidCounter}` as `${string}-${string}-${string}-${string}-${string}`;
   });
@@ -106,7 +106,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
 });
 
 /* =====================================================================

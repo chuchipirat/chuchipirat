@@ -1,3 +1,4 @@
+import type {Mock} from "vitest";
 import * as Sentry from "@sentry/react";
 import {
   captureUnexpectedError,
@@ -15,7 +16,7 @@ import {
   toError,
 } from "../errorUtils";
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 /* ===================================================================
 // ======================== Test-Helfer ==============================
@@ -328,7 +329,8 @@ describe("isForeignKeyViolationOn", () => {
   /** Fehlerform von PostgREST, wie sie in Sentry ankam (CHUCHIPIRAT-JM). */
   const listGoneError = {
     code: "23503",
-    details: 'Key (list_id)=(list-1) is not present in table "event_shopping_lists".',
+    details:
+      'Key (list_id)=(list-1) is not present in table "event_shopping_lists".',
     hint: null,
     message:
       'insert or update on table "event_shopping_list_items" violates foreign key constraint "event_shopping_list_items_list_id_fkey"',
@@ -336,7 +338,10 @@ describe("isForeignKeyViolationOn", () => {
 
   test("erkennt die Verletzung des genannten Fremdschlüssels", () => {
     expect(
-      isForeignKeyViolationOn(listGoneError, "event_shopping_list_items_list_id_fkey"),
+      isForeignKeyViolationOn(
+        listGoneError,
+        "event_shopping_list_items_list_id_fkey",
+      ),
     ).toBe(true);
   });
 
@@ -349,11 +354,16 @@ describe("isForeignKeyViolationOn", () => {
   test("liefert false, wenn der Name nur zufällig in einem anderen Fehler vorkommt", () => {
     expect(
       isForeignKeyViolationOn(
-        {code: "23505", message: "duplicate key event_shopping_list_items_list_id_fkey"},
+        {
+          code: "23505",
+          message: "duplicate key event_shopping_list_items_list_id_fkey",
+        },
         "event_shopping_list_items_list_id_fkey",
       ),
     ).toBe(false);
-    expect(isForeignKeyViolationOn(null, "event_shopping_list_items_list_id_fkey")).toBe(false);
+    expect(
+      isForeignKeyViolationOn(null, "event_shopping_list_items_list_id_fkey"),
+    ).toBe(false);
   });
 });
 
@@ -426,7 +436,7 @@ describe("isChunkLoadError", () => {
 
 describe("captureUnexpectedError", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   // Regression CHUCHIPIRAT-HX: postgrest-js-Wrapper eines fehlgeschlagenen
@@ -458,8 +468,7 @@ describe("captureUnexpectedError", () => {
     captureUnexpectedError(supabaseError, {context: "Test", recipeId: "r-1"});
 
     expect(Sentry.captureException).toHaveBeenCalledTimes(1);
-    const [reported, hint] = (Sentry.captureException as jest.Mock).mock
-      .calls[0];
+    const [reported, hint] = (Sentry.captureException as Mock).mock.calls[0];
     expect(reported).toBeInstanceOf(Error);
     expect(reported.name).toBe("SupabaseError");
     expect(hint).toEqual({extra: {context: "Test", recipeId: "r-1"}});
@@ -522,11 +531,15 @@ describe("isUserAlreadyRegisteredError", () => {
   });
 
   test("erkennt die Meldung auch ohne code", () => {
-    expect(isUserAlreadyRegisteredError(new Error("User already registered"))).toBe(true);
+    expect(
+      isUserAlreadyRegisteredError(new Error("User already registered")),
+    ).toBe(true);
   });
 
   test("liefert false für andere Fehler", () => {
-    expect(isUserAlreadyRegisteredError(new Error("Failed to fetch"))).toBe(false);
+    expect(isUserAlreadyRegisteredError(new Error("Failed to fetch"))).toBe(
+      false,
+    );
     expect(isUserAlreadyRegisteredError({code: "weak_password"})).toBe(false);
     expect(isUserAlreadyRegisteredError(null)).toBe(false);
   });

@@ -10,15 +10,15 @@ import {
 } from "../../../Database/Repository/ItemDecisionLogRepository";
 import {ItemDecisionEvent} from "../../../Product/Matching/productMatching.types";
 
-const mockGetDecisionLogs = jest.fn();
+const mockGetDecisionLogs = vi.fn();
 // Stabile Instanz wie im echten Context
 const mockDatabase = {itemDecisionLogs: {getDecisionLogs: mockGetDecisionLogs}};
-jest.mock("../../../Database/DatabaseContext", () => ({
+vi.mock("../../../Database/DatabaseContext", () => ({
   useDatabase: () => mockDatabase,
 }));
 
-const mockCaptureException = jest.fn();
-jest.mock("@sentry/react", () => ({
+const mockCaptureException = vi.fn();
+vi.mock("@sentry/react", () => ({
   captureException: (...args: unknown[]) => mockCaptureException(...args),
 }));
 
@@ -51,7 +51,7 @@ const deferred = <Value>() => {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetDecisionLogs.mockResolvedValue({logs: [LOG], hasMore: true});
 });
 

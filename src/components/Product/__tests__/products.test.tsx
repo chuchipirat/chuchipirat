@@ -10,7 +10,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -29,27 +28,28 @@ const mockAuthUser = {
   email: "admin@chuchipirat.ch",
   roles: ["communityLeader", "admin"],
 };
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock: useCustomDialog — simuliert den Bestaetigungsdialog */
-const mockCustomDialog = jest.fn();
-jest.mock("../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../Shared/customDialogContext"),
+const mockCustomDialog = vi.fn();
+vi.mock("../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<typeof import("../../Shared/customDialogContext")>(
+    "../../Shared/customDialogContext",
+  )),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({SIGN_IN_HEADER: "test-image.png"}),
   },
 }));
 
-
 /** Mock: @mui/x-data-grid — DataGrid rendert nicht korrekt in jsdom */
-jest.mock("@mui/x-data-grid", () => ({
+vi.mock("@mui/x-data-grid", () => ({
   DataGrid: ({rows, columns: _columns}: any) => (
     <div data-testid="mock-data-grid">
       {rows?.map((row: any) => (
@@ -65,19 +65,19 @@ jest.mock("@mui/x-data-grid", () => ({
     virtualScroller: "virtualScroller",
   },
 }));
-jest.mock("@mui/x-data-grid/locales", () => ({
+vi.mock("@mui/x-data-grid/locales", () => ({
   deDE: {components: {MuiDataGrid: {defaultProps: {localeText: {}}}}},
 }));
 
 /** Mock: ProductRepository-Methoden */
-const mockGetAllProducts = jest.fn();
-const mockUpdateProduct = jest.fn();
-const mockGetAllDepartments = jest.fn();
-const mockGetAllUnits = jest.fn();
-const mockGetAllNameWords = jest.fn();
-const mockGetAllSynonyms = jest.fn();
-const mockGetDuplicateDismissals = jest.fn();
-const mockDismissDuplicatePair = jest.fn();
+const mockGetAllProducts = vi.fn();
+const mockUpdateProduct = vi.fn();
+const mockGetAllDepartments = vi.fn();
+const mockGetAllUnits = vi.fn();
+const mockGetAllNameWords = vi.fn();
+const mockGetAllSynonyms = vi.fn();
+const mockGetDuplicateDismissals = vi.fn();
+const mockDismissDuplicatePair = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
@@ -154,7 +154,7 @@ const renderProductsPage = () => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetAllProducts.mockResolvedValue(mockProducts);
   mockUpdateProduct.mockResolvedValue(mockProducts[0]);
   mockGetAllDepartments.mockResolvedValue([

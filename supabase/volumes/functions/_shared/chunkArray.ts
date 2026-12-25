@@ -5,7 +5,7 @@
  * `messageVersions`-Feld erlaubt nur eine begrenzte Anzahl Empfänger pro
  * API-Call, siehe emailService.ts/sendBulkEmail). Bewusst als eigenständiges,
  * von Deno-spezifischen Imports freies Modul (analog zu fetchAllRows.ts),
- * damit es direkt per Jest testbar ist — emailService.ts selbst kann das
+ * damit es direkt per Vitest testbar ist — emailService.ts selbst kann das
  * wegen seines `https://deno.land/...`-Imports (denomailer) nicht.
  *
  * @example

@@ -3,7 +3,6 @@
  * Einkaufsliste: keine Abfrage ohne fehlende Einträge, nur die nötigen
  * Abfragen, und der Hinweis erscheint auch, wenn der Stand nicht lädt.
  */
-import "@testing-library/jest-dom";
 import {render, screen} from "@testing-library/react";
 
 import {notifyMissingListItems} from "../notifyMissingListItems";
@@ -13,8 +12,8 @@ import {DatabaseService} from "../../../Database/DatabaseService";
 import {ItemDeactivationReason} from "../../../Product/Matching/productMatching.types";
 import {captureUnexpectedError} from "../../../../utils/errorUtils";
 
-jest.mock("../../../../utils/errorUtils", () => ({
-  captureUnexpectedError: jest.fn(),
+vi.mock("../../../../utils/errorUtils", () => ({
+  captureUnexpectedError: vi.fn(),
 }));
 
 const philadelphia: MissingListItem = {
@@ -28,7 +27,7 @@ const philadelphia: MissingListItem = {
 /** Datenbank-Attrappe mit den zwei Abfragen für deaktivierte Einträge. */
 const createDatabase = () => ({
   products: {
-    getDeactivatedProducts: jest.fn().mockResolvedValue([
+    getDeactivatedProducts: vi.fn().mockResolvedValue([
       {
         uid: "p-phil",
         name: "Philadelphia",
@@ -40,7 +39,7 @@ const createDatabase = () => ({
       },
     ]),
   },
-  materials: {getDeactivatedMaterials: jest.fn().mockResolvedValue([])},
+  materials: {getDeactivatedMaterials: vi.fn().mockResolvedValue([])},
 });
 
 /** Ruft den Hinweis mit einer Attrappe für den Dialog auf. */
@@ -48,7 +47,7 @@ const notify = async (
   missingItems: MissingListItem[],
   database: ReturnType<typeof createDatabase>,
 ) => {
-  const customDialog = jest.fn().mockResolvedValue(true);
+  const customDialog = vi.fn().mockResolvedValue(true);
   await notifyMissingListItems({
     missingItems,
     activeItems: {products: [], materials: []},
@@ -59,7 +58,7 @@ const notify = async (
 };
 
 describe("notifyMissingListItems", () => {
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   test("ohne fehlende Einträge: keine Abfrage, kein Dialog", async () => {
     const database = createDatabase();

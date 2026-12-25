@@ -26,7 +26,7 @@ import {
 import {DatabaseService} from "../../../Database/DatabaseService";
 import {AuthUser} from "../../../Session/authUser.class";
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 /* =====================================================================
 // Mock-Datenbank
@@ -34,13 +34,13 @@ jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
 /** Alle Schreibaufrufe in der Reihenfolge, in der sie kamen. */
 let callLog: string[] = [];
 
-const mockDeleteNameWord = jest.fn();
-const mockUpdateNameWord = jest.fn();
-const mockInsertNameWord = jest.fn();
-const mockDeleteSynonym = jest.fn();
-const mockInsertSynonym = jest.fn();
-const mockDeleteAlias = jest.fn();
-const mockInsertAlias = jest.fn();
+const mockDeleteNameWord = vi.fn();
+const mockUpdateNameWord = vi.fn();
+const mockInsertNameWord = vi.fn();
+const mockDeleteSynonym = vi.fn();
+const mockInsertSynonym = vi.fn();
+const mockDeleteAlias = vi.fn();
+const mockInsertAlias = vi.fn();
 
 const database = {
   productNameWords: {
@@ -114,7 +114,7 @@ const save = (changes: Partial<NameRulesChanges>) =>
   });
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   callLog = [];
   mockDeleteNameWord.mockImplementation(async (uid: string) => {
     callLog.push(`deleteNameWord:${uid}`);

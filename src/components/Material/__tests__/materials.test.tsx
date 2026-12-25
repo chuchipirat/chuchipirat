@@ -11,7 +11,6 @@ Object.assign(globalThis, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -28,20 +27,20 @@ const mockAuthUser = {
   email: "leader@chuchipirat.ch",
   roles: ["communityLeader"],
 };
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({SIGN_IN_HEADER: "test-image.png"}),
   },
 }));
 
 /** Mock: MaterialRepository-Methoden */
-const mockGetAllMaterials = jest.fn();
-const mockUpdateMaterial = jest.fn();
+const mockGetAllMaterials = vi.fn();
+const mockUpdateMaterial = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
@@ -81,7 +80,7 @@ const mockMaterials = [
 /**
  * Zeitlimit für Tests, die den ganzen Ablauf Bearbeiten → Deaktivieren-Dialog
  * → Speichern klicken. Lokal dauert das gut 2 s, auf dem langsameren
- * CI-Runner über die 5 s von Jest.
+ * CI-Runner über die 5 s von Vitest.
  */
 const FULL_FLOW_TIMEOUT_MS = 15_000;
 
@@ -103,7 +102,7 @@ const renderMaterialPage = () => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetAllMaterials.mockResolvedValue(mockMaterials);
   mockUpdateMaterial.mockResolvedValue(undefined);
 });

@@ -14,16 +14,18 @@ import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual("../../../Shared/sessionStorageHandler.class");
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -129,7 +131,7 @@ describe("DepartmentRepository", () => {
     test("Lädt alle Abteilungen sortiert nach Name", async () => {
       const mockData = [testRow, testRow2];
       // findMany endet mit order() — order() muss thenable sein
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -146,7 +148,7 @@ describe("DepartmentRepository", () => {
     });
 
     test("Gibt leeres Array zurück wenn keine Abteilungen vorhanden", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [],
         error: null,
       });
@@ -186,9 +188,9 @@ describe("DepartmentRepository", () => {
         error: {message: "Insert failed"},
       });
 
-      await expect(
-        repo.createDepartment("Test", 1, authUser)
-      ).rejects.toEqual({message: "Insert failed"});
+      await expect(repo.createDepartment("Test", 1, authUser)).rejects.toEqual({
+        message: "Insert failed",
+      });
     });
   });
 
