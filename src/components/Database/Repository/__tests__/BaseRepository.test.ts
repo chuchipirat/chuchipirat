@@ -382,39 +382,6 @@ describe("BaseRepository", () => {
   });
 
   /* ------------------------------------------
-  // increment()
-  // ------------------------------------------ */
-  describe("increment()", () => {
-    test("Feld atomar inkrementieren", async () => {
-      supabaseMock.client.rpc.mockResolvedValue({data: null, error: null});
-
-      await repo.increment({
-        id: "test-id-123",
-        field: "counter",
-        amount: 1,
-      });
-
-      expect(supabaseMock.client.rpc).toHaveBeenCalledWith("increment_field", {
-        table_name: "test_table",
-        row_id: "test-id-123",
-        field_name: "counter",
-        amount: 1,
-      });
-    });
-
-    test("Fehler bei increment() werfen", async () => {
-      supabaseMock.client.rpc.mockResolvedValue({
-        data: null,
-        error: {message: "RPC failed"},
-      });
-
-      await expect(
-        repo.increment({id: "test-id", field: "counter", amount: 1})
-      ).rejects.toEqual({message: "RPC failed"});
-    });
-  });
-
-  /* ------------------------------------------
   // remove()
   // ------------------------------------------ */
   describe("remove()", () => {
@@ -563,59 +530,6 @@ describe("BaseRepository", () => {
 
       expect(onError).toHaveBeenCalled();
       expect(onData).not.toHaveBeenCalled();
-    });
-  });
-
-  /* ------------------------------------------
-  // incrementMany()
-  // ------------------------------------------ */
-  describe("incrementMany()", () => {
-    test("Mehrere Felder sequenziell inkrementieren", async () => {
-      supabaseMock.client.rpc.mockResolvedValue({data: null, error: null});
-
-      await repo.incrementMany({
-        id: "test-id-123",
-        increments: [
-          {field: "counter_a", amount: 1},
-          {field: "counter_b", amount: -2},
-        ],
-      });
-
-      expect(supabaseMock.client.rpc).toHaveBeenCalledTimes(2);
-      expect(supabaseMock.client.rpc).toHaveBeenCalledWith("increment_field", {
-        table_name: "test_table",
-        row_id: "test-id-123",
-        field_name: "counter_a",
-        amount: 1,
-      });
-      expect(supabaseMock.client.rpc).toHaveBeenCalledWith("increment_field", {
-        table_name: "test_table",
-        row_id: "test-id-123",
-        field_name: "counter_b",
-        amount: -2,
-      });
-    });
-
-    test("Leeres Array verursacht keinen RPC-Aufruf", async () => {
-      await repo.incrementMany({id: "test-id", increments: []});
-
-      expect(supabaseMock.client.rpc).not.toHaveBeenCalled();
-    });
-
-    test("Fehler beim zweiten Increment bricht ab", async () => {
-      supabaseMock.client.rpc
-        .mockResolvedValueOnce({data: null, error: null})
-        .mockResolvedValueOnce({data: null, error: {message: "RPC failed"}});
-
-      await expect(
-        repo.incrementMany({
-          id: "test-id",
-          increments: [
-            {field: "a", amount: 1},
-            {field: "b", amount: 1},
-          ],
-        })
-      ).rejects.toEqual({message: "RPC failed"});
     });
   });
 

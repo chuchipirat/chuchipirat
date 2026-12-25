@@ -104,24 +104,6 @@ interface UpsertParams<TDomain> {
   authUser: AuthUser;
 }
 
-/** Parameter für {@link BaseRepository.increment} */
-interface IncrementParams {
-  /** ID des Datensatzes */
-  id: string;
-  /** Name des Feldes, das inkrementiert werden soll */
-  field: string;
-  /** Betrag der Inkrementierung (kann auch negativ sein) */
-  amount: number;
-}
-
-/** Parameter für {@link BaseRepository.incrementMany} */
-interface IncrementManyParams {
-  /** ID des Datensatzes */
-  id: string;
-  /** Liste der zu inkrementierenden Felder mit Beträgen */
-  increments: {field: string; amount: number}[];
-}
-
 export abstract class BaseRepository<TDomain, TRow extends Record<string, unknown>> {
   protected client: SupabaseClient;
 
@@ -386,46 +368,6 @@ export abstract class BaseRepository<TDomain, TRow extends Record<string, unknow
     const domain = this.toDomain(data as TRow);
     this.cacheUpsert(id, domain);
     return domain;
-  }
-
-  /* =====================================================================
-  // Atomares Inkrementieren eines einzelnen Feldes
-  // ===================================================================== */
-  /**
-   * Inkrementiert ein numerisches Feld atomar via DB-Funktion.
-   * @param params - id: Datensatz-ID, field: Feldname, amount: Betrag (auch negativ möglich)
-   */
-  async increment({id, field, amount}: IncrementParams): Promise<void> {
-    const {error} = await this.client.rpc("increment_field", {
-      table_name: this.tableName,
-      row_id: id,
-      field_name: field,
-      amount: amount,
-    });
-
-    if (error) throw error;
-
-    SessionStorageHandler.incrementFieldValue({
-      storageObjectProperty: this.getCacheConfig(),
-      documentUid: id,
-      field,
-      value: amount,
-    });
-  }
-
-  /* =====================================================================
-  // Atomares Inkrementieren mehrerer Felder
-  // ===================================================================== */
-  /**
-   * Inkrementiert mehrere numerische Felder eines Datensatzes sequentiell.
-   * @param params - id: Datensatz-ID, increments: Array mit Feld-/Betrag-Paaren
-   */
-  async incrementMany({id, increments}: IncrementManyParams): Promise<void> {
-    // Execute increments sequentially since Supabase doesn't have a native
-    // multi-field increment. Could be replaced with a DB function later.
-    for (const inc of increments) {
-      await this.increment({id, field: inc.field, amount: inc.amount});
-    }
   }
 
   /* =====================================================================

@@ -117,29 +117,29 @@ describe("SupabaseMessageHandler", () => {
 
     // Regression CHUCHIPIRAT-GW: Löschen eines Produkts/Materials/Rezepts,
     // das noch in einem Menüplan verwendet wird (ON DELETE RESTRICT).
-    test("Übersetzt eine FK-Verletzung beim Löschen (Produkt in Menüplan verwendet)", () => {
-      const error = {
-        message:
-          'update or delete on table "products" violates foreign key constraint "event_menue_products_product_id_fkey" on table "event_menue_products"',
-      };
-
-      const result = SupabaseMessageHandler.translateMessage(error);
-
-      expect(result).toBe(
-        "Dieses Element kann nicht gelöscht werden, da es noch in einem Menüplan verwendet wird.",
+    // Produkte und Materialien: Seit Rezepte das Löschen auch verhindern,
+    // nennt die Meldung den Ausweg statt nur den Menüplan.
+    test.each([
+      'update or delete on table "products" violates foreign key constraint "event_menue_products_product_id_fkey" on table "event_menue_products"',
+      'update or delete on table "products" violates foreign key constraint "recipe_ingredients_product_id_fkey" on table "recipe_ingredients"',
+    ])("Produkt noch verwendet: nennt den Ausweg (%s)", (message) => {
+      expect(SupabaseMessageHandler.translateMessage({message})).toBe(
+        "Ein Produkt lässt sich erst löschen, wenn es nirgends mehr vorkommt. Führe es mit einem anderen Produkt zusammen oder deaktiviere es.",
       );
     });
 
-    test("Übersetzt eine FK-Verletzung auch für Materialien und Rezepte", () => {
+    test("Material noch verwendet: nennt den Ausweg", () => {
       expect(
         SupabaseMessageHandler.translateMessage({
           message:
-            'update or delete on table "materials" violates foreign key constraint "event_menue_materials_material_id_fkey" on table "event_menue_materials"',
+            'update or delete on table "materials" violates foreign key constraint "recipe_materials_material_id_fkey" on table "recipe_materials"',
         }),
       ).toBe(
-        "Dieses Element kann nicht gelöscht werden, da es noch in einem Menüplan verwendet wird.",
+        "Ein Material lässt sich erst löschen, wenn es nirgends mehr vorkommt. Führe es mit einem anderen Material zusammen oder deaktiviere es.",
       );
+    });
 
+    test("Rezept im Menüplan: bisherige Meldung", () => {
       expect(
         SupabaseMessageHandler.translateMessage({
           message:

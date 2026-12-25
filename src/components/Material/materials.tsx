@@ -42,16 +42,12 @@ import {
   MATERIAL_TYPE_USAGE as TEXT_MATERIAL_TYPE_USAGE,
   USABLE as TEXT_USABLE,
   SAVE_SUCCESS as TEXT_SAVE_SUCCESS,
-  DELETE as TEXT_DELETE,
 } from "../../constants/text";
 import {
   QA_CHECKED as TEXT_QA_CHECKED,
   QA_ISSUES as TEXT_QA_ISSUES,
   DELETE_MATERIAL as TEXT_DELETE_MATERIAL,
-  DELETE_MATERIAL_CONFIRM as TEXT_DELETE_MATERIAL_CONFIRM,
   DELETE_MATERIAL_SUCCESS as TEXT_DELETE_MATERIAL_SUCCESS,
-  MATERIAL_IN_USE_WARNING as TEXT_MATERIAL_IN_USE_WARNING,
-  MATERIAL_NOT_IN_USE as TEXT_MATERIAL_NOT_IN_USE,
   CONVERT_TO_PRODUCT as TEXT_CONVERT_TO_PRODUCT,
   MATERIAL_CONVERTED_TO_PRODUCT as TEXT_MATERIAL_CONVERTED_TO_PRODUCT,
   CHECK_WHERE_USED as TEXT_CHECK_WHERE_USED,
@@ -81,12 +77,13 @@ import {
   ZoomOutMap as ZoomOutMapIcon,
 } from "@mui/icons-material";
 
-import {CustomSnackbar,
+import {
+  CustomSnackbar,
   SNACKBAR_INITIAL_STATE_VALUES,
   SnackbarState,
 } from "../Shared/customSnackbar";
 import {useCustomStyles} from "../../constants/styles";
-import {DialogType, useCustomDialog} from "../Shared/customDialogContext";
+import {useCustomDialog} from "../Shared/customDialogContext";
 import {
   MaterialsQaFilterBar,
   QaFilterStatus,
@@ -101,7 +98,7 @@ import {
 } from "../../utils/errorUtils";
 import {DialogConvertMaterialToProduct} from "./dialogConvertMaterialToProduct";
 import {DialogWhereUsedMaterial} from "./dialogWhereUsedMaterial";
-import {WhereUsedResultPanel} from "../Admin/whereUsedResultPanel";
+import {confirmItemDeletion} from "../Product/Deletion/confirmItemDeletion";
 
 import AuthUser from "../Session/authUser.class";
 import {Material, MaterialType} from "./material.types";
@@ -546,38 +543,11 @@ const MaterialPage = () => {
         "material",
       );
 
-      const dialogText =
-        references.length > 0 ? (
-          <React.Fragment>
-            <Typography
-              variant="body2"
-              gutterBottom
-              sx={{
-                color: "warning.main",
-                fontWeight: "bold",
-              }}
-            >
-              {TEXT_MATERIAL_IN_USE_WARNING}
-            </Typography>
-            <WhereUsedResultPanel entries={references} />
-          </React.Fragment>
-        ) : (
-          <Typography
-            variant="body2"
-            sx={{
-              color: "text.secondary",
-            }}
-          >
-            {TEXT_MATERIAL_NOT_IN_USE}
-          </Typography>
-        );
-
-      const confirmed = await customDialog({
-        dialogType: DialogType.Confirm,
-        destructive: true,
-        buttonTextConfirm: TEXT_DELETE,
-        title: TEXT_DELETE_MATERIAL_CONFIRM(material.name),
-        text: dialogText,
+      const confirmed = await confirmItemDeletion({
+        itemType: "material",
+        itemName: material.name,
+        references,
+        customDialog,
       });
 
       if (confirmed) {
@@ -588,11 +558,10 @@ const MaterialPage = () => {
         });
       }
     } catch (error) {
-      // Löschen trotz Verwendung in einem Menüplan (ON DELETE RESTRICT) —
-      // die Where-Used-Prüfung oben warnt bereits, verhindert die Aktion aber
-      // nicht. Erwartetes, von der DB korrekt verhindertes Verhalten, kein
-      // Bug: Nutzer-Hinweis anzeigen (übersetzt via SupabaseMessageHandler),
-      // nicht an Sentry melden.
+      // Verwendet und darum von der DB abgelehnt (ON DELETE RESTRICT): Der
+      // Dialog oben verhindert das schon; die Meldung kommt nur, wenn jemand
+      // den Eintrag inzwischen verwendet hat. Hinweis, kein Bug: nicht an
+      // Sentry melden.
       if (!isForeignKeyViolationError(error)) {
         Sentry.captureException(error, {
           extra: {context: "Material löschen", materialUid: material.uid},

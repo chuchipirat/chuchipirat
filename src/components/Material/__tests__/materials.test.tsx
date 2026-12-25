@@ -53,8 +53,22 @@ const mockDatabase = {
 
 /** Testdaten: Materialien */
 const mockMaterials = [
-  {uid: "mat-1", name: "Teller", type: 2, usable: true, qaChecked: false, qaCheckedAt: null},
-  {uid: "mat-2", name: "Servietten", type: 1, usable: true, qaChecked: false, qaCheckedAt: null},
+  {
+    uid: "mat-1",
+    name: "Teller",
+    type: 2,
+    usable: true,
+    qaChecked: false,
+    qaCheckedAt: null,
+  },
+  {
+    uid: "mat-2",
+    name: "Servietten",
+    type: 1,
+    usable: true,
+    qaChecked: false,
+    qaCheckedAt: null,
+  },
 ];
 
 /* ===================================================================
@@ -71,13 +85,16 @@ const mockMaterials = [
  */
 const FULL_FLOW_TIMEOUT_MS = 15_000;
 
+/** Wie lange der Test auf das Schliessen eines Dialogs wartet. */
+const DIALOG_CLOSE_TIMEOUT_MS = 5_000;
+
 const renderMaterialPage = () => {
   return render(
     <MemoryRouter initialEntries={["/materials"]}>
       <DatabaseContext.Provider value={mockDatabase}>
         <MaterialPage />
       </DatabaseContext.Provider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -136,7 +153,7 @@ describe("MaterialPage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /Bearbeiten/i})
+          screen.getByRole("button", {name: /Bearbeiten/i}),
         ).toBeInTheDocument();
       });
     });
@@ -149,7 +166,9 @@ describe("MaterialPage", () => {
       // Bearbeitungsmodus aktivieren, dann direkt speichern ohne Änderung
       await userEvent.click(screen.getByRole("button", {name: /Bearbeiten/i}));
       await waitFor(() =>
-        expect(screen.getByRole("button", {name: /Speichern/i})).toBeInTheDocument()
+        expect(
+          screen.getByRole("button", {name: /Speichern/i}),
+        ).toBeInTheDocument(),
       );
       await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
@@ -157,51 +176,69 @@ describe("MaterialPage", () => {
       expect(mockUpdateMaterial).not.toHaveBeenCalled();
     });
 
-    test("Speichern ruft updateMaterial nur für geänderte Materialien auf", async () => {
-      renderMaterialPage();
+    test(
+      "Speichern ruft updateMaterial nur für geänderte Materialien auf",
+      async () => {
+        renderMaterialPage();
 
-      await waitFor(() => expect(mockGetAllMaterials).toHaveBeenCalled());
+        await waitFor(() => expect(mockGetAllMaterials).toHaveBeenCalled());
 
-      // Bearbeitungsmodus aktivieren
-      await userEvent.click(screen.getByRole("button", {name: /Bearbeiten/i}));
-
-      // Zeile mit "Teller" finden und darin die «Nutzbar»-Checkbox anklicken.
-      // Im Edit-Modus enthält jede DataGrid-Zeile: 1 Selection-Checkbox (unchecked),
-      // 1 Usable-Checkbox (checked) und 1 QA-Checkbox (unchecked).
-      // Wir suchen die einzige bereits aktivierte Checkbox in der Zeile.
-      const tellerRow = screen.getByRole("row", {name: /Teller/i});
-      const checkboxesInRow = within(tellerRow).getAllByRole("checkbox");
-      const usableCheckbox = checkboxesInRow.find(
-        (checkbox) => (checkbox as HTMLInputElement).checked
-      );
-      expect(usableCheckbox).toBeDefined();
-      await userEvent.click(usableCheckbox!);
-
-      // Abwählen fragt zuerst nach dem Grund
-      await userEvent.click(screen.getByRole("radio", {name: "Kein Produkt"}));
-      await userEvent.click(screen.getByRole("button", {name: "Deaktivieren"}));
-
-      // Speichern
-      await userEvent.click(
-        await screen.findByRole("button", {name: /Speichern/i})
-      );
-
-      // Nur mat-1 wurde geändert → genau ein updateMaterial-Aufruf, mit Grund
-      await waitFor(() => {
-        expect(mockUpdateMaterial).toHaveBeenCalledTimes(1);
-        expect(mockUpdateMaterial).toHaveBeenCalledWith(
-          expect.objectContaining({
-            uid: "mat-1",
-            usable: false,
-            deactivation: {
-              reason: "not_a_product",
-              note: null,
-              replacementUid: null,
-            },
-          }),
-          mockAuthUser
+        // Bearbeitungsmodus aktivieren
+        await userEvent.click(
+          screen.getByRole("button", {name: /Bearbeiten/i}),
         );
-      });
-    }, FULL_FLOW_TIMEOUT_MS);
+
+        // Zeile mit "Teller" finden und darin die «Nutzbar»-Checkbox anklicken.
+        // Im Edit-Modus enthält jede DataGrid-Zeile: 1 Selection-Checkbox (unchecked),
+        // 1 Usable-Checkbox (checked) und 1 QA-Checkbox (unchecked).
+        // Wir suchen die einzige bereits aktivierte Checkbox in der Zeile.
+        const tellerRow = screen.getByRole("row", {name: /Teller/i});
+        const checkboxesInRow = within(tellerRow).getAllByRole("checkbox");
+        const usableCheckbox = checkboxesInRow.find(
+          (checkbox) => (checkbox as HTMLInputElement).checked,
+        );
+        expect(usableCheckbox).toBeDefined();
+        await userEvent.click(usableCheckbox!);
+
+        // Abwählen fragt zuerst nach dem Grund
+        await userEvent.click(
+          screen.getByRole("radio", {name: "Kein Produkt"}),
+        );
+        await userEvent.click(
+          screen.getByRole("button", {name: "Deaktivieren"}),
+        );
+
+        // Der Dialog schliesst mit einer Animation. Bis sie fertig ist, ist die
+        // Seite dahinter aria-hidden und «Speichern» für Testing Library nicht
+        // auffindbar; auf dem langsamen CI-Runner dauert das über 1 s.
+        await waitFor(
+          () => expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+          {timeout: DIALOG_CLOSE_TIMEOUT_MS},
+        );
+
+        // Speichern
+        await userEvent.click(
+          await screen.findByRole("button", {name: /Speichern/i}),
+        );
+
+        // Nur mat-1 wurde geändert → genau ein updateMaterial-Aufruf, mit Grund
+        await waitFor(() => {
+          expect(mockUpdateMaterial).toHaveBeenCalledTimes(1);
+          expect(mockUpdateMaterial).toHaveBeenCalledWith(
+            expect.objectContaining({
+              uid: "mat-1",
+              usable: false,
+              deactivation: {
+                reason: "not_a_product",
+                note: null,
+                replacementUid: null,
+              },
+            }),
+            mockAuthUser,
+          );
+        });
+      },
+      FULL_FLOW_TIMEOUT_MS,
+    );
   });
 });

@@ -25,6 +25,7 @@ const CUSTOM_DIALOG_INITIAL_STATE: State = {
   buttonTextConfirm: "",
   buttonTextCancel: "",
   destructive: false,
+  hideCancel: false,
   options: [],
 };
 
@@ -73,6 +74,7 @@ type State = {
   buttonTextConfirm: string;
   buttonTextCancel: string;
   destructive: boolean;
+  hideCancel: boolean;
   deletionDialogProperties?: DeletionDialogProperties;
   singleTextInputProperties?: SingleTextInputProperties;
   options: Option[];
@@ -100,6 +102,11 @@ interface DialogContentProps {
    * Bestätigen-Button wird rot, der Fokus startet auf "Abbrechen".
    */
   destructive?: boolean;
+  /**
+   * Nur `DialogType.Confirm`: ohne «Abbrechen», für einen Dialog, der nur
+   * informiert. Der einzige Button bestätigt.
+   */
+  hideCancel?: boolean;
   deletionDialogProperties?: DeletionDialogProperties;
   singleTextInputProperties?: SingleTextInputProperties;
   options?: Option[];
@@ -186,6 +193,7 @@ export const useCustomDialog = () => {
     buttonTextCancel,
     buttonTextConfirm,
     destructive,
+    hideCancel,
     deletionDialogProperties,
     singleTextInputProperties,
     options,
@@ -200,6 +208,7 @@ export const useCustomDialog = () => {
         buttonTextConfirm: buttonTextConfirm ? buttonTextConfirm : TEXT_OK,
         buttonTextCancel: buttonTextCancel ? buttonTextCancel : TEXT_CANCEL,
         destructive: destructive ?? false,
+        hideCancel: hideCancel ?? false,
         deletionDialogProperties: deletionDialogProperties,
         singleTextInputProperties: singleTextInputProperties,
         options: options,

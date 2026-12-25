@@ -46,16 +46,12 @@ import {
   SHOW_ALL_PRODUCTS as TEXT_SHOW_ALL_PRODUCTS,
   SHOW_ONLY_NEWEST_PRODUCTS as TEXT_SHOW_ONLY_NEWEST_PRODUCTS,
   CONVERT_TO_MATERIAL as TEXT_CONVERT_TO_MATERIAL,
-  DELETE as TEXT_DELETE,
 } from "../../constants/text";
 import {
   QA_CHECKED as TEXT_QA_CHECKED,
   QA_ISSUES as TEXT_QA_ISSUES,
   FIND_DUPLICATES as TEXT_FIND_DUPLICATES,
   DELETE_PRODUCT as TEXT_DELETE_PRODUCT,
-  DELETE_PRODUCT_CONFIRM as TEXT_DELETE_PRODUCT_CONFIRM,
-  PRODUCT_IN_USE_WARNING as TEXT_PRODUCT_IN_USE_WARNING,
-  PRODUCT_NOT_IN_USE as TEXT_PRODUCT_NOT_IN_USE,
   NAME_RULES_TITLE as TEXT_NAME_RULES_TITLE,
   DUPLICATE_PAIR_DETAIL as TEXT_DUPLICATE_PAIR_DETAIL,
   CHECK_WHERE_USED as TEXT_CHECK_WHERE_USED,
@@ -124,7 +120,7 @@ import {DuplicatePair} from "./Matching/findDuplicatePairs";
 import {DialogWhereUsedProduct} from "./dialogWhereUsedProduct";
 import {detectProductIssues} from "./productQaUtils";
 import {ReducerActions} from "./useProductsQa";
-import {WhereUsedResultPanel} from "../Admin/whereUsedResultPanel";
+import {confirmItemDeletion} from "./Deletion/confirmItemDeletion";
 import {trackEvent, getAnalyticsRole} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
 import {useDebouncedValue} from "../../hooks/useDebouncedValue";
@@ -254,38 +250,11 @@ const ProductsPage = () => {
         "product",
       );
 
-      const dialogText =
-        references.length > 0 ? (
-          <React.Fragment>
-            <Typography
-              variant="body2"
-              gutterBottom
-              sx={{
-                color: "warning.main",
-                fontWeight: "bold",
-              }}
-            >
-              {TEXT_PRODUCT_IN_USE_WARNING}
-            </Typography>
-            <WhereUsedResultPanel entries={references} />
-          </React.Fragment>
-        ) : (
-          <Typography
-            variant="body2"
-            sx={{
-              color: "text.secondary",
-            }}
-          >
-            {TEXT_PRODUCT_NOT_IN_USE}
-          </Typography>
-        );
-
-      const confirmed = await customDialog({
-        dialogType: DialogType.Confirm,
-        destructive: true,
-        buttonTextConfirm: TEXT_DELETE,
-        title: TEXT_DELETE_PRODUCT_CONFIRM(product.name),
-        text: dialogText,
+      const confirmed = await confirmItemDeletion({
+        itemType: "product",
+        itemName: product.name,
+        references,
+        customDialog,
       });
 
       if (confirmed) {
@@ -300,11 +269,10 @@ const ProductsPage = () => {
         hook.onDeleteProduct(product);
       }
     } catch (error) {
-      // Löschen trotz Verwendung in einem Menüplan (ON DELETE RESTRICT) —
-      // die Where-Used-Prüfung oben warnt bereits, verhindert die Aktion aber
-      // nicht. Erwartetes, von der DB korrekt verhindertes Verhalten, kein
-      // Bug: Nutzer-Hinweis anzeigen (übersetzt via SupabaseMessageHandler),
-      // nicht an Sentry melden.
+      // Verwendet und darum von der DB abgelehnt (ON DELETE RESTRICT): Der
+      // Dialog oben verhindert das schon; die Meldung kommt nur, wenn jemand
+      // den Eintrag inzwischen verwendet hat. Hinweis, kein Bug: nicht an
+      // Sentry melden.
       if (!isForeignKeyViolationError(error)) {
         Sentry.captureException(error, {
           extra: {context: "Produkt löschen", productUid: product.uid},
