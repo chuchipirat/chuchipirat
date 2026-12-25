@@ -58,6 +58,7 @@ import {
   mockCustomDialog,
   resetExpenseTrackingMocks,
 } from "../__mocks__/expenseTrackingPage.mock";
+import type {DatePickerMockProps} from "../__mocks__/expenseTrackingPage.mock";
 /**
  * Mock: customDialog — die Tests steuern, was die Nutzer:in «antwortet».
  * `vi.mock` muss auf oberster Ebene der Datei stehen: Es wird vor den
@@ -80,7 +81,7 @@ vi.mock("@sentry/react", async () => ({
   captureMessage: vi.fn(),
 }));
 vi.mock("@mui/x-date-pickers", () => ({
-  DatePicker: (props: any) => (
+  DatePicker: (props: DatePickerMockProps) => (
     <div>
       <input
         data-testid={`datepicker-${props.label}`}

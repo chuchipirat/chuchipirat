@@ -20,6 +20,23 @@ import {budget2, budget as mockBudget} from "../Budget/__mocks__/budget.mock";
 import {LOADING_MENUPLAN} from "../Evaluation/__mocks__/menuplan.mock";
 import {expense as mockExpense} from "../Expense/__mocks__/expense.mock";
 import {ExpenseDomain} from "../Expense/expense.types";
+import type {Dayjs} from "dayjs";
+import type {ReactNode} from "react";
+
+/**
+ * Props, die der `DatePicker`-Mock in den Testdateien liest.
+ *
+ * @property label Beschriftung, bildet die `data-testid` des Eingabefelds.
+ * @property value Gewähltes Datum oder `null`.
+ * @property onChange Wird mit dem eingegebenen Datum aufgerufen.
+ * @property slotProps Enthält den Hilfetext des Textfelds.
+ */
+export type DatePickerMockProps = {
+  label: string;
+  value?: Dayjs | null;
+  onChange?: (value: Dayjs) => void;
+  slotProps?: {textField?: {helperText?: ReactNode}};
+};
 
 /**
  * Mock für `customDialog`: Die Tests steuern damit, was die Nutzer:in
