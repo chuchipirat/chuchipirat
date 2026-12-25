@@ -23,9 +23,9 @@ The app is used on **desktop/tablet** during camp preparation and on **mobile** 
 
 1. Make changes
 2. Typecheck: `npx tsc --noEmit`
-3. Run tests: `npx jest <pattern> --watchAll=false` (`npm run test` starts watch mode and has no `--filter`)
+3. Run tests: `npx vitest run <pattern>` (`npm run test` starts watch mode with coverage)
 4. Lint: `npm run lint`
-5. Before PR: `npm run lint && npx tsc --noEmit && npx jest --watchAll=false`
+5. Before PR: `npm run lint && npx tsc --noEmit && npx vitest run`
 
 ## Environments
 

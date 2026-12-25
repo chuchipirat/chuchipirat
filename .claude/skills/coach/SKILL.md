@@ -36,7 +36,7 @@ fragen, welche gemeint ist.
 ## `review`: «Paket X.Y fertig, ungecommittet»
 
 1. `git status` und `git diff` (Working Tree gegen HEAD), neue Dateien vollständig lesen.
-2. Selbst prüfen: `npx tsc --noEmit`, `npx jest <Muster> --watchAll=false`, `npm run lint`.
+2. Selbst prüfen: `npx tsc --noEmit`, `npx vitest run <Muster>`, `npm run lint`.
 3. Feedback in den vier Kategorien aus dem Workflow-Dokument, getrennt nach **Muss** und **Kann**,
    mit Datei:Zeile und Begründung. Pre-Commit-Checkliste durchgehen. Den Code des Nutzers nicht
    umschreiben.
