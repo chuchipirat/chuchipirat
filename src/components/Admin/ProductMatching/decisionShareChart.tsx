@@ -2,7 +2,10 @@
  * Gestapeltes Balkendiagramm «Entscheid je Hinweis» in Prozent.
  */
 import React from "react";
-import {Card, Stack, Typography, useTheme} from "@mui/material";
+import Card from "@mui/material/Card";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import {useTheme} from "@mui/material/styles";
 import {BarChart, barClasses} from "@mui/x-charts/BarChart";
 
 import {HintKindSummary} from "../../Product/CreationLog/summarizeCreationStats";

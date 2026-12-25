@@ -1,7 +1,10 @@
 import React from "react";
 import {useLocation} from "react-router";
 
-import {Alert, AlertTitle, Container, Typography} from "@mui/material";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
 
 import {VerifyEmailPage} from "./verifyEmail";
 import {ConfirmEmailChangePage} from "./confirmEmailChange";

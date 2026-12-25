@@ -1,7 +1,11 @@
 import {useCallback} from "react";
 import {useNavigate} from "react-router";
 
-import {Box, Divider, Drawer, List, ListItemButton} from "@mui/material";
+import Box from "@mui/material/Box";
+import Divider from "@mui/material/Divider";
+import Drawer from "@mui/material/Drawer";
+import List from "@mui/material/List";
+import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 

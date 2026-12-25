@@ -1,10 +1,8 @@
-import {
-  Container,
-  Typography,
-  Card,
-  CardHeader,
-  CardContent,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import CardContent from "@mui/material/CardContent";
 import {PageTitle} from "../Shared/pageTitle";
 import {
   TERM_OF_USE as TEXT_TERM_OF_USE,

@@ -2,7 +2,10 @@
  * Gemeinsame Zustände der Tabs: Laden, Fehler, leer oder Inhalt.
  */
 import React from "react";
-import {Alert, Box, CircularProgress, Typography} from "@mui/material";
+import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import CircularProgress from "@mui/material/CircularProgress";
+import Typography from "@mui/material/Typography";
 
 /** Eigenschaften von `StatisticsContent`. */
 type StatisticsContentProps = {

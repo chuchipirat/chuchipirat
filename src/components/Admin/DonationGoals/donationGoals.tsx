@@ -7,21 +7,19 @@
  */
 import React, {useCallback, useEffect, useReducer, SyntheticEvent} from "react";
 
-import {
-  Backdrop,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardActions,
-  CircularProgress,
-  Container,
-  IconButton,
-  Stack,
-  TextField,
-  Typography,
-  SnackbarCloseReason,
-} from "@mui/material";
+import Backdrop from "@mui/material/Backdrop";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CardHeader from "@mui/material/CardHeader";
+import CardActions from "@mui/material/CardActions";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import IconButton from "@mui/material/IconButton";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 import Grid from "@mui/material/Grid";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";

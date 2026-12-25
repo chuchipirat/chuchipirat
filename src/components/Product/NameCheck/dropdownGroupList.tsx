@@ -1,4 +1,5 @@
-import {Box, ListSubheader} from "@mui/material";
+import Box from "@mui/material/Box";
+import ListSubheader from "@mui/material/ListSubheader";
 import React from "react";
 
 /** Eigenschaften von `DropdownGroupList`. */

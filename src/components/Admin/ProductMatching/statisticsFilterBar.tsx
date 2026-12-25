@@ -2,17 +2,15 @@
  * Filter der Auswertung: Zeitraum, Liste und Admin-Seiten.
  */
 import React from "react";
-import {
-  FormControl,
-  FormControlLabel,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack,
-  Switch,
-  ToggleButton,
-  ToggleButtonGroup,
-} from "@mui/material";
+import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import InputLabel from "@mui/material/InputLabel";
+import MenuItem from "@mui/material/MenuItem";
+import Select from "@mui/material/Select";
+import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 
 import {CreationItemType} from "../../Product/CreationLog/creationLog.types";
 import {CreationStatsFilter} from "../../Product/CreationLog/summarizeCreationStats";

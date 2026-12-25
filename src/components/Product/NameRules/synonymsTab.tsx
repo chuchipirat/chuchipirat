@@ -4,7 +4,9 @@
  * `useSynonymForm` im Dialog.
  */
 import React, {useRef} from "react";
-import {Box, List, Typography} from "@mui/material";
+import Box from "@mui/material/Box";
+import List from "@mui/material/List";
+import Typography from "@mui/material/Typography";
 
 import {ProductSynonymDomain} from "../../Database/Repository/ProductSynonymRepository";
 import {NameRulesChanges, NameRulesDraft} from "./nameRules.types";

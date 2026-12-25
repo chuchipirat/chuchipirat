@@ -9,21 +9,19 @@
 import React from "react";
 import {useSearchParams} from "react-router";
 
-import {
-  Container,
-  Typography,
-  TextField,
-  Divider,
-  Card,
-  CardContent,
-  Grid,
-  Backdrop,
-  CircularProgress,
-  IconButton,
-  Tabs,
-  Tab,
-  SnackbarCloseReason,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import TextField from "@mui/material/TextField";
+import Divider from "@mui/material/Divider";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Grid from "@mui/material/Grid";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import IconButton from "@mui/material/IconButton";
+import Tabs from "@mui/material/Tabs";
+import Tab from "@mui/material/Tab";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 
 import DeleteIcon from "@mui/icons-material/Delete";
 

@@ -1,27 +1,25 @@
 import React from "react";
 import * as Sentry from "@sentry/react";
 
-import {
-  Stack,
-  Backdrop,
-  CircularProgress,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  List,
-  ListItem,
-  ListItemIcon,
-  IconButton,
-  Container,
-  Checkbox,
-  useTheme,
-  Box,
-  AlertColor,
-  Button,
-  Autocomplete,
-} from "@mui/material";
+import Stack from "@mui/material/Stack";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import TextField from "@mui/material/TextField";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import IconButton from "@mui/material/IconButton";
+import Container from "@mui/material/Container";
+import Checkbox from "@mui/material/Checkbox";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Autocomplete from "@mui/material/Autocomplete";
+import {useTheme} from "@mui/material/styles";
+import {AlertColor} from "@mui/material/Alert";
 import Grid from "@mui/material/Grid";
 
 import {

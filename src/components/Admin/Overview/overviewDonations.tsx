@@ -7,18 +7,16 @@
  */
 import React, {useEffect, useState, useCallback, useMemo} from "react";
 
-import {
-  Container,
-  Backdrop,
-  CircularProgress,
-  Card,
-  CardContent,
-  Typography,
-  Stack,
-  Chip,
-  Box,
-  Button,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Typography from "@mui/material/Typography";
+import Stack from "@mui/material/Stack";
+import Chip from "@mui/material/Chip";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import {DataGrid, GridColDef} from "@mui/x-data-grid";
 import {deDE} from "@mui/x-data-grid/locales";

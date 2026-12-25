@@ -17,7 +17,9 @@
  * />
  */
 import React from "react";
-import {Container, Drawer, IconButton} from "@mui/material";
+import Container from "@mui/material/Container";
+import Drawer from "@mui/material/Drawer";
+import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
 import {useCustomStyles} from "../../constants/styles";
 import {RecipeView} from "./recipe.view";

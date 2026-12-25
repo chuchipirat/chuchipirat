@@ -4,14 +4,12 @@
 import React from "react";
 import {EntryStatus} from "./entryStatus";
 import {ProductNameWordDomain} from "../../Database/Repository/ProductNameWordRepository";
-import {
-  Box,
-  Chip,
-  IconButton,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Chip from "@mui/material/Chip";
+import IconButton from "@mui/material/IconButton";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemText from "@mui/material/ListItemText";
 
 import {
   NAME_RULES_ENTRY_STATUS as TEXT_NAME_RULES_ENTRY_STATUS,

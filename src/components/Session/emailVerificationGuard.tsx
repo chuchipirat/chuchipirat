@@ -1,7 +1,9 @@
 import React, {useState} from "react";
 import * as Sentry from "@sentry/react";
 
-import {Container, Stack, Alert} from "@mui/material";
+import Container from "@mui/material/Container";
+import Stack from "@mui/material/Stack";
+import Alert from "@mui/material/Alert";
 
 import {PageTitle} from "../Shared/pageTitle";
 import {ButtonRow} from "../Shared/buttonRow";

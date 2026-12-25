@@ -19,7 +19,7 @@ import {
   isForeignKeyViolationOn,
   toError,
 } from "../../../utils/errorUtils";
-import {AlertColor} from "@mui/material";
+import {AlertColor} from "@mui/material/Alert";
 import {
   DialogSelectMenuesForRecipeDialogValues,
   decodeSelectedMeals,
@@ -90,7 +90,7 @@ import {
   shoppingListToInsertRows,
 } from "./shoppingListAdapter";
 import {UsedRecipes} from "../UsedRecipes/usedRecipes.class";
-import {AutocompleteChangeReason} from "@mui/material";
+import {AutocompleteChangeReason} from "@mui/material/Autocomplete";
 import {trackEvent} from "../../Analytics/analyticsService";
 import {AnalyticsEvent} from "../../Analytics/analyticsEvents";
 

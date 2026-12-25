@@ -1,16 +1,14 @@
 import React from "react";
 import * as Sentry from "@sentry/react";
 
-import {
-  Stack,
-  Card,
-  CardHeader,
-  CardActions,
-  CardContent,
-  Typography,
-  Skeleton,
-  Button,
-} from "@mui/material";
+import Stack from "@mui/material/Stack";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import CardActions from "@mui/material/CardActions";
+import CardContent from "@mui/material/CardContent";
+import Typography from "@mui/material/Typography";
+import Skeleton from "@mui/material/Skeleton";
+import Button from "@mui/material/Button";
 import DeleteIcon from "@mui/icons-material/Delete";
 
 import {UserPaymentDetailsDomain} from "./userPaymentDetails.types";

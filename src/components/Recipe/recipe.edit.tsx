@@ -33,40 +33,38 @@ import Recipe, {
 import {parseMenuTypeSelection} from "./parseMenuTypeSelection";
 import {OnUpdateRecipeProps, RecipeDivider, SwitchEditMode} from "./recipe";
 
-import {
-  Backdrop,
-  CircularProgress,
-  Container,
-  TextField,
-  Typography,
-  Tooltip,
-  GridSize,
-  Card,
-  CardContent,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  ListItemSecondaryAction,
-  InputAdornment,
-  Chip,
-  IconButton,
-  Switch,
-  Menu,
-  MenuItem,
-  FormControl,
-  InputLabel,
-  Select,
-  Checkbox,
-  Link,
-  Box,
-  SelectChangeEvent,
-  OutlinedInput,
-  Divider,
-  SnackbarCloseReason,
-  Alert,
-  AlertColor,
-} from "@mui/material";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import Tooltip from "@mui/material/Tooltip";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import ListItemSecondaryAction from "@mui/material/ListItemSecondaryAction";
+import InputAdornment from "@mui/material/InputAdornment";
+import Chip from "@mui/material/Chip";
+import IconButton from "@mui/material/IconButton";
+import Switch from "@mui/material/Switch";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import FormControl from "@mui/material/FormControl";
+import InputLabel from "@mui/material/InputLabel";
+import Select from "@mui/material/Select";
+import Checkbox from "@mui/material/Checkbox";
+import Link from "@mui/material/Link";
+import Box from "@mui/material/Box";
+import OutlinedInput from "@mui/material/OutlinedInput";
+import Divider from "@mui/material/Divider";
+import Alert from "@mui/material/Alert";
+import {GridSize} from "@mui/material/Grid";
+import {SelectChangeEvent} from "@mui/material/Select";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
+import {AlertColor} from "@mui/material/Alert";
 import Grid from "@mui/material/Grid";
 
 import {AutocompleteChangeReason} from "@mui/material/Autocomplete";

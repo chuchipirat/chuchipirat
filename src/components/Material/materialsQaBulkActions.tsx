@@ -6,7 +6,11 @@
  * (bei genau 2 selektierten Materialien).
  */
 import React from "react";
-import {Button, Paper, Typography, Box, Chip} from "@mui/material";
+import Button from "@mui/material/Button";
+import Paper from "@mui/material/Paper";
+import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
+import Chip from "@mui/material/Chip";
 import MergeTypeIcon from "@mui/icons-material/MergeType";
 import {
   MATERIALS_SELECTED,

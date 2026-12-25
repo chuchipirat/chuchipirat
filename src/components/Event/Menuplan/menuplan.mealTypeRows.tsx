@@ -8,7 +8,9 @@
  */
 import React, {memo, useState, useEffect, useMemo, useCallback, useRef} from "react";
 
-import {Box, Container, useTheme} from "@mui/material";
+import Box from "@mui/material/Box";
+import Container from "@mui/material/Container";
+import {useTheme} from "@mui/material/styles";
 
 import {
   DraggableState,

@@ -1,6 +1,8 @@
 import React from "react";
 
-import {Box, Container, IconButton} from "@mui/material";
+import Box from "@mui/material/Box";
+import Container from "@mui/material/Container";
+import IconButton from "@mui/material/IconButton";
 import Divider from "@mui/material/Divider";
 import Grid from "@mui/material/Grid";
 import Link from "@mui/material/Link";

@@ -10,15 +10,13 @@
  */
 import React from "react";
 
-import {
-  Typography,
-  Divider,
-  List,
-  Container,
-  useTheme,
-  Link,
-  Box,
-} from "@mui/material";
+import Typography from "@mui/material/Typography";
+import Divider from "@mui/material/Divider";
+import List from "@mui/material/List";
+import Container from "@mui/material/Container";
+import Link from "@mui/material/Link";
+import Box from "@mui/material/Box";
+import {useTheme} from "@mui/material/styles";
 import Grid from "@mui/material/Grid";
 
 import {

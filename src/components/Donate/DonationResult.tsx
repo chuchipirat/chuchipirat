@@ -14,17 +14,15 @@ import * as Sentry from "@sentry/react";
 import {trackEvent} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
 
-import {
-  Container,
-  Stack,
-  Card,
-  CardContent,
-  Typography,
-  Button,
-  Backdrop,
-  CircularProgress,
-  Alert,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Stack from "@mui/material/Stack";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Alert from "@mui/material/Alert";
 import CheckCircleIcon from "@mui/icons-material/CheckCircleOutlined";
 import ErrorIcon from "@mui/icons-material/ErrorOutlined";
 import WarningIcon from "@mui/icons-material/WarningAmber";

@@ -51,31 +51,29 @@ import {
   IS_VEGETARIAN as TEXT_IS_VEGETARIAN,
   IS_VEGAN as TEXT_IS_VEGAN,
 } from "../../constants/text";
-import {
-  Backdrop,
-  Button,
-  Card,
-  CardContent,
-  CircularProgress,
-  Container,
-  FormControl,
-  FormControlLabel,
-  LinearProgress,
-  List,
-  ListItem,
-  ListItemText,
-  ListSubheader,
-  Radio,
-  RadioGroup,
-  Typography,
-  Tab,
-  Tabs,
-  useTheme,
-  FormLabel,
-  FormGroup,
-  Checkbox,
-  AutocompleteChangeReason,
-} from "@mui/material";
+import Backdrop from "@mui/material/Backdrop";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import LinearProgress from "@mui/material/LinearProgress";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemText from "@mui/material/ListItemText";
+import ListSubheader from "@mui/material/ListSubheader";
+import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
+import Typography from "@mui/material/Typography";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
+import FormLabel from "@mui/material/FormLabel";
+import FormGroup from "@mui/material/FormGroup";
+import Checkbox from "@mui/material/Checkbox";
+import {useTheme} from "@mui/material/styles";
+import {AutocompleteChangeReason} from "@mui/material/Autocomplete";
 
 import Grid from "@mui/material/Grid";
 

@@ -6,23 +6,21 @@
  */
 import React, {memo, useState, useEffect} from "react";
 
-import {
-  Box,
-  Container,
-  Switch,
-  Button,
-  Card,
-  FormGroup,
-  FormControlLabel,
-  CardHeader,
-  IconButton,
-  Menu,
-  MenuItem,
-  ListItemIcon,
-  Typography,
-  CardContent,
-  useTheme,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Container from "@mui/material/Container";
+import Switch from "@mui/material/Switch";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import FormGroup from "@mui/material/FormGroup";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import CardHeader from "@mui/material/CardHeader";
+import IconButton from "@mui/material/IconButton";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import Typography from "@mui/material/Typography";
+import CardContent from "@mui/material/CardContent";
+import {useTheme} from "@mui/material/styles";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";

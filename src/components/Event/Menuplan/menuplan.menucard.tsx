@@ -1,20 +1,18 @@
 import React, {memo, useRef, useState, useEffect, useContext} from "react";
 
-import {
-  Box,
-  Card,
-  CardContent,
-  CardHeader,
-  IconButton,
-  TextField,
-  List,
-  Menu,
-  MenuItem,
-  Button,
-  ListItemIcon,
-  Typography,
-  useTheme,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CardHeader from "@mui/material/CardHeader";
+import IconButton from "@mui/material/IconButton";
+import TextField from "@mui/material/TextField";
+import List from "@mui/material/List";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import Button from "@mui/material/Button";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import Typography from "@mui/material/Typography";
+import {useTheme} from "@mui/material/styles";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";

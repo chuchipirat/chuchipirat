@@ -2,27 +2,25 @@ import React, {SyntheticEvent} from "react";
 import {trackEvent} from "../../Analytics/analyticsService";
 import {AnalyticsEvent} from "../../Analytics/analyticsEvents";
 
-import {
-  Stack,
-  Button,
-  Backdrop,
-  CircularProgress,
-  Card,
-  CardHeader,
-  CardContent,
-  Typography,
-  Divider,
-  IconButton,
-  Tooltip,
-  TextField,
-  InputAdornment,
-  Menu,
-  MenuItem,
-  ListItemIcon,
-  useTheme,
-  Box,
-  SnackbarCloseReason,
-} from "@mui/material";
+import Stack from "@mui/material/Stack";
+import Button from "@mui/material/Button";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import CardContent from "@mui/material/CardContent";
+import Typography from "@mui/material/Typography";
+import Divider from "@mui/material/Divider";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
+import TextField from "@mui/material/TextField";
+import InputAdornment from "@mui/material/InputAdornment";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import Box from "@mui/material/Box";
+import {useTheme} from "@mui/material/styles";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 import Grid from "@mui/material/Grid";
 
 import AddIcon from "@mui/icons-material/Add";

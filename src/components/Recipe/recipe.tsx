@@ -3,7 +3,9 @@ import {useNavigate, useLocation} from "react-router";
 import * as Sentry from "@sentry/react";
 
 import {Action} from "../../constants/actions";
-import {Container, Divider, SnackbarCloseReason} from "@mui/material";
+import Container from "@mui/material/Container";
+import Divider from "@mui/material/Divider";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 import Recipe, {RecipeType} from "./recipe.class";
 
 import {RecipeView} from "./recipe.view";

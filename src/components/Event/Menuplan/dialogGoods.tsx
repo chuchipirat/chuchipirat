@@ -8,18 +8,16 @@
  */
 import React, {useState} from "react";
 
-import {
-  Button,
-  ToggleButton,
-  ToggleButtonGroup,
-  TextField,
-  Typography,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  useTheme,
-} from "@mui/material";
+import Button from "@mui/material/Button";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import {useTheme} from "@mui/material/styles";
 import Grid from "@mui/material/Grid";
 import {AutocompleteChangeReason} from "@mui/material/Autocomplete";
 

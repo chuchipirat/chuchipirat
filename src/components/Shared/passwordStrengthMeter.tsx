@@ -1,12 +1,10 @@
 import React, {useEffect, useState} from "react";
 import * as TEXT from "../../constants/text";
 
-import {
-  Typography,
-  LinearProgress,
-  LinearProgressProps,
-  Box,
-} from "@mui/material";
+import Typography from "@mui/material/Typography";
+import LinearProgress from "@mui/material/LinearProgress";
+import Box from "@mui/material/Box";
+import {LinearProgressProps} from "@mui/material/LinearProgress";
 
 import {ZxcvbnFactory} from "@zxcvbn-ts/core";
 import * as zxcvbnCommonPackage from "@zxcvbn-ts/language-common";

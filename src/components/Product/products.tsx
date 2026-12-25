@@ -1,26 +1,24 @@
 import React from "react";
 import * as Sentry from "@sentry/react";
 
-import {
-  Backdrop,
-  CircularProgress,
-  Container,
-  Typography,
-  Card,
-  CardContent,
-  Checkbox,
-  Menu,
-  MenuItem,
-  ListItemIcon,
-  IconButton,
-  useTheme,
-  Box,
-  Tooltip,
-  Select,
-  Autocomplete,
-  TextField,
-  SelectChangeEvent,
-} from "@mui/material";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Checkbox from "@mui/material/Checkbox";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import IconButton from "@mui/material/IconButton";
+import Box from "@mui/material/Box";
+import Tooltip from "@mui/material/Tooltip";
+import Select from "@mui/material/Select";
+import Autocomplete from "@mui/material/Autocomplete";
+import TextField from "@mui/material/TextField";
+import {useTheme} from "@mui/material/styles";
+import {SelectChangeEvent} from "@mui/material/Select";
 
 import {
   DEPARTMENT as TEXT_DEPARTMENT,

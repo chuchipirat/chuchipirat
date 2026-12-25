@@ -11,7 +11,9 @@ import {
   NAME_RULES_SAVE_FAILED as TEXT_NAME_RULES_SAVE_FAILED,
   NAME_RULES_RELOADED as TEXT_NAME_RULES_RELOADED,
 } from "../../../constants/text";
-import {Alert, AlertTitle, Typography} from "@mui/material";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import Typography from "@mui/material/Typography";
 import {useCustomStyles} from "../../../constants/styles";
 
 /** Eigenschaften von `SaveResultAlert`. */

@@ -8,15 +8,13 @@
  */
 import React from "react";
 import * as Sentry from "@sentry/react";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Box,
-  CircularProgress,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
+import Box from "@mui/material/Box";
+import CircularProgress from "@mui/material/CircularProgress";
 
 import {useDatabase} from "../Database/DatabaseContext";
 import {WhereUsedEntry} from "../Database/Repository/AdminOperationsRepository";

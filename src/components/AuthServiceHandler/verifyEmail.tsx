@@ -24,7 +24,9 @@ import {
 } from "../../utils/errorUtils";
 
 import {PageTitle} from "../Shared/pageTitle";
-import {Typography, Alert, AlertTitle} from "@mui/material";
+import Typography from "@mui/material/Typography";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
 
 /**
  * Seite zur E-Mail-Verifizierung (Supabase PKCE-Flow).

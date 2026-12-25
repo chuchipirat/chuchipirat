@@ -1,12 +1,10 @@
-import {
-  Container,
-  Typography,
-  Link,
-  Card,
-  CardHeader,
-  CardContent,
-  Box,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import Link from "@mui/material/Link";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import CardContent from "@mui/material/CardContent";
+import Box from "@mui/material/Box";
 import {PRIVACY_POLICY as ROUTE_PRIVACY_POLICY} from "../../constants/routes";
 import {Link as RouterLink} from "react-router";
 import {PageTitle} from "../Shared/pageTitle";

@@ -1,5 +1,6 @@
 import {useLocation} from "react-router";
-import {useMediaQuery, useTheme} from "@mui/material";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import {useTheme} from "@mui/material/styles";
 
 import {GoBackFab} from "../Navigation/GoBackFab";
 import {Footer} from "../Footer/Footer";

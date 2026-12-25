@@ -7,27 +7,25 @@ import {useDebouncedValue} from "../../hooks/useDebouncedValue";
 
 import Container from "@mui/material/Container";
 import Grid from "@mui/material/Grid";
-import {
-  Button,
-  ToggleButton,
-  ToggleButtonGroup,
-  Collapse,
-  InputLabel,
-  Select,
-  OutlinedInput,
-  MenuItem,
-  Checkbox,
-  ListItemText,
-  FormControl,
-  FormControlLabel,
-  Switch,
-  Fab,
-  Typography,
-  LinearProgress,
-  SelectChangeEvent,
-  SnackbarCloseReason,
-  Paper,
-} from "@mui/material";
+import Button from "@mui/material/Button";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import Collapse from "@mui/material/Collapse";
+import InputLabel from "@mui/material/InputLabel";
+import Select from "@mui/material/Select";
+import OutlinedInput from "@mui/material/OutlinedInput";
+import MenuItem from "@mui/material/MenuItem";
+import Checkbox from "@mui/material/Checkbox";
+import ListItemText from "@mui/material/ListItemText";
+import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Switch from "@mui/material/Switch";
+import Fab from "@mui/material/Fab";
+import Typography from "@mui/material/Typography";
+import LinearProgress from "@mui/material/LinearProgress";
+import Paper from "@mui/material/Paper";
+import {SelectChangeEvent} from "@mui/material/Select";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 
 import AddIcon from "@mui/icons-material/Add";
 

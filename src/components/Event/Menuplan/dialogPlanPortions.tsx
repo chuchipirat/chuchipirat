@@ -12,27 +12,25 @@
  */
 import React, {useState} from "react";
 
-import {
-  Container,
-  Switch,
-  Button,
-  FormGroup,
-  FormControlLabel,
-  Checkbox,
-  Typography,
-  TextField,
-  InputAdornment,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  useTheme,
-  Tooltip,
-  Divider,
-  Tabs,
-  Tab,
-  Alert,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Switch from "@mui/material/Switch";
+import Button from "@mui/material/Button";
+import FormGroup from "@mui/material/FormGroup";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Checkbox from "@mui/material/Checkbox";
+import Typography from "@mui/material/Typography";
+import TextField from "@mui/material/TextField";
+import InputAdornment from "@mui/material/InputAdornment";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Tooltip from "@mui/material/Tooltip";
+import Divider from "@mui/material/Divider";
+import Tabs from "@mui/material/Tabs";
+import Tab from "@mui/material/Tab";
+import Alert from "@mui/material/Alert";
+import {useTheme} from "@mui/material/styles";
 import Grid from "@mui/material/Grid";
 
 import InfoIcon from "@mui/icons-material/Info";

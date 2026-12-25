@@ -43,27 +43,25 @@ import {
   SNACKBAR_INITIAL_STATE_VALUES,
   SnackbarState,
 } from "../Shared/customSnackbar";
-import {
-  Backdrop,
-  Card,
-  CardContent,
-  CircularProgress,
-  Container,
-  Tab,
-  Tabs,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  List,
-  Typography,
-  useTheme,
-  LinearProgress,
-  Button,
-  TextField,
-  Box,
-  Stack,
-} from "@mui/material";
+import Backdrop from "@mui/material/Backdrop";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
+import Dialog from "@mui/material/Dialog";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import IconButton from "@mui/material/IconButton";
+import List from "@mui/material/List";
+import Typography from "@mui/material/Typography";
+import LinearProgress from "@mui/material/LinearProgress";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
+import {useTheme} from "@mui/material/styles";
 
 import {AlertMessage} from "../Shared/AlertMessage";
 import {SearchPanel} from "../Shared/searchPanel";

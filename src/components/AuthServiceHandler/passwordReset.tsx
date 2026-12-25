@@ -1,16 +1,14 @@
 import React from "react";
 
-import {
-  Container,
-  Button,
-  TextField,
-  Typography,
-  Card,
-  CardContent,
-  CardMedia,
-  Link,
-  CircularProgress,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CardMedia from "@mui/material/CardMedia";
+import Link from "@mui/material/Link";
+import CircularProgress from "@mui/material/CircularProgress";
 
 import {PageTitle} from "../Shared/pageTitle";
 import {useCustomStyles} from "../../constants/styles";

@@ -4,18 +4,16 @@ import {useNavigate} from "react-router";
 import {trackEvent} from "../../Analytics/analyticsService";
 import {AnalyticsEvent} from "../../Analytics/analyticsEvents";
 
-import {
-  Container,
-  Stepper,
-  Step,
-  StepLabel,
-  Stack,
-  Button,
-  Backdrop,
-  CircularProgress,
-  Typography,
-  Box,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Stepper from "@mui/material/Stepper";
+import Step from "@mui/material/Step";
+import StepLabel from "@mui/material/StepLabel";
+import Stack from "@mui/material/Stack";
+import Button from "@mui/material/Button";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
 
 import {
   CREATE_YOUR_EVENT as TEXT_CREATE_YOUR_EVENT,

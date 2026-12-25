@@ -1,30 +1,28 @@
 import * as Sentry from "@sentry/react";
 import React from "react";
 
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  Box,
-  Skeleton,
-  Container,
-  Typography,
-  Link,
-  Stack,
-  Button,
-  ToggleButtonGroup,
-  ToggleButton,
-  SnackbarCloseReason,
-  Tooltip,
-  Chip,
-  CircularProgress,
-  Menu,
-  MenuItem,
-  ListItemIcon,
-  ListItemText,
-  Dialog,
-  DialogContent,
-} from "@mui/material";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CardHeader from "@mui/material/CardHeader";
+import Box from "@mui/material/Box";
+import Skeleton from "@mui/material/Skeleton";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import Link from "@mui/material/Link";
+import Stack from "@mui/material/Stack";
+import Button from "@mui/material/Button";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import ToggleButton from "@mui/material/ToggleButton";
+import Tooltip from "@mui/material/Tooltip";
+import Chip from "@mui/material/Chip";
+import CircularProgress from "@mui/material/CircularProgress";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import Dialog from "@mui/material/Dialog";
+import DialogContent from "@mui/material/DialogContent";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 import {Event} from "../Event/event.class";
 
 import DatabaseService from "../../Database/DatabaseService";

@@ -1,6 +1,10 @@
 import React from "react";
 import {PageTitle} from "../Shared/pageTitle";
-import {Container, Link, Typography, Alert, AlertTitle} from "@mui/material";
+import Container from "@mui/material/Container";
+import Link from "@mui/material/Link";
+import Typography from "@mui/material/Typography";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
 import {
   HOME as ROUTE_HOME,
   SIGN_IN as ROUTE_SIGN_IN,

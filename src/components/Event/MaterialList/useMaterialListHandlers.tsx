@@ -10,7 +10,7 @@
  *   useMaterialListHandlers({...});
  */
 import React from "react";
-import {AlertColor} from "@mui/material";
+import {AlertColor} from "@mui/material/Alert";
 import * as Sentry from "@sentry/react";
 import {
   captureUnexpectedError,

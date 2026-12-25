@@ -2,7 +2,7 @@
  * Kennzahlen der Auswertung als Kacheln.
  */
 import React from "react";
-import {Grid} from "@mui/material";
+import Grid from "@mui/material/Grid";
 
 import {StatisticTile} from "../../Event/ExpenseTracking/Evaluation/statisticTile";
 import {ItemLogSize} from "../../Product/CreationLog/creationStats.types";

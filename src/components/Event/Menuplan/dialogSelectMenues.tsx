@@ -1,23 +1,21 @@
 import React from "react";
 
-import {
-  Dialog,
-  Container,
-  Typography,
-  Button,
-  Card,
-  CardHeader,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  FormControlLabel,
-  Checkbox,
-  CardActions,
-  Radio,
-  RadioGroup,
-  Box,
-  useTheme,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Checkbox from "@mui/material/Checkbox";
+import CardActions from "@mui/material/CardActions";
+import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
+import Box from "@mui/material/Box";
+import {useTheme} from "@mui/material/styles";
 
 import {Menue, Meal, MealType, MenuplanData} from "./menuplan.types";
 import {Utils} from "../../Shared/utils.class";

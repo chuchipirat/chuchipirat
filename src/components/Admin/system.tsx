@@ -11,14 +11,12 @@
 import React, {useCallback} from "react";
 import {useNavigate} from "react-router";
 
-import {
-  Container,
-  Card,
-  CardHeader,
-  CardContent,
-  CardActionArea,
-  Typography,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import CardContent from "@mui/material/CardContent";
+import CardActionArea from "@mui/material/CardActionArea";
+import Typography from "@mui/material/Typography";
 import Grid from "@mui/material/Grid";
 
 import ForwardIcon from "@mui/icons-material/Forward";

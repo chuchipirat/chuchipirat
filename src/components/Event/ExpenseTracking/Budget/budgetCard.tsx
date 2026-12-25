@@ -1,11 +1,9 @@
-import {
-  Card,
-  Box,
-  Typography,
-  IconButton,
-  Chip,
-  LinearProgress,
-} from "@mui/material";
+import Card from "@mui/material/Card";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import IconButton from "@mui/material/IconButton";
+import Chip from "@mui/material/Chip";
+import LinearProgress from "@mui/material/LinearProgress";
 
 import {
   EDIT_BUDGET as TEXT_EDIT_BUDGET,

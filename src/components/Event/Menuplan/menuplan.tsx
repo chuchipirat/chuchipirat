@@ -1,7 +1,9 @@
 import React, {useState, useEffect, useContext, useRef} from "react";
 import * as Sentry from "@sentry/react";
 
-import {Box, useTheme, useMediaQuery} from "@mui/material";
+import Box from "@mui/material/Box";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import {useTheme} from "@mui/material/styles";
 
 import {Utils} from "../../Shared/utils.class";
 import {Action} from "../../../constants/actions";

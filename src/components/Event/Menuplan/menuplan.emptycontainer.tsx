@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from "react";
-import {Container, Button} from "@mui/material";
+import Container from "@mui/material/Container";
+import Button from "@mui/material/Button";
 import {dropTargetForElements} from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import {combine} from "@atlaskit/pragmatic-drag-and-drop/combine";
 import invariant from "tiny-invariant";

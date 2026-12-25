@@ -14,24 +14,22 @@ import * as Sentry from "@sentry/react";
 
 import {useCustomStyles} from "../../constants/styles";
 
-import {
-  ListItemText,
-  Tab,
-  Tabs,
-  useTheme,
-  AutocompleteChangeReason,
-  Container,
-  Backdrop,
-  CircularProgress,
-  Card,
-  CardContent,
-  Typography,
-  LinearProgress,
-  Button,
-  List,
-  ListSubheader,
-  ListItem,
-} from "@mui/material";
+import ListItemText from "@mui/material/ListItemText";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
+import Container from "@mui/material/Container";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Typography from "@mui/material/Typography";
+import LinearProgress from "@mui/material/LinearProgress";
+import Button from "@mui/material/Button";
+import List from "@mui/material/List";
+import ListSubheader from "@mui/material/ListSubheader";
+import ListItem from "@mui/material/ListItem";
+import {useTheme} from "@mui/material/styles";
+import {AutocompleteChangeReason} from "@mui/material/Autocomplete";
 
 import {PageTitle} from "../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "./system";

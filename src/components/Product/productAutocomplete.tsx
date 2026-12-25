@@ -1,11 +1,8 @@
 import React from "react";
 
 import TextField from "@mui/material/TextField";
-import {
-  Autocomplete,
-  AutocompleteChangeReason,
-  createFilterOptions,
-} from "@mui/material";
+import Autocomplete from "@mui/material/Autocomplete";
+import {AutocompleteChangeReason, createFilterOptions} from "@mui/material/Autocomplete";
 
 import {IngredientProduct} from "../Recipe/recipe.class";
 import {Product, createEmptyProduct} from "./product.types";

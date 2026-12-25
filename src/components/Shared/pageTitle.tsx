@@ -2,9 +2,10 @@ import React from "react";
 import {useNavigate} from "react-router";
 
 import Typography from "@mui/material/Typography";
-import {Breadcrumbs, Link} from "@mui/material";
+import Breadcrumbs from "@mui/material/Breadcrumbs";
+import Link from "@mui/material/Link";
 import {useCustomStyles} from "../../constants/styles";
-import {Box} from "@mui/material";
+import Box from "@mui/material/Box";
 
 /**
  * Breadcrumb-Eintrag für die Seitennavigation.

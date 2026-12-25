@@ -2,14 +2,12 @@ import * as Sentry from "@sentry/react";
 import React from "react";
 
 import {useNavigate} from "react-router";
-import {
-  Backdrop,
-  Card,
-  CardActionArea,
-  CircularProgress,
-  Container,
-  Typography,
-} from "@mui/material";
+import Backdrop from "@mui/material/Backdrop";
+import Card from "@mui/material/Card";
+import CardActionArea from "@mui/material/CardActionArea";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
 import AddIcon from "@mui/icons-material/Add";
 import Grid from "@mui/material/Grid";
 

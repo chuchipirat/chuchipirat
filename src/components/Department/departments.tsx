@@ -36,24 +36,22 @@ import {DepartmentDomain} from "../Database/Repository/DepartmentRepository";
 import {ButtonRow} from "../Shared/buttonRow";
 import {PageTitle} from "../Shared/pageTitle";
 import {useCustomStyles} from "../../constants/styles";
-import {
-  Backdrop,
-  Card,
-  CardContent,
-  CircularProgress,
-  Container,
-  Divider,
-  FormControl,
-  Grid,
-  InputLabel,
-  MenuItem,
-  Select,
-  SelectChangeEvent,
-  SnackbarCloseReason,
-  Switch,
-  TextField,
-  Typography,
-} from "@mui/material";
+import Backdrop from "@mui/material/Backdrop";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import Divider from "@mui/material/Divider";
+import FormControl from "@mui/material/FormControl";
+import Grid from "@mui/material/Grid";
+import InputLabel from "@mui/material/InputLabel";
+import MenuItem from "@mui/material/MenuItem";
+import Select from "@mui/material/Select";
+import Switch from "@mui/material/Switch";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import {SelectChangeEvent} from "@mui/material/Select";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 import {AlertMessage} from "../Shared/AlertMessage";
 import {EnhancedTable,
   Column,

@@ -5,7 +5,11 @@ import React from "react";
 import {NameWordFormValues} from "./useNameWordForm";
 import {NameWordProblem} from "./nameRules.types";
 import {NameProperty, NameWordKind} from "../Matching/productMatching.types";
-import {Box, Button, ListItemText, MenuItem, TextField} from "@mui/material";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import ListItemText from "@mui/material/ListItemText";
+import MenuItem from "@mui/material/MenuItem";
+import TextField from "@mui/material/TextField";
 
 import {
   NAME_WORD_FIELD_WORD as TEXT_NAME_WORD_FIELD_WORD,

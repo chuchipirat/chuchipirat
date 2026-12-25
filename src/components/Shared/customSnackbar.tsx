@@ -1,13 +1,10 @@
 import React, {SyntheticEvent} from "react";
 
-import {
-  Alert,
-  AlertColor,
-  AlertProps,
-  Fade,
-  Snackbar,
-  SnackbarCloseReason,
-} from "@mui/material";
+import Alert from "@mui/material/Alert";
+import Fade from "@mui/material/Fade";
+import Snackbar from "@mui/material/Snackbar";
+import {AlertColor, AlertProps} from "@mui/material/Alert";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 
 import {useCustomStyles} from "../../constants/styles";
 

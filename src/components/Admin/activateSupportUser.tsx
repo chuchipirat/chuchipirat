@@ -8,19 +8,17 @@
 import React from "react";
 import * as Sentry from "@sentry/react";
 
-import {
-  Container,
-  Typography,
-  TextField,
-  Button,
-  Card,
-  CardHeader,
-  CardContent,
-  useTheme,
-  LinearProgress,
-  Stack,
-  Alert,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import TextField from "@mui/material/TextField";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import CardContent from "@mui/material/CardContent";
+import LinearProgress from "@mui/material/LinearProgress";
+import Stack from "@mui/material/Stack";
+import Alert from "@mui/material/Alert";
+import {useTheme} from "@mui/material/styles";
 
 import {
   ACTIVATE_SUPPORT_USER as TEXT_ACTIVATE_SUPPORT_USER,

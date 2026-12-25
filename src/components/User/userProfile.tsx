@@ -3,21 +3,19 @@ import React from "react";
 
 import {useNavigate} from "react-router";
 
-import {
-  Container,
-  Stack,
-  Backdrop,
-  CircularProgress,
-  Card,
-  CardMedia,
-  CardContent,
-  Typography,
-  Fab,
-  LinearProgress,
-  List,
-  Box,
-  useTheme,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Stack from "@mui/material/Stack";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Card from "@mui/material/Card";
+import CardMedia from "@mui/material/CardMedia";
+import CardContent from "@mui/material/CardContent";
+import Typography from "@mui/material/Typography";
+import Fab from "@mui/material/Fab";
+import LinearProgress from "@mui/material/LinearProgress";
+import List from "@mui/material/List";
+import Box from "@mui/material/Box";
+import {useTheme} from "@mui/material/styles";
 
 import LocalActivityIcon from "@mui/icons-material/LocalActivity";
 import HowToRegIcon from "@mui/icons-material/HowToReg";
@@ -87,16 +85,14 @@ import {
 } from "../../utils/errorUtils";
 import {UserPaymentDetailsCard} from "./userPaymentDetailsCard";
 
-import {
-  IconButton,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Tooltip,
-} from "@mui/material";
+import IconButton from "@mui/material/IconButton";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Tooltip from "@mui/material/Tooltip";
 /* ===================================================================
 // ======================== globale Funktionen =======================
 // =================================================================== */

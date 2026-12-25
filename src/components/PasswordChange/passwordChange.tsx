@@ -11,22 +11,20 @@ import {isAuthApiError} from "@supabase/supabase-js";
 
 import {Link, useNavigate} from "react-router";
 
-import {
-  Box,
-  Container,
-  Button,
-  IconButton,
-  TextField,
-  Typography,
-  Card,
-  CardContent,
-  CardMedia,
-  InputAdornment,
-  Alert,
-  AlertTitle,
-  FormHelperText,
-  CircularProgress,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Container from "@mui/material/Container";
+import Button from "@mui/material/Button";
+import IconButton from "@mui/material/IconButton";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CardMedia from "@mui/material/CardMedia";
+import InputAdornment from "@mui/material/InputAdornment";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import FormHelperText from "@mui/material/FormHelperText";
+import CircularProgress from "@mui/material/CircularProgress";
 
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";

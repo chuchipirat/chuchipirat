@@ -1,18 +1,16 @@
 import React from "react";
 import {useNavigate, useLocation, useParams} from "react-router";
 
-import {
-  Container,
-  Stack,
-  Backdrop,
-  CircularProgress,
-  Card,
-  CardContent,
-  CardMedia,
-  List,
-  Typography,
-  Box,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Stack from "@mui/material/Stack";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CardMedia from "@mui/material/CardMedia";
+import List from "@mui/material/List";
+import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
 
 import TodayIcon from "@mui/icons-material/Today";
 import LocalActivityIcon from "@mui/icons-material/LocalActivity";

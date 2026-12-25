@@ -1,7 +1,8 @@
 import React from "react";
 import TextField from "@mui/material/TextField";
 
-import {Autocomplete, AutocompleteChangeReason} from "@mui/material";
+import Autocomplete from "@mui/material/Autocomplete";
+import {AutocompleteChangeReason} from "@mui/material/Autocomplete";
 
 import {
   ITEM_CANT_BE_CHANGED,
