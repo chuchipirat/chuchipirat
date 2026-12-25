@@ -3,19 +3,17 @@ import React, {SyntheticEvent} from "react";
 
 import {useNavigate, useLocation, useSearchParams} from "react-router";
 
-import {
-  Container,
-  Backdrop,
-  CircularProgress,
-  Tabs,
-  Tab,
-  useTheme,
-  Stack,
-  Button,
-  Typography,
-  Box,
-  SnackbarCloseReason,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Tabs from "@mui/material/Tabs";
+import Tab from "@mui/material/Tab";
+import Stack from "@mui/material/Stack";
+import Button from "@mui/material/Button";
+import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
+import {useTheme} from "@mui/material/styles";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 
 import {useCustomStyles} from "../../../constants/styles";
 

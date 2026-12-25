@@ -2,7 +2,7 @@
  * Die beiden Tabellen der Auswertung: je Hinweis und je Regelversion.
  */
 import React from "react";
-import {Stack} from "@mui/material";
+import Stack from "@mui/material/Stack";
 
 import {CreationSummary} from "../../Product/CreationLog/summarizeCreationStats";
 import {StatisticsTable} from "./statisticsTable";

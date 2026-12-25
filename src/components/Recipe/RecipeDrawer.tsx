@@ -17,15 +17,20 @@
  * />
  */
 import React from "react";
-import {Container, Drawer, IconButton} from "@mui/material";
-import {Close as CloseIcon} from "@mui/icons-material";
+import Container from "@mui/material/Container";
+import Drawer from "@mui/material/Drawer";
+import IconButton from "@mui/material/IconButton";
+import CloseIcon from "@mui/icons-material/Close";
 import {useCustomStyles} from "../../constants/styles";
 import {RecipeView} from "./recipe.view";
 import type {OnAddToEvent} from "./recipe.view";
 import {RecipeEdit} from "./recipe.edit";
 import Recipe from "./recipe.class";
 import {EventGroupConfiguration} from "../Event/GroupConfiguration/groupConfiguration.class";
-import type {PlanedMealsRecipe, MealRecipe} from "../Event/Menuplan/menuplan.types";
+import type {
+  PlanedMealsRecipe,
+  MealRecipe,
+} from "../Event/Menuplan/menuplan.types";
 import AuthUser from "../Session/authUser.class";
 
 /* =====================================================================
@@ -196,7 +201,9 @@ export const RecipeDrawer = ({
             isLoading={drawerSettings.isLoadingData}
             error={null}
             disableFunctionality={disableFunctionality}
-            groupConfiguration={groupConfiguration ?? new EventGroupConfiguration()}
+            groupConfiguration={
+              groupConfiguration ?? new EventGroupConfiguration()
+            }
             scaledPortions={scaledPortions}
             switchEditMode={onSwitchEditMode}
             onUpdateRecipe={onRecipeUpdate}

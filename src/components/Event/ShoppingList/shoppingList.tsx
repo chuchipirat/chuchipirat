@@ -4,32 +4,30 @@ import {generateAndDownloadPdf} from "../../Shared/pdfUtils";
 import {trackEvent} from "../../Analytics/analyticsService";
 import {AnalyticsEvent} from "../../Analytics/analyticsEvents";
 
-import {
-  Stack,
-  Button,
-  Backdrop,
-  CircularProgress,
-  Typography,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemIcon,
-  IconButton,
-  Container,
-  Checkbox,
-  Dialog,
-  DialogTitle,
-  DialogActions,
-  DialogContent,
-  TextField,
-  FormControl,
-  SnackbarCloseReason,
-  useTheme,
-  Box,
-  ToggleButtonGroup,
-  ToggleButton,
-  AlertColor,
-} from "@mui/material";
+import Stack from "@mui/material/Stack";
+import Button from "@mui/material/Button";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Typography from "@mui/material/Typography";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemText from "@mui/material/ListItemText";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import IconButton from "@mui/material/IconButton";
+import Container from "@mui/material/Container";
+import Checkbox from "@mui/material/Checkbox";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import TextField from "@mui/material/TextField";
+import FormControl from "@mui/material/FormControl";
+import Box from "@mui/material/Box";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import ToggleButton from "@mui/material/ToggleButton";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
+import {useTheme} from "@mui/material/styles";
+import {AlertColor} from "@mui/material/Alert";
 import Grid from "@mui/material/Grid";
 
 import {
@@ -56,7 +54,7 @@ import {
   SHOPPING_MODE as TEXT_SHOPPING_MODE,
   EDIT_MODE as TEXT_EDIT_MODE,
 } from "../../../constants/text";
-import {MoreVert as MoreVertIcon} from "@mui/icons-material";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 import {useCustomStyles} from "../../../constants/styles";
 import AuthUser from "../../Session/authUser.class";

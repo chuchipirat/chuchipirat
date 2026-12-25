@@ -44,6 +44,11 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "jsdom",
+    // Jede Testdatei bekommt einen eigenen VM-Kontext statt eines eigenen
+    // Prozesses: Module und jsdom starten so viel schneller (lokal 55 s -> 29 s).
+    // Objekte aus Node (zum Beispiel von `structuredClone`) stammen dabei aus
+    // einem anderen Realm; src/test/setup.ts gleicht das aus.
+    pool: "vmThreads",
     include: [
       "{src,supabase/volumes/functions}/**/__tests__/**/*.{ts,tsx}",
       "{src,supabase/volumes/functions}/**/*.{test,spec}.{ts,tsx}",

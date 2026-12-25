@@ -2,7 +2,7 @@
  * Inhalt des Tabs «Auswertung»: Kennzahlen, Diagramm und Tabellen.
  */
 import React, {useMemo} from "react";
-import {Stack} from "@mui/material";
+import Stack from "@mui/material/Stack";
 
 import {
   CreationStatsFilter,

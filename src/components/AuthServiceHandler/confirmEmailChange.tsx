@@ -2,14 +2,12 @@ import React from "react";
 
 import {useNavigate} from "react-router";
 
-import {
-  Container,
-  Typography,
-  Alert,
-  AlertTitle,
-  Link,
-  CircularProgress,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import Link from "@mui/material/Link";
+import CircularProgress from "@mui/material/CircularProgress";
 import * as Sentry from "@sentry/react";
 
 import * as ROUTES from "../../constants/routes";

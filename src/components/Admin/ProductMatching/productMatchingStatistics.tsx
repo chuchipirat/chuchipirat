@@ -3,7 +3,10 @@
  * haben die Admins entschieden?
  */
 import React, {useState} from "react";
-import {Container, Stack, Tab, Tabs} from "@mui/material";
+import Container from "@mui/material/Container";
+import Stack from "@mui/material/Stack";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
 
 import {PageTitle} from "../../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "../system";

@@ -1,28 +1,24 @@
 import React, {useCallback} from "react";
 
-import {
-  Stack,
-  Card,
-  CardContent,
-  CardHeader,
-  Typography,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  ListItemIcon,
-  Chip,
-} from "@mui/material";
-import {
-  Fastfood as FastfoodIcon,
-  ShoppingCart as ShoppingCartIcon,
-  Restaurant as RestaurantIcon,
-  Build as BuildIcon,
-  SwapHoriz as SwapHorizIcon,
-  Event as EventIcon,
-  OpenInNew as OpenInNewIcon,
-  AccountTree as AccountTreeIcon,
-} from "@mui/icons-material";
+import Stack from "@mui/material/Stack";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CardHeader from "@mui/material/CardHeader";
+import Typography from "@mui/material/Typography";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemText from "@mui/material/ListItemText";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import Chip from "@mui/material/Chip";
+import FastfoodIcon from "@mui/icons-material/Fastfood";
+import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
+import RestaurantIcon from "@mui/icons-material/Restaurant";
+import BuildIcon from "@mui/icons-material/Build";
+import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
+import EventIcon from "@mui/icons-material/Event";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import AccountTreeIcon from "@mui/icons-material/AccountTree";
 
 import {FOUND_REFERENCE as TEXT_FOUND_REFERENCES} from "../../constants/text";
 import {

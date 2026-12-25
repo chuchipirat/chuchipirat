@@ -3,24 +3,22 @@ import {trackEvent, getAnalyticsRole} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
 
 import Grid from "@mui/material/Grid";
-import {
-  Button,
-  TextField,
-  Checkbox,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogContentText,
-  DialogActions,
-  FormControl,
-  FormHelperText,
-  FormControlLabel,
-  FormLabel,
-  FormGroup,
-  RadioGroup,
-  Radio,
-  Typography,
-} from "@mui/material";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Checkbox from "@mui/material/Checkbox";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogActions from "@mui/material/DialogActions";
+import FormControl from "@mui/material/FormControl";
+import FormHelperText from "@mui/material/FormHelperText";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormLabel from "@mui/material/FormLabel";
+import FormGroup from "@mui/material/FormGroup";
+import RadioGroup from "@mui/material/RadioGroup";
+import Radio from "@mui/material/Radio";
+import Typography from "@mui/material/Typography";
 
 import * as Sentry from "@sentry/react";
 
@@ -79,7 +77,7 @@ import {
 import {NameHints} from "./NameCheck/nameHints";
 import {CreateButtonState} from "./NameCheck/nameHintDisplay";
 import {useCustomStyles} from "../../constants/styles";
-import {LockOutlined} from "@mui/icons-material";
+import LockOutlined from "@mui/icons-material/LockOutlined";
 import {useCreationNameCheck} from "./NameCheck/useCreationNameCheck";
 import {useDeactivationRequest} from "./Deactivation/useDeactivationRequest";
 import {DialogDeactivateItem} from "./Deactivation/dialogDeactivateItem";

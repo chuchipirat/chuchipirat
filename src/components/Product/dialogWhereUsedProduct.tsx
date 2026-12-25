@@ -8,21 +8,22 @@
  */
 import React from "react";
 import * as Sentry from "@sentry/react";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Box,
-  CircularProgress,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
+import Box from "@mui/material/Box";
+import CircularProgress from "@mui/material/CircularProgress";
 
 import {useDatabase} from "../Database/DatabaseContext";
 import {WhereUsedEntry} from "../Database/Repository/AdminOperationsRepository";
 import {WhereUsedResultPanel} from "../Admin/whereUsedResultPanel";
 import {AlertMessage} from "../Shared/AlertMessage";
-import {CLOSE as TEXT_CLOSE, ALERT_TITLE_UUPS as TEXT_ALERT_TITLE_UUPS} from "../../constants/text";
+import {
+  CLOSE as TEXT_CLOSE,
+  ALERT_TITLE_UUPS as TEXT_ALERT_TITLE_UUPS,
+} from "../../constants/text";
 import {WHERE_USED_PRODUCT_TITLE as TEXT_WHERE_USED_PRODUCT_TITLE} from "../../constants/text/productQa";
 
 /**

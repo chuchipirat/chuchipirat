@@ -58,6 +58,28 @@ export default tseslint.config(
         "error",
         {allowShortCircuit: true, allowTernary: true},
       ],
+      // Die Barrels laden alle Komponenten bzw. alle Icons: In jeder Testdatei
+      // kostete das bis 2.6 s, auch der Dev-Server lädt unnötig viele Module.
+      // Reine Typ-Importe sind erlaubt, sie fallen beim Übersetzen weg.
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@mui/material",
+              message:
+                'Über den Pfad importieren, zum Beispiel `import Button from "@mui/material/Button"`.',
+              allowTypeImports: true,
+            },
+            {
+              name: "@mui/icons-material",
+              message:
+                'Über den Pfad importieren, zum Beispiel `import AddIcon from "@mui/icons-material/Add"`.',
+              allowTypeImports: true,
+            },
+          ],
+        },
+      ],
       "react/prop-types": "off",
       "react/react-in-jsx-scope": "off",
       "react/display-name": "off",

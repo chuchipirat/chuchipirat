@@ -10,8 +10,10 @@
  */
 
 // MUI useTheme mocken
-vi.mock("@mui/material", async () => ({
-  ...(await vi.importActual<typeof import("@mui/material")>("@mui/material")),
+vi.mock("@mui/material/styles", async () => ({
+  ...(await vi.importActual<typeof import("@mui/material/styles")>(
+    "@mui/material/styles",
+  )),
   useTheme: () => ({spacing: (n: number) => `${n * 8}px`}),
 }));
 

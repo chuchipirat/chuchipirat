@@ -1,5 +1,7 @@
 import React from "react";
-import {Card, Theme, Typography, useTheme} from "@mui/material";
+import Card from "@mui/material/Card";
+import Typography from "@mui/material/Typography";
+import {Theme, useTheme} from "@mui/material/styles";
 import {
   LineChart,
   type LineChartProps,

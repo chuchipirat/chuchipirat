@@ -13,20 +13,18 @@ import {
   NameProperty,
   ProductMatch,
 } from "../Matching/productMatching.types";
-import {
-  Alert,
-  AlertTitle,
-  Box,
-  Button,
-  ButtonBase,
-  CircularProgress,
-  List,
-  ListItem,
-  ListItemText,
-  Typography,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import ButtonBase from "@mui/material/ButtonBase";
+import CircularProgress from "@mui/material/CircularProgress";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemText from "@mui/material/ListItemText";
+import Typography from "@mui/material/Typography";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import {useTheme} from "@mui/material/styles";
 import {
   NAME_CHECK_USE as TEXT_NAME_CHECK_USE,
   NAME_CHECK_DETAIL_REPLACE as TEXT_NAME_CHECK_DETAIL_REPLACE,
@@ -38,7 +36,8 @@ import {
 } from "../../../constants/text";
 import {visibleHints} from "./nameHintDisplay";
 import {hintText, hintTitle} from "./nameHintTexts";
-import {ExpandLessOutlined, ExpandMoreOutlined} from "@mui/icons-material";
+import ExpandLessOutlined from "@mui/icons-material/ExpandLessOutlined";
+import ExpandMoreOutlined from "@mui/icons-material/ExpandMoreOutlined";
 import {useCustomStyles} from "../../../constants/styles";
 import {DietProperties} from "../product.types";
 import {findPropertyConflict} from "./propertyConflict";

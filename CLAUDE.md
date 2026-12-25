@@ -23,7 +23,7 @@ The app is used on **desktop/tablet** during camp preparation and on **mobile** 
 
 1. Make changes
 2. Typecheck: `npx tsc --noEmit`
-3. Run tests: `npx vitest run <pattern>` (`npm run test` starts watch mode with coverage)
+3. Run tests: `npx vitest run <pattern>` (`npm run test` starts watch mode with coverage). Before writing a test, read `.claude/docs/testing.md`
 4. Lint: `npm run lint`
 5. Before PR: `npm run lint && npx tsc --noEmit && npx vitest run`
 
@@ -43,6 +43,7 @@ Three environments: **DEV / TEST / PROD**.
 - JSDoc/TSDoc on all public functions — **in German**
 - Data Access Layer (DAL): all Supabase calls go through Repository/DAL functions, never direct in components
 - **Material UI only** — do not introduce other UI frameworks (no Tailwind, Chakra, Ant Design, etc.)
+- Import MUI by path (`@mui/material/Button`, `@mui/icons-material/Add`), never from the barrel `@mui/material` / `@mui/icons-material` (ESLint enforces it; the barrels slow down every test file)
 
 ## Naming
 
@@ -99,6 +100,7 @@ For deeper context, see `.claude/docs/`:
 | `conventions.md`            | Email templates, language rules, error logging                    |
 | `database-and-supabase.md`  | Creating/modifying tables, writing Repositories, RLS, enums       |
 | `tech-debt.md`              | Tracking and reviewing convention violations and cleanup tasks    |
+| `testing.md`                | **Every unit/component test**: Vitest setup, mocking, file structure, pitfalls |
 | `manual-testcases.md`       | Writing or generating integration test cases                      |
 | `refactoring-guidelines.md` | Refactoring code (naming, functions, performance, React patterns) |
 | `security-guidelines.md`    | Forms, auth flows, file uploads, RLS, input validation            |

@@ -29,7 +29,8 @@ fragen, welche gemeint ist.
 3. Paket ausarbeiten: Worum es geht, Entscheidungen mit *Warum*, Schnittstellen (Namen,
    Signaturen, Pfade, kein fertiger Code), Texte, Tests, Mutationsproben, Schritte mit ✋,
    Im Browser ansehen.
-4. Entscheidungen klären lassen. Erst nach Freigabe: Testdateien schreiben, gegen eine
+4. Entscheidungen klären lassen. Erst nach Freigabe: Testdateien schreiben (Regeln in
+   `.claude/docs/testing.md`), gegen eine
    Wegwerf-Umsetzung prüfen, Wegwerf-Code löschen, sagen, dass `tsc` rot bleibt, bis die Module
    existieren.
 

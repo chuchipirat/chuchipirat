@@ -1,7 +1,9 @@
 import React, {useState} from "react";
 import * as Sentry from "@sentry/react";
 
-import {Container, Stack, Alert} from "@mui/material";
+import Container from "@mui/material/Container";
+import Stack from "@mui/material/Stack";
+import Alert from "@mui/material/Alert";
 
 import {PageTitle} from "../Shared/pageTitle";
 import {ButtonRow} from "../Shared/buttonRow";
@@ -84,15 +86,11 @@ export const EmailVerificationGuard: React.FC<{
   if (needsEmailVerification(authUser)) {
     return (
       <React.Fragment>
-        <PageTitle
-          subTitle={TEXT_ISNT_THERE_A_CAPTAIN_MISSING_SOMEWHERE}
-        />
+        <PageTitle subTitle={TEXT_ISNT_THERE_A_CAPTAIN_MISSING_SOMEWHERE} />
         <Container sx={classes.container} component="main" maxWidth="xs">
           <Stack spacing={2} sx={{pt: 2}}>
             {isSent ? (
-              <Alert severity="success">
-                {TEXT_VERIFICATION_EMAIL_SENT}
-              </Alert>
+              <Alert severity="success">{TEXT_VERIFICATION_EMAIL_SENT}</Alert>
             ) : (
               <Alert severity="info">{TEXT_VERIFY_YOUR_EMAIL}</Alert>
             )}

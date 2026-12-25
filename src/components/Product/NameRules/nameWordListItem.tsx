@@ -4,14 +4,12 @@
 import React from "react";
 import {EntryStatus} from "./entryStatus";
 import {ProductNameWordDomain} from "../../Database/Repository/ProductNameWordRepository";
-import {
-  Box,
-  Chip,
-  IconButton,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Chip from "@mui/material/Chip";
+import IconButton from "@mui/material/IconButton";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemText from "@mui/material/ListItemText";
 
 import {
   NAME_RULES_ENTRY_STATUS as TEXT_NAME_RULES_ENTRY_STATUS,
@@ -20,7 +18,8 @@ import {
   NAME_PROPERTY as TEXT_NAME_PROPERTY,
   NAME_WORD_SPOKEN_MAPPING as TEXT_NAME_WORD_SPOKEN_MAPPING,
 } from "../../../constants/text";
-import {ArrowRightAltOutlined, DeleteOutlined} from "@mui/icons-material";
+import ArrowRightAltOutlined from "@mui/icons-material/ArrowRightAltOutlined";
+import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
 import {useCustomStyles} from "../../../constants/styles";
 
 /**

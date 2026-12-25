@@ -16,35 +16,33 @@ import {FunctionsHttpError} from "@supabase/supabase-js";
 import {useAuthUser} from "../Session/authUserContext";
 import {useDatabase} from "../Database/DatabaseContext";
 import {supabase} from "../Database/supabaseClient";
-import {
-  Alert,
-  AlertTitle,
-  Backdrop,
-  CardContent,
-  Checkbox,
-  Chip,
-  CircularProgress,
-  Container,
-  Card,
-  CardHeader,
-  Typography,
-  TextField,
-  Button,
-  CardActions,
-  Divider,
-  useTheme,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  SelectChangeEvent,
-  Box,
-  Tooltip,
-  IconButton,
-} from "@mui/material";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import Backdrop from "@mui/material/Backdrop";
+import CardContent from "@mui/material/CardContent";
+import Checkbox from "@mui/material/Checkbox";
+import Chip from "@mui/material/Chip";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import Typography from "@mui/material/Typography";
+import TextField from "@mui/material/TextField";
+import Button from "@mui/material/Button";
+import CardActions from "@mui/material/CardActions";
+import Divider from "@mui/material/Divider";
+import RadioGroup from "@mui/material/RadioGroup";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Radio from "@mui/material/Radio";
+import FormControl from "@mui/material/FormControl";
+import InputLabel from "@mui/material/InputLabel";
+import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
+import Box from "@mui/material/Box";
+import Tooltip from "@mui/material/Tooltip";
+import IconButton from "@mui/material/IconButton";
+import {useTheme} from "@mui/material/styles";
+import {SelectChangeEvent} from "@mui/material/Select";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 
@@ -98,7 +96,8 @@ import {
 } from "../../constants/text";
 import {Role} from "../../constants/roles";
 import {RichTextEditor} from "../Shared/RichTextEditor";
-import {CustomSnackbar,
+import {
+  CustomSnackbar,
   SNACKBAR_INITIAL_STATE_VALUES,
   SnackbarState,
 } from "../Shared/customSnackbar";
@@ -511,10 +510,7 @@ const MailConsolePage = () => {
 
   // Rollenbasierte Empfängeranzahl laden, wenn eine Rolle gewählt wird
   React.useEffect(() => {
-    if (
-      state.recipientType !== RecipientType.role ||
-      !state.recipients
-    ) {
+    if (state.recipientType !== RecipientType.role || !state.recipients) {
       setRoleCount(null);
       return;
     }

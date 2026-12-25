@@ -24,7 +24,9 @@ import {
 } from "../../utils/errorUtils";
 
 import {PageTitle} from "../Shared/pageTitle";
-import {Typography, Alert, AlertTitle} from "@mui/material";
+import Typography from "@mui/material/Typography";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
 
 /**
  * Seite zur E-Mail-Verifizierung (Supabase PKCE-Flow).
@@ -59,8 +61,9 @@ export const VerifyEmailPage = () => {
 
         // Feed-Eintrag für neuen User (nur bei Erstregistrierung, nicht bei E-Mail-Änderung)
         const {data: sessionData} = await supabase.auth.getSession();
-        const isSignup = sessionData?.session?.user?.app_metadata?.provider !== "email"
-          || userDomain.noLogins <= 1;
+        const isSignup =
+          sessionData?.session?.user?.app_metadata?.provider !== "email" ||
+          userDomain.noLogins <= 1;
         if (isSignup) {
           const feedAuthUser = new AuthUser();
           feedAuthUser.uid = user.id;
@@ -88,7 +91,10 @@ export const VerifyEmailPage = () => {
               body: {user_id: user.id},
             })
             .catch((err) => {
-              if (!isTransientNetworkError(err) && !isMissingSessionError(err)) {
+              if (
+                !isTransientNetworkError(err) &&
+                !isMissingSessionError(err)
+              ) {
                 Sentry.captureException(toError(err));
               }
             });

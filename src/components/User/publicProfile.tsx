@@ -1,29 +1,25 @@
 import React from "react";
 import {useNavigate, useLocation, useParams} from "react-router";
 
-import {
-  Container,
-  Stack,
-  Backdrop,
-  CircularProgress,
-  Card,
-  CardContent,
-  CardMedia,
-  List,
-  Typography,
-  Box,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Stack from "@mui/material/Stack";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CardMedia from "@mui/material/CardMedia";
+import List from "@mui/material/List";
+import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
 
-import {
-  Today as TodayIcon,
-  LocalActivity as LocalActivityIcon,
-  HowToReg as HowToRegIcon,
-  Fastfood as FastfoodIcon,
-  BugReport as BugReportIcon,
-  Comment as CommentIcon,
-  Star as StarIcon,
-  ContentCopy as ContentCopyIcon,
-} from "@mui/icons-material";
+import TodayIcon from "@mui/icons-material/Today";
+import LocalActivityIcon from "@mui/icons-material/LocalActivity";
+import HowToRegIcon from "@mui/icons-material/HowToReg";
+import FastfoodIcon from "@mui/icons-material/Fastfood";
+import BugReportIcon from "@mui/icons-material/BugReport";
+import CommentIcon from "@mui/icons-material/Comment";
+import StarIcon from "@mui/icons-material/Star";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 
 import {PageTitle} from "../Shared/pageTitle";
 import {ButtonRow} from "../Shared/buttonRow";
@@ -112,7 +108,9 @@ const publicProfileReducer = (state: State, action: DispatchAction): State => {
     case ReducerActions.GENERIC_ERROR:
       return {...state, isLoading: false, error: action.payload};
     default:
-      throw new Error(`Unbekannter ActionType: ${(action as {type: unknown}).type}`);
+      throw new Error(
+        `Unbekannter ActionType: ${(action as {type: unknown}).type}`,
+      );
   }
 };
 
@@ -275,36 +273,38 @@ interface PublicProfileListProps {
  *
  * @param userProfile - Das öffentliche Benutzerprofil.
  */
-export const PublicProfileList = React.memo(({userProfile}: PublicProfileListProps) => {
-  return (
-    <React.Fragment>
-      <List>
-        <FormListItem
-          id={"memberSince"}
-          key={"memberSince"}
-          value={
-            userProfile.memberSince instanceof Date
-              ? userProfile.memberSince.toLocaleString("de-CH", {
-                  year: "numeric",
-                  month: "2-digit",
-                  day: "2-digit",
-                })
-              : ""
-          }
-          label={TEXT_ON_BOARD_SINCE}
-          icon={<HowToRegIcon fontSize="small" />}
-        />
-        <FormListItem
-          id={"motto"}
-          key={"motto"}
-          value={userProfile.motto}
-          label={TEXT_MOTTO}
-          icon={<LocalActivityIcon fontSize="small" />}
-        />
-      </List>
-    </React.Fragment>
-  );
-});
+export const PublicProfileList = React.memo(
+  ({userProfile}: PublicProfileListProps) => {
+    return (
+      <React.Fragment>
+        <List>
+          <FormListItem
+            id={"memberSince"}
+            key={"memberSince"}
+            value={
+              userProfile.memberSince instanceof Date
+                ? userProfile.memberSince.toLocaleString("de-CH", {
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit",
+                  })
+                : ""
+            }
+            label={TEXT_ON_BOARD_SINCE}
+            icon={<HowToRegIcon fontSize="small" />}
+          />
+          <FormListItem
+            id={"motto"}
+            key={"motto"}
+            value={userProfile.motto}
+            label={TEXT_MOTTO}
+            icon={<LocalActivityIcon fontSize="small" />}
+          />
+        </List>
+      </React.Fragment>
+    );
+  },
+);
 PublicProfileList.displayName = "PublicProfileList";
 /* ===================================================================
 // ========================== Gefunden Schätze =======================
@@ -317,67 +317,67 @@ interface AchievedRewardsListProps {
  *
  * @param userProfile - Das öffentliche Benutzerprofil mit Statistiken.
  */
-export const AchievedRewardsList = React.memo(({
-  userProfile,
-}: AchievedRewardsListProps) => {
-  return (
-    <List>
-      <FormListItem
-        id={"noRecipesPublic"}
-        key={"noRecipesPublic"}
-        value={userProfile.stats.noRecipesPublic.toLocaleString("de-CH")}
-        label={TEXT_RECIPES_CREATED_PUBLIC}
-        icon={<FastfoodIcon fontSize="small" />}
-      />
-      {userProfile.stats.noRecipesPrivate > 0 && (
+export const AchievedRewardsList = React.memo(
+  ({userProfile}: AchievedRewardsListProps) => {
+    return (
+      <List>
         <FormListItem
-          id={"noRecipesPrivate"}
-          key={"noRecipesPrivate"}
-          value={userProfile.stats.noRecipesPrivate.toLocaleString("de-CH")}
-          label={TEXT_RECIPES_CREATED_PRIVATE}
+          id={"noRecipesPublic"}
+          key={"noRecipesPublic"}
+          value={userProfile.stats.noRecipesPublic.toLocaleString("de-CH")}
+          label={TEXT_RECIPES_CREATED_PUBLIC}
           icon={<FastfoodIcon fontSize="small" />}
         />
-      )}
-      <FormListItem
-        id={"noRecipesVariants"}
-        key={"noRecipesVariants"}
-        value={userProfile.stats.noRecipesVariants.toLocaleString("de-CH")}
-        label={TEXT_RECIPES_CREATED_VARIANTS}
-        icon={<ContentCopyIcon fontSize="small" />}
-      />
-      <FormListItem
-        id={"noEvents"}
-        key={"noEvents"}
-        value={userProfile.stats.noEvents.toLocaleString("de-CH")}
-        label={TEXT_EVENTS_PARTICIPATED}
-        icon={<TodayIcon fontSize="small" />}
-      />
-      <FormListItem
-        id={"noComments"}
-        key={"noComments"}
-        value={userProfile.stats.noComments.toLocaleString("de-CH")}
-        label={TEXT_COMMENTS_WRITTEN}
-        icon={<CommentIcon fontSize="small" />}
-      />
-      <FormListItem
-        id={"noRatings"}
-        key={"noRatings"}
-        value={userProfile.stats.noRatings.toLocaleString("de-CH")}
-        label={TEXT_RATINGS_GIVEN}
-        icon={<StarIcon fontSize="small" />}
-      />
-      {userProfile.stats?.noFoundBugs > 0 && (
+        {userProfile.stats.noRecipesPrivate > 0 && (
+          <FormListItem
+            id={"noRecipesPrivate"}
+            key={"noRecipesPrivate"}
+            value={userProfile.stats.noRecipesPrivate.toLocaleString("de-CH")}
+            label={TEXT_RECIPES_CREATED_PRIVATE}
+            icon={<FastfoodIcon fontSize="small" />}
+          />
+        )}
         <FormListItem
-          id={"noFoundBugs"}
-          key={"noFoundBugs"}
-          value={userProfile.stats.noFoundBugs.toLocaleString("de-CH")}
-          label={TEXT_FOUND_BUGS}
-          icon={<BugReportIcon fontSize="small" />}
+          id={"noRecipesVariants"}
+          key={"noRecipesVariants"}
+          value={userProfile.stats.noRecipesVariants.toLocaleString("de-CH")}
+          label={TEXT_RECIPES_CREATED_VARIANTS}
+          icon={<ContentCopyIcon fontSize="small" />}
         />
-      )}
-    </List>
-  );
-});
+        <FormListItem
+          id={"noEvents"}
+          key={"noEvents"}
+          value={userProfile.stats.noEvents.toLocaleString("de-CH")}
+          label={TEXT_EVENTS_PARTICIPATED}
+          icon={<TodayIcon fontSize="small" />}
+        />
+        <FormListItem
+          id={"noComments"}
+          key={"noComments"}
+          value={userProfile.stats.noComments.toLocaleString("de-CH")}
+          label={TEXT_COMMENTS_WRITTEN}
+          icon={<CommentIcon fontSize="small" />}
+        />
+        <FormListItem
+          id={"noRatings"}
+          key={"noRatings"}
+          value={userProfile.stats.noRatings.toLocaleString("de-CH")}
+          label={TEXT_RATINGS_GIVEN}
+          icon={<StarIcon fontSize="small" />}
+        />
+        {userProfile.stats?.noFoundBugs > 0 && (
+          <FormListItem
+            id={"noFoundBugs"}
+            key={"noFoundBugs"}
+            value={userProfile.stats.noFoundBugs.toLocaleString("de-CH")}
+            label={TEXT_FOUND_BUGS}
+            icon={<BugReportIcon fontSize="small" />}
+          />
+        )}
+      </List>
+    );
+  },
+);
 AchievedRewardsList.displayName = "AchievedRewardsList";
 
 export {PublicProfilePage};

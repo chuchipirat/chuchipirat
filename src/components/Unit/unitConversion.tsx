@@ -9,21 +9,19 @@
 import React from "react";
 import {useSearchParams} from "react-router";
 
-import {
-  Container,
-  Typography,
-  TextField,
-  Divider,
-  Card,
-  CardContent,
-  Grid,
-  Backdrop,
-  CircularProgress,
-  IconButton,
-  Tabs,
-  Tab,
-  SnackbarCloseReason,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import TextField from "@mui/material/TextField";
+import Divider from "@mui/material/Divider";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Grid from "@mui/material/Grid";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import IconButton from "@mui/material/IconButton";
+import Tabs from "@mui/material/Tabs";
+import Tab from "@mui/material/Tab";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 
 import DeleteIcon from "@mui/icons-material/Delete";
 
@@ -220,7 +218,7 @@ const UnitConversionPage = () => {
 
   const [state, dispatch] = React.useReducer(
     unitConversionReducer,
-    initialState
+    initialState,
   );
 
   const [unitConversionCreateValues, setUnitConversionCreateValues] =
@@ -232,7 +230,7 @@ const UnitConversionPage = () => {
 
   // Initialer Tab aus ?tab= Query-Parameter (Deep-Link-Unterstützung)
   const [tabValue, setTabValue] = React.useState(
-    TAB_QUERY_PARAM_MAP[searchParams.get("tab") ?? ""] ?? TAB_BASIC
+    TAB_QUERY_PARAM_MAP[searchParams.get("tab") ?? ""] ?? TAB_BASIC,
   );
 
   // Snapshots speichern den Zustand beim Eintritt in den Bearbeitungsmodus
@@ -422,24 +420,26 @@ const UnitConversionPage = () => {
    */
   const onSaveClick = async () => {
     const snapshotBasicMap = new Map(
-      basicSnapshot.current.map((conversion) => [conversion.uid, conversion])
+      basicSnapshot.current.map((conversion) => [conversion.uid, conversion]),
     );
     const snapshotProductMap = new Map(
-      productSnapshot.current.map((conversion) => [conversion.uid, conversion])
+      productSnapshot.current.map((conversion) => [conversion.uid, conversion]),
     );
 
     const deletedBasicUids = basicSnapshot.current
       .filter(
         (snap) =>
-          !state.unitConversionBasic.some((current) => current.uid === snap.uid)
+          !state.unitConversionBasic.some(
+            (current) => current.uid === snap.uid,
+          ),
       )
       .map((snap) => snap.uid);
     const deletedProductUids = productSnapshot.current
       .filter(
         (snap) =>
           !state.unitConversionProduct.some(
-            (current) => current.uid === snap.uid
-          )
+            (current) => current.uid === snap.uid,
+          ),
       )
       .map((snap) => snap.uid);
 
@@ -481,20 +481,20 @@ const UnitConversionPage = () => {
       for (const conversion of changedBasic) {
         await database.unitConversionBasic.upsertConversion(
           conversion as unknown as UnitConversionBasicDomain,
-          authUser!
+          authUser!,
         );
       }
       for (const conversion of changedProduct) {
         await database.unitConversionProducts.upsertConversion(
           conversion as unknown as UnitConversionProductDomain,
-          authUser!
+          authUser!,
         );
       }
       basicSnapshot.current = state.unitConversionBasic.map((conversion) => ({
         ...conversion,
       }));
       productSnapshot.current = state.unitConversionProduct.map(
-        (conversion) => ({...conversion})
+        (conversion) => ({...conversion}),
       );
       dispatch({type: ReducerActions.UNIT_CONVERSIONS_SAVED, payload: {}});
       setEditMode(false);
@@ -511,7 +511,7 @@ const UnitConversionPage = () => {
   // ------------------------------------------ */
   const handleSnackbarClose = (
     _event: Event | React.SyntheticEvent<Element, Event>,
-    reason: SnackbarCloseReason
+    reason: SnackbarCloseReason,
   ) => {
     if (reason === "clickaway") {
       return;
@@ -525,64 +525,67 @@ const UnitConversionPage = () => {
   /* ------------------------------------------
   // OnChange der EditTable
   // ------------------------------------------ */
-  const onChangeEditTableField = React.useCallback((
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const unitConversionField = event.target.id.split("_");
-    switch (tabValue) {
-      case TAB_BASIC:
-        dispatch({
-          type: ReducerActions.UNIT_CONVERSION_BASIC_ON_CHANGE,
-          payload: {
-            uid: unitConversionField[1],
-            field: unitConversionField[0],
-            value: event.target.value,
-          },
-        });
-        break;
-      case TAB_PRODUCT:
-        dispatch({
-          type: ReducerActions.UNIT_CONVERSION_PRODUCT_ON_CHANGE,
-          payload: {
-            uid: unitConversionField[1],
-            field: unitConversionField[0],
-            value: event.target.value,
-          },
-        });
-        break;
-      default:
-        throw new Error(TEXT_TYPE_UNKNOWN);
-    }
-  }, [tabValue]);
+  const onChangeEditTableField = React.useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const unitConversionField = event.target.id.split("_");
+      switch (tabValue) {
+        case TAB_BASIC:
+          dispatch({
+            type: ReducerActions.UNIT_CONVERSION_BASIC_ON_CHANGE,
+            payload: {
+              uid: unitConversionField[1],
+              field: unitConversionField[0],
+              value: event.target.value,
+            },
+          });
+          break;
+        case TAB_PRODUCT:
+          dispatch({
+            type: ReducerActions.UNIT_CONVERSION_PRODUCT_ON_CHANGE,
+            payload: {
+              uid: unitConversionField[1],
+              field: unitConversionField[0],
+              value: event.target.value,
+            },
+          });
+          break;
+        default:
+          throw new Error(TEXT_TYPE_UNKNOWN);
+      }
+    },
+    [tabValue],
+  );
 
   /* ------------------------------------------
   // Eintrag aus Tabelle löschen
   // ------------------------------------------ */
-  const onTableRowDelete = React.useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
-    const pressedButton = event.currentTarget.id.split("_");
-    switch (tabValue) {
-      case TAB_BASIC:
-        dispatch({
-          type: ReducerActions.DELETE_BASIC_UNIT_CONVERSION,
-          payload: {uid: pressedButton[1]},
-        });
-        break;
-      case TAB_PRODUCT:
-        dispatch({
-          type: ReducerActions.DELETE_PRODUCT_UNIT_CONVERSION,
-          payload: {uid: pressedButton[1]},
-        });
-        break;
-      default:
-        throw new Error(TEXT_TYPE_UNKNOWN);
-    }
-  }, [tabValue]);
+  const onTableRowDelete = React.useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      const pressedButton = event.currentTarget.id.split("_");
+      switch (tabValue) {
+        case TAB_BASIC:
+          dispatch({
+            type: ReducerActions.DELETE_BASIC_UNIT_CONVERSION,
+            payload: {uid: pressedButton[1]},
+          });
+          break;
+        case TAB_PRODUCT:
+          dispatch({
+            type: ReducerActions.DELETE_PRODUCT_UNIT_CONVERSION,
+            payload: {uid: pressedButton[1]},
+          });
+          break;
+        default:
+          throw new Error(TEXT_TYPE_UNKNOWN);
+      }
+    },
+    [tabValue],
+  );
 
   if (!authUser) {
     return null;
   }
 
-  
   return (
     <React.Fragment>
       {/*===== HEADER ===== */}
@@ -741,97 +744,99 @@ interface ConversionPanelProps {
   showProductName: boolean;
 }
 
-const ConversionPanel = React.memo(({
-  title,
-  unitConversions,
-  tableColumns,
-  onChangeField,
-  onDeleteClick,
-  editMode,
-  showProductName,
-}: ConversionPanelProps) => {
-  const classes = useCustomStyles();
+const ConversionPanel = React.memo(
+  ({
+    title,
+    unitConversions,
+    tableColumns,
+    onChangeField,
+    onDeleteClick,
+    editMode,
+    showProductName,
+  }: ConversionPanelProps) => {
+    const classes = useCustomStyles();
 
-  // Spaltenbreiten für Basis (ohne Produkt) und Produkt (mit Produkt)
-  const columnSizes: ColumnSizes = showProductName
-    ? {
-        product: {xs: 12, sm: 4},
-        denominator: {xs: 3, sm: 2},
-        fromUnit: {xs: 2, sm: 1},
-        numerator: {xs: 3, sm: 2},
-        toUnit: {xs: 2, sm: 1},
-        deleteBtn: {xs: 2, sm: 2},
-      }
-    : {
-        denominator: 3,
-        fromUnit: 2,
-        numerator: 3,
-        toUnit: 2,
-        deleteBtn: 2,
-      };
+    // Spaltenbreiten für Basis (ohne Produkt) und Produkt (mit Produkt)
+    const columnSizes: ColumnSizes = showProductName
+      ? {
+          product: {xs: 12, sm: 4},
+          denominator: {xs: 3, sm: 2},
+          fromUnit: {xs: 2, sm: 1},
+          numerator: {xs: 3, sm: 2},
+          toUnit: {xs: 2, sm: 1},
+          deleteBtn: {xs: 2, sm: 2},
+        }
+      : {
+          denominator: 3,
+          fromUnit: 2,
+          numerator: 3,
+          toUnit: 2,
+          deleteBtn: 2,
+        };
 
-  return (
-    <Card sx={classes.card}>
-      <CardContent sx={classes.cardContent}>
-        <Typography gutterBottom={true} variant="h5" component="h2">
-          {title}
-        </Typography>
-        {editMode ? (
-          <Grid container spacing={2}>
-            {/* Spaltenköpfe */}
-            {showProductName && (
-              <Grid size={{xs: 12, sm: 4}}>
-                <Typography variant="subtitle1">{TEXT_PRODUCT}</Typography>
+    return (
+      <Card sx={classes.card}>
+        <CardContent sx={classes.cardContent}>
+          <Typography gutterBottom={true} variant="h5" component="h2">
+            {title}
+          </Typography>
+          {editMode ? (
+            <Grid container spacing={2}>
+              {/* Spaltenköpfe */}
+              {showProductName && (
+                <Grid size={{xs: 12, sm: 4}}>
+                  <Typography variant="subtitle1">{TEXT_PRODUCT}</Typography>
+                </Grid>
+              )}
+              <Grid size={showProductName ? {xs: 3, sm: 2} : 3}>
+                <Typography variant="subtitle1" align="center">
+                  {TEXT_DENOMINATOR}
+                </Typography>
               </Grid>
-            )}
-            <Grid size={showProductName ? {xs: 3, sm: 2} : 3}>
-              <Typography variant="subtitle1" align="center">
-                {TEXT_DENOMINATOR}
-              </Typography>
-            </Grid>
-            <Grid size={showProductName ? {xs: 2, sm: 1} : 2}>
-              <Typography variant="subtitle1" align="center">
-                {TEXT_UNIT_FROM}
-              </Typography>
-            </Grid>
-            <Grid size={showProductName ? {xs: 3, sm: 2} : 3}>
-              <Typography variant="subtitle1" align="center">
-                {TEXT_NUMERATOR}
-              </Typography>
-            </Grid>
-            <Grid size={showProductName ? {xs: 2, sm: 1} : 2}>
-              <Typography variant="subtitle1" align="center">
-                {TEXT_UNIT_TO}
-              </Typography>
-            </Grid>
-            <Grid size={2} />
+              <Grid size={showProductName ? {xs: 2, sm: 1} : 2}>
+                <Typography variant="subtitle1" align="center">
+                  {TEXT_UNIT_FROM}
+                </Typography>
+              </Grid>
+              <Grid size={showProductName ? {xs: 3, sm: 2} : 3}>
+                <Typography variant="subtitle1" align="center">
+                  {TEXT_NUMERATOR}
+                </Typography>
+              </Grid>
+              <Grid size={showProductName ? {xs: 2, sm: 1} : 2}>
+                <Typography variant="subtitle1" align="center">
+                  {TEXT_UNIT_TO}
+                </Typography>
+              </Grid>
+              <Grid size={2} />
 
-            <Grid size={12}>
-              <Divider />
-            </Grid>
+              <Grid size={12}>
+                <Divider />
+              </Grid>
 
-            {unitConversions.map((conversionRule) => (
-              <ConversionEditRow
-                key={"conversionRow_" + conversionRule.uid}
-                unitConversion={conversionRule}
-                onChangeField={onChangeField}
-                onDeleteClick={onDeleteClick}
-                showProductName={showProductName}
-                columnSizes={columnSizes}
-              />
-            ))}
-          </Grid>
-        ) : (
-          <EnhancedTable
-            tableData={unitConversions}
-            tableColumns={tableColumns}
-            keyColum={"uid"}
-          />
-        )}
-      </CardContent>
-    </Card>
-  );
-});
+              {unitConversions.map((conversionRule) => (
+                <ConversionEditRow
+                  key={"conversionRow_" + conversionRule.uid}
+                  unitConversion={conversionRule}
+                  onChangeField={onChangeField}
+                  onDeleteClick={onDeleteClick}
+                  showProductName={showProductName}
+                  columnSizes={columnSizes}
+                />
+              ))}
+            </Grid>
+          ) : (
+            <EnhancedTable
+              tableData={unitConversions}
+              tableColumns={tableColumns}
+              keyColum={"uid"}
+            />
+          )}
+        </CardContent>
+      </Card>
+    );
+  },
+);
 
 /* ===================================================================
 // ====================== Conversion Edit Row ========================
@@ -857,85 +862,87 @@ interface ConversionEditRowProps {
   columnSizes: ColumnSizes;
 }
 
-const ConversionEditRow = React.memo(({
-  unitConversion,
-  onChangeField,
-  onDeleteClick,
-  showProductName,
-  columnSizes,
-}: ConversionEditRowProps) => {
-  return (
-    <React.Fragment>
-      {showProductName && (
+const ConversionEditRow = React.memo(
+  ({
+    unitConversion,
+    onChangeField,
+    onDeleteClick,
+    showProductName,
+    columnSizes,
+  }: ConversionEditRowProps) => {
+    return (
+      <React.Fragment>
+        {showProductName && (
+          <Grid
+            key={"grid_productName_" + unitConversion.uid}
+            size={columnSizes.product as {xs: number; sm: number}}
+          >
+            <Typography color="textSecondary">
+              {unitConversion.productName}
+            </Typography>
+          </Grid>
+        )}
         <Grid
-          key={"grid_productName_" + unitConversion.uid}
-          size={columnSizes.product as {xs: number; sm: number}}
+          key={"grid_denominator_" + unitConversion.uid}
+          size={columnSizes.denominator}
         >
-          <Typography color="textSecondary">
-            {unitConversion.productName}
+          <TextField
+            id={"denominator_" + unitConversion.uid}
+            key={"denominator_" + unitConversion.uid}
+            value={unitConversion.denominator}
+            onChange={onChangeField}
+            fullWidth
+            slotProps={{htmlInput: {style: {textAlign: "center"}}}}
+          />
+        </Grid>
+        <Grid
+          key={"grid_fromUnit_" + unitConversion.uid}
+          size={columnSizes.fromUnit}
+        >
+          <Typography color="textSecondary" align="center">
+            {unitConversion.fromUnit}
           </Typography>
         </Grid>
-      )}
-      <Grid
-        key={"grid_denominator_" + unitConversion.uid}
-        size={columnSizes.denominator}
-      >
-        <TextField
-          id={"denominator_" + unitConversion.uid}
-          key={"denominator_" + unitConversion.uid}
-          value={unitConversion.denominator}
-          onChange={onChangeField}
-          fullWidth
-          slotProps={{htmlInput: {style: {textAlign: "center"}}}}
-        />
-      </Grid>
-      <Grid
-        key={"grid_fromUnit_" + unitConversion.uid}
-        size={columnSizes.fromUnit}
-      >
-        <Typography color="textSecondary" align="center">
-          {unitConversion.fromUnit}
-        </Typography>
-      </Grid>
-      <Grid
-        key={"grid_numerator_" + unitConversion.uid}
-        size={columnSizes.numerator}
-      >
-        <TextField
-          id={"numerator_" + unitConversion.uid}
-          key={"numerator_" + unitConversion.uid}
-          value={unitConversion.numerator}
-          onChange={onChangeField}
-          fullWidth
-          slotProps={{htmlInput: {style: {textAlign: "center"}}}}
-        />
-      </Grid>
-      <Grid
-        key={"grid_toUnit_" + unitConversion.uid}
-        size={columnSizes.toUnit}
-      >
-        <Typography color="textSecondary" align="center">
-          {unitConversion.toUnit}
-        </Typography>
-      </Grid>
-      <Grid
-        key={"grid_deleteRow_" + unitConversion.uid}
-        size={columnSizes.deleteBtn}
-      >
-        <IconButton
-          color="primary"
-          id={"deleteRow_" + unitConversion.uid}
-          onClick={onDeleteClick}
-          size="large"
+        <Grid
+          key={"grid_numerator_" + unitConversion.uid}
+          size={columnSizes.numerator}
         >
-          <DeleteIcon fontSize="small" />
-        </IconButton>
-      </Grid>
-      <Grid key={"grid_divider_" + unitConversion.uid} size={12}>
-        <Divider />
-      </Grid>
-    </React.Fragment>
-  );
-});
+          <TextField
+            id={"numerator_" + unitConversion.uid}
+            key={"numerator_" + unitConversion.uid}
+            value={unitConversion.numerator}
+            onChange={onChangeField}
+            fullWidth
+            slotProps={{htmlInput: {style: {textAlign: "center"}}}}
+          />
+        </Grid>
+        <Grid
+          key={"grid_toUnit_" + unitConversion.uid}
+          size={columnSizes.toUnit}
+        >
+          <Typography color="textSecondary" align="center">
+            {unitConversion.toUnit}
+          </Typography>
+        </Grid>
+        <Grid
+          key={"grid_deleteRow_" + unitConversion.uid}
+          size={columnSizes.deleteBtn}
+        >
+          <IconButton
+            color="primary"
+            id={"deleteRow_" + unitConversion.uid}
+            onClick={onDeleteClick}
+            size="large"
+          >
+            <DeleteIcon fontSize="small" />
+          </IconButton>
+        </Grid>
+        <Grid key={"grid_divider_" + unitConversion.uid} size={12}>
+          <Divider />
+        </Grid>
+      </React.Fragment>
+    );
+  },
+);
 
 export {UnitConversionPage};

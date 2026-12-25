@@ -1,5 +1,5 @@
 import React from "react";
-import {Typography} from "@mui/material";
+import Typography from "@mui/material/Typography";
 
 import {WhereUsedEntry} from "../../Database/Repository/AdminOperationsRepository";
 import {WhereUsedResultPanel} from "../../Admin/whereUsedResultPanel";

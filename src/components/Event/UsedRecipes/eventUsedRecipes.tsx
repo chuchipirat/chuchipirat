@@ -9,7 +9,10 @@
  */
 import React from "react";
 
-import {Stack, Container, useTheme, Box} from "@mui/material";
+import Stack from "@mui/material/Stack";
+import Container from "@mui/material/Container";
+import Box from "@mui/material/Box";
+import {useTheme} from "@mui/material/styles";
 
 import {EventGroupConfiguration} from "../GroupConfiguration/groupConfiguration.class";
 import {

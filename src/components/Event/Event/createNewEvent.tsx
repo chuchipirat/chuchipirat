@@ -4,18 +4,16 @@ import {useNavigate} from "react-router";
 import {trackEvent} from "../../Analytics/analyticsService";
 import {AnalyticsEvent} from "../../Analytics/analyticsEvents";
 
-import {
-  Container,
-  Stepper,
-  Step,
-  StepLabel,
-  Stack,
-  Button,
-  Backdrop,
-  CircularProgress,
-  Typography,
-  Box,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Stepper from "@mui/material/Stepper";
+import Step from "@mui/material/Step";
+import StepLabel from "@mui/material/StepLabel";
+import Stack from "@mui/material/Stack";
+import Button from "@mui/material/Button";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
 
 import {
   CREATE_YOUR_EVENT as TEXT_CREATE_YOUR_EVENT,
@@ -231,7 +229,6 @@ const eventReducer = (state: State, action: DispatchAction): State => {
   }
 };
 
-
 /**
  * Konvertiert die lokale EventGroupConfiguration (verschachtelte Map-Struktur)
  * in das flache GroupConfigDomain-Format für das Supabase-Repository.
@@ -274,7 +271,6 @@ function mapGroupConfigToGroupConfigDomain(
 
   return {eventId, diets, intolerances, portions};
 }
-
 
 /**
  * Hauptkomponente für den 3-Schritt-Event-Erstellungsassistenten.
@@ -329,11 +325,7 @@ const CreateEventPage = () => {
     const dates = [...state.event.dates];
     const last = dates[dates.length - 1];
     const epoch = new Date(0).getTime();
-    if (
-      !last ||
-      last.from.getTime() !== epoch ||
-      last.to.getTime() !== epoch
-    ) {
+    if (!last || last.from.getTime() !== epoch || last.to.getTime() !== epoch) {
       const newDate = Event.createDateEntry();
       newDate.pos = dates.length + 1;
       dates.push(newDate);
@@ -349,7 +341,9 @@ const CreateEventPage = () => {
    * Wird beim Übergang von Schritt 2 → 3 aufgerufen, damit das Event
    * bereits existiert, wenn der Spendenabschnitt angezeigt wird.
    */
-  const saveEvent = async (groupConfig: EventGroupConfiguration): Promise<string> => {
+  const saveEvent = async (
+    groupConfig: EventGroupConfiguration,
+  ): Promise<string> => {
     dispatch({type: ReducerActions.SAVE_EVENT_INIT});
 
     // 1. Event erstellen (Supabase)
@@ -365,21 +359,13 @@ const CreateEventPage = () => {
 
     // 2. Ersteller als Koch hinzufügen (vor Bild-Upload, damit
     //    is_event_cook() für die Storage-Policy true ergibt).
-    await database.events.addCook(
-      eventDomain.uid,
-      authUser.uid,
-      authUser,
-    );
+    await database.events.addCook(eventDomain.uid, authUser.uid, authUser);
 
     // 3. Weitere Köche hinzufügen — cook.uid ist bereits die Supabase Auth UUID
     //    (stammt aus find_user_id_by_email im Add-Cook-Dialog).
     for (const cook of state.event.cooks) {
       if (cook.uid !== authUser.uid) {
-        await database.events.addCook(
-          eventDomain.uid,
-          cook.uid,
-          authUser,
-        );
+        await database.events.addCook(eventDomain.uid, cook.uid, authUser);
       }
     }
 
@@ -403,10 +389,7 @@ const CreateEventPage = () => {
         "image/jpeg",
       );
       pictureSrc = result.publicUrl;
-      await database.events.updateEvent(
-        {...eventDomain, pictureSrc},
-        authUser,
-      );
+      await database.events.updateEvent({...eventDomain, pictureSrc}, authUser);
     }
 
     // 6. Gruppenkonfiguration speichern
@@ -420,7 +403,11 @@ const CreateEventPage = () => {
     );
 
     // 7. Menüplan initialisieren
-    await database.menuplan.initializeMenuplan(eventDomain.uid, dateDomains, authUser);
+    await database.menuplan.initializeMenuplan(
+      eventDomain.uid,
+      dateDomains,
+      authUser,
+    );
 
     trackEvent(AnalyticsEvent.EVENT_CREATED);
 
@@ -456,7 +443,10 @@ const CreateEventPage = () => {
             });
           })
           .catch((error) => {
-            if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+            if (
+              !isTransientNetworkError(error) &&
+              !isMissingSessionError(error)
+            ) {
               Sentry.captureException(toError(error), {
                 extra: {context: "Koch für Feed-Eintrag laden"},
               });
@@ -502,7 +492,8 @@ const CreateEventPage = () => {
         // Nutzer-Hinweis, kein Bug.
         Sentry.addBreadcrumb({
           category: "auth",
-          message: "Event-Erstellung abgebrochen — Sitzung vermutlich abgelaufen",
+          message:
+            "Event-Erstellung abgebrochen — Sitzung vermutlich abgelaufen",
           level: "warning",
         });
         dispatch({
@@ -582,11 +573,7 @@ const CreateEventPage = () => {
               component="div"
               sx={{display: "flex", justifyContent: "flex-end"}}
             >
-              <Button
-                variant="outlined"
-                color="primary"
-                onClick={goToOverview}
-              >
+              <Button variant="outlined" color="primary" onClick={goToOverview}>
                 {TEXT_BACK_TO_OVERVIEW}
               </Button>
 

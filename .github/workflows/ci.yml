@@ -68,9 +68,17 @@ jobs:
         run: npm run lint
 
   # ─── 4. Tests ─────────────────────────────────────────
-  test:
-    name: Tests
+  # Die Tests laufen in drei Teilen parallel (ein Runner hat nur 4 Kerne).
+  # Jeder Teil schreibt einen Blob-Report; der Job «Tests» führt sie
+  # zusammen, meldet Fehler und berechnet die Coverage über alle Teile.
+  # «Tests» ist im Ruleset als Pflicht-Check hinterlegt: Name nicht ändern.
+  test-shard:
+    name: Tests (Teil ${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
 
@@ -83,4 +91,50 @@ jobs:
         run: npm ci
 
       - name: Run tests
-        run: npm run test:coverage
+        run: >-
+          npx vitest run --coverage --shard=${{ matrix.shard }}/3
+          --reporter=default --reporter=blob
+          --outputFile.blob=.vitest-reports/blob-${{ matrix.shard }}.json
+
+      # Auch bei roten Tests hochladen, damit «Tests» die Fehler zeigen kann
+      - name: Upload blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-report-${{ matrix.shard }}
+          path: .vitest-reports/
+          include-hidden-files: true
+          retention-days: 1
+
+  test:
+    name: Tests
+    needs: test-shard
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download blob reports
+        uses: actions/download-artifact@v4
+        with:
+          path: .vitest-reports
+          pattern: blob-report-*
+          merge-multiple: true
+
+      # Schlägt fehl, wenn ein Test rot ist oder ein Teil keinen Report hat
+      - name: Merge reports and coverage
+        run: npx vitest run --merge-reports=.vitest-reports --coverage
+
+      - name: All shards succeeded
+        if: ${{ needs.test-shard.result != 'success' }}
+        run: |
+          echo "Mindestens ein Test-Teil ist fehlgeschlagen: ${{ needs.test-shard.result }}"
+          exit 1

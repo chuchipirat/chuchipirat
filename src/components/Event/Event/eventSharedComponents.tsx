@@ -1,28 +1,30 @@
 import React from "react";
-import {Menue, MenueCoordinates, MenuplanData} from "../Menuplan/menuplan.types";
-
 import {
-  Button,
-  Card,
-  CardHeader,
-  CardContent,
-  CardActions,
-  Typography,
-  List,
-  ListSubheader,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  ListItemSecondaryAction,
-  ListItemIcon,
-  IconButton,
-  Menu,
-  MenuItem,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-} from "@mui/material";
+  Menue,
+  MenueCoordinates,
+  MenuplanData,
+} from "../Menuplan/menuplan.types";
+
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import CardContent from "@mui/material/CardContent";
+import CardActions from "@mui/material/CardActions";
+import Typography from "@mui/material/Typography";
+import List from "@mui/material/List";
+import ListSubheader from "@mui/material/ListSubheader";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemText from "@mui/material/ListItemText";
+import ListItemSecondaryAction from "@mui/material/ListItemSecondaryAction";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import IconButton from "@mui/material/IconButton";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
 import Grid from "@mui/material/Grid";
 
 import {
@@ -39,16 +41,15 @@ import {
   THE_QUANTITY_HAS_BEEN_MANUALY_EDITED as TEXT_THE_QUANTITY_HAS_BEEN_MANUALY_EDITED,
 } from "../../../constants/text";
 
-import {
-  Edit as EditIcon,
-  Delete as DeleteIcon,
-  ErrorOutlined as ErrorOutlineIcon,
-  CallSplit as CallSplitIcon,
-  Info as InfoIcon,
-} from "@mui/icons-material";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlined";
+import CallSplitIcon from "@mui/icons-material/CallSplit";
+import InfoIcon from "@mui/icons-material/Info";
 
 import {decodeSelectedMeals} from "../Menuplan/dialogSelectMenues";
-import {ShoppingListCollection,
+import {
+  ShoppingListCollection,
   ProductTrace,
 } from "../ShoppingList/shoppingListCollection.class";
 import {UsedRecipes} from "../UsedRecipes/usedRecipes.class";
@@ -234,20 +235,14 @@ export const PositionContextMenu = ({
       onClose={handleMenuClose}
     >
       {(listMode == ListMode.VIEW || listMode == undefined) && (
-        <MenuItem
-          data-action={Action.EDIT}
-          onClick={handleMenuClick}
-        >
+        <MenuItem data-action={Action.EDIT} onClick={handleMenuClick}>
           <ListItemIcon>
             <EditIcon fontSize="small" />
           </ListItemIcon>
           <Typography variant="inherit">{TEXT_CHANGE}</Typography>
         </MenuItem>
       )}
-      <MenuItem
-        data-action={Action.TRACE}
-        onClick={handleMenuClick}
-      >
+      <MenuItem data-action={Action.TRACE} onClick={handleMenuClick}>
         <ListItemIcon>
           <CallSplitIcon fontSize="small" />
         </ListItemIcon>
@@ -255,10 +250,7 @@ export const PositionContextMenu = ({
           {TEXT_WHERE_DOES_THIS_ITEM_COME_FROM(itemType)}
         </Typography>
       </MenuItem>
-      <MenuItem
-        data-action={Action.DELETE}
-        onClick={handleMenuClick}
-      >
+      <MenuItem data-action={Action.DELETE} onClick={handleMenuClick}>
         <ListItemIcon>
           <DeleteIcon fontSize="small" />
         </ListItemIcon>

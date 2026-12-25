@@ -11,41 +11,37 @@
 import React, {useCallback} from "react";
 import {useNavigate} from "react-router";
 
-import {
-  Container,
-  Card,
-  CardHeader,
-  CardContent,
-  CardActionArea,
-  Typography,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import CardContent from "@mui/material/CardContent";
+import CardActionArea from "@mui/material/CardActionArea";
+import Typography from "@mui/material/Typography";
 import Grid from "@mui/material/Grid";
 
-import {
-  Forward as ForwardIcon,
-  ZoomOutMap as ZoomOutMapIcon,
-  CallMerge as CallMergeIcon,
-  Tune as TuneIcon,
-  Event as EventIcon,
-  Fastfood as FastfoodIcon,
-  Cached as CachedIcon,
-  HeadsetMic as HeadsetMicIcon,
-  Mail as MailIcon,
-  Send as SendIcon,
-  RssFeed as RssFeedIcon,
-  Feedback as FeedbackIcon,
-  People as PeopleIcon,
-  Schedule as ScheduleIcon,
-  RocketLaunch as RocketLaunchIcon,
-  QueryStats as QueryStatsIcon,
-  HealthAndSafety as HealthAndSafetyIcon,
-  OpenInNew as OpenInNewIcon,
-  BugReport as BugReportIcon,
-  Storage as StorageIcon,
-  VolunteerActivism as VolunteerActivismIcon,
-  EmojiEvents as EmojiEventsIcon,
-  Payment as PaymentIcon,
-} from "@mui/icons-material";
+import ForwardIcon from "@mui/icons-material/Forward";
+import ZoomOutMapIcon from "@mui/icons-material/ZoomOutMap";
+import CallMergeIcon from "@mui/icons-material/CallMerge";
+import TuneIcon from "@mui/icons-material/Tune";
+import EventIcon from "@mui/icons-material/Event";
+import FastfoodIcon from "@mui/icons-material/Fastfood";
+import CachedIcon from "@mui/icons-material/Cached";
+import HeadsetMicIcon from "@mui/icons-material/HeadsetMic";
+import MailIcon from "@mui/icons-material/Mail";
+import SendIcon from "@mui/icons-material/Send";
+import RssFeedIcon from "@mui/icons-material/RssFeed";
+import FeedbackIcon from "@mui/icons-material/Feedback";
+import PeopleIcon from "@mui/icons-material/People";
+import ScheduleIcon from "@mui/icons-material/Schedule";
+import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
+import QueryStatsIcon from "@mui/icons-material/QueryStats";
+import HealthAndSafetyIcon from "@mui/icons-material/HealthAndSafety";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import BugReportIcon from "@mui/icons-material/BugReport";
+import StorageIcon from "@mui/icons-material/Storage";
+import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import PaymentIcon from "@mui/icons-material/Payment";
 
 import {
   ADMIN as TEXT_ADMIN,

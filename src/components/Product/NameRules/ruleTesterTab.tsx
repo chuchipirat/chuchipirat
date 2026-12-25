@@ -3,20 +3,18 @@
  * bewirkt. Reine Anzeige; den Zustand hält `useRuleTester` im Dialog.
  */
 import React, {useState} from "react";
-import {
-  Alert,
-  Box,
-  Button,
-  ButtonProps,
-  Chip,
-  CircularProgress,
-  List,
-  ListItem,
-  ListItemText,
-  TextField,
-  Typography,
-} from "@mui/material";
-import {InfoOutlined} from "@mui/icons-material";
+import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Chip from "@mui/material/Chip";
+import CircularProgress from "@mui/material/CircularProgress";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemText from "@mui/material/ListItemText";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import {ButtonProps} from "@mui/material/Button";
+import InfoOutlined from "@mui/icons-material/InfoOutlined";
 
 import {
   DuplicateResult,

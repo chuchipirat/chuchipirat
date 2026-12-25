@@ -170,7 +170,7 @@ UI/Komponenten:
 - [ ] Buttons nennen die Aktion (`BUTTON_*` aus `buttons.ts`, z.B. «Erstellen», «Speichern»),
       nie «OK»
 
-Tests:
+Tests (Regeln: `.claude/docs/testing.md`):
 
 - [ ] `vi.mock` nur auf oberster Ebene; `...Once`-Warteschlangen per `mockReset` in `beforeEach`
       leeren (`clearAllMocks` leert sie nicht)

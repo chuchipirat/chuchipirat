@@ -1,5 +1,6 @@
 import React from "react";
-import {Box, Typography} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 import {alpha} from "@mui/system";
 
 /** Ein Rezept, das in den Menüplan eingefügt wird. */
@@ -29,7 +30,12 @@ const DROP_STEPS: DropStep[] = [
   {recipe: {emoji: "🍚", name: "Risotto"}, day: 0, meal: 1, dropAt: 1800},
   {recipe: {emoji: "🥗", name: "Salat"}, day: 1, meal: 2, dropAt: 2600},
   {recipe: {emoji: "🍝", name: "Pasta"}, day: 2, meal: 1, dropAt: 3400},
-  {recipe: {emoji: "🧀", name: "Älplermagronen"}, day: 0, meal: 2, dropAt: 4200},
+  {
+    recipe: {emoji: "🧀", name: "Älplermagronen"},
+    day: 0,
+    meal: 2,
+    dropAt: 4200,
+  },
 ];
 
 /** Gesamtdauer eines Animationszyklus in ms. */
@@ -97,17 +103,14 @@ const MenuCell = ({day, meal, elapsed}: MenuCellProps) => {
         bgcolor: cellData
           ? alpha(theme.palette.primary.main, 0.06)
           : "transparent",
-        transition:
-          "background-color 0.3s ease, border-color 0.3s ease",
+        transition: "background-color 0.3s ease, border-color 0.3s ease",
       })}
     >
       {cellData ? (
         <Box
           sx={{
             textAlign: "center",
-            transform: cellData.isNew
-              ? "translateY(-12px)"
-              : "translateY(0)",
+            transform: cellData.isNew ? "translateY(-12px)" : "translateY(0)",
             opacity: cellData.isNew ? 0.6 : 1,
             transition: "transform 0.4s ease-out, opacity 0.3s ease",
           }}

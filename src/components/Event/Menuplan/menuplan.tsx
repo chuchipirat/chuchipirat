@@ -1,15 +1,15 @@
 import React, {useState, useEffect, useContext, useRef} from "react";
 import * as Sentry from "@sentry/react";
 
-import {Box, useTheme, useMediaQuery} from "@mui/material";
+import Box from "@mui/material/Box";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import {useTheme} from "@mui/material/styles";
 
 import {Utils} from "../../Shared/utils.class";
 import {Action} from "../../../constants/actions";
 
 import {useCustomDialog} from "../../Shared/customDialogContext";
-import {
-  DialogSelectMenues,
-} from "./dialogSelectMenues";
+import {DialogSelectMenues} from "./dialogSelectMenues";
 import {
   NavigationValuesContext,
   NavigationObject,
@@ -33,8 +33,17 @@ import {
 import {AlertMessage} from "../../Shared/AlertMessage";
 
 // Barrel re-exports für Abwärtskompatibilität externer Consumer
-export {MenuplanDragDropTypes, blockBoardPanningAttr, generatePlanedPortionsText} from "./menuplan.constants";
-export type {MenuplanSettings, DragAndDropDirections, OnMoveDragAndDropElementFx, OnNoteUpdate} from "./menuplan.constants";
+export {
+  MenuplanDragDropTypes,
+  blockBoardPanningAttr,
+  generatePlanedPortionsText,
+} from "./menuplan.constants";
+export type {
+  MenuplanSettings,
+  DragAndDropDirections,
+  OnMoveDragAndDropElementFx,
+  OnNoteUpdate,
+} from "./menuplan.constants";
 export type {DialogPlanPortionsPlanningInfo} from "./menuplan.page.types";
 
 import {RecipeDrawer} from "../../Recipe/RecipeDrawer";
@@ -105,11 +114,16 @@ const MenuplanPage = ({
   // ------------------------------------------ */
   useEffect(() => {
     if (hasScrolledToToday.current) return;
-    if (!headerScrollRef.current || !scrollableRef.current || menuplan.dates.length === 0) return;
+    if (
+      !headerScrollRef.current ||
+      !scrollableRef.current ||
+      menuplan.dates.length === 0
+    )
+      return;
 
     const today = Utils.dateAsString(new Date());
     const todayColumn = headerScrollRef.current.querySelector(
-      `[data-date="${today}"]`
+      `[data-date="${today}"]`,
     );
 
     if (todayColumn) {

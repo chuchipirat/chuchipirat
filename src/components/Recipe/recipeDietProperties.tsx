@@ -1,5 +1,6 @@
 import React from "react";
-import {Grid, Typography} from "@mui/material";
+import Grid from "@mui/material/Grid";
+import Typography from "@mui/material/Typography";
 
 import Recipe from "./recipe.class";
 import {Allergen, Diet} from "../Product/product.types";

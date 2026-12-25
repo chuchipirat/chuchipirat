@@ -2,25 +2,23 @@ import React from "react";
 import {trackEvent, getAnalyticsRole} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
 
-import {
-  Stack,
-  Button,
-  TextField,
-  Checkbox,
-  Radio,
-  RadioGroup,
-  FormControl,
-  FormLabel,
-  FormControlLabel,
-  FormHelperText,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogContentText,
-  DialogActions,
-  useTheme,
-  Typography,
-} from "@mui/material";
+import Stack from "@mui/material/Stack";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Checkbox from "@mui/material/Checkbox";
+import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
+import FormControl from "@mui/material/FormControl";
+import FormLabel from "@mui/material/FormLabel";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormHelperText from "@mui/material/FormHelperText";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogActions from "@mui/material/DialogActions";
+import Typography from "@mui/material/Typography";
+import {useTheme} from "@mui/material/styles";
 
 import {Material, MaterialType} from "./material.types";
 import {useDatabase} from "../Database/DatabaseContext";
@@ -64,7 +62,7 @@ import {useDeactivationRequest} from "../Product/Deactivation/useDeactivationReq
 import {DialogDeactivateItem} from "../Product/Deactivation/dialogDeactivateItem";
 import {SharedNameCheck} from "../Product/NameCheck/nameCheck.types";
 import {useCustomStyles} from "../../constants/styles";
-import {LockOutlined} from "@mui/icons-material";
+import LockOutlined from "@mui/icons-material/LockOutlined";
 import {CreateButtonState} from "../Product/NameCheck/nameHintDisplay";
 import {
   ItemDeactivation,

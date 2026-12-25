@@ -2,15 +2,14 @@
  * Eine Zeile der Synonym-Liste: Klick bearbeitet, 🗑 löscht.
  */
 import React from "react";
-import {
-  Chip,
-  IconButton,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  Box,
-} from "@mui/material";
-import {DeleteOutlined, SwapHorizOutlined} from "@mui/icons-material";
+import Chip from "@mui/material/Chip";
+import IconButton from "@mui/material/IconButton";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemText from "@mui/material/ListItemText";
+import Box from "@mui/material/Box";
+import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
+import SwapHorizOutlined from "@mui/icons-material/SwapHorizOutlined";
 
 import {ProductSynonymDomain} from "../../Database/Repository/ProductSynonymRepository";
 import {EntryStatus} from "./entryStatus";

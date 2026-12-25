@@ -3,7 +3,9 @@ import {useNavigate, useLocation} from "react-router";
 import * as Sentry from "@sentry/react";
 
 import {Action} from "../../constants/actions";
-import {Container, Divider, SnackbarCloseReason} from "@mui/material";
+import Container from "@mui/material/Container";
+import Divider from "@mui/material/Divider";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 import Recipe, {RecipeType} from "./recipe.class";
 
 import {RecipeView} from "./recipe.view";
@@ -34,7 +36,7 @@ import {
 
 // Lazy Loading
 const RecipeEdit = lazy(() =>
-  import("./recipe.edit").then((module) => ({default: module.RecipeEdit}))
+  import("./recipe.edit").then((module) => ({default: module.RecipeEdit})),
 );
 
 /* ===================================================================
@@ -62,7 +64,10 @@ export interface OnUpdateRecipeProps {
 type ReducerAction =
   | {type: ReducerActions.RECIPE_FETCH_INIT}
   | {type: ReducerActions.RECIPE_FETCH_SUCCESS; payload: {recipe: Recipe}}
-  | {type: ReducerActions.RECIPE_UPDATE; payload: {recipe: Recipe; snackbar?: SnackbarState}}
+  | {
+      type: ReducerActions.RECIPE_UPDATE;
+      payload: {recipe: Recipe; snackbar?: SnackbarState};
+    }
   | {type: ReducerActions.RECIPE_CHECK_POSITIONS}
   | {
       type: ReducerActions.SET_PROPS;
@@ -301,33 +306,36 @@ export const RecipePage = () => {
             ? database.recipeRatings.getRatingForUser(recipeUid, authUser.uid)
             : Promise.resolve(null),
         ])
-          .then(async ([header, ingredients, steps, materials, myRatingDomain]) => {
-            if (!header) {
-              // z.B. veralteter oder falsch kopierter Link: Hinweis, kein Bug
-              throw new FieldValidationError(
-                TEXT_RECIPE_NOT_FOUND_OR_NO_ACCESS,
+          .then(
+            async ([header, ingredients, steps, materials, myRatingDomain]) => {
+              if (!header) {
+                // z.B. veralteter oder falsch kopierter Link: Hinweis, kein Bug
+                throw new FieldValidationError(
+                  TEXT_RECIPE_NOT_FOUND_OR_NO_ACCESS,
+                );
+              }
+              const recipe = Recipe.fromRepositoryData(
+                header,
+                ingredients,
+                steps,
+                materials,
               );
-            }
-            const recipe = Recipe.fromRepositoryData(
-              header,
-              ingredients,
-              steps,
-              materials,
-            );
-            recipe.rating.myRating = myRatingDomain?.rating ?? 0;
-            // Ersteller-Anzeigenamen nachladen (fromRepositoryData setzt fromDisplayName="")
-            if (header.createdBy) {
-              const creatorNameMap = await database.users.findDisplayNamesByIds([
-                header.createdBy,
-              ]);
-              recipe.created.fromDisplayName =
-                creatorNameMap.get(header.createdBy) ?? "";
-            }
-            dispatch({
-              type: ReducerActions.RECIPE_FETCH_SUCCESS,
-              payload: {recipe},
-            });
-          })
+              recipe.rating.myRating = myRatingDomain?.rating ?? 0;
+              // Ersteller-Anzeigenamen nachladen (fromRepositoryData setzt fromDisplayName="")
+              if (header.createdBy) {
+                const creatorNameMap =
+                  await database.users.findDisplayNamesByIds([
+                    header.createdBy,
+                  ]);
+                recipe.created.fromDisplayName =
+                  creatorNameMap.get(header.createdBy) ?? "";
+              }
+              dispatch({
+                type: ReducerActions.RECIPE_FETCH_SUCCESS,
+                payload: {recipe},
+              });
+            },
+          )
           .catch((error) => {
             // Netzaussetzer (z.B. postgrest-Wrapper eines fehlgeschlagenen
             // fetch()) und abgelaufene Sitzungen nur anzeigen, nicht melden
@@ -468,4 +476,3 @@ export const RecipeDivider = ({style}: RecipeDividerProps) => {
     </Container>
   );
 };
-

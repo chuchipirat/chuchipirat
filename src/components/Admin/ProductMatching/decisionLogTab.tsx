@@ -2,7 +2,8 @@
  * Tab «Historie»: Entscheide der Admins im gewählten Zeitraum.
  */
 import React from "react";
-import {Alert, Stack} from "@mui/material";
+import Alert from "@mui/material/Alert";
+import Stack from "@mui/material/Stack";
 
 import {StatisticsTable} from "./statisticsTable";
 import {StatisticsContent} from "./statisticsContent";

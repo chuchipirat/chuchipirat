@@ -11,23 +11,21 @@
 import React, {SyntheticEvent} from "react";
 import * as Sentry from "@sentry/react";
 
-import {
-  Container,
-  Backdrop,
-  CircularProgress,
-  Typography,
-  Checkbox,
-  useTheme,
-  SnackbarCloseReason,
-  Menu,
-  MenuItem,
-  ListItemIcon,
-  IconButton,
-  Box,
-  Tooltip,
-  Select,
-  SelectChangeEvent,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Typography from "@mui/material/Typography";
+import Checkbox from "@mui/material/Checkbox";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import IconButton from "@mui/material/IconButton";
+import Box from "@mui/material/Box";
+import Tooltip from "@mui/material/Tooltip";
+import Select from "@mui/material/Select";
+import {useTheme} from "@mui/material/styles";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
+import {SelectChangeEvent} from "@mui/material/Select";
 
 import {
   MATERIALS as TEXT_MATERIALS,
@@ -68,14 +66,12 @@ import {RENAME_ALIAS_SKIPPED as TEXT_RENAME_ALIAS_SKIPPED} from "../../constants
 import {AlertMessage} from "../Shared/AlertMessage";
 import {MaterialsQaBulkActions} from "./materialsQaBulkActions";
 
-import {
-  Edit as EditIcon,
-  MoreVert as MoreVertIcon,
-  Warning as WarningIcon,
-  Delete as DeleteIcon,
-  Cached as CachedIcon,
-  ZoomOutMap as ZoomOutMapIcon,
-} from "@mui/icons-material";
+import EditIcon from "@mui/icons-material/Edit";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import WarningIcon from "@mui/icons-material/Warning";
+import DeleteIcon from "@mui/icons-material/Delete";
+import CachedIcon from "@mui/icons-material/Cached";
+import ZoomOutMapIcon from "@mui/icons-material/ZoomOutMap";
 
 import {
   CustomSnackbar,

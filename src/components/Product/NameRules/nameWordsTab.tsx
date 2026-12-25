@@ -12,7 +12,10 @@ import {
   NAME_RULES_LABEL_WITH_COUNT as TEXT_NAME_RULES_LABEL_WITH_COUNT,
   NAME_WORDS_EMPTY as TEXT_NAME_WORDS_EMPTY,
 } from "../../../constants/text";
-import {Box, List, ListSubheader, Typography} from "@mui/material";
+import Box from "@mui/material/Box";
+import List from "@mui/material/List";
+import ListSubheader from "@mui/material/ListSubheader";
+import Typography from "@mui/material/Typography";
 import {NAME_WORD_KIND_ORDER, NameWordForm} from "./nameWordForm";
 import {NameWordListItem} from "./nameWordListItem";
 import {getEntryStatus} from "./entryStatus";

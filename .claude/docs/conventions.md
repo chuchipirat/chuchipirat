@@ -13,6 +13,7 @@ Consult this file for project-wide conventions that don't fit into architecture,
 ## UI Framework
 
 - **Material UI (MUI) only** — do not introduce other UI frameworks
+- Import MUI components, hooks and icons by path (`import Button from "@mui/material/Button"`, `import {useTheme} from "@mui/material/styles"`, `import AddIcon from "@mui/icons-material/Add"`), never from the barrels `@mui/material` / `@mui/icons-material`. They load every component or icon, in every test file and in the dev server. ESLint rejects them; type-only imports are fine.
 - All components must be responsive: desktop/tablet for camp preparation, mobile for on-site use during the camp
 
 ## JSX
