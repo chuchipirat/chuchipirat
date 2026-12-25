@@ -18,34 +18,15 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogActions from "@mui/material/DialogActions";
 import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
 import {useTheme} from "@mui/material/styles";
 
 import {Material, MaterialType} from "./material.types";
 import {useDatabase} from "../Database/DatabaseContext";
 
-import {
-  DIALOG_TITLE_MATERIAL_ADD,
-  DIALOG_TITLE_MATERIAL_EDIT,
-  DIALOG_TEXT_MATERIAL,
-  MATERIAL,
-  MATERIAL_TYPE,
-  MATERIAL_TYPE_CONSUMABLE,
-  MATERIAL_TYPE_USAGE,
-  DIALOG_EXPLANATION_MATERIAL_TYPE_CONSUMABLE,
-  DIALOG_EXPLANATION_MATERIAL_TYPE_USAGE,
-  FORM_GIVE_MATERIAL,
-  FORM_GIVE_MATERIAL_TYPE,
-  CREATE as TEXT_CREATE,
-  BUTTON_CANCEL,
-  ERROR_MATERIAL_WITH_THIS_NAME_ALREADY_EXISTS,
-  USABLE,
-  NAME_CHECK_BLOCKED_REASON,
-  NAME_CHECK_CREATE_ANYWAY,
-  BUTTON_SAVE,
-  NAME_CHECK_BLOCKED_REASON_EDIT,
-  ITEM_NAME_TAKEN_MEANWHILE as TEXT_ITEM_NAME_TAKEN_MEANWHILE,
-} from "../../constants/text";
+import * as TEXT from "../../constants/text";
 import {isUniqueViolationError} from "../../utils/errorUtils";
+import {AlertMessage} from "../Shared/AlertMessage";
 
 import * as Sentry from "@sentry/react";
 import AuthUser from "../Session/authUser.class";
@@ -170,6 +151,9 @@ const DialogMaterial = ({
     typeof materialPopUpValues
   >(setMaterialPopUpValues);
 
+  // Speichern scheiterte nicht am Namen (meist Verbindung): Meldung über den
+  // Buttons, damit die Person nicht vor einem stummen Dialog sitzt
+  const [createFailed, setCreateFailed] = React.useState(false);
   const [validation, setValidation] = React.useState({
     name: {hasError: false, errorText: ""},
     type: {hasError: false, errorText: ""},
@@ -255,11 +239,11 @@ const DialogMaterial = ({
    * @returns «Speichern» beim Bearbeiten, sonst «Trotzdem erstellen» oder «Erstellen».
    */
   const createButtonLabel = () => {
-    if (dialogType === MaterialDialog.EDIT) return BUTTON_SAVE;
+    if (dialogType === MaterialDialog.EDIT) return TEXT.BUTTON_SAVE;
 
     return buttonState === CreateButtonState.CREATE_ANYWAY
-      ? NAME_CHECK_CREATE_ANYWAY
-      : TEXT_CREATE;
+      ? TEXT.NAME_CHECK_CREATE_ANYWAY
+      : TEXT.CREATE;
   };
 
   /**
@@ -270,8 +254,8 @@ const DialogMaterial = ({
    */
   const blockedReason = (): string => {
     return dialogType === MaterialDialog.CREATE
-      ? NAME_CHECK_BLOCKED_REASON("material")
-      : NAME_CHECK_BLOCKED_REASON_EDIT("material");
+      ? TEXT.NAME_CHECK_BLOCKED_REASON("material")
+      : TEXT.NAME_CHECK_BLOCKED_REASON_EDIT("material");
   };
 
   /* ------------------------------------------
@@ -281,6 +265,7 @@ const DialogMaterial = ({
     setMaterialPopUpValues({
       ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
     });
+    setCreateFailed(false);
     finishAttempt({decision: CreationDecision.CANCELLED});
     handleClose();
   };
@@ -289,20 +274,21 @@ const DialogMaterial = ({
   // PopUp Ok - schliessen
   // ------------------------------------------ */
   const onOkClick = () => {
+    setCreateFailed(false);
     // Prüfung Typ und Name gesetzt
     const tempValidation = {...validation};
 
     !materialPopUpValues.name
       ? (tempValidation.name = {
           hasError: true,
-          errorText: FORM_GIVE_MATERIAL,
+          errorText: TEXT.FORM_GIVE_MATERIAL,
         })
       : (tempValidation.name = {hasError: false, errorText: ""});
 
     materialPopUpValues.type === MaterialType.none
       ? (tempValidation.type = {
           hasError: true,
-          errorText: FORM_GIVE_MATERIAL_TYPE,
+          errorText: TEXT.FORM_GIVE_MATERIAL_TYPE,
         })
       : (tempValidation.type = {hasError: false, errorText: ""});
 
@@ -320,7 +306,7 @@ const DialogMaterial = ({
     ) {
       tempValidation.name = {
         hasError: true,
-        errorText: ERROR_MATERIAL_WITH_THIS_NAME_ALREADY_EXISTS,
+        errorText: TEXT.ERROR_MATERIAL_WITH_THIS_NAME_ALREADY_EXISTS,
       };
       recordHint(
         toLoggedHint(
@@ -379,11 +365,12 @@ const DialogMaterial = ({
                   ...current,
                   name: {
                     hasError: true,
-                    errorText: TEXT_ITEM_NAME_TAKEN_MEANWHILE("material"),
+                    errorText: TEXT.ITEM_NAME_TAKEN_MEANWHILE("material"),
                   },
                 }));
                 return;
               }
+              setCreateFailed(true);
               Sentry.captureException(error, {
                 extra: {context: "Material erstellen"},
               });
@@ -467,13 +454,13 @@ const DialogMaterial = ({
     >
       <DialogTitle id="dialogMaterial">
         {dialogType === MaterialDialog.CREATE
-          ? DIALOG_TITLE_MATERIAL_ADD
-          : DIALOG_TITLE_MATERIAL_EDIT}
+          ? TEXT.DIALOG_TITLE_MATERIAL_ADD
+          : TEXT.DIALOG_TITLE_MATERIAL_EDIT}
       </DialogTitle>
 
       <DialogContent dividers>
         <DialogContentText sx={{marginBottom: theme.spacing(2)}}>
-          {dialogType === MaterialDialog.CREATE && DIALOG_TEXT_MATERIAL}
+          {dialogType === MaterialDialog.CREATE && TEXT.DIALOG_TEXT_MATERIAL}
         </DialogContentText>
         <Stack spacing={2}>
           <TextField
@@ -486,7 +473,7 @@ const DialogMaterial = ({
             required
             fullWidth
             onChange={onChangeField}
-            label={MATERIAL}
+            label={TEXT.MATERIAL}
             type="text"
             helperText={validation.name.errorText}
             autoFocus
@@ -501,7 +488,7 @@ const DialogMaterial = ({
           />
 
           <FormControl component="fieldset" error={validation.type.hasError}>
-            <FormLabel component="legend">{MATERIAL_TYPE}</FormLabel>
+            <FormLabel component="legend">{TEXT.MATERIAL_TYPE}</FormLabel>
             <RadioGroup
               aria-label="materialtyp"
               name="materialtype"
@@ -513,23 +500,23 @@ const DialogMaterial = ({
               <FormControlLabel
                 value={MaterialType.consumable}
                 control={<Radio required />}
-                label={MATERIAL_TYPE_CONSUMABLE}
+                label={TEXT.MATERIAL_TYPE_CONSUMABLE}
                 id="materialtype"
               />
               <FormControlLabel
                 value={MaterialType.usage}
                 control={<Radio required />}
-                label={MATERIAL_TYPE_USAGE}
+                label={TEXT.MATERIAL_TYPE_USAGE}
                 id="materialtype"
               />
             </RadioGroup>
             <FormHelperText>{validation.type.errorText}</FormHelperText>
           </FormControl>
           <FormHelperText>
-            {DIALOG_EXPLANATION_MATERIAL_TYPE_CONSUMABLE}
+            {TEXT.DIALOG_EXPLANATION_MATERIAL_TYPE_CONSUMABLE}
           </FormHelperText>
           <FormHelperText>
-            {DIALOG_EXPLANATION_MATERIAL_TYPE_USAGE}
+            {TEXT.DIALOG_EXPLANATION_MATERIAL_TYPE_USAGE}
           </FormHelperText>
           {dialogType === MaterialDialog.EDIT && (
             <FormControlLabel
@@ -545,12 +532,17 @@ const DialogMaterial = ({
                   name="usable"
                 />
               }
-              label={USABLE}
+              label={TEXT.USABLE}
             />
           )}
         </Stack>
       </DialogContent>
       <DialogActions sx={classes.nameCheckDialogActions}>
+        {createFailed && (
+          <Box sx={classes.nameCheckBlockedReason}>
+            <AlertMessage body={TEXT.ITEM_CREATE_FAILED("material")} />
+          </Box>
+        )}
         {isBlocked && (
           <Typography
             id={BLOCKED_REASON_ID}
@@ -561,7 +553,7 @@ const DialogMaterial = ({
           </Typography>
         )}
         <Button onClick={onCancelClick} color="primary" variant="outlined">
-          {BUTTON_CANCEL}
+          {TEXT.BUTTON_CANCEL}
         </Button>
         <Button
           onClick={onOkClick}

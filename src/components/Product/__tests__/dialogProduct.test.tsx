@@ -615,6 +615,45 @@ describe("DialogProduct — CREATE", () => {
     await waitFor(() => expect(Sentry.captureException).toHaveBeenCalled());
   });
 
+  test("anderer Fehler beim Anlegen zeigt eine Meldung im Dialog", async () => {
+    mockInsertProduct.mockRejectedValue(new Error("Netzwerk weg"));
+    const {handleOk} = renderCreateDialog();
+    await waitForCheck();
+
+    await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
+
+    expect(
+      await screen.findByText(
+        "Das Produkt konnte nicht angelegt werden. Prüfe deine Internetverbindung und versuche es nochmals.",
+      ),
+    ).toBeInTheDocument();
+    expect(handleOk).not.toHaveBeenCalled();
+  });
+
+  test("die Fehlermeldung verschwindet, wenn der nächste Versuch klappt", async () => {
+    mockInsertProduct
+      .mockRejectedValueOnce(new Error("Netzwerk weg"))
+      .mockResolvedValueOnce({
+        uid: "new-uid-1",
+        name: "Avocado",
+        department: {uid: "dept-1", name: "Gemüse"},
+        shoppingUnit: "kg",
+        dietProperties: {allergens: [], diet: Diet.Meat},
+        usable: true,
+      });
+    const {handleOk} = renderCreateDialog();
+    await waitForCheck();
+    await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
+    await screen.findByText(/konnte nicht angelegt werden/);
+
+    await userEvent.click(screen.getByRole("button", {name: /^erstellen$/i}));
+
+    await waitFor(() => expect(handleOk).toHaveBeenCalledTimes(1));
+    expect(
+      screen.queryByText(/konnte nicht angelegt werden/),
+    ).not.toBeInTheDocument();
+  });
+
   test("Alias: eigene Karte, «Verwenden» wählt das Ziel, Button bleibt «Trotzdem erstellen»", async () => {
     mockGetAllAliases.mockResolvedValue([
       {

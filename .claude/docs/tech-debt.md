@@ -134,9 +134,6 @@ _(Claude Code: append entries here when you encounter `console.log` / `console.e
 - **`react-hooks/exhaustive-deps`: 160 Warnungen** (Stand nach #244) (seit ESLint 9 mit `eslint-plugin-react-hooks` 7 sichtbar, 2026-11-06, #244) — Die Regel meldet, dass ein Effekt/Callback Werte liest, die nicht in den Abhängigkeiten stehen. **Nicht blind ergänzen:** Beim Beheben der Hooks-Regeln wurden testweise Abhängigkeiten ergänzt und wieder zurückgenommen, weil sie Verhalten ändern: `Home.tsx` `navigationValuesContext` (Endlosschleife, steht im Kommentar), `state.snackbar.open` (Snackbar öffnet nach dem Schliessen wieder, weil `location.state` gesetzt bleibt), `activeSlice`/`nearestSlice` als Objekte in `EventCardWithLifecycle` (Checkliste lädt bei jeder neuen Referenz neu, darum bewusst per `uid`). Pro Stelle entscheiden: ergänzen, umbauen (`ref`, Funktion in den Effekt, Vergleich per ID) oder mit Begründung per `eslint-disable-next-line` ausnehmen. Datei für Datei, mit Browser-Test.
   **Priorität:** mittel · **Komplexität:** gross
 
-- **`Product/dialogProduct.tsx`, `Material/dialogMaterial.tsx` — andere Fehler beim Anlegen ohne Meldung im Dialog** (2026-12-22, Produkterkennung) — Den gleichen Namen zeigt der Dialog jetzt am Feld. Jeder andere Fehler beim Insert geht nur an Sentry; der Dialog bleibt ohne Rückmeldung offen, die Person klickt nochmals oder gibt auf. Fehlermeldung im Dialog (zum Beispiel `AlertMessage` über den Buttons) ergänzen.
-  **Priorität:** mittel · **Komplexität:** klein
-
 ## Comments / Documentation
 
 _(Claude Code: append entries here when you encounter English comments that should be German, missing JSDoc, or outdated/misleading comments.)_

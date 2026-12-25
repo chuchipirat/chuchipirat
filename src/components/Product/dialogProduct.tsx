@@ -19,40 +19,13 @@ import FormGroup from "@mui/material/FormGroup";
 import RadioGroup from "@mui/material/RadioGroup";
 import Radio from "@mui/material/Radio";
 import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
 
 import * as Sentry from "@sentry/react";
 
 import {Product, Allergen, Diet} from "./product.types";
 import {AlertMessage} from "../Shared/AlertMessage";
-import {
-  GIVE_PRODUCT as TEXT_GIVE_PRODUCT,
-  GIVE_DEPARTMENT as TEXT_GIVE_DEPARTMENT,
-  ERROR_PRODUCT_WITH_THIS_NAME_ALREADY_EXISTS as TEXT_ERROR_PRODUCT_WITH_THIS_NAME_ALREADY_EXISTS,
-  PRODUCT_ADD as TEXT_PRODUCT_ADD,
-  PRODUCT_EDIT as TEXT_PRODUCT_EDIT,
-  PRODUCT as TEXT_PRODUCT,
-  ATTENTION as TEXT_ATTENTION,
-  WARNING_PRODUCT_1 as TEXT_WARNING_PRODUCT_1,
-  WARNING_PRODUCT_2 as TEXT_WARNING_PRODUCT_2,
-  WARNING_PRODUCT_3 as TEXT_WARNING_PRODUCT_3,
-  SHOPPING_UNIT_INFO as TEXT_SHOPPING_UNIT_INFO,
-  USABLE as TEXT_USABLE,
-  INTOLERANCES as TEXT_INTOLERANCES,
-  HAS_LACTOSE as TEXT_HAS_LACTOSE,
-  HAS_GLUTEN as TEXT_HAS_GLUTEN,
-  PRODUCT_PROPERTY as TEXT_PRODUCT_PROPERTY,
-  IS_MEAT as TEXT_IS_MEAT,
-  IS_VEGETARIAN as TEXT_IS_VEGETARIAN,
-  IS_VEGAN as TEXT_IS_VEGAN,
-  DIALOG_INFO_DIET_PROPERTIES as TEXT_INFO_DIET_PROPERTIES,
-  CANCEL as TEXT_CANCEL,
-  OK as TEXT_OK,
-  CREATE as TEXT_CREATE,
-  NAME_CHECK_CREATE_ANYWAY as TEXT_NAME_CHECK_CREATE_ANYWAY,
-  NAME_CHECK_BLOCKED_REASON as TEXT_NAME_CHECK_BLOCKED_REASON,
-  NAME_CHECK_BLOCKED_REASON_EDIT as TEXT_NAME_CHECK_BLOCKED_REASON_EDIT,
-  ITEM_NAME_TAKEN_MEANWHILE as TEXT_ITEM_NAME_TAKEN_MEANWHILE,
-} from "../../constants/text";
+import * as TEXT from "../../constants/text";
 import {isUniqueViolationError} from "../../utils/errorUtils";
 import Department from "../Department/department.class";
 import {Unit, UnitDimension} from "../Unit/unit.class";
@@ -209,6 +182,9 @@ const DialogProduct = ({
     setProductPopUpValues,
   );
 
+  // Speichern scheiterte nicht am Namen (meist Verbindung): Meldung über den
+  // Buttons, damit die Person nicht vor einem stummen Dialog sitzt
+  const [createFailed, setCreateFailed] = useState(false);
   const [validation, setValidation] = useState({
     name: {hasError: false, errorText: ""},
     department: {hasError: false, errorText: ""},
@@ -271,11 +247,11 @@ const DialogProduct = ({
    * @returns «OK» beim Bearbeiten, sonst «Trotzdem erstellen» oder «Erstellen».
    */
   const createButtonLabel = () => {
-    if (dialogType === ProductDialog.EDIT) return TEXT_OK;
+    if (dialogType === ProductDialog.EDIT) return TEXT.OK;
 
     return buttonState === CreateButtonState.CREATE_ANYWAY
-      ? TEXT_NAME_CHECK_CREATE_ANYWAY
-      : TEXT_CREATE;
+      ? TEXT.NAME_CHECK_CREATE_ANYWAY
+      : TEXT.CREATE;
   };
   /**
    * Grund unter dem gesperrten Hauptbutton, je nach Modus: beim Anlegen
@@ -285,8 +261,8 @@ const DialogProduct = ({
    */
   const blockedReason = (): string => {
     return dialogType === ProductDialog.CREATE
-      ? TEXT_NAME_CHECK_BLOCKED_REASON("product")
-      : TEXT_NAME_CHECK_BLOCKED_REASON_EDIT("product");
+      ? TEXT.NAME_CHECK_BLOCKED_REASON("product")
+      : TEXT.NAME_CHECK_BLOCKED_REASON_EDIT("product");
   };
   /* ------------------------------------------
   // Change Ereignis Felder
@@ -386,6 +362,7 @@ const DialogProduct = ({
     setProductPopUpValues({
       ...PRODUCT_POP_UP_VALUES_INITIAL_STATE,
     });
+    setCreateFailed(false);
 
     finishAttempt({decision: CreationDecision.CANCELLED});
     handleClose();
@@ -395,12 +372,13 @@ const DialogProduct = ({
   // PopUp Ok - schliessen
   // ------------------------------------------ */
   const onOkClick = () => {
+    setCreateFailed(false);
     // Prüfung Abteilung und Name gesetzt
     let hasError = false;
     if (!productPopUpValues.name) {
       setValidation({
         ...validation,
-        name: {hasError: true, errorText: TEXT_GIVE_PRODUCT},
+        name: {hasError: true, errorText: TEXT.GIVE_PRODUCT},
       });
       hasError = true;
     }
@@ -415,7 +393,7 @@ const DialogProduct = ({
         ...validation,
         department: {
           hasError: true,
-          errorText: TEXT_GIVE_DEPARTMENT,
+          errorText: TEXT.GIVE_DEPARTMENT,
         },
       });
       hasError = true;
@@ -441,7 +419,7 @@ const DialogProduct = ({
         ...validation,
         name: {
           hasError: true,
-          errorText: TEXT_ERROR_PRODUCT_WITH_THIS_NAME_ALREADY_EXISTS,
+          errorText: TEXT.ERROR_PRODUCT_WITH_THIS_NAME_ALREADY_EXISTS,
         },
       });
       hasError = true;
@@ -505,11 +483,12 @@ const DialogProduct = ({
                 ...current,
                 name: {
                   hasError: true,
-                  errorText: TEXT_ITEM_NAME_TAKEN_MEANWHILE("product"),
+                  errorText: TEXT.ITEM_NAME_TAKEN_MEANWHILE("product"),
                 },
               }));
               return;
             }
+            setCreateFailed(true);
             Sentry.captureException(error, {
               extra: {context: "Produkt anlegen"},
             });
@@ -618,24 +597,24 @@ const DialogProduct = ({
     >
       <DialogTitle id="dialogAddProduct">
         {dialogType === ProductDialog.CREATE
-          ? TEXT_PRODUCT_ADD
-          : TEXT_PRODUCT_EDIT}
+          ? TEXT.PRODUCT_ADD
+          : TEXT.PRODUCT_EDIT}
       </DialogTitle>
 
       <DialogContent dividers>
         <DialogContentText>
-          {dialogType === ProductDialog.CREATE && TEXT_PRODUCT}
+          {dialogType === ProductDialog.CREATE && TEXT.PRODUCT}
         </DialogContentText>
         {dialogType === ProductDialog.EDIT &&
           productPopUpValues.showNameWarning && (
             <AlertMessage
               severity="warning"
-              messageTitle={TEXT_ATTENTION}
+              messageTitle={TEXT.ATTENTION}
               body={
                 <React.Fragment>
-                  {TEXT_WARNING_PRODUCT_1}
-                  <strong>{TEXT_WARNING_PRODUCT_2}</strong>
-                  {TEXT_WARNING_PRODUCT_3}
+                  {TEXT.WARNING_PRODUCT_1}
+                  <strong>{TEXT.WARNING_PRODUCT_2}</strong>
+                  {TEXT.WARNING_PRODUCT_3}
                 </React.Fragment>
               }
             />
@@ -651,7 +630,7 @@ const DialogProduct = ({
               required
               fullWidth
               onChange={onChangeField}
-              label={TEXT_PRODUCT}
+              label={TEXT.PRODUCT}
               type="text"
               helperText={validation.name.errorText}
               autoFocus
@@ -685,7 +664,7 @@ const DialogProduct = ({
                 units={units}
                 onChange={onChangeField}
               />
-              <FormHelperText>{TEXT_SHOPPING_UNIT_INFO}</FormHelperText>
+              <FormHelperText>{TEXT.SHOPPING_UNIT_INFO}</FormHelperText>
             </FormControl>
           </Grid>
           {dialogType === ProductDialog.EDIT && (
@@ -704,13 +683,13 @@ const DialogProduct = ({
                     name="usable"
                   />
                 }
-                label={TEXT_USABLE}
+                label={TEXT.USABLE}
               />
             </Grid>
           )}
           <Grid size={{xs: 12, sm: 6}}>
             <FormControl fullWidth>
-              <FormLabel component="legend">{TEXT_INTOLERANCES}</FormLabel>
+              <FormLabel component="legend">{TEXT.INTOLERANCES}</FormLabel>
               <FormGroup>
                 <FormControlLabel
                   control={
@@ -723,7 +702,7 @@ const DialogProduct = ({
                       id="dietProperties.allergens.containsLactose"
                     />
                   }
-                  label={TEXT_HAS_LACTOSE}
+                  label={TEXT.HAS_LACTOSE}
                 />
                 <FormControlLabel
                   control={
@@ -736,7 +715,7 @@ const DialogProduct = ({
                       id="dietProperties.allergens.containsGluten"
                     />
                   }
-                  label={TEXT_HAS_GLUTEN}
+                  label={TEXT.HAS_GLUTEN}
                 />
               </FormGroup>
             </FormControl>
@@ -745,7 +724,7 @@ const DialogProduct = ({
             <FormControl fullWidth>
               <FormGroup>
                 <FormLabel component="legend">
-                  {TEXT_PRODUCT_PROPERTY}
+                  {TEXT.PRODUCT_PROPERTY}
                 </FormLabel>
                 <RadioGroup
                   aria-label="Diät"
@@ -757,17 +736,17 @@ const DialogProduct = ({
                   <FormControlLabel
                     value={Diet.Meat}
                     control={<Radio size="small" />}
-                    label={TEXT_IS_MEAT}
+                    label={TEXT.IS_MEAT}
                   />
                   <FormControlLabel
                     value={Diet.Vegetarian}
                     control={<Radio size="small" />}
-                    label={TEXT_IS_VEGETARIAN}
+                    label={TEXT.IS_VEGETARIAN}
                   />
                   <FormControlLabel
                     value={Diet.Vegan}
                     control={<Radio size="small" />}
-                    label={TEXT_IS_VEGAN}
+                    label={TEXT.IS_VEGAN}
                   />
                 </RadioGroup>
               </FormGroup>
@@ -775,12 +754,19 @@ const DialogProduct = ({
           </Grid>
           {dialogType === ProductDialog.CREATE && (
             <Grid size={12}>
-              <FormHelperText>{TEXT_INFO_DIET_PROPERTIES}</FormHelperText>
+              <FormHelperText>
+                {TEXT.DIALOG_INFO_DIET_PROPERTIES}
+              </FormHelperText>
             </Grid>
           )}
         </Grid>
       </DialogContent>
       <DialogActions sx={classes.nameCheckDialogActions}>
+        {createFailed && (
+          <Box sx={classes.nameCheckBlockedReason}>
+            <AlertMessage body={TEXT.ITEM_CREATE_FAILED("product")} />
+          </Box>
+        )}
         {isBlocked && (
           <Typography
             id={BLOCKED_REASON_ID}
@@ -791,7 +777,7 @@ const DialogProduct = ({
           </Typography>
         )}
         <Button onClick={onCancelClick} color="primary" variant="outlined">
-          {TEXT_CANCEL}
+          {TEXT.CANCEL}
         </Button>
         <Button
           onClick={onOkClick}
