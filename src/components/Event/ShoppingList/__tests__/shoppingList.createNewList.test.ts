@@ -173,21 +173,35 @@ describe("ShoppingList.createNewList — fehlende Produkte/Materialien (CHUCHIPI
 
   test("fehlen alle Artikel, entsteht eine leere Liste statt des Hinweises «keine Artikel»", () => {
     vi.spyOn(Recipe, "scaleIngredients").mockReturnValue({
-      "ing-1": {product: {uid: "prod-missing", name: "Philadelphia"}, quantity: 1, unit: "kg"},
+      "ing-1": {
+        product: {uid: "prod-missing", name: "Philadelphia"},
+        quantity: 1,
+        unit: "kg",
+      },
     } as never);
 
-    const {shoppingList, missingItems} = createList({menuplan: buildMenuplan([])});
+    const {shoppingList, missingItems} = createList({
+      menuplan: buildMenuplan([]),
+    });
 
     expect(itemUids(shoppingList)).toEqual([]);
-    expect(missingItems.map((missingItem) => missingItem.name)).toEqual(["Philadelphia"]);
+    expect(missingItems.map((missingItem) => missingItem.name)).toEqual([
+      "Philadelphia",
+    ]);
   });
 
   test("meldet eine fehlende Rezept-Zutat mit Name und Rezept", () => {
     vi.spyOn(Recipe, "scaleIngredients").mockReturnValue({
-      "ing-1": {product: {uid: "prod-missing", name: "Philadelphia"}, quantity: 1, unit: "kg"},
+      "ing-1": {
+        product: {uid: "prod-missing", name: "Philadelphia"},
+        quantity: 1,
+        unit: "kg",
+      },
     } as never);
 
-    const {missingItems} = createList({menuplan: buildMenuplan(["prod-known"])});
+    const {missingItems} = createList({
+      menuplan: buildMenuplan(["prod-known"]),
+    });
 
     expect(missingItems).toEqual([
       {
@@ -219,8 +233,16 @@ describe("ShoppingList.createNewList — fehlende Produkte/Materialien (CHUCHIPI
 
   test("meldet einen Eintrag nur einmal, mit allen Fundorten", () => {
     vi.spyOn(Recipe, "scaleIngredients").mockReturnValue({
-      "ing-1": {product: {uid: "prod-missing", name: "Philadelphia"}, quantity: 1, unit: "kg"},
-      "ing-2": {product: {uid: "prod-missing", name: "Philadelphia"}, quantity: 2, unit: "kg"},
+      "ing-1": {
+        product: {uid: "prod-missing", name: "Philadelphia"},
+        quantity: 1,
+        unit: "kg",
+      },
+      "ing-2": {
+        product: {uid: "prod-missing", name: "Philadelphia"},
+        quantity: 2,
+        unit: "kg",
+      },
     } as never);
     const menuplan = buildMenuplan(["prod-missing"]);
     menuplan.products["mp-prod-missing"].productName = "Philadelphia";
@@ -228,16 +250,29 @@ describe("ShoppingList.createNewList — fehlende Produkte/Materialien (CHUCHIPI
     const {missingItems} = createList({menuplan});
 
     expect(missingItems).toHaveLength(1);
-    expect(missingItems[0]).toMatchObject({recipeNames: ["Suppe"], inMenuplan: true});
+    expect(missingItems[0]).toMatchObject({
+      recipeNames: ["Suppe"],
+      inMenuplan: true,
+    });
   });
 
   test("sortiert die fehlenden Einträge nach Name", () => {
     vi.spyOn(Recipe, "scaleIngredients").mockReturnValue({
-      "ing-1": {product: {uid: "prod-z", name: "Zimtstangen"}, quantity: 1, unit: "kg"},
-      "ing-2": {product: {uid: "prod-a", name: "Äpfel, getrocknet"}, quantity: 1, unit: "kg"},
+      "ing-1": {
+        product: {uid: "prod-z", name: "Zimtstangen"},
+        quantity: 1,
+        unit: "kg",
+      },
+      "ing-2": {
+        product: {uid: "prod-a", name: "Äpfel, getrocknet"},
+        quantity: 1,
+        unit: "kg",
+      },
     } as never);
 
-    const {missingItems} = createList({menuplan: buildMenuplan(["prod-known"])});
+    const {missingItems} = createList({
+      menuplan: buildMenuplan(["prod-known"]),
+    });
 
     expect(missingItems.map((missingItem) => missingItem.name)).toEqual([
       "Äpfel, getrocknet",
@@ -248,7 +283,10 @@ describe("ShoppingList.createNewList — fehlende Produkte/Materialien (CHUCHIPI
   test("meldet ein fehlendes Material, wenn «NON FOOD» zur Liste gehört", () => {
     const nonFood = {uid: "dep-nf", name: "Non Food", pos: 9} as Department;
     vi.spyOn(Recipe, "scaleMaterials").mockReturnValue({
-      "mat-pos-1": {material: {uid: "mat-missing", name: "Grillkohle"}, quantity: 1},
+      "mat-pos-1": {
+        material: {uid: "mat-missing", name: "Grillkohle"},
+        quantity: 1,
+      },
     } as never);
 
     const {missingItems} = ShoppingList.createNewList({
@@ -265,14 +303,20 @@ describe("ShoppingList.createNewList — fehlende Produkte/Materialien (CHUCHIPI
     });
 
     expect(missingItems).toEqual([
-      expect.objectContaining({name: "Grillkohle", itemType: ItemType.material}),
+      expect.objectContaining({
+        name: "Grillkohle",
+        itemType: ItemType.material,
+      }),
     ]);
   });
 
   test("meldet kein fehlendes Material, wenn «NON FOOD» nicht gewählt ist", () => {
     const nonFood = {uid: "dep-nf", name: "Non Food", pos: 9} as Department;
     vi.spyOn(Recipe, "scaleMaterials").mockReturnValue({
-      "mat-pos-1": {material: {uid: "mat-missing", name: "Grillkohle"}, quantity: 1},
+      "mat-pos-1": {
+        material: {uid: "mat-missing", name: "Grillkohle"},
+        quantity: 1,
+      },
     } as never);
 
     const {missingItems} = createList({
