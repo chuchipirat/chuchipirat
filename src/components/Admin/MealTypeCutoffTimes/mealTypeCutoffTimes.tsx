@@ -318,7 +318,10 @@ const MealTypeCutoffTimesPage = () => {
       field: keyof MealTypeCutoffDomain,
       value: string | number | string[],
     ) => {
-      dispatch({type: ActionType.UPDATE_CUTOFF, payload: {index, field, value}});
+      dispatch({
+        type: ActionType.UPDATE_CUTOFF,
+        payload: {index, field, value},
+      });
     },
     [],
   );

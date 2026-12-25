@@ -43,7 +43,11 @@ import {Action} from "../../../constants/actions";
 import {Utils} from "../../Shared/utils.class";
 import {Note, MenuplanData} from "./menuplan.types";
 import {createMealType, createEmptyNote} from "./menuplanService";
-import {MenuplanSettings, OnNoteUpdate, OnMealTypeUpdate} from "./menuplan.constants";
+import {
+  MenuplanSettings,
+  OnNoteUpdate,
+  OnMealTypeUpdate,
+} from "./menuplan.constants";
 import {
   DialogType,
   SingleTextInputResult,

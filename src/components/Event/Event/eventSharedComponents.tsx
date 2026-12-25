@@ -1,5 +1,9 @@
 import React from "react";
-import {Menue, MenueCoordinates, MenuplanData} from "../Menuplan/menuplan.types";
+import {
+  Menue,
+  MenueCoordinates,
+  MenuplanData,
+} from "../Menuplan/menuplan.types";
 
 import {
   Button,
@@ -46,7 +50,8 @@ import CallSplitIcon from "@mui/icons-material/CallSplit";
 import InfoIcon from "@mui/icons-material/Info";
 
 import {decodeSelectedMeals} from "../Menuplan/dialogSelectMenues";
-import {ShoppingListCollection,
+import {
+  ShoppingListCollection,
   ProductTrace,
 } from "../ShoppingList/shoppingListCollection.class";
 import {UsedRecipes} from "../UsedRecipes/usedRecipes.class";
@@ -232,20 +237,14 @@ export const PositionContextMenu = ({
       onClose={handleMenuClose}
     >
       {(listMode == ListMode.VIEW || listMode == undefined) && (
-        <MenuItem
-          data-action={Action.EDIT}
-          onClick={handleMenuClick}
-        >
+        <MenuItem data-action={Action.EDIT} onClick={handleMenuClick}>
           <ListItemIcon>
             <EditIcon fontSize="small" />
           </ListItemIcon>
           <Typography variant="inherit">{TEXT_CHANGE}</Typography>
         </MenuItem>
       )}
-      <MenuItem
-        data-action={Action.TRACE}
-        onClick={handleMenuClick}
-      >
+      <MenuItem data-action={Action.TRACE} onClick={handleMenuClick}>
         <ListItemIcon>
           <CallSplitIcon fontSize="small" />
         </ListItemIcon>
@@ -253,10 +252,7 @@ export const PositionContextMenu = ({
           {TEXT_WHERE_DOES_THIS_ITEM_COME_FROM(itemType)}
         </Typography>
       </MenuItem>
-      <MenuItem
-        data-action={Action.DELETE}
-        onClick={handleMenuClick}
-      >
+      <MenuItem data-action={Action.DELETE} onClick={handleMenuClick}>
         <ListItemIcon>
           <DeleteIcon fontSize="small" />
         </ListItemIcon>

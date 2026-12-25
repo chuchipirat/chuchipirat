@@ -28,7 +28,8 @@ import {PageTitle} from "../../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "../system";
 
 import {useCustomStyles} from "../../../constants/styles";
-import {CustomSnackbar,
+import {
+  CustomSnackbar,
   SNACKBAR_INITIAL_STATE_VALUES,
   SnackbarState,
 } from "../../Shared/customSnackbar";
@@ -373,7 +374,10 @@ const OverviewFeedsPage = () => {
   return (
     <React.Fragment>
       {/*===== HEADER ===== */}
-      <PageTitle title={`${TEXT_FEEDS} ${TEXT_MONITOR}`} breadcrumbs={[SYSTEM_BREADCRUMB]} />
+      <PageTitle
+        title={`${TEXT_FEEDS} ${TEXT_MONITOR}`}
+        breadcrumbs={[SYSTEM_BREADCRUMB]}
+      />
 
       {/* ===== BODY ===== */}
       <Container sx={classes.container} component="main" maxWidth="xl">
@@ -395,9 +399,7 @@ const OverviewFeedsPage = () => {
           style={{marginBottom: theme.spacing(2)}}
         >
           <Tab label={TEXT_OVERVIEW} />
-          <Tab
-            label={`${TEXT_DELETE} (${state.feeds.length})`}
-          />
+          <Tab label={`${TEXT_DELETE} (${state.feeds.length})`} />
         </Tabs>
         {tabValue === TabValue.overview && (
           <FeedTable feeds={state.feeds} onFeedSelect={onOpenDialog} />

@@ -177,7 +177,6 @@ export const getMealForMealTypeAndDate = (
   );
 };
 
-
 /**
  * Props für den Menü-Auswahldialog.
  *
@@ -280,7 +279,9 @@ export const DialogSelectMenues = ({
   // Für RadioGroup.value: aktuell selektierte UID ableiten
   const selectedMenueUid = React.useMemo(() => {
     if (!singleSelection || !dialogValues) return "";
-    return Object.keys(dialogValues).find((menueUid) => dialogValues[menueUid]) ?? "";
+    return (
+      Object.keys(dialogValues).find((menueUid) => dialogValues[menueUid]) ?? ""
+    );
   }, [dialogValues, singleSelection]);
 
   // ------------------------------------------
@@ -294,7 +295,8 @@ export const DialogSelectMenues = ({
     let newValueToSet = true;
 
     const meal = Object.values(meals).find(
-      (candidate) => candidate.date === selectedDate && candidate.menuOrder.length !== 0,
+      (candidate) =>
+        candidate.date === selectedDate && candidate.menuOrder.length !== 0,
     );
     if (meal) {
       newValueToSet = !dialogValues[meal.menuOrder[0]];
@@ -474,9 +476,10 @@ export const DialogSelectMenues = ({
                 sx={rowContentsStyle}
               >
                 {dates.map((date) => {
-                  const actualMeal = mealLookup.get(
-                    `${mealTypeUid}_${Utils.dateAsString(date)}`,
-                  ) ?? null;
+                  const actualMeal =
+                    mealLookup.get(
+                      `${mealTypeUid}_${Utils.dateAsString(date)}`,
+                    ) ?? null;
 
                   return (
                     <Container
@@ -505,9 +508,10 @@ export const DialogSelectMenues = ({
             ) : (
               <>
                 {dates.map((date) => {
-                  const actualMeal = mealLookup.get(
-                    `${mealTypeUid}_${Utils.dateAsString(date)}`,
-                  ) ?? null;
+                  const actualMeal =
+                    mealLookup.get(
+                      `${mealTypeUid}_${Utils.dateAsString(date)}`,
+                    ) ?? null;
 
                   return (
                     <Container

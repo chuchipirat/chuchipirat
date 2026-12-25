@@ -122,10 +122,20 @@ enum ActionType {
 type Action =
   | {type: ActionType.FETCH_INIT}
   | {type: ActionType.FETCH_SUCCESS; payload: DonationGoalSection[]}
-  | {type: ActionType.UPDATE_SECTION; payload: {index: number; field: keyof DonationGoalSection; value: string | number}}
+  | {
+      type: ActionType.UPDATE_SECTION;
+      payload: {
+        index: number;
+        field: keyof DonationGoalSection;
+        value: string | number;
+      };
+    }
   | {type: ActionType.ADD_SECTION}
   | {type: ActionType.REMOVE_SECTION; payload: number}
-  | {type: ActionType.SAVE_SUCCESS; payload: {message: string; sections: DonationGoalSection[]}}
+  | {
+      type: ActionType.SAVE_SUCCESS;
+      payload: {message: string; sections: DonationGoalSection[]};
+    }
   | {type: ActionType.DELETE_SUCCESS; payload: {index: number}}
   | {type: ActionType.CLOSE_SNACKBAR}
   | {type: ActionType.ERROR; payload: Error};
@@ -176,7 +186,9 @@ const reducer = (state: State, action: Action): State => {
         ],
       };
     case ActionType.REMOVE_SECTION: {
-      const filtered = state.sections.filter((_, index) => index !== action.payload);
+      const filtered = state.sections.filter(
+        (_, index) => index !== action.payload,
+      );
       return {...state, sections: filtered};
     }
     case ActionType.SAVE_SUCCESS:
@@ -184,10 +196,16 @@ const reducer = (state: State, action: Action): State => {
         ...state,
         isSaving: false,
         sections: action.payload.sections,
-        snackbar: {open: true, severity: "success", message: action.payload.message},
+        snackbar: {
+          open: true,
+          severity: "success",
+          message: action.payload.message,
+        },
       };
     case ActionType.DELETE_SUCCESS: {
-      const remaining = state.sections.filter((_, index) => index !== action.payload.index);
+      const remaining = state.sections.filter(
+        (_, index) => index !== action.payload.index,
+      );
       return {
         ...state,
         isSaving: false,
@@ -231,7 +249,8 @@ const DonationGoalsPage = () => {
       const sections = await database.donations.getGoalSections();
       dispatch({type: ActionType.FETCH_SUCCESS, payload: sections});
     } catch (error) {
-      const loadError = error instanceof Error ? error : new Error(String(error));
+      const loadError =
+        error instanceof Error ? error : new Error(String(error));
       Sentry.captureException(loadError);
       dispatch({type: ActionType.ERROR, payload: loadError});
     }
@@ -272,7 +291,8 @@ const DonationGoalsPage = () => {
           });
         }
       } catch (error) {
-        const saveError = error instanceof Error ? error : new Error(String(error));
+        const saveError =
+          error instanceof Error ? error : new Error(String(error));
         Sentry.captureException(saveError);
         dispatch({type: ActionType.ERROR, payload: saveError});
       }
@@ -305,7 +325,8 @@ const DonationGoalsPage = () => {
         await database.donations.deleteGoalSection(section.id);
         dispatch({type: ActionType.DELETE_SUCCESS, payload: {index}});
       } catch (error) {
-        const deleteError = error instanceof Error ? error : new Error(String(error));
+        const deleteError =
+          error instanceof Error ? error : new Error(String(error));
         Sentry.captureException(deleteError);
         dispatch({type: ActionType.ERROR, payload: deleteError});
       }
@@ -315,8 +336,15 @@ const DonationGoalsPage = () => {
 
   /** Feld eines Abschnitts ändern. */
   const handleFieldChange = useCallback(
-    (index: number, field: keyof DonationGoalSection, value: string | number) => {
-      dispatch({type: ActionType.UPDATE_SECTION, payload: {index, field, value}});
+    (
+      index: number,
+      field: keyof DonationGoalSection,
+      value: string | number,
+    ) => {
+      dispatch({
+        type: ActionType.UPDATE_SECTION,
+        payload: {index, field, value},
+      });
     },
     [],
   );

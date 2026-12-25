@@ -6,13 +6,7 @@
  * (bei genau 2 selektierten Materialien).
  */
 import React from "react";
-import {
-  Button,
-  Paper,
-  Typography,
-  Box,
-  Chip,
-} from "@mui/material";
+import {Button, Paper, Typography, Box, Chip} from "@mui/material";
 import MergeTypeIcon from "@mui/icons-material/MergeType";
 import {
   MATERIALS_SELECTED,
@@ -77,7 +71,9 @@ export const MaterialsQaBulkActions = ({
         color: "primary.contrastText",
       }}
     >
-      <Box sx={{display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap"}}>
+      <Box
+        sx={{display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap"}}
+      >
         <Typography variant="body1" sx={{fontWeight: "bold"}}>
           {MATERIALS_SELECTED(selectedCount)}
         </Typography>

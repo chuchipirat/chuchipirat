@@ -33,7 +33,11 @@ import {useDatabase} from "../../Database/DatabaseContext";
 import {useAuthUser} from "../../Session/authUserContext";
 import {ManualDonationDialog} from "./manualDonationDialog";
 
-import {DonationDomain, DonationStatus, COUNTABLE_DONATION_STATUSES} from "../../Donate/donation.types";
+import {
+  DonationDomain,
+  DonationStatus,
+  COUNTABLE_DONATION_STATUSES,
+} from "../../Donate/donation.types";
 
 import {
   DONATIONS_OVERVIEW as TEXT_DONATIONS_OVERVIEW,
@@ -131,10 +135,10 @@ const OverviewDonationsPage = () => {
       (sum, donation) => sum + donation.amountInCents,
       0,
     );
-    const uniqueDonors = new Set(confirmed.map((donation) => donation.donorUid)).size;
-    const averageCents = confirmed.length > 0
-      ? Math.round(totalCents / confirmed.length)
-      : 0;
+    const uniqueDonors = new Set(confirmed.map((donation) => donation.donorUid))
+      .size;
+    const averageCents =
+      confirmed.length > 0 ? Math.round(totalCents / confirmed.length) : 0;
 
     return {
       totalFormatted: `CHF ${(totalCents / 100).toFixed(2)}`,
@@ -162,8 +166,7 @@ const OverviewDonationsPage = () => {
         field: "amountInCents",
         headerName: TEXT_AMOUNT,
         width: 110,
-        valueFormatter: (value: number) =>
-          `CHF ${(value / 100).toFixed(2)}`,
+        valueFormatter: (value: number) => `CHF ${(value / 100).toFixed(2)}`,
       },
       {
         field: "status",
@@ -286,7 +289,10 @@ const OverviewDonationsPage = () => {
             {/* Statistik-Karten */}
             <Grid container spacing={2}>
               <Grid size={{xs: 12, sm: 4}}>
-                <StatCard label={TEXT_TOTAL_THIS_YEAR} value={stats.totalFormatted} />
+                <StatCard
+                  label={TEXT_TOTAL_THIS_YEAR}
+                  value={stats.totalFormatted}
+                />
               </Grid>
               <Grid size={{xs: 12, sm: 4}}>
                 <StatCard

@@ -23,12 +23,7 @@ import {useTheme} from "@mui/material/styles";
 import DeleteIcon from "@mui/icons-material/Delete";
 import Edit from "@mui/icons-material/Edit";
 
-import {
-  Menue,
-  Note,
-  GoodsPlanMode,
-  MenuplanData,
-} from "./menuplan.types";
+import {Menue, Note, GoodsPlanMode, MenuplanData} from "./menuplan.types";
 import {
   MenueEditTypes,
   EditMenueObjectManipulation,

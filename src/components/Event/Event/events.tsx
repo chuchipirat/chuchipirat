@@ -27,8 +27,11 @@ import {
 import {useCustomStyles} from "../../../constants/styles";
 import {AlertMessage} from "../../Shared/AlertMessage";
 import {useDatabase} from "../../Database/DatabaseContext";
-import {EventDomain, getMaxDate} from "../../Database/Repository/EventRepository";
-import {EventCard,EventCardLoading, EventCardData} from "./eventCard";
+import {
+  EventDomain,
+  getMaxDate,
+} from "../../Database/Repository/EventRepository";
+import {EventCard, EventCardLoading, EventCardData} from "./eventCard";
 import {CopyEventDialog} from "./CopyEventDialog";
 import {EventCompletionDonation} from "../../Donate/EventCompletionDonation";
 import {Action} from "../../../constants/actions";
@@ -91,9 +94,14 @@ const EventsPage = () => {
 
   // Copy-Dialog Zustand
   const [copyDialogOpen, setCopyDialogOpen] = React.useState(false);
-  const [eventToCopy, setEventToCopy] = React.useState<EventDomain | null>(null);
+  const [eventToCopy, setEventToCopy] = React.useState<EventDomain | null>(
+    null,
+  );
   // Nach erfolgreichem Kopieren: Spendenansicht
-  const [copiedEvent, setCopiedEvent] = React.useState<{id: string; name: string} | null>(null);
+  const [copiedEvent, setCopiedEvent] = React.useState<{
+    id: string;
+    name: string;
+  } | null>(null);
 
   /* ------------------------------------------
   // Daten holen
@@ -105,14 +113,20 @@ const EventsPage = () => {
       database.events
         .getAllEventsForUser(authUser.uid)
         .then((result) => {
-          dispatch({type: ReducerActions.EVENTS_FETCH_SUCCESS, payload: result});
+          dispatch({
+            type: ReducerActions.EVENTS_FETCH_SUCCESS,
+            payload: result,
+          });
         })
         .catch((error) => {
           // Vorübergehende Netzfehler (z.B. Mobilgerät kurz offline) und
           // abgelaufene Sitzungen sind erwartbar — dem Nutzer trotzdem
           // anzeigen (Anlässe konnten nicht geladen werden), aber nicht an
           // Sentry melden.
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error), {
               extra: {context: "Events laden"},
             });

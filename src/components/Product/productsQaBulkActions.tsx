@@ -56,7 +56,10 @@ interface ProductsQaBulkActionsProps {
   selectedCount: number;
   selectedProducts: SelectedProductChip[];
   departments: Department[];
-  onBulkDepartmentChange: (departmentUid: string, departmentName: string) => void;
+  onBulkDepartmentChange: (
+    departmentUid: string,
+    departmentName: string,
+  ) => void;
   onBulkDietChange: (diet: Diet) => void;
   onBulkQaCheck: () => void;
   onMerge: () => void;
@@ -96,7 +99,9 @@ export const ProductsQaBulkActions = ({
         color: "primary.contrastText",
       }}
     >
-      <Box sx={{display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap"}}>
+      <Box
+        sx={{display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap"}}
+      >
         <Typography variant="body1" sx={{fontWeight: "bold"}}>
           {PRODUCTS_SELECTED(selectedCount)}
         </Typography>

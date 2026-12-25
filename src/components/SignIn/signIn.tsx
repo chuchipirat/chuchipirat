@@ -24,7 +24,11 @@ import {PageTitle} from "../Shared/pageTitle";
 import {SignUpLink} from "../SignUp/signUp";
 import {AlertMessage} from "../Shared/AlertMessage";
 import {ForgotPasswordLink} from "../AuthServiceHandler/passwordReset";
-import {isMissingSessionError, isTransientNetworkError, toError} from "../../utils/errorUtils";
+import {
+  isMissingSessionError,
+  isTransientNetworkError,
+  toError,
+} from "../../utils/errorUtils";
 
 import {
   COME_IN as TEXT_COME_IN,
@@ -324,10 +328,7 @@ const SignInPage = () => {
       // Im Wartungsmodus dürfen sich nur Admins tatsächlich anmelden —
       // die Rolle kommt aus dem serverseitig geladenen Profil. Dies ist
       // weiterhin eine rein client-seitige Prüfung (keine RLS-Durchsetzung).
-      if (
-        maintenanceModeNow &&
-        !userDomain?.roles.includes(Role.admin)
-      ) {
+      if (maintenanceModeNow && !userDomain?.roles.includes(Role.admin)) {
         await database.auth.signOut();
         localStorage.removeItem(LocalStorageKey.AUTH_USER);
         dispatch({type: ReducerActions.MAINTENANCE_BLOCKED});
@@ -400,7 +401,8 @@ const SignInPage = () => {
                     severity={"error"}
                     messageTitle={TEXT_ALERT_TITLE_UUPS}
                     body={
-                      state.error.code === SUPABASE_ERROR_INVALID_CREDENTIALS ? (
+                      state.error.code ===
+                      SUPABASE_ERROR_INVALID_CREDENTIALS ? (
                         <ForgotPasswordLink email={state.signInData.email} />
                       ) : (
                         ""
@@ -444,11 +446,7 @@ interface SignInFormProps {
  * des Wartungsmodus — ein Admin-Login muss unter allen Umständen möglich
  * bleiben, daher wird bewusst nicht auf DB-Ebene blockiert.
  */
-const SignInForm = ({
-  signInData,
-  onFieldChange,
-  onSignIn,
-}: SignInFormProps) => {
+const SignInForm = ({signInData, onFieldChange, onSignIn}: SignInFormProps) => {
   const [showPassword, setShowPassword] = React.useState(false);
   const classes = useCustomStyles();
 
@@ -593,12 +591,7 @@ export const EmailNotConfirmedAlert = ({
           {TEXT_RESEND_CONFIRMATION_EMAIL_SUCCESS}
         </Alert>
       ) : (
-        <Button
-          variant="outlined"
-          color="warning"
-          fullWidth
-          onClick={onResend}
-        >
+        <Button variant="outlined" color="warning" fullWidth onClick={onResend}>
           {TEXT_RESEND_CONFIRMATION_EMAIL}
         </Button>
       )}

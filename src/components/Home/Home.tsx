@@ -192,10 +192,7 @@ export const HomePage = () => {
       .catch((error) => {
         // Vorübergehende Netzfehler (z.B. Mobilgerät kurz offline) sind
         // erwartbar — dem Nutzer trotzdem anzeigen, aber nicht an Sentry melden.
-        if (
-          !isTransientNetworkError(error) &&
-          !isMissingSessionError(error)
-        ) {
+        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
           Sentry.captureException(toError(error));
         }
         dispatch({
@@ -223,10 +220,7 @@ export const HomePage = () => {
         });
       })
       .catch((error) => {
-        if (
-          !isTransientNetworkError(error) &&
-          !isMissingSessionError(error)
-        ) {
+        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
           Sentry.captureException(toError(error));
         }
         dispatch({
@@ -250,10 +244,7 @@ export const HomePage = () => {
         });
       })
       .catch((error) => {
-        if (
-          !isTransientNetworkError(error) &&
-          !isMissingSessionError(error)
-        ) {
+        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
           Sentry.captureException(toError(error));
         }
         dispatch({
@@ -277,10 +268,7 @@ export const HomePage = () => {
         });
       })
       .catch((error) => {
-        if (
-          !isTransientNetworkError(error) &&
-          !isMissingSessionError(error)
-        ) {
+        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
           Sentry.captureException(toError(error));
         }
         dispatch({
@@ -309,16 +297,11 @@ export const HomePage = () => {
         // Systemmeldungen sind rein informativ (Banner) — kein Fehlerzustand
         // in der UI, daher wie ein Hintergrund-Poll behandelt: transiente
         // Netzfehler verschlucken, echte Fehler melden.
-        if (
-          !isTransientNetworkError(error) &&
-          !isMissingSessionError(error)
-        ) {
+        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
           Sentry.captureException(toError(error));
         }
       });
   }, [authUser]);
-
-
 
   /* ------------------------------------------
   // Vergangene Anlässe anzeigen/ausblenden

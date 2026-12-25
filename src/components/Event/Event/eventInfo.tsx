@@ -88,9 +88,11 @@ import {Action} from "../../../constants/actions";
 import {EventDate} from "./event.class";
 import {DatePicker} from "@mui/x-date-pickers";
 import dayjs, {Dayjs} from "dayjs";
-import {isMissingSessionError, isTransientNetworkError} from "../../../utils/errorUtils";
+import {
+  isMissingSessionError,
+  isTransientNetworkError,
+} from "../../../utils/errorUtils";
 import {canDecodeImage} from "../../Shared/imageResize";
-
 
 /** Epoch-Zeitstempel (1.1.1970) für Vergleiche mit leeren Datumsfeldern. */
 const EPOCH_TIME = new Date(0).getTime();
@@ -313,11 +315,16 @@ const EventInfoPage = ({
 
       try {
         // Bild aus Supabase Storage löschen
-        await database.storage.events.remove(event.uid + "/cover.jpg").catch(() => {
-          // Ignorieren falls kein Bild vorhanden
-        });
+        await database.storage.events
+          .remove(event.uid + "/cover.jpg")
+          .catch(() => {
+            // Ignorieren falls kein Bild vorhanden
+          });
         // Event-Dokument aktualisieren (Bild-URL leeren)
-        const eventDomain = database.events.eventUiToDomain({...event, pictureSrc: ""} as Event);
+        const eventDomain = database.events.eventUiToDomain({
+          ...event,
+          pictureSrc: "",
+        } as Event);
         await database.events.updateEvent(eventDomain, authUser);
         onUpdateEvent({...event, pictureSrc: ""} as Event);
       } catch (error) {
@@ -674,7 +681,9 @@ const EventDatesSection = ({
               label={TEXT_FROM}
               format="DD.MM.YYYY"
               value={
-                eventDate.from?.getTime() === EPOCH_TIME ? null : dayjs(eventDate.from)
+                eventDate.from?.getTime() === EPOCH_TIME
+                  ? null
+                  : dayjs(eventDate.from)
               }
               onChange={(date) =>
                 onDatePickerUpdate(date, eventDate.uid, "from")
@@ -703,7 +712,9 @@ const EventDatesSection = ({
               label={TEXT_TO}
               format="DD.MM.YYYY"
               value={
-                eventDate.to?.getTime() === EPOCH_TIME ? null : dayjs(eventDate.to)
+                eventDate.to?.getTime() === EPOCH_TIME
+                  ? null
+                  : dayjs(eventDate.to)
               }
               onChange={(date) => onDatePickerUpdate(date, eventDate.uid, "to")}
               slotProps={{
@@ -785,7 +796,9 @@ const EventImageSection = ({
   const classes = useCustomStyles();
   const prefersDarkMode = useMediaQuery("(prefers-color-scheme: dark)");
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const selectedFile = event.target.files?.[0] || null;
     if (!selectedFile) return;
 

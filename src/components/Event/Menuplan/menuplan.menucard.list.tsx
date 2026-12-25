@@ -110,7 +110,7 @@ export function getCardListItemData({
   };
 }
 export function isCardListData(
-  value: Record<string | symbol, unknown>
+  value: Record<string | symbol, unknown>,
 ): value is TListItemData {
   return Boolean(value[cardListItemKey]);
 }
@@ -139,7 +139,7 @@ export type TCardListDropTargetData = {
   menueUid: string;
 };
 export function isCardListDropTargetData(
-  value: Record<string | symbol, unknown>
+  value: Record<string | symbol, unknown>,
 ): value is TCardListDropTargetData {
   return Boolean(value[cardDropTargetKey]);
 }
@@ -179,13 +179,13 @@ export function getListContainerDropTargetData({
   };
 }
 export function isListContainerDropTargetData(
-  value: Record<string | symbol, unknown>
+  value: Record<string | symbol, unknown>,
 ): value is TListContainerDropTargetData {
   return Boolean(value[listContainerKey]);
 }
 export function isShallowEqual(
   obj1: Record<string, unknown>,
-  obj2: Record<string, unknown>
+  obj2: Record<string, unknown>,
 ): boolean {
   const keys1 = Object.keys(obj1);
   const keys2 = Object.keys(obj2);
@@ -209,8 +209,7 @@ const STYLE_LIST_ITEM_TEXT: React.CSSProperties = {margin: 0, flex: 1};
  * besitzt.
  */
 type TEmptyListDragState =
-  | {type: "idle"}
-  | {type: "is-over"; dragging: DOMRect};
+  {type: "idle"} | {type: "is-over"; dragging: DOMRect};
 const emptyListDragStateIdle = {type: "idle"} satisfies TEmptyListDragState;
 
 interface MenucardListProps {
@@ -269,7 +268,7 @@ export const MenueCardList = memo(function MenueCardList({
   const getPrimaryText = (
     menue: Menue,
     memberName: string,
-    listEntryUid: string
+    listEntryUid: string,
   ) => {
     switch (listType) {
       case MenuplanDragDropTypes.MEALRECIPE:
@@ -345,7 +344,7 @@ export const MenueCardList = memo(function MenueCardList({
   const getSecondaryText = (
     menue: Menue,
     memberName: string,
-    listEntryUid: string
+    listEntryUid: string,
   ) => {
     switch (listType) {
       case MenuplanDragDropTypes.MEALRECIPE:
@@ -413,7 +412,7 @@ export const MenueCardList = memo(function MenueCardList({
       canDrop: ({source}) =>
         Boolean(
           isDraggingACardListItem({source}) &&
-            isCardListType({source: source, cardType: listType})
+          isCardListType({source: source, cardType: listType}),
         ),
       getData: () =>
         getListContainerDropTargetData({
@@ -436,7 +435,7 @@ export const MenueCardList = memo(function MenueCardList({
         if (!isCardListData(source.data)) return;
         if (menueRef.current[memberName].length !== 0) {
           setEmptyListDragState((current) =>
-            current.type === "idle" ? current : emptyListDragStateIdle
+            current.type === "idle" ? current : emptyListDragStateIdle,
           );
           return;
         }
@@ -445,10 +444,7 @@ export const MenueCardList = memo(function MenueCardList({
             type: "is-over",
             dragging: source.data.rect as DOMRect,
           };
-          if (
-            current.type === "is-over" &&
-            isShallowEqual(proposed, current)
-          ) {
+          if (current.type === "is-over" && isShallowEqual(proposed, current)) {
             return current;
           }
           return proposed;
@@ -477,10 +473,7 @@ export const MenueCardList = memo(function MenueCardList({
           ) : null}
           {menue[memberName].map((uid: string, index) => {
             // Kein Rendering, solange Daten noch nicht verfügbar
-            if (
-              listType === MenuplanDragDropTypes.PRODUCT &&
-              !products?.[uid]
-            )
+            if (listType === MenuplanDragDropTypes.PRODUCT && !products?.[uid])
               return null;
             if (
               listType === MenuplanDragDropTypes.MATERIAL &&
@@ -597,7 +590,7 @@ const DraggableListItem = memo(function DraggableListItem({
         canDrop: ({source}) =>
           Boolean(
             isDraggingACardListItem({source}) &&
-              isCardListType({source: source, cardType: listType})
+            isCardListType({source: source, cardType: listType}),
           ),
         getData: ({element, input}) => {
           const data = getCardListDropTargetData({
@@ -661,7 +654,7 @@ const DraggableListItem = memo(function DraggableListItem({
         onDrop() {
           setState(listItemIdle);
         },
-      })
+      }),
     );
   }, [menueUid, menuplanSettings.enableDragAndDrop]);
 
@@ -693,7 +686,7 @@ const DraggableListItem = memo(function DraggableListItem({
               dragAndDropListType={listType}
               menueUid={menueUid}
             />,
-            state.container
+            state.container,
           )
         : null}
     </>

@@ -72,10 +72,7 @@ import {useCustomStyles} from "../../constants/styles";
 import {RecipeShort} from "./recipe.types";
 import {MenuType, RecipeType, SELECTABLE_MENU_TYPES} from "./recipe.class";
 import {parseMenuTypeSelection} from "./parseMenuTypeSelection";
-import {
-  INITIAL_SEARCH_SETTINGS,
-  SearchSettings,
-} from "./recipeList.types";
+import {INITIAL_SEARCH_SETTINGS, SearchSettings} from "./recipeList.types";
 import {useRecipeList} from "./useRecipeList";
 import {
   clearRecipeListCache,
@@ -435,7 +432,12 @@ export const RecipeSearch = ({
       source: embeddedMode ? "recipe_drawer" : "recipe",
       searchTerm: term,
     });
-  }, [debouncedSearchString, list.hasConfirmedNoResults, searchSettings, embeddedMode]);
+  }, [
+    debouncedSearchString,
+    list.hasConfirmedNoResults,
+    searchSettings,
+    embeddedMode,
+  ]);
 
   /* ------------------------------------------
   // Hilfsfunktion: Sucheinstellungen anwenden
@@ -991,7 +993,13 @@ const getCardGridSize = (embeddedMode: boolean) => ({
 });
 
 /** Skeleton-Karten als Platzhalter (erstes Laden und beim Nachladen). */
-const LoadingCards = ({count, embeddedMode}: {count: number; embeddedMode: boolean}) => (
+const LoadingCards = ({
+  count,
+  embeddedMode,
+}: {
+  count: number;
+  embeddedMode: boolean;
+}) => (
   <React.Fragment>
     {Array.from({length: count}, (_, index) => (
       <Grid

@@ -102,7 +102,11 @@ import {Utils} from "../Shared/utils.class";
 import Department from "../Department/department.class";
 import {AlertMessage} from "../Shared/AlertMessage";
 import {FieldValidationError} from "../Shared/fieldValidation.error.class";
-import {isMissingSessionError, isTransientNetworkError, toError} from "../../utils/errorUtils";
+import {
+  isMissingSessionError,
+  isTransientNetworkError,
+  toError,
+} from "../../utils/errorUtils";
 
 import {ImageRepository} from "../../constants/imageRepository";
 import * as TEXT from "../../constants/text";
@@ -440,9 +444,7 @@ const recipesReducer = (state: State, action: DispatchAction): State => {
           [action.payload.fieldName]: Recipe.repairPositionStructure(
             action.payload.value as RecipeObjectStructure<Ingredient | Section>,
             action.payload.fieldName as
-              | "ingredients"
-              | "preparationSteps"
-              | "materials",
+              "ingredients" | "preparationSteps" | "materials",
           ),
         },
       };
@@ -659,9 +661,7 @@ const recipesReducer = (state: State, action: DispatchAction): State => {
               order: action.payload.value,
             } as RecipeObjectStructure<Ingredient | Section>,
             action.payload.field as
-              | "ingredients"
-              | "preparationSteps"
-              | "materials",
+              "ingredients" | "preparationSteps" | "materials",
           ),
         },
       };
@@ -934,7 +934,10 @@ const RecipeEdit = ({
           });
         })
         .catch((error) => {
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error), {
               extra: {context: "RecipeEdit – Einheiten laden"},
             });
@@ -959,7 +962,10 @@ const RecipeEdit = ({
           });
         })
         .catch((error) => {
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error), {
               extra: {context: "RecipeEdit – Produkte laden"},
             });
@@ -984,7 +990,10 @@ const RecipeEdit = ({
           });
         })
         .catch((error) => {
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error), {
               extra: {context: "RecipeEdit – Abteilungen laden"},
             });
@@ -1009,7 +1018,10 @@ const RecipeEdit = ({
           });
         })
         .catch((error) => {
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error), {
               extra: {context: "RecipeEdit – Materialien laden"},
             });
@@ -1033,7 +1045,10 @@ const RecipeEdit = ({
           });
         })
         .catch((error) => {
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error), {
               extra: {context: "RecipeEdit – Öffentliche Rezepte laden"},
             });
@@ -1530,10 +1545,7 @@ const RecipeEdit = ({
       | RecipeObjectStructure<PreparationStep | Section>
       | RecipeObjectStructure<RecipeMaterialPosition | Section>;
     let newObject:
-      | Ingredient
-      | PreparationStep
-      | RecipeMaterialPosition
-      | Section;
+      Ingredient | PreparationStep | RecipeMaterialPosition | Section;
     if (positionMenuSelectedItem.type === RecipeBlock.none) {
       return;
     }

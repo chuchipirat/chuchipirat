@@ -25,7 +25,8 @@ import {deDE} from "@mui/x-data-grid/locales";
 import {PageTitle} from "../../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "../system";
 import {AlertMessage} from "../../Shared/AlertMessage";
-import {CustomSnackbar,
+import {
+  CustomSnackbar,
   SNACKBAR_INITIAL_STATE_VALUES,
   SnackbarState,
 } from "../../Shared/customSnackbar";
@@ -68,7 +69,10 @@ enum ReducerActions {
 
 type DispatchAction =
   | {type: ReducerActions.MESSAGES_FETCH_INIT}
-  | {type: ReducerActions.MESSAGES_FETCH_SUCCESS; payload: SystemMessageDomain[]}
+  | {
+      type: ReducerActions.MESSAGES_FETCH_SUCCESS;
+      payload: SystemMessageDomain[];
+    }
   | {type: ReducerActions.MESSAGE_DELETED; payload: string}
   | {type: ReducerActions.SNACKBAR_SET; payload: SnackbarState}
   | {type: ReducerActions.SNACKBAR_CLOSE}
@@ -97,7 +101,9 @@ const overviewReducer = (state: State, action: DispatchAction): State => {
     case ReducerActions.MESSAGE_DELETED:
       return {
         ...state,
-        messages: state.messages.filter((message) => message.uid !== action.payload),
+        messages: state.messages.filter(
+          (message) => message.uid !== action.payload,
+        ),
       };
     case ReducerActions.SNACKBAR_SET:
       return {...state, snackbar: action.payload};
@@ -145,7 +151,6 @@ const SystemMessageOverviewPage = () => {
     // State einmalig konsumieren
     window.history.replaceState({}, document.title);
   }
-
 
   /* ------------------------------------------
   // Daten laden
@@ -212,7 +217,7 @@ const SystemMessageOverviewPage = () => {
   // ------------------------------------------ */
   const handleSnackbarClose = (
     _event: React.SyntheticEvent | Event,
-    reason?: string
+    reason?: string,
   ) => {
     if (reason === "clickaway") return;
     dispatch({type: ReducerActions.SNACKBAR_CLOSE});
@@ -221,12 +226,13 @@ const SystemMessageOverviewPage = () => {
   /* ------------------------------------------
   // DataGrid Spalten
   // ------------------------------------------ */
-  const TYPE_COLORS: Record<string, "success" | "info" | "warning" | "error"> = {
-    success: "success",
-    info: "info",
-    warning: "warning",
-    error: "error",
-  };
+  const TYPE_COLORS: Record<string, "success" | "info" | "warning" | "error"> =
+    {
+      success: "success",
+      info: "info",
+      warning: "warning",
+      error: "error",
+    };
 
   const columns: GridColDef[] = [
     {
@@ -296,7 +302,6 @@ const SystemMessageOverviewPage = () => {
   if (!authUser) {
     return null;
   }
-
 
   return (
     <React.Fragment>

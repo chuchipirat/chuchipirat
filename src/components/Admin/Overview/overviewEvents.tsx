@@ -134,14 +134,16 @@ const domainToOverviewItem = (
   const sortedDates = [...domain.dates].sort(
     (a, b) => a.dateFrom.getTime() - b.dateFrom.getTime(),
   );
-  const startDate = sortedDates.length > 0 ? sortedDates[0].dateFrom : new Date(0);
+  const startDate =
+    sortedDates.length > 0 ? sortedDates[0].dateFrom : new Date(0);
   const endDate = getMaxDate(domain);
 
   // Anzahl Tage: Differenz in Tagen + 1 (inklusiv)
   let numberOfDays = 0;
   if (sortedDates.length > 0) {
     const msPerDay = 1000 * 60 * 60 * 24;
-    numberOfDays = Math.round((endDate.getTime() - startDate.getTime()) / msPerDay) + 1;
+    numberOfDays =
+      Math.round((endDate.getTime() - startDate.getTime()) / msPerDay) + 1;
   }
 
   return {
@@ -647,7 +649,9 @@ const OverviewEventsPage = () => {
         // Ersteller-Namen auflösen
         const creatorUids = [
           ...new Set(
-            domains.map((d) => d.createdBy).filter((uid): uid is string => !!uid),
+            domains
+              .map((d) => d.createdBy)
+              .filter((uid): uid is string => !!uid),
           ),
         ];
         const nameMap =
@@ -657,7 +661,9 @@ const OverviewEventsPage = () => {
 
         // Domain → flache UI-Struktur (absteigend nach createdAt)
         const items = domains
-          .map((d) => domainToOverviewItem(d, nameMap.get(d.createdBy ?? "") ?? ""))
+          .map((d) =>
+            domainToOverviewItem(d, nameMap.get(d.createdBy ?? "") ?? ""),
+          )
           .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
         dispatch({type: ReducerActions.FETCH_SUCCESS, payload: items});

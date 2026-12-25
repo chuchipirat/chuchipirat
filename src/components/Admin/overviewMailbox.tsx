@@ -38,7 +38,8 @@ import {PageTitle} from "../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "./system";
 
 import {useCustomStyles} from "../../constants/styles";
-import {CustomSnackbar,
+import {
+  CustomSnackbar,
   SNACKBAR_INITIAL_STATE_VALUES,
   SnackbarState,
 } from "../Shared/customSnackbar";
@@ -289,7 +290,10 @@ const OverviewMailboxPage = () => {
   return (
     <React.Fragment>
       {/*===== HEADER ===== */}
-      <PageTitle title={`${TEXT_MAILBOX} ${TEXT_MONITOR}`} breadcrumbs={[SYSTEM_BREADCRUMB]} />
+      <PageTitle
+        title={`${TEXT_MAILBOX} ${TEXT_MONITOR}`}
+        breadcrumbs={[SYSTEM_BREADCRUMB]}
+      />
 
       {/* ===== BODY ===== */}
       <Container sx={classes.container} component="main" maxWidth="xl">

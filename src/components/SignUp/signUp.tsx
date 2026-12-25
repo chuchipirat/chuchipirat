@@ -306,7 +306,10 @@ const SignUpPage = () => {
     } catch (error) {
       // Bestehende Adresse und Netzaussetzer sind keine Bugs; die Meldung
       // erscheint übersetzt im Formular
-      if (!isUserAlreadyRegisteredError(error) && !isTransientNetworkError(error)) {
+      if (
+        !isUserAlreadyRegisteredError(error) &&
+        !isTransientNetworkError(error)
+      ) {
         Sentry.captureException(error, {
           extra: {context: "SignUp - Registrierung fehlgeschlagen"},
         });

@@ -95,7 +95,6 @@ import {
 import {Action} from "../../../constants/actions";
 import {Utils} from "../../Shared/utils.class";
 
-
 export type TMenueCard = {
   id: Menue["uid"];
   menue: Menue;
@@ -597,8 +596,7 @@ const DraggableMenueCard = memo(function DraggableMenueCard({
             type: "is-over",
             dragging: data.rect,
             itemType: data.itemType as
-              | MenuplanDragDropTypes.PRODUCT
-              | MenuplanDragDropTypes.MATERIAL,
+              MenuplanDragDropTypes.PRODUCT | MenuplanDragDropTypes.MATERIAL,
           });
         },
         onDrag({source}) {
@@ -609,8 +607,7 @@ const DraggableMenueCard = memo(function DraggableMenueCard({
               type: "is-over",
               dragging: data.rect,
               itemType: data.itemType as
-                | MenuplanDragDropTypes.PRODUCT
-                | MenuplanDragDropTypes.MATERIAL,
+                MenuplanDragDropTypes.PRODUCT | MenuplanDragDropTypes.MATERIAL,
             };
             if (
               current.type === "is-over" &&

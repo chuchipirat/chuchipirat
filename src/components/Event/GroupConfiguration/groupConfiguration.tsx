@@ -97,7 +97,10 @@ enum GroupConfigDimension {
  * den Payload automatisch einschränken kann (kein `as`-Cast nötig).
  */
 type DispatchAction =
-  | {type: ReducerActions.UPDATE_FIELD; payload: {field: string; value: unknown}}
+  | {
+      type: ReducerActions.UPDATE_FIELD;
+      payload: {field: string; value: unknown};
+    }
   | {type: ReducerActions.UPDATE_GROUP_CONFIG; payload: EventGroupConfiguration}
   | {type: ReducerActions.GENERIC_ERROR; payload: Error}
   | {
@@ -150,7 +153,7 @@ const createInitialState = (): State => ({
  */
 const groupConfigurationReducer = (
   state: State,
-  action: DispatchAction
+  action: DispatchAction,
 ): State => {
   switch (action.type) {
     case ReducerActions.UPDATE_FIELD:
@@ -213,7 +216,7 @@ interface EventGroupConfigurationPageProps {
   onCancel?: ButtonAction;
   /** Callback bei Änderung der Portionen (löst Neuberechnung im Menüplan aus). */
   onGroupConfigurationUpdate?: (
-    groupConfiguration: EventGroupConfiguration
+    groupConfiguration: EventGroupConfiguration,
   ) => void;
 }
 
@@ -240,7 +243,7 @@ const EventGroupConfigurationPage = ({
   const [state, dispatch] = React.useReducer(
     groupConfigurationReducer,
     undefined,
-    createInitialState
+    createInitialState,
   );
   const [contextMenuAnchorElement, setContextMenuAnchorElement] =
     React.useState<HTMLElement | null>(null);
@@ -294,14 +297,19 @@ const EventGroupConfigurationPage = ({
   // ------------------------------------------ */
   const saveEvent = async (mouseEvent: React.MouseEvent<HTMLButtonElement>) => {
     if (!deferSave) {
-      const gcDomain = database.eventGroupConfig.groupConfigUiToDomain(state.groupConfig, event.uid);
+      const gcDomain = database.eventGroupConfig.groupConfigUiToDomain(
+        state.groupConfig,
+        event.uid,
+      );
       try {
         await database.eventGroupConfig.saveGroupConfig(gcDomain, authUser);
       } catch (error) {
         // Ohne catch lief der Fehler als UnhandledRejection aus dem
         // Click-Handler, und der Nutzer bekam keine Rückmeldung (CHUCHIPIRAT-FV).
         // Nicht weiternavigieren — die Eingaben sollen erhalten bleiben.
-        captureUnexpectedError(error, {context: "Gruppenkonfiguration speichern"});
+        captureUnexpectedError(error, {
+          context: "Gruppenkonfiguration speichern",
+        });
         dispatch({type: ReducerActions.GENERIC_ERROR, payload: toError(error)});
         return;
       }
@@ -339,7 +347,10 @@ const EventGroupConfigurationPage = ({
     }
 
     try {
-      const gcDomain = database.eventGroupConfig.groupConfigUiToDomain(state.groupConfig, event.uid);
+      const gcDomain = database.eventGroupConfig.groupConfigUiToDomain(
+        state.groupConfig,
+        event.uid,
+      );
       await database.eventGroupConfig.saveGroupConfig(gcDomain, authUser);
 
       // Neue Mengen hochgeben, damit der Menüplan neu berechnet wird
@@ -374,10 +385,11 @@ const EventGroupConfigurationPage = ({
     // Nach oben auf den Postgres-integer-Maximalwert kappen, da die Spalte
     // `event_groupconfiguration_portions.servings` vom Typ `integer` ist —
     // grössere Werte würden sonst zu einem DB-Fehler führen.
-    updatedGroupConfig.portions[changedDiet][changedIntolerance] =
-      Number.isNaN(parsedValue)
-        ? 0
-        : Math.min(POSTGRES_INT4_MAX, Math.max(0, parsedValue));
+    updatedGroupConfig.portions[changedDiet][changedIntolerance] = Number.isNaN(
+      parsedValue,
+    )
+      ? 0
+      : Math.min(POSTGRES_INT4_MAX, Math.max(0, parsedValue));
 
     markConfigDirty();
 
@@ -452,9 +464,12 @@ const EventGroupConfigurationPage = ({
           payload: {field: "diets", value: diets},
         });
       } else if (contextMenuSelectedItem.intoleranceUid) {
-        const updatedIntolerances = structuredClone(state.groupConfig.intolerances);
-        updatedIntolerances.entries[contextMenuSelectedItem.intoleranceUid].name =
-          userInput.input;
+        const updatedIntolerances = structuredClone(
+          state.groupConfig.intolerances,
+        );
+        updatedIntolerances.entries[
+          contextMenuSelectedItem.intoleranceUid
+        ].name = userInput.input;
         dispatch({
           type: ReducerActions.UPDATE_FIELD,
           payload: {field: "intolerances", value: updatedIntolerances},
@@ -526,7 +541,7 @@ const EventGroupConfigurationPage = ({
   // ------------------------------------------ */
   const handleSnackbarClose = (
     event: globalThis.Event | SyntheticEvent<any, globalThis.Event>,
-    reason: SnackbarCloseReason
+    reason: SnackbarCloseReason,
   ) => {
     if (reason === "clickaway") {
       return;
@@ -658,7 +673,13 @@ const EventGroupConfigurationCard = ({
   const dynamicMinWidth = Math.max(750, 550 + dietCount * 150);
 
   return (
-    <div style={{overflowX: "auto", minWidth: `${dynamicMinWidth}px`, padding: "1px"}}>
+    <div
+      style={{
+        overflowX: "auto",
+        minWidth: `${dynamicMinWidth}px`,
+        padding: "1px",
+      }}
+    >
       <Card sx={classes.card}>
         <CardHeader
           title={TEXT_GROUP_CONFIGURATION_SETTINGS}
@@ -703,15 +724,9 @@ const EventGroupConfigurationCard = ({
                       </IconButton>
                     </Tooltip>
                   </Box>
-                  <Divider
-                    orientation="vertical"
-                    flexItem
-                    sx={{flexGrow: 1}}
-                  />
+                  <Divider orientation="vertical" flexItem sx={{flexGrow: 1}} />
                 </Box>
-                <EventGroupConfigTotalColumn
-                  groupConfig={groupConfig}
-                />
+                <EventGroupConfigTotalColumn groupConfig={groupConfig} />
               </Box>
             </Grid>
           </Grid>

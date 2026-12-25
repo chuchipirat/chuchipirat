@@ -59,10 +59,7 @@ import {CardRibbon} from "../../Recipe/recipeCard";
 import {FormListItem} from "../../Shared/formListItem";
 import {ImageRepository} from "../../../constants/imageRepository";
 import {getImageUrl, ImageSize} from "../../Shared/imageUrl";
-import {
-  useCustomDialog,
-  DialogType,
-} from "../../Shared/customDialogContext";
+import {useCustomDialog, DialogType} from "../../Shared/customDialogContext";
 import {
   CustomSnackbar,
   SNACKBAR_INITIAL_STATE_VALUES,
@@ -694,8 +691,7 @@ const OverviewRecipePage = () => {
       Sentry.captureException(error);
       dispatch({
         type: ReducerActions.GENERIC_ERROR,
-        payload:
-          error instanceof Error ? error : new Error(String(error)),
+        payload: error instanceof Error ? error : new Error(String(error)),
       });
     }
   };

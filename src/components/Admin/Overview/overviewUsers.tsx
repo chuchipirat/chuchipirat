@@ -55,7 +55,8 @@ import {PageTitle} from "../../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "../system";
 import {AlertMessage} from "../../Shared/AlertMessage";
 import {SearchPanel} from "../../Shared/searchPanel";
-import {CustomSnackbar,
+import {
+  CustomSnackbar,
   SNACKBAR_INITIAL_STATE_VALUES,
   SnackbarState,
 } from "../../Shared/customSnackbar";
@@ -293,7 +294,7 @@ const OverviewUsersPage = () => {
       setUserDomain((prev) =>
         prev
           ? {...prev, noFoundBugs: Math.max(0, prev.noFoundBugs + delta)}
-          : null
+          : null,
       );
     } catch (error) {
       Sentry.captureException(error);
@@ -317,7 +318,7 @@ const OverviewUsersPage = () => {
         authUser: authUser,
       });
       setUserDomain((prev) =>
-        prev ? {...prev, newsletterOptOut: !receivesNewsletter} : null
+        prev ? {...prev, newsletterOptOut: !receivesNewsletter} : null,
       );
     } catch (error) {
       Sentry.captureException(error);
@@ -443,7 +444,7 @@ const UsersTable = ({dbUsers, onUserSelect}: UsersTableProps) => {
   const [searchString, setSearchString] = useState("");
   const [users, setUsers] = useState<UserOverviewStructure[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<UserOverviewStructure[]>(
-    []
+    [],
   );
   const [sortModel, setSortModel] = useState<GridSortModel>([
     {field: "displayName", sort: "asc"},
@@ -475,8 +476,7 @@ const UsersTable = ({dbUsers, onUserSelect}: UsersTableProps) => {
       editable: false,
       width: 290,
       cellClassName: () => `super-app ${classes.typographyCode}`,
-      valueFormatter: (value: string | undefined) =>
-        value ? value : "—",
+      valueFormatter: (value: string | undefined) => (value ? value : "—"),
     },
     {
       field: "displayName",
@@ -524,7 +524,7 @@ const UsersTable = ({dbUsers, onUserSelect}: UsersTableProps) => {
 
   const filterUsers = (
     list: UserOverviewStructure[],
-    term: string
+    term: string,
   ): UserOverviewStructure[] => {
     if (!term) return list;
     const lower = term.toLowerCase();
@@ -535,7 +535,7 @@ const UsersTable = ({dbUsers, onUserSelect}: UsersTableProps) => {
         u.firstName.toLowerCase().includes(lower) ||
         u.lastName.toLowerCase().includes(lower) ||
         u.displayName.toLowerCase().includes(lower) ||
-        u.email.toLowerCase().includes(lower)
+        u.email.toLowerCase().includes(lower),
     );
   };
 
@@ -553,7 +553,7 @@ const UsersTable = ({dbUsers, onUserSelect}: UsersTableProps) => {
   };
 
   const updateSearch = (
-    event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
+    event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
   ) => {
     const val = event.target.value;
     setSearchString(val);
@@ -569,7 +569,10 @@ const UsersTable = ({dbUsers, onUserSelect}: UsersTableProps) => {
             onUpdateSearchString={updateSearch}
             onClearSearchString={clearSearch}
           />
-          <Typography variant="body2" style={{marginTop: "0.5em", marginBottom: "2em"}}>
+          <Typography
+            variant="body2"
+            style={{marginTop: "0.5em", marginBottom: "2em"}}
+          >
             {filteredUsers.length === users.length
               ? `${users.length} ${TEXT_USERS}`
               : `${filteredUsers.length} ${TEXT_FROM.toLowerCase()} ${users.length} ${TEXT_USERS}`}
@@ -582,7 +585,8 @@ const UsersTable = ({dbUsers, onUserSelect}: UsersTableProps) => {
                 getRowId={(row) => row.uid ?? row.email}
                 localeText={deDE.components.MuiDataGrid.defaultProps.localeText}
                 onSortModelChange={(model) => {
-                  if (JSON.stringify(model) !== JSON.stringify(sortModel)) setSortModel(model);
+                  if (JSON.stringify(model) !== JSON.stringify(sortModel))
+                    setSortModel(model);
                 }}
               />
             </Box>
@@ -899,7 +903,7 @@ const ROLE_ORDER: Role[] = [Role.basic, Role.communityLeader, Role.admin];
 /** Erzeugt ein initiales Selection-Objekt aus den übergebenen aktiven Rollen. */
 const makeRoleSelection = (activeRoles: Role[]): Record<Role, boolean> =>
   Object.fromEntries(
-    Object.values(Role).map((r) => [r, activeRoles.includes(r)])
+    Object.values(Role).map((r) => [r, activeRoles.includes(r)]),
   ) as Record<Role, boolean>;
 
 const DialogEditRoles = ({
@@ -915,7 +919,7 @@ const DialogEditRoles = ({
   // Selektion wird via useEffect bei jedem Öffnen aus der aktuellen
   // Rollenliste des gewählten Benutzers neu initialisiert.
   const [selected, setSelected] = useState<Record<Role, boolean>>(
-    makeRoleSelection(roles)
+    makeRoleSelection(roles),
   );
 
   useEffect(() => {
@@ -986,9 +990,7 @@ const DialogEditRoles = ({
                       onChange={handleChange}
                       name={role}
                       // basic kann nicht entzogen werden; eigene Rollen sind gesperrt
-                      disabled={
-                        role === Role.basic || userUid === authUser.uid
-                      }
+                      disabled={role === Role.basic || userUid === authUser.uid}
                     />
                   }
                   label={TEXT_ROLE_TYPES[role]}
