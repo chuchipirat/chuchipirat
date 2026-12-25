@@ -17,7 +17,7 @@ import {Product} from "../../Product/product.types";
 import {Meal, Menue, MenuplanData} from "../Menuplan/menuplan.types";
 import {getMealsOfMenues, getMenuesOfMeals} from "../Menuplan/menuplanService";
 import Recipe from "../../Recipe/recipe.class";
-import {ShoppingList,
+import {MissingListItem, ShoppingList,
   ItemType,
   ShoppingListTrace,
 } from "./shoppingList.class";
@@ -176,12 +176,14 @@ export class ShoppingListCollection {
    * und fügt die Properties in die Collection ein.
    *
    * @param params - Name, Auswahlen, vorgeladene Rezepte, Stammdaten
-   * @returns Aktualisierte Collection + generierte Liste + Trace
+   * @returns Aktualisierte Collection, generierte Liste, Trace und die
+   *   Einträge, die nicht übernommen werden konnten
    */
   static createNewList(params: CreateNewListParams): {
     shoppingList: ShoppingList;
     trace: ShoppingListTrace;
     shoppingListCollection: ShoppingListCollection;
+    missingItems: MissingListItem[];
   } {
     const {
       name, selectedMenues, selectedDepartments, shoppingListCollection,
@@ -190,7 +192,7 @@ export class ShoppingListCollection {
     } = params;
 
     // Liste generieren
-    const {shoppingList, trace} = ShoppingList.createNewList({
+    const {shoppingList, trace, missingItems} = ShoppingList.createNewList({
       selectedMenues,
       selectedDepartments,
       menueplan,
@@ -222,7 +224,7 @@ export class ShoppingListCollection {
       trace,
     };
 
-    return {shoppingList, trace, shoppingListCollection: updatedCollection};
+    return {shoppingList, trace, shoppingListCollection: updatedCollection, missingItems};
   }
   /**
    * Aktualisiert eine bestehende Einkaufsliste (Refresh).
@@ -231,11 +233,13 @@ export class ShoppingListCollection {
    * manuell hinzugefügte/bearbeitete Items.
    *
    * @param params - Aktuelle Collection, Liste, Optionen, Stammdaten
-   * @returns Aktualisierte ShoppingList + Collection
+   * @returns Aktualisierte ShoppingList, Collection und die Einträge, die
+   *   nicht übernommen werden konnten
    */
   static refreshList(params: RefreshListParams): {
     shoppingList: ShoppingList;
     shoppingListCollection: ShoppingListCollection;
+    missingItems: MissingListItem[];
   } {
     const {
       shoppingListCollection, shoppingList,
@@ -279,7 +283,7 @@ export class ShoppingListCollection {
     }
 
     // Liste neu generieren
-    const {shoppingList: newList, trace: newTrace} = ShoppingList.createNewList({
+    const {shoppingList: newList, trace: newTrace, missingItems} = ShoppingList.createNewList({
       selectedMenues: listEntry.properties.selectedMenues,
       selectedDepartments: listEntry.properties.selectedDepartments,
       menueplan,
@@ -319,6 +323,7 @@ export class ShoppingListCollection {
     return {
       shoppingList: newList,
       shoppingListCollection: updatedCollection,
+      missingItems,
     };
   }
   /**

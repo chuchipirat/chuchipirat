@@ -85,6 +85,7 @@ import {useDatabase} from "../../Database/DatabaseContext";
 import {FeedType} from "../../Shared/feed.class";
 import {postActivityFeed} from "../../Shared/feedActivity";
 import {FieldValidationError} from "../../Shared/fieldValidation.error.class";
+import {notifyMissingListItems} from "./notifyMissingListItems";
 import {
   shoppingListToInsertRows,
 } from "./shoppingListAdapter";
@@ -775,6 +776,13 @@ const useShoppingListHandlers = ({
           result.shoppingListCollection.lists[shoppingList.uid].properties,
         );
         trackEvent(AnalyticsEvent.SHOPPING_LIST_REFRESHED, {eventUid: event.uid});
+
+        await notifyMissingListItems({
+          missingItems: result.missingItems,
+          activeItems: {products, materials},
+          database,
+          customDialog,
+        });
       } catch (error) {
         // "Die Auswahl beinhaltet keine Artikel." ist ein Nutzer-Hinweis —
         // anzeigen, aber nicht an Sentry melden.
@@ -796,6 +804,7 @@ const useShoppingListHandlers = ({
       departments,
       authUser,
       customDialog,
+      database,
       dialogSelectMenueData,
       onShoppingCollectionUpdate,
       onShoppingListUpdate,
@@ -871,7 +880,7 @@ const useShoppingListHandlers = ({
             const recipes = await loadRecipesForMenues(menueIds);
 
             // Liste generieren (reine Geschäftslogik)
-            const {shoppingList: newList, trace, shoppingListCollection: updatedCollection} =
+            const {shoppingList: newList, trace, shoppingListCollection: updatedCollection, missingItems} =
               ShoppingListCollection.createNewList({
                 name: userInput.input,
                 selectedMenues: menueIds,
@@ -947,6 +956,13 @@ const useShoppingListHandlers = ({
             });
             onDispatchSetSelectedListItem(createdHeader.id);
             trackEvent(AnalyticsEvent.SHOPPING_LIST_GENERATED, {eventUid: event.uid});
+
+            await notifyMissingListItems({
+              missingItems,
+              activeItems: {products, materials},
+              database,
+              customDialog,
+            });
           } catch (error) {
             if ((error as Error).toString().includes(TEXT_ERROR_NO_RECIPES_FOUND)) {
               onDispatchSnackbar("info", TEXT_ERROR_NO_RECIPES_FOUND);
