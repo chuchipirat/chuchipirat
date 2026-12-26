@@ -1630,6 +1630,62 @@ describe("adjustMenuplanWithNewDays (Randfälle)", () => {
     expect(newMeals).toHaveLength(2); // 2 MealTypes
   });
 
+  it("sollte beim zweiten Versuch keine Mahlzeit doppelt anlegen und fehlende ergänzen", () => {
+    const existingEvent = buildEvent({
+      dates: [
+        {
+          uid: "d1",
+          pos: 1,
+          from: new Date(2026, 2, 10),
+          to: new Date(2026, 2, 11),
+        },
+      ],
+    });
+    const newEvent = buildEvent({
+      dates: [
+        {
+          uid: "d1",
+          pos: 1,
+          from: new Date(2026, 2, 10),
+          to: new Date(2026, 2, 12),
+        },
+      ],
+    });
+    // Erster Versuch: Menüplan gespeichert, Zeitscheiben nicht. Das Event
+    // kennt den neuen Tag darum noch nicht, der Menüplan schon.
+    const firstAttempt = adjustMenuplanWithNewDays({
+      menuplan: buildPopulatedMenuplan(),
+      existingEvent,
+      newEvent,
+    });
+
+    const secondAttempt = adjustMenuplanWithNewDays({
+      menuplan: firstAttempt,
+      existingEvent,
+      newEvent,
+    });
+    expect(secondAttempt.meals).toEqual(firstAttempt.meals);
+    expect(secondAttempt.menues).toEqual(firstAttempt.menues);
+
+    // Fehlt am neuen Tag nur eine Mahlzeit, kommt genau diese dazu
+    const [missingMeal, keptMeal] = Object.values(firstAttempt.meals).filter(
+      (meal) => meal.date === "2026-03-12",
+    );
+    delete firstAttempt.meals[missingMeal.uid];
+    const completed = Object.values(
+      adjustMenuplanWithNewDays({
+        menuplan: firstAttempt,
+        existingEvent,
+        newEvent,
+      }).meals,
+    ).filter((meal) => meal.date === "2026-03-12");
+    expect(completed).toHaveLength(2);
+    expect(completed).toContainEqual(keptMeal);
+    expect(completed.map((meal) => meal.mealType)).toContain(
+      missingMeal.mealType,
+    );
+  });
+
   it("sollte Notizen, die einem gelöschten Menü zugeordnet sind, entfernen", () => {
     const mp = buildPopulatedMenuplan();
     mp.notes["note-1"] = {
