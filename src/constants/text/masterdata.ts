@@ -70,6 +70,23 @@ export const ITEM_NAME_TAKEN_MEANWHILE = (
 ): string =>
   `${ITEM_WITH_ARTICLE[itemType]} mit diesem Namen wurde gerade angelegt. Lade die Seite neu und wähle es aus der Liste.`;
 
+/** «Produkt» oder «Material» mit bestimmtem Artikel als Subjekt einer Meldung. */
+const ITEM_WITH_DEFINITE_ARTICLE: Record<"product" | "material", string> = {
+  product: "Das Produkt",
+  material: "Das Material",
+};
+
+/**
+ * Fehlermeldung im Anlegen-Dialog, wenn das Speichern aus einem anderen Grund
+ * als dem Namen scheitert, meist wegen der Verbindung.
+ *
+ * @example
+ * ITEM_CREATE_FAILED("material")
+ * // "Das Material konnte nicht angelegt werden. Prüfe deine Internetverbindung und versuche es nochmals."
+ */
+export const ITEM_CREATE_FAILED = (itemType: "product" | "material"): string =>
+  `${ITEM_WITH_DEFINITE_ARTICLE[itemType]} konnte nicht angelegt werden. Prüfe deine Internetverbindung und versuche es nochmals.`;
+
 /**
  * Titel des Dialogs, wenn sich ein Produkt oder Material nicht löschen lässt.
  *

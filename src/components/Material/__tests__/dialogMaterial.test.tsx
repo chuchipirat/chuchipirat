@@ -617,6 +617,12 @@ describe("DialogMaterial — CREATE", () => {
     // Kein Absturz, handleOk wird nicht aufgerufen
     await waitFor(() => expect(mockInsertMaterial).toHaveBeenCalledTimes(1));
     expect(handleOk).not.toHaveBeenCalled();
+    expect(sentrySpy).toHaveBeenCalledTimes(1);
+    expect(
+      await screen.findByText(
+        "Das Material konnte nicht angelegt werden. Prüfe deine Internetverbindung und versuche es nochmals.",
+      ),
+    ).toBeInTheDocument();
 
     sentrySpy.mockRestore();
   });
