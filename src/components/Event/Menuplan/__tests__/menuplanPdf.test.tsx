@@ -6,8 +6,9 @@
  *   buildMealLookup, findNoteForDate, findNoteForMenu)
  * - React-PDF-Komponentenbaum (MenuplanPdf) — Smoke-Tests via createElement
  *
- * @react-pdf/renderer wird gemockt, da die ESM-Module nicht von Jest
- * transformiert werden. Die Smoke-Tests validieren, dass der Komponentenbaum
+ * @react-pdf/renderer wird gemockt: Die PDF-Bausteine werden als einfache
+ * Elemente gerendert, damit React DOM und Testing Library den Baum prüfen
+ * können. Ein echtes PDF entsteht dabei nicht. Die Smoke-Tests validieren, dass der Komponentenbaum
  * ohne Laufzeitfehler aufgebaut wird (Props, Lookups, Bedingungen).
  */
 
@@ -33,8 +34,6 @@ vi.mock("@react-pdf/renderer", async () => {
     },
   };
 });
-
-vi.mock("@react-pdf/types", () => ({}));
 
 // pdfFontRegistration wird durch den Font-Mock bereits abgedeckt
 vi.mock("../../../Shared/pdfFontRegistration", () => ({}));

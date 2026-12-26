@@ -9,24 +9,6 @@
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(globalThis, {TextEncoder, TextDecoder});
 
-// @react-pdf/renderer ist ESM-only und wird von Jest nicht transformiert —
-// useMenuplanDragDrop.ts importiert transitiv davon (via menuplan.menucard.tsx
-// → menuplan.tsx → RecipeDrawer.tsx → recipe.view.tsx → pdfUtils.ts).
-vi.mock("@react-pdf/renderer", () => ({
-  Document: () => null,
-  Page: () => null,
-  View: () => null,
-  Text: () => null,
-  Link: () => null,
-  Svg: () => null,
-  Path: () => null,
-  Font: {register: vi.fn(), registerEmojiSource: vi.fn()},
-  StyleSheet: {create: (styles: unknown) => styles},
-  pdf: vi.fn(),
-}));
-vi.mock("@react-pdf/types", () => ({}));
-vi.mock("../../../Shared/pdfFontRegistration", () => ({}));
-
 import {renderHook, act} from "@testing-library/react";
 import {useMenuplanDragDrop} from "../useMenuplanDragDrop";
 import {MenuplanDragDropTypes} from "../menuplan.constants";

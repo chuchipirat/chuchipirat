@@ -106,18 +106,6 @@ vi.mock("../../../User/user.class", () => ({
   default: {getPublicProfile: vi.fn()},
 }));
 
-/** Mock: @react-pdf/renderer */
-vi.mock("@react-pdf/renderer", () => ({
-  StyleSheet: {create: vi.fn((styles: unknown) => styles)},
-  Document: "Document",
-  Page: "Page",
-  View: "View",
-  Text: "Text",
-  Image: "Image",
-  Font: {register: vi.fn()},
-  pdf: vi.fn(),
-}));
-
 /** Mock: file-saver */
 vi.mock("file-saver", () => ({
   saveAs: vi.fn(),

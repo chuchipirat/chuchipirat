@@ -68,8 +68,6 @@ vi.mock("@react-pdf/renderer", async () => {
   };
 });
 
-vi.mock("@react-pdf/types", () => ({}));
-
 // pdfFontRegistration wird durch den Font-Mock bereits abgedeckt
 vi.mock("../../../../Shared/pdfFontRegistration", () => ({}));
 

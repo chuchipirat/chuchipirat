@@ -79,20 +79,6 @@ vi.mock("../../Database/supabaseMessageHandler.class", () => ({
   },
 }));
 
-/** Mock: @react-pdf/renderer — wird transitiv über DonationReceiptPdf importiert */
-vi.mock("@react-pdf/renderer", () => ({
-  StyleSheet: {create: vi.fn((styles: unknown) => styles)},
-  Document: "Document",
-  Page: "Page",
-  View: "View",
-  Text: "Text",
-  Image: "Image",
-  Svg: "Svg",
-  Path: "Path",
-  Font: {register: vi.fn()},
-  pdf: vi.fn(),
-}));
-
 /** Mock: file-saver */
 vi.mock("file-saver", () => ({
   saveAs: vi.fn(),

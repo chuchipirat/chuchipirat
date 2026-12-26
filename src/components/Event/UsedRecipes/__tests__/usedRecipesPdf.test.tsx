@@ -32,7 +32,6 @@ vi.mock("@react-pdf/renderer", async () => {
   };
 });
 
-vi.mock("@react-pdf/types", () => ({}));
 vi.mock("../../../Shared/pdfFontRegistration", () => ({}));
 
 // pdfComponents — minimale Stubs
