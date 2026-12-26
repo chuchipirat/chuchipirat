@@ -13,6 +13,7 @@ import {STORAGE_OBJECT_PROPERTY} from "../../../Shared/sessionStorageHandler.cla
 import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
 import {ItemDeactivationReason} from "../../../Product/Matching/productMatching.types";
+import {MaterialType} from "../../../Material/material.types";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
 vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
@@ -75,6 +76,7 @@ const BAG_DEACTIVATION_COLUMNS = {
   deactivation_reason: testRow2.deactivation_reason,
   deactivation_note: testRow2.deactivation_note,
   replacement_material_id: testRow2.replacement_material_id,
+  type: testRow2.type,
 };
 
 const testDomain: MaterialDomain = {
@@ -267,7 +269,7 @@ describe("MaterialRepository", () => {
   });
 
   describe("getDeactivatedMaterials()", () => {
-    test("lädt ID, Name und Deaktivierung der deaktivierten Materialien, nach Name", async () => {
+    test("lädt ID, Name, Typ und Deaktivierung der deaktivierten Materialien, nach Name", async () => {
       supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: [BAG_DEACTIVATION_COLUMNS],
         error: null,
@@ -277,7 +279,7 @@ describe("MaterialRepository", () => {
 
       expect(supabaseMock.client.from).toHaveBeenCalledWith("materials");
       expect(supabaseMock.queryMock.select).toHaveBeenCalledWith(
-        "id, name, deactivation_reason, deactivation_note, replacement_material_id",
+        "id, name, type, deactivation_reason, deactivation_note, replacement_material_id",
       );
       expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("usable", false);
       expect(supabaseMock.queryMock.order).toHaveBeenCalledWith("name", {
@@ -286,7 +288,7 @@ describe("MaterialRepository", () => {
       expect(supabaseMock.queryMock.range).toHaveBeenCalledWith(0, 999);
     });
 
-    test("liefert uid, Name und Deaktivierung, sonst nichts", async () => {
+    test("liefert uid, Name, Typ und Deaktivierung, sonst nichts", async () => {
       supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: [BAG_DEACTIVATION_COLUMNS],
         error: null,
@@ -298,6 +300,7 @@ describe("MaterialRepository", () => {
         {
           uid: "mat-uuid-002",
           name: "Müllsack",
+          type: MaterialType.consumable,
           deactivation: {
             reason: ItemDeactivationReason.NOT_A_PRODUCT,
             note: null,

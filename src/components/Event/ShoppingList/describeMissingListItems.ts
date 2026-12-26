@@ -1,6 +1,6 @@
 /**
- * Bereitet die Einträge, die beim Erstellen einer Einkaufsliste fehlten, für
- * den Hinweis-Dialog auf: Fundorte, Stand (deaktiviert oder neu angelegt) und
+ * Bereitet die Einträge, die beim Erstellen einer Einkaufs- oder Materialliste
+ * fehlten, für den Hinweis-Dialog auf: Fundorte, Stand (deaktiviert oder neu angelegt) und
  * was die Köch*innen jetzt tun können.
  */
 import * as TEXT from "../../../constants/text";
@@ -11,7 +11,8 @@ import {
 import {DeactivatedItems} from "../../Product/NameRules/toMatchCandidates";
 import {Product} from "../../Product/product.types";
 import {Material} from "../../Material/material.types";
-import {ItemType, MissingListItem} from "./shoppingList.class";
+import {ItemType} from "./shoppingList.class";
+import {MissingListItem, MissingListKind} from "./missingListItems";
 
 /** Aktive Produkte und Materialien, um den Namen eines Ersatzes zu finden. */
 export type ActiveListItems = {
@@ -51,9 +52,10 @@ type MissingItemState = "deactivated" | "notLoaded" | "unknown";
  * @param params.deactivatedItems Deaktivierte Produkte und Materialien;
  *   `null`, wenn sie nicht geladen werden konnten.
  * @param params.activeItems Aktive Einträge, für den Namen des Ersatzes.
+ * @param params.listKind Liste, für die der Hinweis erscheint.
  * @returns Zeilen und den nächsten Schritt.
  * @example
- * describeMissingListItems({missingItems, deactivatedItems, activeItems})
+ * describeMissingListItems({missingItems, deactivatedItems, activeItems, listKind: "shoppingList"})
  * // {lines: [{key: "1:p-phil", name: "Philadelphia", sources: "Rezept «Cheesecake»",
  * //   status: "Deaktiviert (Grund: Marke). Ersatz: «Frischkäse»."}], nextStep: "Ersetze …"}
  */
@@ -61,10 +63,12 @@ export const describeMissingListItems = ({
   missingItems,
   deactivatedItems,
   activeItems,
+  listKind,
 }: {
   missingItems: MissingListItem[];
   deactivatedItems: DeactivatedItems | null;
   activeItems: ActiveListItems;
+  listKind: MissingListKind;
 }): MissingListItemsDescription => {
   const states = new Set<MissingItemState>();
   const lines = missingItems.map((missingItem) => {
@@ -81,7 +85,7 @@ export const describeMissingListItems = ({
       status: statusText(missingItem, state, deactivated, activeItems),
     };
   });
-  return {lines, nextStep: nextStepText(states)};
+  return {lines, nextStep: nextStepText(states, listKind)};
 };
 
 /**
@@ -151,11 +155,16 @@ const replacementName = (
 };
 
 /** Nächster Schritt, passend zu den vorkommenden Ständen. */
-const nextStepText = (states: Set<MissingItemState>): string => {
-  if (states.has("unknown")) return TEXT.MISSING_LIST_ITEMS_CHECK;
+const nextStepText = (
+  states: Set<MissingItemState>,
+  listKind: MissingListKind,
+): string => {
+  if (states.has("unknown")) return TEXT.MISSING_LIST_ITEMS_CHECK(listKind);
   return [
-    states.has("deactivated") ? TEXT.MISSING_LIST_ITEMS_REPLACE : null,
-    states.has("notLoaded") ? TEXT.MISSING_LIST_ITEMS_RELOAD : null,
+    states.has("deactivated")
+      ? TEXT.MISSING_LIST_ITEMS_REPLACE(listKind)
+      : null,
+    states.has("notLoaded") ? TEXT.MISSING_LIST_ITEMS_RELOAD(listKind) : null,
   ]
     .filter(Boolean)
     .join(" ");

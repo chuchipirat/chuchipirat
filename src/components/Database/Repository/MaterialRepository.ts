@@ -14,11 +14,12 @@ import {
   StorageObjectProperty,
 } from "../../Shared/sessionStorageHandler.class";
 import {AuthUser} from "../../Session/authUser.class";
-import {Material, MaterialType} from "../../Material/material.types";
 import {
-  DeactivatedItem,
-  ItemDeactivationReason,
-} from "../../Product/Matching/productMatching.types";
+  DeactivatedMaterial,
+  Material,
+  MaterialType,
+} from "../../Material/material.types";
+import {ItemDeactivationReason} from "../../Product/Matching/productMatching.types";
 import {
   toDeactivation,
   toDeactivationColumns,
@@ -84,13 +85,16 @@ export interface MaterialRow {
 
 /**
  * Schmale Zeile für deaktivierte Materialien: nur die Spalten, die die
- * Namensprüfung braucht. Ohne Index-Signatur, damit vertippte Felder auffallen.
+ * Namensprüfung und die Hinweise in den Listen brauchen. Ohne Index-Signatur,
+ * damit vertippte Felder auffallen.
  */
 type DeactivatedMaterialRow = {
   /** Primärschlüssel. */
   id: string;
   /** Name in Originalschreibweise. */
   name: string;
+  /** Materialtyp als DB-ENUM-String. */
+  type: string;
   /** Grund; dank Trigger nie leer bei deaktivierten Einträgen. */
   deactivation_reason: ItemDeactivationReason | null;
   /** Hinweistext oder `null`. */
@@ -101,7 +105,7 @@ type DeactivatedMaterialRow = {
 
 /** Spalten, die für deaktivierte Materialien geladen werden. */
 const DEACTIVATED_MATERIAL_COLUMNS =
-  "id, name, deactivation_reason, deactivation_note, replacement_material_id";
+  "id, name, type, deactivation_reason, deactivation_note, replacement_material_id";
 
 /* =====================================================================
 // Domain-Modell (camelCase, wird in der App verwendet)
@@ -282,13 +286,14 @@ export class MaterialRepository extends BaseRepository<
    * `db-max-rows` Zeilen liefert; ohne Seiten würden Einträge stillschweigend
    * fehlen.
    *
-   * @returns Deaktivierte Materialien als `{uid, name}`, sortiert nach Name.
+   * @returns Deaktivierte Materialien mit Typ und Deaktivierung, sortiert nach Name.
    * @throws {PostgrestError} Wenn eine Seite nicht geladen werden kann.
    * @example
    * const deactivated = await database.materials.getDeactivatedMaterials();
-   * // [{uid: "m-folie-alt", name: "Folie alt"}]
+   * // [{uid: "m-folie-alt", name: "Folie alt", type: MaterialType.consumable,
+   * //   deactivation: {reason: "brand", note: null, replacementUid: "m-folie"}}]
    */
-  async getDeactivatedMaterials(): Promise<DeactivatedItem[]> {
+  async getDeactivatedMaterials(): Promise<DeactivatedMaterial[]> {
     const rows: DeactivatedMaterialRow[] = [];
     let from = 0;
     let page: DeactivatedMaterialRow[];
@@ -302,6 +307,7 @@ export class MaterialRepository extends BaseRepository<
     return rows.map((materialRow) => ({
       uid: materialRow.id,
       name: materialRow.name,
+      type: (MATERIAL_TYPE_FROM_DB[materialRow.type] ?? 0) as MaterialType,
       deactivation: toDeactivationOfDeactivated(
         materialRow.deactivation_reason,
         materialRow.deactivation_note,

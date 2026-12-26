@@ -5,7 +5,10 @@
  * Der numerische Enum bleibt aus Kompatibilitätsgründen erhalten —
  * eine Umstellung auf String-Enums ist als Tech-Debt geplant.
  */
-import {ItemDeactivation} from "../Product/Matching/productMatching.types";
+import {
+  DeactivatedItem,
+  ItemDeactivation,
+} from "../Product/Matching/productMatching.types";
 
 // HINT💡:
 // wird dies erweitert, muss auch im Cloud-Function File index
@@ -55,3 +58,13 @@ export function createEmptyMaterial(): Material {
     qaCheckedAt: null,
   };
 }
+
+/**
+ * Deaktiviertes Material mit seinem Typ. Der Typ entscheidet, in welche Liste
+ * es gehört: Verbrauchsmaterial in die Einkaufsliste, Gebrauchsmaterial in die
+ * Materialliste.
+ */
+export type DeactivatedMaterial = DeactivatedItem & {
+  /** Verbrauchs- oder Gebrauchsmaterial. */
+  type: MaterialType;
+};

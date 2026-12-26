@@ -163,7 +163,7 @@ describe("MaterialList (Domain-Klasse)", () => {
       };
       mockedScaleMaterials.mockReturnValue(scaledMaterials);
 
-      const result = MaterialList.createNewList({
+      const {listEntry: result} = MaterialList.createNewList({
         name: "Testliste",
         selectedMenues: ["menue-001"],
         menueplan,
@@ -225,7 +225,7 @@ describe("MaterialList (Domain-Klasse)", () => {
           },
         });
 
-      const result = MaterialList.createNewList({
+      const {listEntry: result} = MaterialList.createNewList({
         name: "Test",
         selectedMenues: ["menue-001"],
         menueplan,
@@ -266,7 +266,7 @@ describe("MaterialList (Domain-Klasse)", () => {
         },
       });
 
-      const result = MaterialList.createNewList({
+      const {listEntry: result} = MaterialList.createNewList({
         name: "Test",
         selectedMenues: ["menue-001"],
         menueplan,
@@ -335,7 +335,7 @@ describe("MaterialList (Domain-Klasse)", () => {
         },
       });
 
-      const result = MaterialList.refreshList({
+      const {materialList: result} = MaterialList.refreshList({
         listUidToRefresh: "list-001",
         materialList,
         menueplan,
@@ -376,7 +376,7 @@ describe("MaterialList (Domain-Klasse)", () => {
       mockedDefineSelectedRecipes.mockReturnValue([{uid: "recipe-001"}]);
       mockedScaleMaterials.mockReturnValue({});
 
-      const result = MaterialList.refreshList({
+      const {materialList: result} = MaterialList.refreshList({
         listUidToRefresh: "list-001",
         materialList,
         menueplan,
@@ -431,7 +431,7 @@ describe("MaterialList (Domain-Klasse)", () => {
         },
       });
 
-      const result = MaterialList.refreshList({
+      const {materialList: result} = MaterialList.refreshList({
         listUidToRefresh: "list-001",
         materialList,
         keepManuallyAddedItems: true,
@@ -451,6 +451,154 @@ describe("MaterialList (Domain-Klasse)", () => {
       expect(itemNames).toContain("Manuell hinzugefügt");
     });
   });
+  describe("fehlende Materialien", () => {
+    const pastaRecipes = {
+      "recipe-001": {
+        uid: "recipe-001",
+        name: "Pasta",
+        portions: 4,
+        materials: {entries: {}, order: []},
+      } as unknown as Recipe,
+    };
+
+    /** Rezept «Pasta» verwendet die Gaskartusche, die nicht geladen ist. */
+    const mockRecipeWithMissingMaterial = () => {
+      mockedGetMealsOfMenues.mockReturnValue(["meal-001"]);
+      mockedDefineSelectedRecipes.mockReturnValue([{uid: "recipe-001"}]);
+      mockedScaleMaterials.mockReturnValue({
+        "mat-gaskartusche": {
+          uid: "mat-gaskartusche",
+          quantity: 2,
+          material: {uid: "mat-gaskartusche", name: "Gaskartusche"},
+        },
+      });
+    };
+
+    it("meldet ein Material aus einem Rezept, das nicht geladen ist", () => {
+      mockRecipeWithMissingMaterial();
+
+      const {listEntry, missingItems} = MaterialList.createNewList({
+        name: "Test",
+        selectedMenues: ["menue-001"],
+        menueplan: createMinimalMenuplan(),
+        materials: allMaterials,
+        recipes: pastaRecipes,
+      });
+
+      expect(missingItems).toEqual([
+        {
+          uid: "mat-gaskartusche",
+          name: "Gaskartusche",
+          itemType: ItemType.material,
+          recipeNames: ["Pasta"],
+          inMenuplan: false,
+        },
+      ]);
+      expect(listEntry.items.map((item) => item.uid)).toEqual([
+        "mat-schuessel",
+      ]);
+    });
+
+    it("meldet ein Material direkt im Menüplan, das nicht geladen ist", () => {
+      mockedGetMealsOfMenues.mockReturnValue(["meal-001"]);
+      mockedDefineSelectedRecipes.mockReturnValue([{uid: "recipe-001"}]);
+      mockedScaleMaterials.mockReturnValue({});
+
+      const {missingItems} = MaterialList.createNewList({
+        name: "Test",
+        selectedMenues: ["menue-001"],
+        menueplan: createMinimalMenuplan(),
+        materials: [matPfanne],
+        recipes: pastaRecipes,
+      });
+
+      expect(missingItems).toEqual([
+        {
+          uid: "mat-schuessel",
+          name: "Schüssel",
+          itemType: ItemType.material,
+          recipeNames: [],
+          inMenuplan: true,
+        },
+      ]);
+    });
+
+    it("führt dasselbe Material aus Rezept und Menüplan in einem Eintrag zusammen", () => {
+      mockedGetMealsOfMenues.mockReturnValue(["meal-001"]);
+      mockedDefineSelectedRecipes.mockReturnValue([{uid: "recipe-001"}]);
+      mockedScaleMaterials.mockReturnValue({
+        "mat-schuessel": {
+          uid: "mat-schuessel",
+          quantity: 1,
+          material: {uid: "mat-schuessel", name: "Schüssel"},
+        },
+      });
+
+      const {missingItems} = MaterialList.createNewList({
+        name: "Test",
+        selectedMenues: ["menue-001"],
+        menueplan: createMinimalMenuplan(),
+        materials: [matPfanne],
+        recipes: pastaRecipes,
+      });
+
+      expect(missingItems).toHaveLength(1);
+      expect(missingItems[0]).toEqual(
+        expect.objectContaining({recipeNames: ["Pasta"], inMenuplan: true}),
+      );
+    });
+
+    it("meldet geladenes Verbrauchsmaterial nicht, es gehört nur nicht in die Liste", () => {
+      mockedGetMealsOfMenues.mockReturnValue(["meal-001"]);
+      mockedDefineSelectedRecipes.mockReturnValue([{uid: "recipe-001"}]);
+      mockedScaleMaterials.mockReturnValue({
+        "mat-consumable": {
+          uid: "mat-consumable",
+          quantity: 5,
+          material: {uid: "mat-consumable", name: "Einweghandschuhe"},
+        },
+      });
+
+      const {missingItems} = MaterialList.createNewList({
+        name: "Test",
+        selectedMenues: ["menue-001"],
+        menueplan: createMinimalMenuplan(),
+        materials: allMaterials,
+        recipes: pastaRecipes,
+      });
+
+      expect(missingItems).toEqual([]);
+    });
+
+    it("refreshList gibt die fehlenden Materialien weiter", () => {
+      mockRecipeWithMissingMaterial();
+      mockedGetMenuesOfMeals.mockReturnValue(["menue-001"]);
+      const materialList = new MaterialList();
+      materialList.lists["list-001"] = {
+        properties: {
+          uid: "list-001",
+          name: "Samstag",
+          selectedMeals: ["meal-001"],
+          selectedMenues: ["menue-001"],
+          generated: {date: new Date(), fromUid: "", fromDisplayName: ""},
+        },
+        items: [],
+      };
+
+      const {missingItems} = MaterialList.refreshList({
+        listUidToRefresh: "list-001",
+        materialList,
+        menueplan: createMinimalMenuplan(),
+        materials: allMaterials,
+        recipes: pastaRecipes,
+      });
+
+      expect(missingItems.map((missingItem) => missingItem.name)).toEqual([
+        "Gaskartusche",
+      ]);
+    });
+  });
+
   describe("deleteList", () => {
     it("should remove list from deep copy without mutating original", () => {
       const materialList = new MaterialList();

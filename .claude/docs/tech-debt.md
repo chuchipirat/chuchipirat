@@ -211,9 +211,6 @@ Dateien mit >1'000 LOC, die in kleinere Einheiten aufgeteilt werden sollten. Än
 - **ShoppingList Offline-Modus** — Während des Lagers (mobile Nutzung) kann das Netzwerk unzuverlässig sein. Die Einkaufsliste könnte von optimistischen Updates oder Local-First-Patterns profitieren.
   **Priorität:** tief · **Komplexität:** gross
 
-- **Materialliste überspringt fehlende Materialien stillschweigend** — `src/components/Event/MaterialList/materialList.class.ts`: Verweist ein Rezept oder der Menüplan auf ein Material, das nicht geladen ist (inzwischen deaktiviert oder nach dem Öffnen des Anlasses erstellt), fehlt es ohne Hinweis in der Materialliste. Die Einkaufsliste meldet solche Einträge inzwischen in einem Dialog (`notifyMissingListItems`); die Materialliste sollte dasselbe Muster übernehmen (`MissingListItem` sammeln, nach Erstellen/Aktualisieren anzeigen).
-  **Priorität:** mittel · **Komplexität:** klein
-
 - **Fehlende Einträge der Einkaufsliste nur gemeldet, nicht übernehmbar** — `src/components/Event/ShoppingList/notifyMissingListItems.tsx`: Der Dialog «Nicht mehr verfügbar» zeigt nur, was fehlt. Ausbau: Button «Ersatz verwenden» (wenn ein Ersatz hinterlegt ist: Ersatzprodukt mit Abteilung, Mengen werden zusammengezählt) und als Rückfall «Als Freitext übernehmen». Dafür müssen beim Sammeln (`ShoppingList.noteMissingItem`) skalierte Menge und Einheit mitkommen (eine Zeile pro Einheit, da ohne Produkt nicht umrechenbar). Zu klären: Doppelte vermeiden (Abgleich per Name beim erneuten Aktualisieren und wenn das Rezept später korrigiert ist), Freitext-Einträge aktualisieren ihre Menge nicht mit (Hinweis am Eintrag), Abteilung unbekannt («Keine Zuordnung möglich»).
   **Priorität:** mittel · **Komplexität:** mittel
 

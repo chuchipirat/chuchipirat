@@ -1,10 +1,11 @@
 /**
  * Unit-Tests für den Inhalt des Hinweises zu fehlenden Einträgen einer
- * Einkaufsliste: Fundorte, Stand (deaktiviert mit Grund und Ersatz oder neu
- * angelegt) und der passende nächste Schritt.
+ * Einkaufs- oder Materialliste: Fundorte, Stand (deaktiviert mit Grund und
+ * Ersatz oder neu angelegt) und der passende nächste Schritt.
  */
 import {describeMissingListItems} from "../describeMissingListItems";
-import {ItemType, MissingListItem} from "../shoppingList.class";
+import {ItemType} from "../shoppingList.class";
+import {MissingListItem} from "../missingListItems";
 import {
   DeactivatedItem,
   ItemDeactivationReason,
@@ -50,6 +51,7 @@ describe("describeMissingListItems", () => {
         materials: [],
       },
       activeItems,
+      listKind: "shoppingList",
     });
 
     expect(description.lines).toEqual([
@@ -78,6 +80,7 @@ describe("describeMissingListItems", () => {
         materials: [],
       },
       activeItems,
+      listKind: "shoppingList",
     });
 
     expect(description.lines[0].status).toBe(
@@ -90,6 +93,7 @@ describe("describeMissingListItems", () => {
       missingItems: [missingProduct("p-neu", "Dinkelreis")],
       deactivatedItems: {products: [], materials: []},
       activeItems,
+      listKind: "shoppingList",
     });
 
     expect(description.lines[0].status).toBe(
@@ -108,6 +112,7 @@ describe("describeMissingListItems", () => {
       ],
       deactivatedItems: {products: [deactivatedItem("p-phil")], materials: []},
       activeItems,
+      listKind: "shoppingList",
     });
 
     expect(description.nextStep).toContain(
@@ -121,6 +126,7 @@ describe("describeMissingListItems", () => {
       missingItems: [missingProduct("p-phil", "Philadelphia")],
       deactivatedItems: null,
       activeItems,
+      listKind: "shoppingList",
     });
 
     expect(description.lines[0].status).toBeNull();
@@ -145,6 +151,7 @@ describe("describeMissingListItems", () => {
         materials: [],
       },
       activeItems,
+      listKind: "shoppingList",
     });
 
     expect(description.lines[0]).toMatchObject({
@@ -164,10 +171,53 @@ describe("describeMissingListItems", () => {
       ],
       deactivatedItems: {products: [deactivatedItem("p-phil")], materials: []},
       activeItems,
+      listKind: "shoppingList",
     });
 
     expect(description.lines[0].sources).toBe(
       "Rezepte «Cheesecake», «Tiramisu» und direkt im Menüplan",
+    );
+  });
+
+  test("nennt im nächsten Schritt die Materialliste", () => {
+    const gaskartusche: MissingListItem = {
+      uid: "m-gaskartusche",
+      name: "Gaskartusche",
+      itemType: ItemType.material,
+      recipeNames: ["Risotto"],
+      inMenuplan: false,
+    };
+
+    const deactivated = describeMissingListItems({
+      missingItems: [gaskartusche],
+      deactivatedItems: {
+        products: [],
+        materials: [deactivatedItem("m-gaskartusche")],
+      },
+      activeItems,
+      listKind: "materialList",
+    });
+    const notLoaded = describeMissingListItems({
+      missingItems: [gaskartusche],
+      deactivatedItems: {products: [], materials: []},
+      activeItems,
+      listKind: "materialList",
+    });
+    const unknown = describeMissingListItems({
+      missingItems: [gaskartusche],
+      deactivatedItems: null,
+      activeItems,
+      listKind: "materialList",
+    });
+
+    expect(deactivated.nextStep).toBe(
+      "Ersetze die deaktivierten Einträge im Rezept oder im Menüplan und aktualisiere danach die Materialliste.",
+    );
+    expect(notLoaded.nextStep).toBe(
+      "Lade die Seite neu und aktualisiere danach die Materialliste, damit die neu angelegten Einträge dazukommen.",
+    );
+    expect(unknown.nextStep).toBe(
+      "Prüfe die Rezepte und den Menüplan und aktualisiere danach die Materialliste.",
     );
   });
 });
