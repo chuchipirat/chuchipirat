@@ -96,6 +96,7 @@ import {
 import {RecipeDrawer} from "../../Recipe/RecipeDrawer";
 import {EventGroupConfiguration} from "../GroupConfiguration/groupConfiguration.class";
 import {ShoppingListPdf} from "./shoppingListPdf";
+import {formatItemQuantity} from "./formatItemQuantity";
 import {
   DialogTraceItem,
   EventListCard,
@@ -889,21 +890,9 @@ const EventShoppingListList = React.memo(
                             key={"quantity" + item.item.uid + "_" + item.unit}
                             primary={
                               item.checked ? (
-                                <del>
-                                  {Number.isNaN(item.quantity) ||
-                                  item.quantity == 0
-                                    ? ""
-                                    : new Intl.NumberFormat("de-CH", {
-                                        maximumSignificantDigits: 3,
-                                      }).format(item.quantity)}
-                                </del>
-                              ) : Number.isNaN(item.quantity) ||
-                                item.quantity == 0 ? (
-                                ""
+                                <del>{formatItemQuantity(item.quantity)}</del>
                               ) : (
-                                new Intl.NumberFormat("de-CH", {
-                                  maximumSignificantDigits: 2,
-                                }).format(item.quantity)
+                                formatItemQuantity(item.quantity)
                               )
                             }
                             slotProps={{

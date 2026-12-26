@@ -1,5 +1,5 @@
 /**
- * Unit-Tests für formatShoppingList (PDF-Seitenumbruch-Logik).
+ * Unit-Tests für das PDF der Einkaufsliste (Seitenumbruch und Mengenanzeige).
  *
  * Regressionstest für einen Bug, bei dem eine sehr kurze Einkaufsliste
  * (z.B. 1 Abteilung mit 1 Artikel) die Abteilungsüberschrift auf einer
@@ -31,8 +31,20 @@ vi.mock("@react-pdf/renderer", async () => {
   };
 });
 vi.mock("../../../Shared/pdfFontRegistration", () => ({}));
+// Kopf- und Fusszeile (Logo, Datum) spielen für die Liste keine Rolle
+vi.mock("../../../Shared/pdfComponents", () => ({
+  Header: () => null,
+  Footer: () => null,
+}));
 
-import {formatShoppingList, LineType} from "../shoppingListPdf";
+import {createElement} from "react";
+import {render} from "@testing-library/react";
+
+import {
+  formatShoppingList,
+  LineType,
+  ShoppingListPdf,
+} from "../shoppingListPdf";
 import {ShoppingList, ItemType} from "../shoppingList.class";
 
 /**
@@ -191,4 +203,34 @@ describe("formatShoppingList", () => {
       }
     });
   });
+});
+
+describe("ShoppingListPdf", () => {
+  // Gleiche Rundung wie im Einkaufsmodus, sonst zeigen App und PDF
+  // unterschiedliche Mengen
+  test.each([
+    {quantity: 1234, expectedQuantity: "1'234"},
+    {quantity: 3.254, expectedQuantity: "3.25"},
+    {quantity: 0, expectedQuantity: ""},
+  ])(
+    "zeigt die Menge $quantity mit höchstens 2 Nachkommastellen",
+    ({quantity, expectedQuantity}) => {
+      const shoppingList = buildShoppingList([{name: "Früchte", itemCount: 1}]);
+      shoppingList.list[0].items[0].quantity = quantity;
+
+      const {container} = render(
+        createElement(ShoppingListPdf, {
+          shoppingList,
+          shoppingListName: "Liste",
+          shoppingListSelectedTimeSlice: "",
+          eventName: "Anlass",
+          authUser: {publicProfile: {displayName: "Test"}} as never,
+        }),
+      );
+
+      // `Intl` liefert je nach ICU-Version ’ oder ' als Tausendertrenner
+      const pdfText = (container.textContent ?? "").replace(/’/g, "'");
+      expect(pdfText).toContain(`Früchte${expectedQuantity}kgArtikel 0-0`);
+    },
+  );
 });
