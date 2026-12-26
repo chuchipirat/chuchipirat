@@ -160,6 +160,40 @@ const fillForm = (values: {
   });
 };
 
+/** IBAN, wie sie in einer abgelehnten Zeile im Supabase-Fehler stünde. */
+const IBAN_IN_ROW = "CH9300762011623852957";
+
+/**
+ * Supabase-Fehler, wie ihn ein CHECK-Constraint liefert: `details` trägt die
+ * abgelehnte Zeile mitsamt Adresse und IBAN.
+ *
+ * @returns Fehlerobjekt in der Form von PostgREST.
+ */
+const rejectedRowError = () => ({
+  code: "23514",
+  details: `Failing row contains (user-1, Musterstrasse 1, 1234, Hinterpfuffikon, ${IBAN_IN_ROW}).`,
+  hint: null,
+  message:
+    'new row for relation "user_payment_details" violates check constraint "iban_format"',
+});
+
+/**
+ * Prüft, dass Sentry genau eine Meldung bekam, und zwar nur den Fehlertext:
+ * kein Rohfehler als `cause`, keine IBAN irgendwo im Aufruf.
+ *
+ * @param context Erwarteter Kontext der Aktion in `extra.context`.
+ */
+const expectSentryReportWithoutRawData = (context: string) => {
+  const captureCalls = vi.mocked(Sentry.captureException).mock.calls;
+  expect(captureCalls).toHaveLength(1);
+  const [reported, hint] = captureCalls[0];
+  expect(reported).toBeInstanceOf(Error);
+  expect((reported as Error).message).toBe(rejectedRowError().message);
+  expect((reported as Error).cause).toBeUndefined();
+  expect(hint).toEqual({extra: {context}});
+  expect(JSON.stringify(captureCalls)).not.toContain(IBAN_IN_ROW);
+};
+
 /** Klickt "Speichern" im offenen Dialog. */
 const clickSave = () =>
   fireEvent.click(
@@ -224,6 +258,13 @@ describe("UserPaymentDetailsCard: Anzeige", () => {
 
     expect(mockOnError).toHaveBeenCalledWith(loadError);
     expect(Sentry.captureException).toHaveBeenCalled();
+  });
+
+  test("Laden fehlgeschlagen: Sentry bekommt nur die Meldung, keine Rohdaten", async () => {
+    mockGetPaymentDetails.mockRejectedValue(rejectedRowError());
+    await renderCard();
+
+    expectSentryReportWithoutRawData("Zahlungsangaben laden");
   });
 });
 
@@ -399,6 +440,56 @@ describe("UserPaymentDetailsCard: Speichern", () => {
     expect(Sentry.captureException).toHaveBeenCalled();
   });
 
+  test("abgelehnte Zeile: Sentry bekommt nur die Meldung, nicht die IBAN", async () => {
+    mockSavePaymentDetails.mockRejectedValue(rejectedRowError());
+    await renderCard();
+
+    fireEvent.click(
+      screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}),
+    );
+    fillForm({
+      street: "Musterstrasse 1",
+      postalCode: "1234",
+      city: "Hinterpfuffikon",
+      iban: "CH9300762011623852957",
+    });
+    clickSave();
+
+    // die Meldung erscheint weiterhin im Dialog
+    expect(
+      await within(screen.getByRole("dialog")).findByText(
+        rejectedRowError().message,
+      ),
+    ).toBeInTheDocument();
+    expectSentryReportWithoutRawData("Zahlungsangaben speichern");
+  });
+
+  test("abgelaufene Sitzung beim Speichern: Meldung im Dialog, kein Sentry", async () => {
+    mockSavePaymentDetails.mockRejectedValue({
+      code: "PGRST303",
+      details: null,
+      hint: null,
+      message: "JWT expired",
+    });
+    await renderCard();
+
+    fireEvent.click(
+      screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}),
+    );
+    fillForm({
+      street: "Musterstrasse 1",
+      postalCode: "1234",
+      city: "Hinterpfuffikon",
+      iban: "CH9300762011623852957",
+    });
+    clickSave();
+
+    expect(
+      await within(screen.getByRole("dialog")).findByText("JWT expired"),
+    ).toBeInTheDocument();
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+
   test("nach Abbrechen ist ein alter Speicher-Fehler beim nächsten Öffnen weg", async () => {
     mockSavePaymentDetails.mockRejectedValue(new Error("permission denied"));
     await renderCard();
@@ -481,5 +572,16 @@ describe("UserPaymentDetailsCard: Löschen", () => {
     // die Zeile existiert noch — die Card darf nicht "gelöscht" anzeigen
     expect(screen.getByText(FORMATTED_IBAN)).toBeInTheDocument();
     expect(mockOnSuccess).not.toHaveBeenCalled();
+  });
+
+  test("fehlgeschlagen: Sentry bekommt nur die Meldung, keine Rohdaten", async () => {
+    mockCustomDialog.mockResolvedValue(true);
+    mockDeletePaymentDetails.mockRejectedValue(rejectedRowError());
+    await renderCard();
+
+    fireEvent.click(screen.getByRole("button", {name: TEXT_DELETE}));
+
+    await waitFor(() => expect(mockOnError).toHaveBeenCalled());
+    expectSentryReportWithoutRawData("Zahlungsangaben löschen");
   });
 });

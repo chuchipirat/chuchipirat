@@ -44,6 +44,25 @@ import {
 import {AlertMessage} from "../Shared/AlertMessage";
 
 /**
+ * Meldet einen Datenbankfehler der Zahlungsangaben an Sentry, aber nur mit
+ * seinem Text. Ein Supabase-Fehler kann in `details` die abgelehnte Zeile
+ * mit Adresse und IBAN tragen; darum weder den Rohfehler noch `toError(error)`
+ * melden, das ihn als `cause` anhängt. Netzfehler und abgelaufene Sitzungen
+ * sind erwartbar und gehen nicht an Sentry.
+ *
+ * @param error Gefangener Fehler aus dem Repository.
+ * @param context Aktion für `extra.context`, zum Beispiel «Zahlungsangaben laden».
+ * @example
+ * reportPaymentDetailsError(error, "Zahlungsangaben speichern");
+ */
+const reportPaymentDetailsError = (error: unknown, context: string) => {
+  if (isTransientNetworkError(error) || isMissingSessionError(error)) return;
+  Sentry.captureException(new Error(toError(error).message), {
+    extra: {context},
+  });
+};
+
+/**
  * Props der {@link UserPaymentDetailsCard}.
  *
  * @property firstName - Vorname aus dem Profil (Kontoinhaber:in).
@@ -111,9 +130,7 @@ export const UserPaymentDetailsCard: React.FC<UserPaymentDetailsCardProps> = ({
       .getPaymentDetails(authUser.uid)
       .then((paymentDetails) => setDetails(paymentDetails))
       .catch((error) => {
-        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
-          Sentry.captureException(toError(error));
-        }
+        reportPaymentDetailsError(error, "Zahlungsangaben laden");
         onError(toError(error));
       })
       .finally(() => setIsLoading(false));
@@ -147,7 +164,7 @@ export const UserPaymentDetailsCard: React.FC<UserPaymentDetailsCardProps> = ({
       );
       onSuccess(TEXT_PAYMENT_DETAILS_SAVED);
     } catch (error) {
-      if (!isTransientNetworkError(error)) Sentry.captureException(error);
+      reportPaymentDetailsError(error, "Zahlungsangaben speichern");
       setSaveError(toError(error)); // Dialog bleibt offen, Eingaben bleiben
     } finally {
       setIsSaving(false);
@@ -176,11 +193,7 @@ export const UserPaymentDetailsCard: React.FC<UserPaymentDetailsCardProps> = ({
       setDetails(null);
       onSuccess(TEXT_PAYMENT_DETAILS_DELETED);
     } catch (error) {
-      if (!isTransientNetworkError(error)) {
-        Sentry.captureException(error, {
-          extra: {context: "Zahlungsangaben löschen"},
-        });
-      }
+      reportPaymentDetailsError(error, "Zahlungsangaben löschen");
       onError(toError(error));
     } finally {
       setIsDeleting(false);
