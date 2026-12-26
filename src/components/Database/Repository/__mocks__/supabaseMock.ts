@@ -1,3 +1,4 @@
+import type {Mock} from "vitest";
 /**
  * Supabase Client Mock für Unit-Tests.
  *
@@ -9,10 +10,10 @@
 
 /** Erzeugt eine chainable Query-Mock (select, insert, update, etc.) */
 export const createQueryMock = () => {
-  const mock: Record<string, jest.Mock> = {};
+  const mock: Record<string, Mock> = {};
 
   const chainable = (methodName: string) => {
-    mock[methodName] = jest.fn().mockReturnValue(mock);
+    mock[methodName] = vi.fn().mockReturnValue(mock);
     return mock;
   };
 
@@ -36,8 +37,8 @@ export const createQueryMock = () => {
   chainable("range");
 
   // single() / maybeSingle() beenden die Kette und geben das Ergebnis zurück
-  mock.single = jest.fn().mockResolvedValue({data: null, error: null});
-  mock.maybeSingle = jest.fn().mockResolvedValue({data: null, error: null});
+  mock.single = vi.fn().mockResolvedValue({data: null, error: null});
+  mock.maybeSingle = vi.fn().mockResolvedValue({data: null, error: null});
 
   // Wenn die Kette ohne single() endet, muss der Query-Mock selbst thenable sein
   // Dies wird durch den "then"-Mock auf dem Objekt simuliert
@@ -51,14 +52,14 @@ export const createSupabaseMock = () => {
   const queryMock = createQueryMock();
 
   const client = {
-    from: jest.fn().mockReturnValue(queryMock),
-    rpc: jest.fn().mockResolvedValue({data: null, error: null}),
-    channel: jest.fn().mockReturnValue({
-      on: jest.fn().mockReturnValue({
-        subscribe: jest.fn().mockReturnValue({}),
+    from: vi.fn().mockReturnValue(queryMock),
+    rpc: vi.fn().mockResolvedValue({data: null, error: null}),
+    channel: vi.fn().mockReturnValue({
+      on: vi.fn().mockReturnValue({
+        subscribe: vi.fn().mockReturnValue({}),
       }),
     }),
-    removeChannel: jest.fn(),
+    removeChannel: vi.fn(),
   };
 
   return {client, queryMock};

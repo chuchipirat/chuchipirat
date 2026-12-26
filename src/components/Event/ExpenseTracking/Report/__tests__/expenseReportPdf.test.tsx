@@ -13,8 +13,8 @@
  * direkt in `View`/`Page` landet («Invalid '' string child outside <Text>»).
  * Nur so fällt ein `{comment && …}` mit leerem Kommentar im Test auf.
  */
-jest.mock("@react-pdf/renderer", () => {
-  const React = jest.requireActual("react");
+vi.mock("@react-pdf/renderer", async () => {
+  const React = await vi.importActual<typeof import("react")>("react");
   /**
    * Komponente, die nur ihre Kinder rendert.
    *
@@ -22,7 +22,7 @@ jest.mock("@react-pdf/renderer", () => {
    * @param allowsStringChildren - `false` für Container ausserhalb von `Text`.
    */
   const createComponent = (name: string, allowsStringChildren = true) =>
-    React.forwardRef((props: {children?: unknown}, _ref: unknown) => {
+    React.forwardRef((props: {children?: React.ReactNode}, _ref: unknown) => {
       const hasStringChild = React.Children.toArray(props.children).some(
         (child: unknown) => typeof child === "string",
       );
@@ -36,7 +36,7 @@ jest.mock("@react-pdf/renderer", () => {
     Page: createComponent("Page", false),
     // gibt den Style aus, damit der Test das Feld der PDF-Belege findet
     View: React.forwardRef(
-      (props: {children?: unknown; style?: unknown}, _ref: unknown) => {
+      (props: {children?: React.ReactNode; style?: unknown}, _ref: unknown) => {
         const hasStringChild = React.Children.toArray(props.children).some(
           (child: unknown) => typeof child === "string",
         );
@@ -59,8 +59,8 @@ jest.mock("@react-pdf/renderer", () => {
     Path: (props: {d: string}) =>
       React.createElement("path", {"data-d": props.d}),
     Font: {
-      register: jest.fn(),
-      registerEmojiSource: jest.fn(),
+      register: vi.fn(),
+      registerEmojiSource: vi.fn(),
     },
     StyleSheet: {
       create: <T extends object>(styles: T): T => styles,
@@ -68,15 +68,11 @@ jest.mock("@react-pdf/renderer", () => {
   };
 });
 
-jest.mock("@react-pdf/types", () => ({}));
-
 // pdfFontRegistration wird durch den Font-Mock bereits abgedeckt
-jest.mock("../../../../Shared/pdfFontRegistration", () => {});
+vi.mock("../../../../Shared/pdfFontRegistration", () => ({}));
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import AuthUser from "../../../../Session/authUser.class";
 import {formatAmountFromCents} from "../../../../Shared/utils/currencyUtils";
 import {Cook} from "../../../Event/event.class";

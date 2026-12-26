@@ -1,61 +1,144 @@
 # Release Notes (Helpcenter)
 
-Wie am Ende eines Release-Batches (siehe `git-workflow.md` → „Release-Batch") die Nutzer:innen-Release-Notes für den Helpcenter entstehen.
+Wie am Ende eines Release-Batches (siehe `git-workflow.md` → «Release-Batch») die Release Notes im Helpcenter nachgeführt werden.
 
 ## Was dafür nötig ist
 
-1. **Versionsnummer** — aus dem Branch-Namen (`release/x.y.z`) bzw. dem `chore: Version auf x.y.z`-Commit.
-2. **Umfangs-Entscheidung** — Standard: **nur nutzer:innen-sichtbare Änderungen**. Ein reiner Sentry-Aufräum-Batch besteht oft grossteils aus internen Fixes (Rauschen in der Fehlerüberwachung reduziert), die für die Nutzerin unsichtbar sind — die gehören NICHT in den Helpcenter-Eintrag. Abweichend nur, wenn explizit gewünscht.
-3. **Quelle** — die Commits auf dem Release-Branch (`git log develop..HEAD` bzw. `origin/develop..HEAD`). Jeder Fix-Commit beschreibt die technische Ursache und endet mit `Fixes CHUCHIPIRAT-XX`. Diese Beschreibung wird **übersetzt**, nicht übernommen — aus „`event.tsx`'s `GENERIC_ERROR`-Reducer-Fall meldete jeden Fehler unbedingt an Sentry" wird z.B. „Beim Laden des Menüplans erschien manchmal eine unnötige Fehlermeldung."
-4. **Ton** — Deutsch, Du-Form, wie die bestehenden UI-Texte (`src/constants/text/*.ts`, z.B. `ERROR_SESSION_EXPIRED`). Keine Fachbegriffe wie „Sentry", „Reducer", „RPC", „Race Condition" — stattdessen die Symptom-Perspektive der Nutzerin.
+1. **Versionsnummer:** aus dem Branch-Namen (`release/x.y.z`) bzw. dem Commit `chore: Version auf x.y.z`.
+2. **Umfang:** Standard sind nur Änderungen, die Nutzer\*innen sehen. Interne Fixes (zum Beispiel weniger Rauschen in der Fehlerüberwachung) gehören nicht hinein, ausser es wird ausdrücklich gewünscht.
+3. **Quelle:** die Commits auf dem Release-Branch (`git log origin/develop..HEAD`). Fix-Commits beschreiben die technische Ursache und enden mit `Fixes CHUCHIPIRAT-XX`. Die Beschreibung wird **übersetzt**, nicht übernommen.
+4. **Ton:** Du-Form nach `UX-Writing-Styleguide.md`. Keine Fachbegriffe wie «Sentry», «Reducer», «RPC» oder «Race Condition», sondern die Sicht der Person, die das Problem erlebt hat.
 
-## Filter: gehört das in die Release Notes?
+## Filter: Gehört das in die Release Notes?
 
-| Frage                                                                                            | Beispiel                                                                                            |
-| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Hätte eine Nutzerin das je bemerkt (Absturz, falsche Anzeige, Fehlermeldung, hängender Zustand)? | ✅ Crash bei gelöschter Diät, ✅ Einkaufsliste-Refresh-Absturz                                      |
-| Ändert sich etwas an dem, was sie sieht oder tun muss?                                           | ✅ neue „Sitzung abgelaufen"-Meldung mit Reload-Button, ✅ Realtime verbindet jetzt automatisch neu |
-| Ist es eine spürbare Performance-Änderung?                                                       | ✅ Startseite lädt schneller                                                                        |
-| Ist es nur eine interne Fehlerbehandlung/Monitoring-Änderung ohne sichtbaren Effekt?             | ❌ „JWT-expired-Fehler wird nicht mehr an Sentry gemeldet"                                          |
-| Wurde das Issue analysiert, aber bewusst nicht gefixt?                                           | ❌ gehört nicht in Release Notes, sondern in `tech-debt.md`                                         |
+| Frage | Beispiel |
+|---|---|
+| Hätte jemand das bemerkt (Absturz, falsche Anzeige, Fehlermeldung, hängender Zustand)? | ✅ Absturz bei gelöschter Diät |
+| Ändert sich etwas an dem, was man sieht oder tun muss? | ✅ Neue Meldung «Sitzung abgelaufen» mit Button zum Neuladen |
+| Ist es spürbar schneller? | ✅ Startseite lädt schneller |
+| Nur interne Fehlerbehandlung oder Monitoring? | ❌ Abgelaufene Tokens werden nicht mehr an Sentry gemeldet |
+| Analysiert, aber bewusst nicht behoben? | ❌ Gehört in `tech-debt.md` |
 
-## Format (verifiziert gegen den echten Helpcenter-Changelog)
+## Aufbau der Seite
 
-Der Helpcenter führt **einen fortlaufenden Changelog** (mehrere Versionen in einer Datei, neueste zuerst, durch `---` getrennt). Wir liefern trotzdem nur den **Ausschnitt für die aktuelle Version** — der Nutzer fügt ihn selbst oben in seine Datei ein (`docs/others/release_notes.md` im Helpcenter-Repo `~/Developer/chuchipirat-helpcenter`, siehe `CLAUDE.md` → „Helpcenter").
+Datei: `docs/others/release_notes.md` im Helpcenter-Repo `~/Developer/chuchipirat-helpcenter`.
+
+Reihenfolge von oben nach unten:
+
+1. Titel und Link «Alle Versionen mit Datum»
+2. **Highlight-Kasten** mit der letzten grossen Funktion
+3. **Ein Abschnitt pro Versionsreihe** (2.2, 2.1, 2.0), neueste zuerst
+4. **Ältere Versionen** (frühere Hauptversionen), als Ganzes zugeklappt
+5. **Tabelle «Alle Versionen»**
+
+Es gibt kein automatisches Inhaltsverzeichnis.
+
+## Was bei welchem Release zu tun ist
+
+| Release | Highlight | Versionsabschnitt | Tabelle |
+|---|---|---|---|
+| Neue grosse Funktion | Ersetzen | Neuer Abschnitt oder ergänzen | Neue Zeile |
+| Neue Reihe ohne grosse Funktion (x.y.0) | Unverändert | Neuer Abschnitt | Neue Zeile |
+| Patch (x.y.z) | Unverändert | Bestehenden Abschnitt ergänzen | Neue Zeile |
+| Nichts Sichtbares (zum Beispiel nur Sicherheitsupdates) | Unverändert | Unverändert | Neue Zeile |
+
+Ob eine Funktion «gross» genug für das Highlight ist, im Zweifel nachfragen.
+
+## Vorlagen
+
+### Seitenkopf
 
 ```markdown
-## x.y.z — DD.MM.YYYY
+# Release Notes
 
-<1-2 Sätze Intro: worum es in diesem Release grob geht.>
-
-### Neue Funktion
-
-- <Nur bei Feature-Releases. Ein bis zwei Sätze, Symptom-/Nutzen-Perspektive. Spielerischer Ton okay (Emoji vereinzelt gesehen).>
-
-### Bugs
-
-**<Feature-Bereich, z.B. "Einkaufsliste">**
-
-- <Ein Satz: was ist aufgetreten, dass es jetzt behoben ist.>
-- <Weiterer Fix im selben Bereich, falls vorhanden.>
-
-### Verbesserungen
-
-**<Feature-Bereich>**
-
-- <Ein Satz.>
+[Alle Versionen mit Datum](#alle-versionen)
 ```
 
-- **Datum:** `DD.MM.YYYY` (Schweizer Format). Ist das genaue Release-Datum noch nicht fix, `xx.MM.YYYY` als Platzhalter (Tag offen, Monat/Jahr bekannt) — wurde in der Praxis schon so verwendet.
-- **Überschriften sind exakt `### Bugs` / `### Verbesserungen` / `### Neue Funktion`** — nicht „Behobene Fehler" übersetzen, „Bugs" ist der etablierte Begriff hier. Kategorie ohne Einträge einfach weglassen.
-- **Gruppierung:** Bold-Subheading pro Feature-Bereich (`**Einkaufsliste**`, `**Rezepte**`, `**Anlässe**` …), darunter `-`-Bulletpoints — v.a. wenn mehrere Fixes im selben Bereich anfallen. Bei nur 3-4 Einträgen insgesamt, die sich nicht sinnvoll gruppieren lassen, ist ein einzelner Bold-Titel pro Eintrag (ohne Bereichs-Gruppierung, ohne Dash) als Fliesstext ebenfalls akzeptiert — im Zweifel nach Bereich gruppieren, das ist die häufigere Form in den bisherigen Releases.
-- Keine Sentry-Issue-IDs, keine Datei-/Funktionsnamen im Endtext.
+### Highlight-Kasten
+
+Es gibt immer genau einen. Er wird überschrieben, nicht ergänzt.
+
+```markdown
+{: .note-title }
+> Neu seit Version x.y.0: <Name der Funktion>
+>
+> <Ein bis zwei Sätze zum Nutzen.>
+>
+> - <Höchstens drei Punkte>
+>
+> [So funktioniert <Funktion>]({% link docs/<pfad>.md %})
+```
+
+Den Link nur setzen, wenn die Helpcenter-Seite existiert. Fehlt sie, darauf hinweisen.
+
+### Versionsabschnitt
+
+````markdown
+## x.y — <Monat JJJJ>
+{: #vx-y }
+
+<Ein bis zwei Sätze: worum es in dieser Reihe geht.>
+
+**Neu: <Name der Funktion>.** <Was man damit tun kann.>
+
+<details markdown="block">
+<summary>Verbesserungen (<Anzahl>)</summary>
+
+**<Bereich, zum Beispiel Einkaufsliste>**
+
+- <Ein Satz.> (x.y.z)
+
+</details>
+
+<details markdown="block">
+<summary>Behobene Fehler (<Anzahl>)</summary>
+
+**<Bereich>**
+
+- <Ein Satz: was passiert ist und dass es jetzt klappt.> (x.y.z) [#123](https://github.com/chuchipirat/chuchipirat/issues/123)
+
+</details>
+````
+
+- **Neue Funktionen** stehen sichtbar im Abschnitt, auch wenn sie gleichzeitig im Highlight sind. So geht beim Ersetzen des Kastens nichts verloren.
+- **Zeitraum in der Überschrift:** bei Patches in einem neuen Monat erweitern («August bis November 2026»). Die ID `{: #vx-y }` bleibt gleich, damit Links nicht brechen.
+- **Patch:** Einträge im passenden Bereich ergänzen, die neusten zuoberst. Anzahl in `<summary>` nachführen und prüfen, ob der Einleitungssatz noch stimmt.
+- **Viele neue Funktionen** (mehr als acht in einer Reihe): nur eine fette Zeile mit den wichtigsten sichtbar lassen, alle Einträge in einen Block `Neue Funktionen (<Anzahl>)`.
+- **Technische Änderungen**, die genannt werden sollen: in einen Block `Wartung und Technik` am Schluss des Abschnitts.
+- **Leere Blöcke** weglassen.
+- **Nur für Admins oder Community Leader:** in einen eigenen Block `<summary>Für Admins (<Anzahl>)</summary>` am Ende des Abschnitts.
+
+### Tabelle «Alle Versionen»
+
+Neue Zeile zuoberst. Jede Version bekommt eine Zeile, auch ohne sichtbare Änderungen.
+
+```markdown
+## Alle Versionen
+
+| Version | Datum      | Das Wichtigste |
+|:--------|:-----------|:---------------|
+| [x.y.z](#vx-y) | DD.MM.YYYY | <Wenige Wörter, neue Funktionen **fett**> |
+```
+
+- **Datum:** `DD.MM.YYYY`. Ist der Tag noch offen, `xx.MM.YYYY`.
+
+## GitHub-Links
+
+- Nur am Ende eines Eintrags in den zugeklappten Blöcken, nie im Highlight oder in der Tabelle.
+- Nur wenn es bereits ein Issue gibt. Keines dafür anlegen und keine Nummer raten.
+- Adresse: `https://github.com/chuchipirat/chuchipirat/issues/<Nummer>`
+- Sentry-IDs (`CHUCHIPIRAT-XX`) sind keine GitHub-Issues und erscheinen nie im Text.
+
+## Schreibweise
+
+- Schweizer Rechtschreibung, «Anführungszeichen», «zum Beispiel» ausschreiben
+- Genderstern, im Markdown als `Köch\*innen`
+- Keine Datei- oder Funktionsnamen
+- Emojis höchstens vereinzelt
 
 ## Ausgabe
 
-- Eigene Datei `RELEASE_NOTES_x.y.z.md` im Projekt-Root (nur der Ausschnitt für diese eine Version, nicht der ganze Changelog).
-- **Nie committen** — die Datei ist nur zum Copy-Paste in die Helpcenter-Changelog-Datei gedacht.
-
-## Beispiel
-
-`RELEASE_NOTES_EXAMPLE.md` (Projekt-Root, falls noch lokal vorhanden) enthält den echten, vom Nutzer geprüften Changelog-Ausschnitt für 2.0.4–2.0.6 — verbindliche Referenz für Ton, Struktur und Gruppierung, vor dem Schreiben neuer Release Notes kurz gegenlesen.
+- `docs/others/release_notes.md` im Helpcenter-Repo **direkt bearbeiten**.
+- **Nicht committen und nicht pushen.** Die Änderung wird zuerst geprüft.
+- Danach kurz melden, welche Stellen geändert wurden und was unsicher ist.
+- Ist die Seite noch nicht nach obigem Aufbau gegliedert, nachfragen, statt sie nebenbei umzubauen.

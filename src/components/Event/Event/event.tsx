@@ -3,19 +3,17 @@ import React, {SyntheticEvent} from "react";
 
 import {useNavigate, useLocation, useSearchParams} from "react-router";
 
-import {
-  Container,
-  Backdrop,
-  CircularProgress,
-  Tabs,
-  Tab,
-  useTheme,
-  Stack,
-  Button,
-  Typography,
-  Box,
-  SnackbarCloseReason,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Tabs from "@mui/material/Tabs";
+import Tab from "@mui/material/Tab";
+import Stack from "@mui/material/Stack";
+import Button from "@mui/material/Button";
+import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
+import {useTheme} from "@mui/material/styles";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 
 import {useCustomStyles} from "../../../constants/styles";
 
@@ -1591,6 +1589,13 @@ const EventPage = () => {
   const onFormValidationUpdate = (errors: FormValidationFieldError[]) => {
     setEventDraft((prev) => ({...prev, formValidation: errors}));
   };
+  /**
+   * Speichert Titelbild, Kopfdaten und Zeitscheiben des Anlasses. Meldet den
+   * Erfolg erst, wenn alles gespeichert ist; bei einem Fehler zeigt die Seite
+   * stattdessen die Fehlermeldung.
+   *
+   * @param event Der geprüfte Anlass ohne leere Zeitscheiben.
+   */
   const onEventSave = async (event: Event) => {
     dispatch({type: ReducerActions.EVENT_SAVE_INIT, payload: {}});
     try {
@@ -1624,6 +1629,14 @@ const EventPage = () => {
         formValidation: [],
       }));
       dispatch({type: ReducerActions.EVENT_SAVE_SUCCESS, payload: {}});
+      // Erst hier melden: Vorher ist nicht klar, ob das Speichern gelingt
+      dispatch({
+        type: ReducerActions.SNACKBAR_SHOW,
+        payload: {
+          severity: "success",
+          message: TEXT_EVENT_SAVE_SUCCESS(event.name),
+        },
+      });
     } catch (error) {
       Sentry.captureException(error);
       dispatch({type: ReducerActions.GENERIC_ERROR, payload: error as Error});
@@ -1708,13 +1721,6 @@ const EventPage = () => {
 
     onMenuplanUpdate(updatedMenuplan);
     onEventSave(preparedEvent);
-    dispatch({
-      type: ReducerActions.SNACKBAR_SHOW,
-      payload: {
-        severity: "success",
-        message: TEXT_EVENT_SAVE_SUCCESS(preparedEvent.name),
-      },
-    });
   };
 
   /**

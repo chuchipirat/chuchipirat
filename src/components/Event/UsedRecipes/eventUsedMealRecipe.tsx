@@ -10,15 +10,13 @@
  */
 import React from "react";
 
-import {
-  Typography,
-  Divider,
-  List,
-  Container,
-  useTheme,
-  Link,
-  Box,
-} from "@mui/material";
+import Typography from "@mui/material/Typography";
+import Divider from "@mui/material/Divider";
+import List from "@mui/material/List";
+import Container from "@mui/material/Container";
+import Link from "@mui/material/Link";
+import Box from "@mui/material/Box";
+import {useTheme} from "@mui/material/styles";
 import Grid from "@mui/material/Grid";
 
 import {
@@ -43,7 +41,6 @@ import {
   RecipePreparation,
 } from "../../Recipe/recipe.view";
 import {useEventMasterData} from "../Event/eventMasterDataContext";
-
 
 interface EventUsedMealRecipeProps {
   recipe: Recipe;
@@ -146,7 +143,6 @@ const EventUsedMealRecipe = React.memo(function EventUsedMealRecipe({
   );
 });
 
-
 interface EventUsedMealRecipeTitleProps {
   recipe: Recipe;
   menueCoordinate: MenueCoordinates;
@@ -217,7 +213,6 @@ const EventUsedMealRecipeTitle = React.memo(function EventUsedMealRecipeTitle({
   );
 });
 
-
 interface EventUsedMealRecipeInfoBlockProps {
   recipe: Recipe;
   menueCoordinate: MenueCoordinates;
@@ -267,11 +262,7 @@ const EventUsedMealRecipeInfoBlock = React.memo(
               label={TEXT_PLANED_FOR}
             />
             {recipe.note && (
-              <FormListItem
-                id={"note"}
-                value={recipe.note}
-                label={TEXT_NOTE}
-              />
+              <FormListItem id={"note"} value={recipe.note} label={TEXT_NOTE} />
             )}
             {recipe.type == RecipeType.variant &&
               recipe.variantProperties?.note && (
@@ -287,7 +278,6 @@ const EventUsedMealRecipeInfoBlock = React.memo(
     );
   },
 );
-
 
 interface EventUsedMealRecipeIngredientBlockProps {
   recipe: Recipe;
@@ -338,7 +328,6 @@ const EventUsedMealRecipeIngredientBlock = React.memo(
     );
   },
 );
-
 
 interface EventUsedMealRecipeMaterialBlockProps {
   recipe: Recipe;

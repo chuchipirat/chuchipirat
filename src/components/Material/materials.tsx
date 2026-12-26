@@ -11,23 +11,21 @@
 import React, {SyntheticEvent} from "react";
 import * as Sentry from "@sentry/react";
 
-import {
-  Container,
-  Backdrop,
-  CircularProgress,
-  Typography,
-  Checkbox,
-  useTheme,
-  SnackbarCloseReason,
-  Menu,
-  MenuItem,
-  ListItemIcon,
-  IconButton,
-  Box,
-  Tooltip,
-  Select,
-  SelectChangeEvent,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Typography from "@mui/material/Typography";
+import Checkbox from "@mui/material/Checkbox";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import IconButton from "@mui/material/IconButton";
+import Box from "@mui/material/Box";
+import Tooltip from "@mui/material/Tooltip";
+import Select from "@mui/material/Select";
+import {useTheme} from "@mui/material/styles";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
+import {SelectChangeEvent} from "@mui/material/Select";
 
 import {
   MATERIALS as TEXT_MATERIALS,
@@ -42,50 +40,46 @@ import {
   MATERIAL_TYPE_USAGE as TEXT_MATERIAL_TYPE_USAGE,
   USABLE as TEXT_USABLE,
   SAVE_SUCCESS as TEXT_SAVE_SUCCESS,
-  DELETE as TEXT_DELETE,
 } from "../../constants/text";
 import {
   QA_CHECKED as TEXT_QA_CHECKED,
   QA_ISSUES as TEXT_QA_ISSUES,
   DELETE_MATERIAL as TEXT_DELETE_MATERIAL,
-  DELETE_MATERIAL_CONFIRM as TEXT_DELETE_MATERIAL_CONFIRM,
   DELETE_MATERIAL_SUCCESS as TEXT_DELETE_MATERIAL_SUCCESS,
-  MATERIAL_IN_USE_WARNING as TEXT_MATERIAL_IN_USE_WARNING,
-  MATERIAL_NOT_IN_USE as TEXT_MATERIAL_NOT_IN_USE,
   CONVERT_TO_PRODUCT as TEXT_CONVERT_TO_PRODUCT,
   MATERIAL_CONVERTED_TO_PRODUCT as TEXT_MATERIAL_CONVERTED_TO_PRODUCT,
   CHECK_WHERE_USED as TEXT_CHECK_WHERE_USED,
 } from "../../constants/text/materialQa";
 import {Role as Roles} from "../../constants/roles";
 
-import {
-  DataGrid,
-  GridColDef,
-  GridRowSelectionModel,
-} from "@mui/x-data-grid";
+import {DataGrid, GridColDef, GridRowSelectionModel} from "@mui/x-data-grid";
 import {deDE} from "@mui/x-data-grid/locales";
 
 import {PageTitle} from "../Shared/pageTitle";
 import {ButtonRow} from "../Shared/buttonRow";
 import {DialogMaterial, MaterialDialog} from "./dialogMaterial";
+import {useDeactivationRequest} from "../Product/Deactivation/useDeactivationRequest";
+import {DialogDeactivateItem} from "../Product/Deactivation/dialogDeactivateItem";
+import {DialogRenameAliases} from "../Product/Rename/dialogRenameAliases";
+import {useRenameConfirmation} from "../Product/Rename/useRenameConfirmation";
+import {RENAME_ALIAS_SKIPPED as TEXT_RENAME_ALIAS_SKIPPED} from "../../constants/text/nameCheck";
 import {AlertMessage} from "../Shared/AlertMessage";
 import {MaterialsQaBulkActions} from "./materialsQaBulkActions";
 
-import {
-  Edit as EditIcon,
-  MoreVert as MoreVertIcon,
-  Warning as WarningIcon,
-  Delete as DeleteIcon,
-  Cached as CachedIcon,
-  ZoomOutMap as ZoomOutMapIcon,
-} from "@mui/icons-material";
+import EditIcon from "@mui/icons-material/Edit";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import WarningIcon from "@mui/icons-material/Warning";
+import DeleteIcon from "@mui/icons-material/Delete";
+import CachedIcon from "@mui/icons-material/Cached";
+import ZoomOutMapIcon from "@mui/icons-material/ZoomOutMap";
 
-import {CustomSnackbar,
+import {
+  CustomSnackbar,
   SNACKBAR_INITIAL_STATE_VALUES,
   SnackbarState,
 } from "../Shared/customSnackbar";
 import {useCustomStyles} from "../../constants/styles";
-import {DialogType, useCustomDialog} from "../Shared/customDialogContext";
+import {useCustomDialog} from "../Shared/customDialogContext";
 import {
   MaterialsQaFilterBar,
   QaFilterStatus,
@@ -93,10 +87,14 @@ import {
 } from "./materialsQaFilterBar";
 import {MergeMaterialsResult} from "../Database/Repository/AdminOperationsRepository";
 import {DialogMergeMaterials} from "./dialogMergeMaterials";
-import {isForeignKeyViolationError, toError} from "../../utils/errorUtils";
+import {
+  isForeignKeyViolationError,
+  isUniqueViolationError,
+  toError,
+} from "../../utils/errorUtils";
 import {DialogConvertMaterialToProduct} from "./dialogConvertMaterialToProduct";
 import {DialogWhereUsedMaterial} from "./dialogWhereUsedMaterial";
-import {WhereUsedResultPanel} from "../Admin/whereUsedResultPanel";
+import {confirmItemDeletion} from "../Product/Deletion/confirmItemDeletion";
 
 import AuthUser from "../Session/authUser.class";
 import {Material, MaterialType} from "./material.types";
@@ -124,6 +122,7 @@ enum ReducerActions {
   MATERIALS_SAVED,
   MATERIALS_EDIT_CANCELLED,
   SNACKBAR_CLOSE,
+  SNACKBAR_SHOW,
   GENERIC_ERROR,
   MATERIAL_DELETED,
   ISSUE_FLAGS_LOADED,
@@ -144,11 +143,18 @@ type ReducerAction =
   | {type: ReducerActions.MATERIALS_SAVED}
   | {type: ReducerActions.MATERIALS_EDIT_CANCELLED; payload: Material[]}
   | {type: ReducerActions.SNACKBAR_CLOSE}
+  | {
+      type: ReducerActions.SNACKBAR_SHOW;
+      payload: {severity: SnackbarState["severity"]; message: string};
+    }
   | {type: ReducerActions.GENERIC_ERROR; payload: Error}
   | {type: ReducerActions.MATERIAL_DELETED; payload: Material}
   | {type: ReducerActions.ISSUE_FLAGS_LOADED; payload: MaterialIssue[]}
   | {type: ReducerActions.QA_TOGGLE; payload: {uid: string; checked: boolean}}
-  | {type: ReducerActions.MATERIAL_MERGED; payload: {sourceMaterialUid: string; result: MergeMaterialsResult}}
+  | {
+      type: ReducerActions.MATERIAL_MERGED;
+      payload: {sourceMaterialUid: string; result: MergeMaterialsResult};
+    }
   | {type: ReducerActions.MATERIAL_CONVERTED_TO_PRODUCT; payload: Material}
   | {type: ReducerActions.SELECTED_MATERIALS_CHANGED; payload: string[]}
   | {type: ReducerActions.BULK_QA_CHECK; payload: string[]};
@@ -208,7 +214,7 @@ const materialsReducer = (state: State, action: ReducerAction): State => {
     case ReducerActions.MATERIAL_UPDATED: {
       // Geändertes Material immutabel ersetzen und UID als geändert markieren
       const updatedMaterials = state.materials.map((material) =>
-        material.uid === action.payload.uid ? action.payload : material
+        material.uid === action.payload.uid ? action.payload : material,
       );
       const changedUids = new Set(state.changedUids);
       changedUids.add(action.payload.uid);
@@ -232,6 +238,9 @@ const materialsReducer = (state: State, action: ReducerAction): State => {
 
     case ReducerActions.SNACKBAR_CLOSE:
       return {...state, snackbar: {...state.snackbar, open: false}};
+
+    case ReducerActions.SNACKBAR_SHOW:
+      return {...state, snackbar: {open: true, ...action.payload}};
 
     case ReducerActions.GENERIC_ERROR:
       return {...state, error: action.payload, isLoading: false};
@@ -303,7 +312,11 @@ const materialsReducer = (state: State, action: ReducerAction): State => {
       const uidSet = new Set(action.payload);
       const updatedMaterials = state.materials.map((material) =>
         uidSet.has(material.uid)
-          ? {...material, qaChecked: true, qaCheckedAt: new Date().toISOString()}
+          ? {
+              ...material,
+              qaChecked: true,
+              qaCheckedAt: new Date().toISOString(),
+            }
           : material,
       );
       const changedUids = new Set(state.changedUids);
@@ -364,7 +377,9 @@ const MaterialPage = () => {
 
   // Convert-Dialog State
   const [convertDialogOpen, setConvertDialogOpen] = React.useState(false);
-  const [convertMaterial, setConvertMaterial] = React.useState<Material | null>(null);
+  const [convertMaterial, setConvertMaterial] = React.useState<Material | null>(
+    null,
+  );
 
   // Verwendungsnachweis-Dialog State
   const [whereUsedMaterial, setWhereUsedMaterial] = React.useState<{
@@ -405,6 +420,24 @@ const MaterialPage = () => {
     }
   }, [state.materials]);
 
+  // Umbenannte Materialien: vor dem Speichern fragen, ob der alte Name Alias bleibt
+  const renameConfirmation = useRenameConfirmation({
+    itemType: "material",
+    authUser,
+    getSnapshot: () => materialsSnapshot.current,
+    // Erst beim Klick aufgerufen, darum auch vor dem frühen return ok
+    getChangedItems: () => changedMaterials(),
+    saveChanges: () => onSave(),
+    onAliasesSkipped: (oldNames) =>
+      dispatch({
+        type: ReducerActions.SNACKBAR_SHOW,
+        payload: {
+          severity: "warning",
+          message: TEXT_RENAME_ALIAS_SKIPPED(oldNames),
+        },
+      }),
+  });
+
   if (!authUser) {
     return null;
   }
@@ -414,7 +447,9 @@ const MaterialPage = () => {
   // ------------------------------------------ */
   const onEditClick = () => {
     // Snapshot für Cancel speichern
-    materialsSnapshot.current = state.materials.map((material) => ({...material}));
+    materialsSnapshot.current = state.materials.map((material) => ({
+      ...material,
+    }));
     setEditMode(true);
   };
 
@@ -432,19 +467,22 @@ const MaterialPage = () => {
   /* ------------------------------------------
   // Nur geänderte Materialien speichern
   // ------------------------------------------ */
-  const onSave = async () => {
-    const changedMaterials = state.materials.filter((material) =>
-      state.changedUids.has(material.uid)
-    );
-    if (changedMaterials.length === 0) return;
+  const changedMaterials = () =>
+    state.materials.filter((material) => state.changedUids.has(material.uid));
+
+  const onSave = async (): Promise<boolean> => {
+    const materialsToSave = changedMaterials();
+    if (materialsToSave.length === 0) return true;
 
     try {
-      for (const material of changedMaterials) {
+      for (const material of materialsToSave) {
         await database.materials.updateMaterial(material, authUser);
       }
       dispatch({type: ReducerActions.MATERIALS_SAVED});
+      return true;
     } catch (error) {
       dispatch({type: ReducerActions.GENERIC_ERROR, payload: error as Error});
+      return false;
     }
   };
 
@@ -501,38 +539,11 @@ const MaterialPage = () => {
         "material",
       );
 
-      const dialogText =
-        references.length > 0 ? (
-          <React.Fragment>
-            <Typography
-              variant="body2"
-              gutterBottom
-              sx={{
-                color: "warning.main",
-                fontWeight: "bold",
-              }}
-            >
-              {TEXT_MATERIAL_IN_USE_WARNING}
-            </Typography>
-            <WhereUsedResultPanel entries={references} />
-          </React.Fragment>
-        ) : (
-          <Typography
-            variant="body2"
-            sx={{
-              color: "text.secondary",
-            }}
-          >
-            {TEXT_MATERIAL_NOT_IN_USE}
-          </Typography>
-        );
-
-      const confirmed = await customDialog({
-        dialogType: DialogType.Confirm,
-        destructive: true,
-        buttonTextConfirm: TEXT_DELETE,
-        title: TEXT_DELETE_MATERIAL_CONFIRM(material.name),
-        text: dialogText,
+      const confirmed = await confirmItemDeletion({
+        itemType: "material",
+        itemName: material.name,
+        references,
+        customDialog,
       });
 
       if (confirmed) {
@@ -543,11 +554,10 @@ const MaterialPage = () => {
         });
       }
     } catch (error) {
-      // Löschen trotz Verwendung in einem Menüplan (ON DELETE RESTRICT) —
-      // die Where-Used-Prüfung oben warnt bereits, verhindert die Aktion aber
-      // nicht. Erwartetes, von der DB korrekt verhindertes Verhalten, kein
-      // Bug: Nutzer-Hinweis anzeigen (übersetzt via SupabaseMessageHandler),
-      // nicht an Sentry melden.
+      // Verwendet und darum von der DB abgelehnt (ON DELETE RESTRICT): Der
+      // Dialog oben verhindert das schon; die Meldung kommt nur, wenn jemand
+      // den Eintrag inzwischen verwendet hat. Hinweis, kein Bug: nicht an
+      // Sentry melden.
       if (!isForeignKeyViolationError(error)) {
         Sentry.captureException(error, {
           extra: {context: "Material löschen", materialUid: material.uid},
@@ -633,9 +643,15 @@ const MaterialPage = () => {
         payload: material,
       });
     } catch (error) {
-      Sentry.captureException(error, {
-        extra: {context: "Material zu Produkt konvertieren", materialUid: material.uid},
-      });
+      // Produkt mit gleichem Namen: Hinweis (übersetzt), kein Bug
+      if (!isUniqueViolationError(error)) {
+        Sentry.captureException(error, {
+          extra: {
+            context: "Material zu Produkt konvertieren",
+            materialUid: material.uid,
+          },
+        });
+      }
       dispatch({
         type: ReducerActions.GENERIC_ERROR,
         payload: error as Error,
@@ -648,7 +664,7 @@ const MaterialPage = () => {
   // ------------------------------------------ */
   const handleSnackbarClose = (
     _event: Event | SyntheticEvent<any, Event>,
-    reason: SnackbarCloseReason
+    reason: SnackbarCloseReason,
   ) => {
     if (reason === "clickaway") return;
     dispatch({type: ReducerActions.SNACKBAR_CLOSE});
@@ -661,7 +677,7 @@ const MaterialPage = () => {
       <MaterialsButtonRow
         editMode={editMode}
         onEdit={onEditClick}
-        onSave={onSave}
+        onSave={renameConfirmation.requestSave}
         onCancel={onCancelClick}
         authUser={authUser}
       />
@@ -683,14 +699,18 @@ const MaterialPage = () => {
           <MaterialsQaBulkActions
             selectedCount={state.selectedMaterialUids.length}
             selectedMaterials={state.materials
-              .filter((material) => state.selectedMaterialUids.includes(material.uid))
+              .filter((material) =>
+                state.selectedMaterialUids.includes(material.uid),
+              )
               .map((material) => ({uid: material.uid, name: material.name}))}
             onBulkQaCheck={onBulkQaCheck}
             onMerge={openMergeFromSelection}
             canMerge={state.selectedMaterialUids.length === 2}
             onRemoveSelected={(uid) =>
               onSelectionChange(
-                state.selectedMaterialUids.filter((selectedUid) => selectedUid !== uid),
+                state.selectedMaterialUids.filter(
+                  (selectedUid) => selectedUid !== uid,
+                ),
               )
             }
             onClearSelection={() => onSelectionChange([])}
@@ -716,6 +736,12 @@ const MaterialPage = () => {
           severity={state.snackbar.severity}
           snackbarOpen={state.snackbar.open}
           handleClose={handleSnackbarClose}
+        />
+        <DialogRenameAliases
+          renames={renameConfirmation.pendingRenames}
+          target="material"
+          onConfirm={renameConfirmation.confirm}
+          onCancel={renameConfirmation.cancel}
         />
       </Container>
 
@@ -890,12 +916,16 @@ const MaterialsTable = ({
   onOpenMergeDialog: _onOpenMergeDialog,
   authUser,
 }: MaterialsTableProps) => {
+  // Abwählen von «Nutzbar» fragt erst nach dem Grund
+  const deactivationRequest =
+    useDeactivationRequest<Material>(onMaterialChange);
   const [searchString, setSearchString] = React.useState("");
-  const [materialTypeFilter, setMaterialTypeFilter] = React.useState<MaterialTypeFilter>("");
+  const [materialTypeFilter, setMaterialTypeFilter] =
+    React.useState<MaterialTypeFilter>("");
   const [qaFilter, setQaFilter] = React.useState<QaFilterStatus>("all");
   const [showIssuesOnly, setShowIssuesOnly] = React.useState(false);
   const [materialPopUpValues, setMaterialPopUpValues] = React.useState(
-    MATERIAL_POPUP_VALUES
+    MATERIAL_POPUP_VALUES,
   );
   const [contextMenuAnchorElement, setContextMenuAnchorElement] =
     React.useState<HTMLElement | null>(null);
@@ -998,7 +1028,14 @@ const MaterialsTable = ({
     }
 
     return result;
-  }, [materials, searchString, materialTypeFilter, qaFilter, showIssuesOnly, issueFlags]);
+  }, [
+    materials,
+    searchString,
+    materialTypeFilter,
+    qaFilter,
+    showIssuesOnly,
+    issueFlags,
+  ]);
 
   /* ------------------------------------------
   // UI-Daten für DataGrid
@@ -1124,7 +1161,10 @@ const MaterialsTable = ({
                 (candidate) => candidate.uid === params.id,
               );
               if (material) {
-                onMaterialChange({...material, usable: event.target.checked});
+                deactivationRequest.toggleUsable(
+                  material,
+                  event.target.checked,
+                );
               }
             }}
           />
@@ -1154,10 +1194,7 @@ const MaterialsTable = ({
           const count = params.value as number;
           if (count === 0) return null;
           return (
-            <Tooltip
-              title={(params.row as MaterialLineUi).issueTexts}
-              arrow
-            >
+            <Tooltip title={(params.row as MaterialLineUi).issueTexts} arrow>
               <Box
                 sx={{
                   display: "flex",
@@ -1185,9 +1222,7 @@ const MaterialsTable = ({
             sx={{margin: theme.spacing(1)}}
             size="small"
             disabled={!editMode}
-            onClick={(event) =>
-              openContextMenu(event, params.id as string)
-            }
+            onClick={(event) => openContextMenu(event, params.id as string)}
           >
             <MoreVertIcon fontSize="inherit" />
           </IconButton>
@@ -1309,6 +1344,15 @@ const MaterialsTable = ({
         </MenuItem>
       </Menu>
 
+      <DialogDeactivateItem
+        open={deactivationRequest.pendingItem !== null}
+        itemUid={deactivationRequest.pendingItem?.uid ?? ""}
+        itemName={deactivationRequest.pendingItem?.name ?? ""}
+        target="material"
+        replacementOptions={materials}
+        onConfirm={deactivationRequest.confirm}
+        onCancel={deactivationRequest.cancel}
+      />
       <DialogMaterial
         dialogType={MaterialDialog.EDIT}
         materialUid={materialPopUpValues.materialUid}
@@ -1320,6 +1364,7 @@ const MaterialsTable = ({
         dialogOpen={materialPopUpValues.popUpOpen}
         handleOk={onPopUpOk}
         handleClose={onPopUpClose}
+        handleChooseExisting={onPopUpClose}
         authUser={authUser}
       />
     </React.Fragment>

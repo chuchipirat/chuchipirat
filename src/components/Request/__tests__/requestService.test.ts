@@ -5,6 +5,7 @@
  * Aktionen ausgelöst werden (Rezeptveröffentlichung, Benachrichtigungen,
  * Feed-Einträge) und dass Fehler korrekt an Sentry gemeldet werden.
  */
+import type {Mock} from "vitest";
 import * as Sentry from "@sentry/react";
 import {RequestService} from "../requestService";
 import {RequestStatus, RequestType} from "../request.class";
@@ -17,21 +18,21 @@ import {AuthUser} from "../../Session/authUser.class";
 // Mocks
 // ===================================================================== */
 
-jest.mock("../../Database/supabaseClient", () => ({
+vi.mock("../../Database/supabaseClient", () => ({
   supabase: {
     functions: {
-      invoke: jest.fn().mockResolvedValue({data: null, error: null}),
+      invoke: vi.fn().mockResolvedValue({data: null, error: null}),
     },
   },
 }));
 
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 // Zugriff auf die gemockte invoke-Funktion nach dem Hoisting
 import {supabase} from "../../Database/supabaseClient";
-const mockInvoke = supabase.functions.invoke as jest.Mock;
+const mockInvoke = supabase.functions.invoke as Mock;
 
 /* =====================================================================
 // Hilfsfunktionen und Fixtures
@@ -79,10 +80,10 @@ function createMockAuthUser(): AuthUser {
 function createMockDatabase() {
   return {
     recipes: {
-      patch: jest.fn().mockResolvedValue(undefined),
+      patch: vi.fn().mockResolvedValue(undefined),
     },
     feeds: {
-      insertFeed: jest.fn().mockResolvedValue(undefined),
+      insertFeed: vi.fn().mockResolvedValue(undefined),
     },
   } as unknown as import("../../Database/DatabaseService").DatabaseService;
 }
@@ -92,7 +93,7 @@ describe("RequestService", () => {
   let mockAuthUser: AuthUser;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockDatabase = createMockDatabase();
     mockAuthUser = createMockAuthUser();
   });
@@ -115,9 +116,7 @@ describe("RequestService", () => {
       );
 
       // Rezept wird auf 'public' gesetzt
-      expect(
-        (mockDatabase.recipes.patch as jest.Mock),
-      ).toHaveBeenCalledWith({
+      expect(mockDatabase.recipes.patch as Mock).toHaveBeenCalledWith({
         id: "recipe-456",
         fields: {recipe_type: RecipeType.public},
         authUser: mockAuthUser,
@@ -133,9 +132,7 @@ describe("RequestService", () => {
       });
 
       // Feed-Eintrag wird erstellt
-      expect(
-        (mockDatabase.feeds.insertFeed as jest.Mock),
-      ).toHaveBeenCalledWith(
+      expect(mockDatabase.feeds.insertFeed as Mock).toHaveBeenCalledWith(
         {
           feedType: FeedType.recipePublished,
           sourceObjectType: "recipe",
@@ -167,9 +164,7 @@ describe("RequestService", () => {
       });
 
       // Rezept darf nicht verändert werden
-      expect(
-        (mockDatabase.recipes.patch as jest.Mock),
-      ).not.toHaveBeenCalled();
+      expect(mockDatabase.recipes.patch as Mock).not.toHaveBeenCalled();
     });
 
     it("sollte bei reportError + done die Notification 'requestReportErrorFixed' auslösen", async () => {
@@ -217,13 +212,9 @@ describe("RequestService", () => {
 
     it("sollte bei Fehler Sentry.captureException aufrufen und nicht werfen", async () => {
       const simulatedError = new Error("DB-Verbindung fehlgeschlagen");
-      (mockDatabase.recipes.patch as jest.Mock).mockRejectedValue(
-        simulatedError,
-      );
+      (mockDatabase.recipes.patch as Mock).mockRejectedValue(simulatedError);
       // Feed auch fehlschlagen lassen, damit der Gesamtblock den Fehler fängt
-      (mockDatabase.feeds.insertFeed as jest.Mock).mockRejectedValue(
-        simulatedError,
-      );
+      (mockDatabase.feeds.insertFeed as Mock).mockRejectedValue(simulatedError);
 
       const request = createMockRequest({
         requestType: RequestType.recipePublish,

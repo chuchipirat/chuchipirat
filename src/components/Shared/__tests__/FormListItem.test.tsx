@@ -9,8 +9,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, fireEvent} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {FormListItem} from "../formListItem";
 
 /* ===================================================================
@@ -18,8 +16,8 @@ import {FormListItem} from "../formListItem";
 // =================================================================== */
 
 /** Mock fuer useCustomStyles — gibt ein leeres Styles-Objekt zurueck. */
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({
     listItemIcon: {},
     listItemTitle: {},
     listItemContent: {},
@@ -38,7 +36,7 @@ jest.mock("../../../constants/styles", () => ({
  * @returns Render-Ergebnis von @testing-library/react.
  */
 const renderFormListItem = (
-  props: Partial<React.ComponentProps<typeof FormListItem>> = {}
+  props: Partial<React.ComponentProps<typeof FormListItem>> = {},
 ) => {
   const defaultProps = {
     value: "",
@@ -54,7 +52,7 @@ const renderFormListItem = (
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe("FormListItem", () => {
@@ -113,7 +111,7 @@ describe("FormListItem", () => {
     });
   });
 
-  describe("Schalter-Modus (type=\"switch\")", () => {
+  describe('Schalter-Modus (type="switch")', () => {
     test("Rendert Label und Schalter im selben Spalten-Layout wie andere Felder", () => {
       renderFormListItem({
         type: "switch",
@@ -141,7 +139,7 @@ describe("FormListItem", () => {
       // Komponente, React setzt event.target.checked nach dem Re-Render
       // wieder auf den unveränderten checked-Prop (false) zurück, wodurch
       // eine spätere Prüfung des DOM-Werts fälschlich false ergäbe.
-      const onChange = jest.fn((event) => event.target.checked);
+      const onChange = vi.fn((event) => event.target.checked);
       renderFormListItem({
         type: "switch",
         checked: false,

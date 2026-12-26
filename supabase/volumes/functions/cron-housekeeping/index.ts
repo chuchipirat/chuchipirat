@@ -15,12 +15,22 @@
  *   - Ausstehende Spenden älter als 7 Tage (nie abgeschlossen)
  *   - Abgelaufene Systemmeldungen älter als 30 Tage
  *
+ * Anonymisieren (Zeilen bleiben, nur die Person fällt weg):
+ *   - Protokolle der Produkterkennung (item_creation_logs,
+ *     item_decision_logs) älter als 2 Jahre: `created_by` → NULL, im
+ *     Schnappschuss fallen `created_by` und `updated_by` weg; über die
+ *     DB-Funktion `anonymize_item_logs`, die nur service_role ausführen darf.
+ *     Versprochen in der Datenschutzerklärung, Abschnitt 4.4.
+ *
  * Erfordert die Umgebungsvariablen:
  *   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
  *   SENTRY_DSN (optional, für Sentry Crons Monitoring)
  */
 import {serve} from "https://deno.land/std@0.177.1/http/server.ts";
-import {createClient, SupabaseClient} from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  createClient,
+  SupabaseClient,
+} from "https://esm.sh/@supabase/supabase-js@2";
 import {
   CORS_HEADERS,
   errorResponse,
@@ -34,6 +44,10 @@ import {
   sentryCheckIn,
 } from "../_shared/cronJobHelper.ts";
 import {sentryCaptureError} from "../_shared/sentryHelper.ts";
+import {
+  getAnonymizationCutoff,
+  toAnonymizationResults,
+} from "../_shared/itemLogAnonymization.ts";
 
 /* =====================================================================
 // Konstanten
@@ -128,16 +142,29 @@ serve(async (req: Request) => {
 
     // Cutoff-Daten berechnen
     const now = new Date();
-    const days7Ago = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
-    const days90Ago = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000).toISOString();
-    const days30Ago = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
-    const months12Ago = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000).toISOString();
+    const days7Ago = new Date(
+      now.getTime() - 7 * 24 * 60 * 60 * 1000,
+    ).toISOString();
+    const days90Ago = new Date(
+      now.getTime() - 90 * 24 * 60 * 60 * 1000,
+    ).toISOString();
+    const days30Ago = new Date(
+      now.getTime() - 30 * 24 * 60 * 60 * 1000,
+    ).toISOString();
+    const months12Ago = new Date(
+      now.getTime() - 365 * 24 * 60 * 60 * 1000,
+    ).toISOString();
 
     const results: CleanupResult[] = [];
 
     // 1. Alte Feeds löschen (> 12 Monate)
     try {
-      const deleted = await cleanupTable(supabaseAdmin, "feeds", "created_at", months12Ago);
+      const deleted = await cleanupTable(
+        supabaseAdmin,
+        "feeds",
+        "created_at",
+        months12Ago,
+      );
       results.push({task: "feeds (> 12 Monate)", deleted});
     } catch (err) {
       results.push({task: "feeds", deleted: 0, error: String(err)});
@@ -145,7 +172,12 @@ serve(async (req: Request) => {
 
     // 2. Alte Cron-Job-Logs löschen (> 90 Tage)
     try {
-      const deleted = await cleanupTable(supabaseAdmin, "cron_job_log", "started_at", days90Ago);
+      const deleted = await cleanupTable(
+        supabaseAdmin,
+        "cron_job_log",
+        "started_at",
+        days90Ago,
+      );
       results.push({task: "cron_job_log (> 90 Tage)", deleted});
     } catch (err) {
       results.push({task: "cron_job_log", deleted: 0, error: String(err)});
@@ -153,7 +185,12 @@ serve(async (req: Request) => {
 
     // 3. Alte Mail-Logs löschen (> 90 Tage)
     try {
-      const deleted = await cleanupTable(supabaseAdmin, "mail_log", "sent_at", days90Ago);
+      const deleted = await cleanupTable(
+        supabaseAdmin,
+        "mail_log",
+        "sent_at",
+        days90Ago,
+      );
       results.push({task: "mail_log (> 90 Tage)", deleted});
     } catch (err) {
       results.push({task: "mail_log", deleted: 0, error: String(err)});
@@ -171,19 +208,29 @@ serve(async (req: Request) => {
           .delete()
           .lt("start_time", days90Ago)
           .select("*", {count: "exact", head: true});
-        results.push({task: "cron.job_run_details (> 90 Tage)", deleted: count ?? 0});
+        results.push({
+          task: "cron.job_run_details (> 90 Tage)",
+          deleted: count ?? 0,
+        });
       } else {
         results.push({task: "cron.job_run_details (> 90 Tage)", deleted: -1});
       }
     } catch {
       // pg_cron interne Tabelle — nicht über PostgREST erreichbar, überspringen
-      results.push({task: "cron.job_run_details", deleted: 0, error: "Nicht via PostgREST erreichbar — manuell bereinigen"});
+      results.push({
+        task: "cron.job_run_details",
+        deleted: 0,
+        error: "Nicht via PostgREST erreichbar — manuell bereinigen",
+      });
     }
 
     // 5. Ausstehende Spenden löschen (pending > 7 Tage — nie abgeschlossen)
     try {
       const deleted = await cleanupTable(
-        supabaseAdmin, "donations", "created_at", days7Ago,
+        supabaseAdmin,
+        "donations",
+        "created_at",
+        days7Ago,
         (query) => query.eq("status", "pending"),
       );
       results.push({task: "donations pending (> 7 Tage)", deleted});
@@ -194,24 +241,54 @@ serve(async (req: Request) => {
     // 6. Fehlgeschlagene/abgebrochene Spenden löschen (> 90 Tage)
     try {
       const deleted = await cleanupTable(
-        supabaseAdmin, "donations", "created_at", days90Ago,
+        supabaseAdmin,
+        "donations",
+        "created_at",
+        days90Ago,
         (query) => query.in("status", ["failed", "cancelled"]),
       );
       results.push({task: "donations failed/cancelled (> 90 Tage)", deleted});
     } catch (err) {
-      results.push({task: "donations failed/cancelled", deleted: 0, error: String(err)});
+      results.push({
+        task: "donations failed/cancelled",
+        deleted: 0,
+        error: String(err),
+      });
     }
 
     // 7. Abgelaufene Systemmeldungen löschen (valid_to > 30 Tage her)
     try {
-      const deleted = await cleanupTable(supabaseAdmin, "system_messages", "valid_to", days30Ago);
+      const deleted = await cleanupTable(
+        supabaseAdmin,
+        "system_messages",
+        "valid_to",
+        days30Ago,
+      );
       results.push({task: "system_messages abgelaufen (> 30 Tage)", deleted});
     } catch (err) {
       results.push({task: "system_messages", deleted: 0, error: String(err)});
     }
 
+    // 8. Protokolle der Produkterkennung anonymisieren (> 2 Jahre)
+    try {
+      const {data, error} = await supabaseAdmin.rpc("anonymize_item_logs", {
+        p_cutoff: getAnonymizationCutoff(now),
+      });
+      if (error) throw new Error(`anonymize_item_logs: ${error.message}`);
+      results.push(...toAnonymizationResults(data));
+    } catch (err) {
+      results.push({
+        task: "item logs anonymisieren",
+        deleted: 0,
+        error: String(err),
+      });
+    }
+
     // Zusammenfassung
-    const totalDeleted = results.reduce((sum, result) => sum + Math.max(0, result.deleted), 0);
+    const totalDeleted = results.reduce(
+      (sum, result) => sum + Math.max(0, result.deleted),
+      0,
+    );
     const errors = results.filter((result) => result.error);
 
     await completeCronJob(supabaseAdmin, logId, totalDeleted, {
@@ -223,7 +300,7 @@ serve(async (req: Request) => {
 
     console.log(
       `${JOB_NAME}: ${totalDeleted} Einträge bereinigt — ` +
-      results.map((result) => `${result.task}: ${result.deleted}`).join(", "),
+        results.map((result) => `${result.task}: ${result.deleted}`).join(", "),
     );
 
     return successResponse({totalDeleted, results});

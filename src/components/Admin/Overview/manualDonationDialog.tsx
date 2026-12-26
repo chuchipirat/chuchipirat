@@ -1,18 +1,16 @@
 import React from "react";
-import {
-  Alert,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  MenuItem,
-  Stack,
-  TextField,
-  Typography,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
+import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import MenuItem from "@mui/material/MenuItem";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import {useTheme} from "@mui/material/styles";
 
 import {
   ManualDonationInput,
@@ -259,7 +257,7 @@ export const ManualDonationDialog = ({
             label={TEXT_MANUAL_DONATION_AMOUNT}
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
-            inputMode="decimal"
+            slotProps={{htmlInput: {inputMode: "decimal"}}}
             size="small"
             error={showAmountError}
             helperText={

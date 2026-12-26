@@ -1,3 +1,4 @@
+import type {Mock} from "vitest";
 import * as Sentry from "@sentry/react";
 import {
   captureUnexpectedError,
@@ -10,11 +11,12 @@ import {
   isUserAlreadyRegisteredError,
   isRlsViolationError,
   isTransientNetworkError,
+  isUniqueViolationError,
   redactSupabaseErrorDetails,
   toError,
 } from "../errorUtils";
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 /* ===================================================================
 // ======================== Test-Helfer ==============================
@@ -28,10 +30,7 @@ jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
  * @returns Aufräumfunktion, die den Originalzustand wiederherstellt.
  */
 const setNavigatorOnLine = (online: boolean): (() => void) => {
-  const original = Object.getOwnPropertyDescriptor(
-    window.navigator,
-    "onLine",
-  );
+  const original = Object.getOwnPropertyDescriptor(window.navigator, "onLine");
   Object.defineProperty(window.navigator, "onLine", {
     configurable: true,
     get: () => online,
@@ -73,7 +72,9 @@ describe("isTransientNetworkError", () => {
   });
 
   test("erkennt einen nativen TypeError('Failed to fetch')", () => {
-    expect(isTransientNetworkError(new TypeError("Failed to fetch"))).toBe(true);
+    expect(isTransientNetworkError(new TypeError("Failed to fetch"))).toBe(
+      true,
+    );
   });
 
   test("erkennt 'NetworkError when attempting to fetch resource'", () => {
@@ -139,7 +140,9 @@ describe("toError", () => {
     const result = toError(supabaseError);
 
     expect(result).toBeInstanceOf(Error);
-    expect(result.message).toBe("duplicate key value violates unique constraint");
+    expect(result.message).toBe(
+      "duplicate key value violates unique constraint",
+    );
     expect(result.cause).toBe(supabaseError);
     expect(result.name).toBe("SupabaseError");
   });
@@ -176,7 +179,8 @@ describe("isRlsViolationError", () => {
         code: "42501",
         details: null,
         hint: null,
-        message: 'new row violates row-level security policy for table "events"',
+        message:
+          'new row violates row-level security policy for table "events"',
       }),
     ).toBe(true);
   });
@@ -184,15 +188,17 @@ describe("isRlsViolationError", () => {
   test("erkennt die Meldung auch ohne code", () => {
     expect(
       isRlsViolationError(
-        new Error("new row violates row-level security policy for table \"events\""),
+        new Error(
+          'new row violates row-level security policy for table "events"',
+        ),
       ),
     ).toBe(true);
   });
 
   test("liefert false für andere Postgres-Fehler", () => {
-    expect(
-      isRlsViolationError({code: "23505", message: "duplicate key"}),
-    ).toBe(false);
+    expect(isRlsViolationError({code: "23505", message: "duplicate key"})).toBe(
+      false,
+    );
     expect(isRlsViolationError(new Error("Failed to fetch"))).toBe(false);
     expect(isRlsViolationError(null)).toBe(false);
   });
@@ -245,6 +251,42 @@ describe("isJwtExpiredError", () => {
 // ======================== isForeignKeyViolationError ================
 // =================================================================== */
 
+describe("isUniqueViolationError", () => {
+  test("erkennt ein Supabase-Objekt mit code 23505", () => {
+    expect(
+      isUniqueViolationError({
+        code: "23505",
+        details: "Key (normalize_name(name))=(zimt) already exists.",
+        hint: null,
+        message:
+          'duplicate key value violates unique constraint "products_name_normalized_key"',
+      }),
+    ).toBe(true);
+  });
+
+  test("erkennt den code auch mit anderer Meldung", () => {
+    expect(isUniqueViolationError({code: "23505", message: "doppelt"})).toBe(
+      true,
+    );
+  });
+
+  test("erkennt die Meldung auch ohne code", () => {
+    expect(
+      isUniqueViolationError(
+        new Error(
+          'duplicate key value violates unique constraint "materials_name_normalized_key"',
+        ),
+      ),
+    ).toBe(true);
+  });
+
+  test("andere Fehler sind keine Verletzung der Eindeutigkeit", () => {
+    expect(isUniqueViolationError({code: "23503", message: "fk"})).toBe(false);
+    expect(isUniqueViolationError(new Error("Netzwerkfehler"))).toBe(false);
+    expect(isUniqueViolationError(null)).toBe(false);
+  });
+});
+
 describe("isForeignKeyViolationError", () => {
   test("erkennt ein Supabase-Objekt mit code 23503", () => {
     expect(
@@ -287,7 +329,8 @@ describe("isForeignKeyViolationOn", () => {
   /** Fehlerform von PostgREST, wie sie in Sentry ankam (CHUCHIPIRAT-JM). */
   const listGoneError = {
     code: "23503",
-    details: 'Key (list_id)=(list-1) is not present in table "event_shopping_lists".',
+    details:
+      'Key (list_id)=(list-1) is not present in table "event_shopping_lists".',
     hint: null,
     message:
       'insert or update on table "event_shopping_list_items" violates foreign key constraint "event_shopping_list_items_list_id_fkey"',
@@ -295,7 +338,10 @@ describe("isForeignKeyViolationOn", () => {
 
   test("erkennt die Verletzung des genannten Fremdschlüssels", () => {
     expect(
-      isForeignKeyViolationOn(listGoneError, "event_shopping_list_items_list_id_fkey"),
+      isForeignKeyViolationOn(
+        listGoneError,
+        "event_shopping_list_items_list_id_fkey",
+      ),
     ).toBe(true);
   });
 
@@ -308,11 +354,16 @@ describe("isForeignKeyViolationOn", () => {
   test("liefert false, wenn der Name nur zufällig in einem anderen Fehler vorkommt", () => {
     expect(
       isForeignKeyViolationOn(
-        {code: "23505", message: "duplicate key event_shopping_list_items_list_id_fkey"},
+        {
+          code: "23505",
+          message: "duplicate key event_shopping_list_items_list_id_fkey",
+        },
         "event_shopping_list_items_list_id_fkey",
       ),
     ).toBe(false);
-    expect(isForeignKeyViolationOn(null, "event_shopping_list_items_list_id_fkey")).toBe(false);
+    expect(
+      isForeignKeyViolationOn(null, "event_shopping_list_items_list_id_fkey"),
+    ).toBe(false);
   });
 });
 
@@ -385,7 +436,7 @@ describe("isChunkLoadError", () => {
 
 describe("captureUnexpectedError", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   // Regression CHUCHIPIRAT-HX: postgrest-js-Wrapper eines fehlgeschlagenen
@@ -417,8 +468,7 @@ describe("captureUnexpectedError", () => {
     captureUnexpectedError(supabaseError, {context: "Test", recipeId: "r-1"});
 
     expect(Sentry.captureException).toHaveBeenCalledTimes(1);
-    const [reported, hint] = (Sentry.captureException as jest.Mock).mock
-      .calls[0];
+    const [reported, hint] = (Sentry.captureException as Mock).mock.calls[0];
     expect(reported).toBeInstanceOf(Error);
     expect(reported.name).toBe("SupabaseError");
     expect(hint).toEqual({extra: {context: "Test", recipeId: "r-1"}});
@@ -481,11 +531,15 @@ describe("isUserAlreadyRegisteredError", () => {
   });
 
   test("erkennt die Meldung auch ohne code", () => {
-    expect(isUserAlreadyRegisteredError(new Error("User already registered"))).toBe(true);
+    expect(
+      isUserAlreadyRegisteredError(new Error("User already registered")),
+    ).toBe(true);
   });
 
   test("liefert false für andere Fehler", () => {
-    expect(isUserAlreadyRegisteredError(new Error("Failed to fetch"))).toBe(false);
+    expect(isUserAlreadyRegisteredError(new Error("Failed to fetch"))).toBe(
+      false,
+    );
     expect(isUserAlreadyRegisteredError({code: "weak_password"})).toBe(false);
     expect(isUserAlreadyRegisteredError(null)).toBe(false);
   });

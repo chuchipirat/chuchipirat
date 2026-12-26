@@ -12,7 +12,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor, fireEvent} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 
 import {DonationGoalsPage} from "../donationGoals";
@@ -27,20 +26,22 @@ const mockAuthUser = {
   email: "admin@chuchipirat.ch",
   roles: ["admin"],
 };
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
-const mockCustomDialog = jest.fn();
-jest.mock("../../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../../Shared/customDialogContext"),
+const mockCustomDialog = vi.fn();
+vi.mock("../../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
-const mockGetGoalSections = jest.fn();
-const mockCreateGoalSection = jest.fn();
-const mockUpdateGoalSection = jest.fn();
-const mockDeleteGoalSection = jest.fn();
+const mockGetGoalSections = vi.fn();
+const mockCreateGoalSection = vi.fn();
+const mockUpdateGoalSection = vi.fn();
+const mockDeleteGoalSection = vi.fn();
 
 const mockDatabase = {
   donations: {
@@ -62,7 +63,7 @@ const renderPage = () => {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetGoalSections.mockResolvedValue([
     {
       id: "s1",

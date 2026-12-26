@@ -1,15 +1,13 @@
 import React from "react";
 
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  TextField,
-  IconButton,
-  InputAdornment,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
 
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
@@ -179,7 +177,7 @@ const DialogReauthenticate = ({
     try {
       await database.auth.signInWithPassword(
         state.reAuthData.email,
-        state.reAuthData.password
+        state.reAuthData.password,
       );
     } catch (error) {
       // Ein falsches Passwort ist ein Eingabefehler, kein Bug
@@ -238,7 +236,9 @@ const DialogReauthenticate = ({
   const handleClickShowPassword = () => {
     setShowPassword(!showPassword);
   };
-  const handleMouseDownPassword = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleMouseDownPassword = (
+    event: React.MouseEvent<HTMLButtonElement>,
+  ) => {
     event.preventDefault();
   };
   return (
@@ -259,9 +259,7 @@ const DialogReauthenticate = ({
             body={TEXT_SIGN_IN_WHY_REAUTHENTICATE}
           />
         )}
-        {state.error && (
-          <AlertMessage error={state.error} />
-        )}
+        {state.error && <AlertMessage error={state.error} />}
         {/* Mailadresse */}
         <TextField
           disabled={!!authUser}

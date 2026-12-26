@@ -7,27 +7,25 @@ import DOMPurify from "dompurify";
 import {useDatabase} from "../../Database/DatabaseContext";
 import {useAuthUser} from "../../Session/authUserContext";
 import {SystemMessageDomain} from "../../Database/Repository/SystemMessageRepository";
-import {
-  Backdrop,
-  CardContent,
-  CircularProgress,
-  Container,
-  Card,
-  CardHeader,
-  Typography,
-  TextField,
-  Button,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  useTheme,
-  CardActions,
-  SelectChangeEvent,
-  Alert,
-  AlertTitle,
-  Stack,
-} from "@mui/material";
+import Backdrop from "@mui/material/Backdrop";
+import CardContent from "@mui/material/CardContent";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import Typography from "@mui/material/Typography";
+import TextField from "@mui/material/TextField";
+import Button from "@mui/material/Button";
+import FormControl from "@mui/material/FormControl";
+import InputLabel from "@mui/material/InputLabel";
+import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
+import CardActions from "@mui/material/CardActions";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import Stack from "@mui/material/Stack";
+import {useTheme} from "@mui/material/styles";
+import {SelectChangeEvent} from "@mui/material/Select";
 
 import {DatePicker} from "@mui/x-date-pickers/DatePicker";
 import dayjs, {Dayjs} from "dayjs";
@@ -52,7 +50,8 @@ import {
 import * as ROUTES from "../../../constants/routes";
 import {useCustomStyles} from "../../../constants/styles";
 import {RichTextEditor} from "../../Shared/RichTextEditor";
-import {CustomSnackbar,
+import {
+  CustomSnackbar,
   SNACKBAR_INITIAL_STATE_VALUES,
   SnackbarState,
 } from "../../Shared/customSnackbar";
@@ -71,8 +70,14 @@ enum ReducerActions {
 /** Diskriminierte Union für typsichere Reducer-Aktionen. */
 type DispatchAction =
   | {type: ReducerActions.SYSTEM_MESSAGE_FETCH_INIT}
-  | {type: ReducerActions.SYSTEM_MESSAGE_FETCH_SUCCESS; payload: SystemMessageDomain}
-  | {type: ReducerActions.SYSTEM_MESSAGE_FIELD_UPDATE; payload: {key: string; value: unknown}}
+  | {
+      type: ReducerActions.SYSTEM_MESSAGE_FETCH_SUCCESS;
+      payload: SystemMessageDomain;
+    }
+  | {
+      type: ReducerActions.SYSTEM_MESSAGE_FIELD_UPDATE;
+      payload: {key: string; value: unknown};
+    }
   | {type: ReducerActions.SYSTEM_MESSAGE_SAVE}
   | {type: ReducerActions.SNACKBAR_CLOSE}
   | {type: ReducerActions.GENERIC_ERROR; payload: Error};
@@ -229,14 +234,11 @@ const SystemMessagePage = () => {
   // ------------------------------------------ */
   const onSave = () => {
     const savePromise = isNewMode
-      ? database.systemMessages.createMessage(
-          state.systemMessage,
-          authUser!
-        )
+      ? database.systemMessages.createMessage(state.systemMessage, authUser!)
       : database.systemMessages.updateMessage(
           state.systemMessage.uid,
           state.systemMessage,
-          authUser!
+          authUser!,
         );
 
     savePromise
@@ -264,7 +266,7 @@ const SystemMessagePage = () => {
   // ------------------------------------------ */
   const handleSnackbarClose = (
     _event: React.SyntheticEvent | Event,
-    reason?: string
+    reason?: string,
   ) => {
     if (reason === "clickaway") {
       return;
@@ -272,7 +274,9 @@ const SystemMessagePage = () => {
     dispatch({type: ReducerActions.SNACKBAR_CLOSE});
   };
 
-  const pageTitle = isNewMode ? TEXT_NEW_SYSTEM_MESSAGE : TEXT_EDIT_SYSTEM_MESSAGE;
+  const pageTitle = isNewMode
+    ? TEXT_NEW_SYSTEM_MESSAGE
+    : TEXT_EDIT_SYSTEM_MESSAGE;
   if (!authUser) {
     return null;
   }
@@ -406,7 +410,11 @@ const SystemMessageForm = ({
  * @param systemMessage - Meldungsobjekt mit title, text und type
  */
 interface PreviewProps {
-  systemMessage: {title: string; text: string; type: "success" | "info" | "warning" | "error"};
+  systemMessage: {
+    title: string;
+    text: string;
+    type: "success" | "info" | "warning" | "error";
+  };
 }
 
 /**
@@ -418,7 +426,11 @@ export const AlertSystemMessage = ({systemMessage}: PreviewProps) => {
     <Alert severity={systemMessage.type}>
       {systemMessage.title && <AlertTitle>{systemMessage.title}</AlertTitle>}
       {/* HTML wird bereinigt um XSS-Angriffe zu verhindern */}
-      <div dangerouslySetInnerHTML={{__html: DOMPurify.sanitize(systemMessage.text)}} />
+      <div
+        dangerouslySetInnerHTML={{
+          __html: DOMPurify.sanitize(systemMessage.text),
+        }}
+      />
     </Alert>
   );
 };

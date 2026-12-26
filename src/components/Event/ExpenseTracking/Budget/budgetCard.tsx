@@ -1,11 +1,9 @@
-import {
-  Card,
-  Box,
-  Typography,
-  IconButton,
-  Chip,
-  LinearProgress,
-} from "@mui/material";
+import Card from "@mui/material/Card";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import IconButton from "@mui/material/IconButton";
+import Chip from "@mui/material/Chip";
+import LinearProgress from "@mui/material/LinearProgress";
 
 import {
   EDIT_BUDGET as TEXT_EDIT_BUDGET,
@@ -20,11 +18,9 @@ import {
   PROJECTION_DAY_X_OF_Y as TEXT_PROJECTION_DAY_X_OF_Y,
   PROJECTION_ABOVE_BUDGET as TEXT_PROJECTION_ABOVE_BUDGET,
 } from "../../../../constants/text/expenseTracking";
-import {
-  EditOutlined,
-  AddOutlined,
-  TrendingUpOutlined,
-} from "@mui/icons-material";
+import EditOutlined from "@mui/icons-material/EditOutlined";
+import AddOutlined from "@mui/icons-material/AddOutlined";
+import TrendingUpOutlined from "@mui/icons-material/TrendingUpOutlined";
 
 import {formatAmountFromCents} from "../../../Shared/utils/currencyUtils";
 import {useCustomStyles} from "../../../../constants/styles";

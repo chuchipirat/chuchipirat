@@ -10,12 +10,13 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
 import {ProductsPage} from "../products";
 import {DatabaseContext} from "../../Database/DatabaseContext";
+import {SAVED_RULES} from "../NameRules/__mocks__/nameRules.mock";
+import {SIMILAR_PAIRS_FOUND} from "../../../constants/text/productQa";
 
 /* ===================================================================
 // ======================== Mock-Setup ================================
@@ -27,27 +28,28 @@ const mockAuthUser = {
   email: "admin@chuchipirat.ch",
   roles: ["communityLeader", "admin"],
 };
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock: useCustomDialog — simuliert den Bestaetigungsdialog */
-const mockCustomDialog = jest.fn();
-jest.mock("../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../Shared/customDialogContext"),
+const mockCustomDialog = vi.fn();
+vi.mock("../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<typeof import("../../Shared/customDialogContext")>(
+    "../../Shared/customDialogContext",
+  )),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({SIGN_IN_HEADER: "test-image.png"}),
   },
 }));
 
-
 /** Mock: @mui/x-data-grid — DataGrid rendert nicht korrekt in jsdom */
-jest.mock("@mui/x-data-grid", () => ({
+vi.mock("@mui/x-data-grid", () => ({
   DataGrid: ({rows, columns: _columns}: any) => (
     <div data-testid="mock-data-grid">
       {rows?.map((row: any) => (
@@ -63,15 +65,19 @@ jest.mock("@mui/x-data-grid", () => ({
     virtualScroller: "virtualScroller",
   },
 }));
-jest.mock("@mui/x-data-grid/locales", () => ({
+vi.mock("@mui/x-data-grid/locales", () => ({
   deDE: {components: {MuiDataGrid: {defaultProps: {localeText: {}}}}},
 }));
 
 /** Mock: ProductRepository-Methoden */
-const mockGetAllProducts = jest.fn();
-const mockUpdateProduct = jest.fn();
-const mockGetAllDepartments = jest.fn();
-const mockGetAllUnits = jest.fn();
+const mockGetAllProducts = vi.fn();
+const mockUpdateProduct = vi.fn();
+const mockGetAllDepartments = vi.fn();
+const mockGetAllUnits = vi.fn();
+const mockGetAllNameWords = vi.fn();
+const mockGetAllSynonyms = vi.fn();
+const mockGetDuplicateDismissals = vi.fn();
+const mockDismissDuplicatePair = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
@@ -84,6 +90,16 @@ const mockDatabase = {
   },
   units: {
     getAllUnits: mockGetAllUnits,
+  },
+  productNameWords: {
+    getAllNameWords: mockGetAllNameWords,
+  },
+  productSynonyms: {
+    getAllSynonyms: mockGetAllSynonyms,
+  },
+  adminOps: {
+    getDuplicateDismissals: mockGetDuplicateDismissals,
+    dismissDuplicatePair: mockDismissDuplicatePair,
   },
 } as any;
 
@@ -105,6 +121,15 @@ const mockProducts = [
     dietProperties: {allergens: [1], diet: 2},
     usable: true,
   },
+];
+
+/** Produkte für die Duplikat-Suche: ein Tippfehler, ein Synonym, ein deaktiviertes. */
+const productsWithDuplicates = [
+  ...mockProducts,
+  {...mockProducts[0], uid: "prod-3", name: "Tomatem"},
+  {...mockProducts[0], uid: "prod-4", name: "Karotten"},
+  {...mockProducts[0], uid: "prod-5", name: "Rüebli"},
+  {...mockProducts[0], uid: "prod-6", name: "Milk", usable: false},
 ];
 
 /* ===================================================================
@@ -129,13 +154,17 @@ const renderProductsPage = () => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetAllProducts.mockResolvedValue(mockProducts);
   mockUpdateProduct.mockResolvedValue(mockProducts[0]);
   mockGetAllDepartments.mockResolvedValue([
     {uid: "dept-1", name: "Gemuese"},
     {uid: "dept-2", name: "Milchprodukte"},
   ]);
+  mockGetAllNameWords.mockResolvedValue(SAVED_RULES.nameWords);
+  mockGetAllSynonyms.mockResolvedValue(SAVED_RULES.synonyms);
+  mockGetDuplicateDismissals.mockResolvedValue([]);
+  mockDismissDuplicatePair.mockResolvedValue(undefined);
   mockGetAllUnits.mockResolvedValue([
     {uid: "unit-1", key: "kg", name: "Kilogramm", dimension: 1},
     {uid: "unit-2", key: "l", name: "Liter", dimension: 2},
@@ -211,6 +240,92 @@ describe("ProductsPage", () => {
       await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
       expect(mockUpdateProduct).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Duplikat-Suche", () => {
+    /** Lädt die Seite mit den Produkten der Suche und klickt «Duplikate suchen». */
+    const searchDuplicates = async () => {
+      mockGetAllProducts.mockResolvedValue(productsWithDuplicates);
+      renderProductsPage();
+      await screen.findByText("Tomatem");
+      await userEvent.click(
+        screen.getByRole("button", {name: "Duplikate suchen"}),
+      );
+    };
+
+    test("lädt Wortliste, Synonyme und bestätigte Paare", async () => {
+      await searchDuplicates();
+
+      await waitFor(() => {
+        expect(mockGetAllNameWords).toHaveBeenCalledTimes(1);
+        expect(mockGetAllSynonyms).toHaveBeenCalledTimes(1);
+        expect(mockGetDuplicateDismissals).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    test("zeigt die Paare mit Regel und Score", async () => {
+      await searchDuplicates();
+
+      expect(await screen.findByText("Tippfehler · 80 %")).toBeInTheDocument();
+      expect(screen.getByText("Synonym · 100 %")).toBeInTheDocument();
+      expect(
+        screen.getByText(SIMILAR_PAIRS_FOUND(2), {exact: false}),
+      ).toBeInTheDocument();
+    });
+
+    test("ein deaktiviertes Produkt bildet kein Paar", async () => {
+      await searchDuplicates();
+
+      await screen.findByText("Tippfehler · 80 %");
+      // «Milk» wäre ein Tippfehler zu «Milch», ist aber deaktiviert
+      expect(screen.getAllByText(/ · \d+ %$/)).toHaveLength(2);
+    });
+
+    test("ein bestätigtes Paar erscheint nicht mehr", async () => {
+      mockGetDuplicateDismissals.mockResolvedValue([
+        {productAId: "prod-1", productBId: "prod-3"},
+      ]);
+      await searchDuplicates();
+
+      expect(await screen.findByText("Synonym · 100 %")).toBeInTheDocument();
+      expect(screen.queryByText("Tippfehler · 80 %")).not.toBeInTheDocument();
+    });
+
+    test("«Kein Duplikat» bestätigt das Paar und blendet es aus", async () => {
+      mockGetDuplicateDismissals.mockResolvedValue([
+        {productAId: "prod-4", productBId: "prod-5"},
+      ]);
+      await searchDuplicates();
+      await screen.findByText("Tippfehler · 80 %");
+
+      await userEvent.click(
+        screen.getByRole("button", {
+          name: "Kein Duplikat — nicht mehr anzeigen",
+        }),
+      );
+
+      await waitFor(() =>
+        expect(mockDismissDuplicatePair).toHaveBeenCalledWith(
+          "prod-1",
+          "prod-3",
+        ),
+      );
+      await waitFor(() =>
+        expect(screen.queryByText("Tippfehler · 80 %")).not.toBeInTheDocument(),
+      );
+    });
+
+    test("schlägt das Laden fehl, erscheint ein Fehler und keine Paare", async () => {
+      mockGetAllSynonyms.mockRejectedValue(new Error("DB Fehler"));
+      await searchDuplicates();
+
+      // Neben der Meldung «wird gesucht» erscheint die Fehlermeldung
+      await waitFor(() =>
+        expect(screen.getAllByRole("alert").length).toBeGreaterThan(1),
+      );
+      expect(screen.getByText(/DB Fehler/)).toBeInTheDocument();
+      expect(screen.queryByText(/ · \d+ %$/)).not.toBeInTheDocument();
     });
   });
 });

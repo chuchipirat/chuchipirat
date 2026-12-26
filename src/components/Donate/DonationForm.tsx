@@ -15,17 +15,15 @@ import React, {useState, useCallback} from "react";
 import {trackEvent} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
 
-import {
-  Stack,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-  Button,
-  Typography,
-  Backdrop,
-  CircularProgress,
-  Alert,
-} from "@mui/material";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import Button from "@mui/material/Button";
+import Typography from "@mui/material/Typography";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Alert from "@mui/material/Alert";
 
 import {supabase} from "../Database/supabaseClient";
 import {useAuthUser} from "../Session/authUserContext";
@@ -219,8 +217,8 @@ const DonationForm = ({
             onChange={handleCustomChange}
             autoFocus
             type="text"
-            inputMode="decimal"
             slotProps={{
+              htmlInput: {inputMode: "decimal"},
               input: {
                 startAdornment: <Typography sx={{mr: 1}}>CHF</Typography>,
               },

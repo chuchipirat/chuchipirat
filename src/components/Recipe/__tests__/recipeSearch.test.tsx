@@ -11,7 +11,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, act, fireEvent, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 
 import {RecipeSearch, RecipesPage} from "../recipes";
@@ -36,7 +35,7 @@ import {AnalyticsEvent} from "../../Analytics/analyticsEvents";
 // ======================== Mock-Setup ================================
 // =================================================================== */
 
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({
       SIGN_IN_HEADER: "test-image.png",
@@ -45,19 +44,19 @@ jest.mock("../../../constants/imageRepository", () => ({
   },
 }));
 
-const mockTrackEvent = jest.fn();
-jest.mock("../../Analytics/analyticsService", () => ({
+const mockTrackEvent = vi.fn();
+vi.mock("../../Analytics/analyticsService", () => ({
   trackEvent: (...args: unknown[]) => mockTrackEvent(...args),
 }));
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 const authUser = {uid: "user-1", roles: []} as unknown as AuthUser;
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => ({uid: "user-1", roles: [], email: "a@b.ch"}),
 }));
 
-const mockListRecipeShorts = jest.fn();
+const mockListRecipeShorts = vi.fn();
 const mockDatabase = {
   recipes: {listRecipeShorts: mockListRecipeShorts},
 } as unknown as DatabaseService;
@@ -82,9 +81,15 @@ const createDomain = (index: number, name?: string): RecipeShortDomain => ({
 
 const createPage = (
   indices: number[],
-  options: {hasMore?: boolean; total?: number | null; names?: Record<number, string>} = {},
+  options: {
+    hasMore?: boolean;
+    total?: number | null;
+    names?: Record<number, string>;
+  } = {},
 ): RecipeListPage => {
-  const recipes = indices.map((index) => createDomain(index, options.names?.[index]));
+  const recipes = indices.map((index) =>
+    createDomain(index, options.names?.[index]),
+  );
   const last = recipes[recipes.length - 1];
   const hasMore = options.hasMore ?? false;
   return {
@@ -101,8 +106,8 @@ const renderSearch = (props: SearchProps = {}) =>
   render(
     <DatabaseContext.Provider value={mockDatabase}>
       <RecipeSearch
-        onNewClick={jest.fn()}
-        onCardClick={jest.fn()}
+        onNewClick={vi.fn()}
+        onCardClick={vi.fn()}
         authUser={authUser}
         {...props}
       />
@@ -116,17 +121,19 @@ const flush = async () => {
 };
 
 const typeSearch = (text: string) => {
-  fireEvent.change(screen.getByLabelText("Suchbegriff"), {target: {value: text}});
+  fireEvent.change(screen.getByLabelText("Suchbegriff"), {
+    target: {value: text},
+  });
 };
 
 beforeEach(() => {
-  jest.useFakeTimers();
-  jest.clearAllMocks();
+  vi.useFakeTimers();
+  vi.clearAllMocks();
   sessionStorage.clear();
 });
 
 afterEach(() => {
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 /* ===================================================================
@@ -135,7 +142,9 @@ afterEach(() => {
 
 describe("RecipeSearch — Liste", () => {
   test("zeigt die erste Seite und die Gesamtzahl", async () => {
-    mockListRecipeShorts.mockResolvedValue(createPage([1, 2, 3], {total: 57, hasMore: true}));
+    mockListRecipeShorts.mockResolvedValue(
+      createPage([1, 2, 3], {total: 57, hasMore: true}),
+    );
     renderSearch();
     await flush();
 
@@ -157,7 +166,9 @@ describe("RecipeSearch — Liste", () => {
     renderSearch();
     await flush();
 
-    expect(screen.queryByText("Kein passendes Rezept gefunden")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Kein passendes Rezept gefunden"),
+    ).not.toBeInTheDocument();
   });
 
   test("meldet «keine Treffer» erst, wenn die Datenbank es bestätigt", async () => {
@@ -165,14 +176,20 @@ describe("RecipeSearch — Liste", () => {
     renderSearch();
     await flush();
 
-    expect(screen.getByText("Kein passendes Rezept gefunden")).toBeInTheDocument();
+    expect(
+      screen.getByText("Kein passendes Rezept gefunden"),
+    ).toBeInTheDocument();
   });
 
   test("Kartenklick und FAB liefern das angeklickte Rezept", async () => {
     mockListRecipeShorts.mockResolvedValue(createPage([1, 2], {total: 2}));
-    const onCardClick = jest.fn();
-    const onFabButtonClick = jest.fn();
-    renderSearch({onCardClick, onFabButtonClick, fabButtonIcon: <span>+</span>});
+    const onCardClick = vi.fn();
+    const onFabButtonClick = vi.fn();
+    renderSearch({
+      onCardClick,
+      onFabButtonClick,
+      fabButtonIcon: <span>+</span>,
+    });
     await flush();
 
     fireEvent.click(screen.getByText("Rezept 002"));
@@ -180,7 +197,9 @@ describe("RecipeSearch — Liste", () => {
       expect.objectContaining({recipe: expect.objectContaining({uid: "r002"})}),
     );
 
-    fireEvent.click(document.getElementById("recipeCardFab_r001") as HTMLElement);
+    fireEvent.click(
+      document.getElementById("recipeCardFab_r001") as HTMLElement,
+    );
     expect(onFabButtonClick).toHaveBeenCalledWith(
       expect.objectContaining({recipe: expect.objectContaining({uid: "r001"})}),
     );
@@ -189,23 +208,31 @@ describe("RecipeSearch — Liste", () => {
 
 describe("RecipeSearch — Nachladen", () => {
   test("ohne IntersectionObserver lädt der Knopf «Mehr Rezepte laden» die nächste Seite nach", async () => {
-    mockListRecipeShorts.mockResolvedValueOnce(createPage([1, 2], {total: 4, hasMore: true}));
+    mockListRecipeShorts.mockResolvedValueOnce(
+      createPage([1, 2], {total: 4, hasMore: true}),
+    );
     renderSearch();
     await flush();
 
-    mockListRecipeShorts.mockResolvedValueOnce(createPage([3, 4], {hasMore: false}));
+    mockListRecipeShorts.mockResolvedValueOnce(
+      createPage([3, 4], {hasMore: false}),
+    );
     fireEvent.click(screen.getByRole("button", {name: "Mehr Rezepte laden"}));
     await flush();
 
     expect(screen.getByText("Rezept 004")).toBeInTheDocument();
-    expect(screen.queryByRole("button", {name: "Mehr Rezepte laden"})).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {name: "Mehr Rezepte laden"}),
+    ).not.toBeInTheDocument();
     expect(mockListRecipeShorts.mock.calls[1][0]).toMatchObject({
       after: {name: "Rezept 002", uid: "r002"},
     });
   });
 
   test("ein Nachladefehler zeigt Hinweis und «Erneut versuchen», bereits geladene Karten bleiben", async () => {
-    mockListRecipeShorts.mockResolvedValueOnce(createPage([1], {total: 3, hasMore: true}));
+    mockListRecipeShorts.mockResolvedValueOnce(
+      createPage([1], {total: 3, hasMore: true}),
+    );
     renderSearch();
     await flush();
 
@@ -213,7 +240,9 @@ describe("RecipeSearch — Nachladen", () => {
     fireEvent.click(screen.getByRole("button", {name: "Mehr Rezepte laden"}));
     await flush();
 
-    expect(screen.getByText("Weitere Rezepte konnten nicht geladen werden.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Weitere Rezepte konnten nicht geladen werden."),
+    ).toBeInTheDocument();
     expect(screen.getByText("Rezept 001")).toBeInTheDocument();
 
     mockListRecipeShorts.mockResolvedValueOnce(createPage([2, 3]));
@@ -226,21 +255,28 @@ describe("RecipeSearch — Nachladen", () => {
     mockListRecipeShorts.mockRejectedValueOnce(new Error("offline"));
     renderSearch();
     await flush();
-    expect(screen.getByText(/Die Rezepte konnten nicht geladen werden/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Die Rezepte konnten nicht geladen werden/),
+    ).toBeInTheDocument();
 
     mockListRecipeShorts.mockResolvedValueOnce(createPage([1], {total: 1}));
     fireEvent.click(screen.getByRole("button", {name: "Erneut versuchen"}));
     await flush();
 
     expect(screen.getByText("Rezept 001")).toBeInTheDocument();
-    expect(screen.queryByText(/Die Rezepte konnten nicht geladen werden/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Die Rezepte konnten nicht geladen werden/),
+    ).not.toBeInTheDocument();
   });
 });
 
 describe("RecipeSearch — Suche und Filter", () => {
   test("Tippen zeigt sofort die passenden geladenen Karten, danach kommt die Antwort der Datenbank", async () => {
     mockListRecipeShorts.mockResolvedValueOnce(
-      createPage([1, 2], {total: 2, names: {1: "Hörnli und Ghackets", 2: "Spaghetti"}}),
+      createPage([1, 2], {
+        total: 2,
+        names: {1: "Hörnli und Ghackets", 2: "Spaghetti"},
+      }),
     );
     renderSearch();
     await flush();
@@ -252,14 +288,19 @@ describe("RecipeSearch — Suche und Filter", () => {
     expect(mockListRecipeShorts).toHaveBeenCalledTimes(1);
 
     mockListRecipeShorts.mockResolvedValueOnce(
-      createPage([1, 9], {total: 2, names: {1: "Hörnli und Ghackets", 9: "Hörnli Auflauf"}}),
+      createPage([1, 9], {
+        total: 2,
+        names: {1: "Hörnli und Ghackets", 9: "Hörnli Auflauf"},
+      }),
     );
     await act(async () => {
-      jest.advanceTimersByTime(300);
+      vi.advanceTimersByTime(300);
     });
     await flush();
 
-    expect(mockListRecipeShorts.mock.calls[1][0]).toMatchObject({searchText: "hornli"});
+    expect(mockListRecipeShorts.mock.calls[1][0]).toMatchObject({
+      searchText: "hornli",
+    });
     expect(screen.getByText("Hörnli Auflauf")).toBeInTheDocument();
     expect(screen.getByText("2 Rezepte")).toBeInTheDocument();
   });
@@ -274,11 +315,15 @@ describe("RecipeSearch — Suche und Filter", () => {
     fireEvent.click(screen.getByRole("button", {name: "Vegan"}));
     await flush();
 
-    expect(mockListRecipeShorts.mock.calls[1][0]).toMatchObject({diet: Diet.Vegan});
+    expect(mockListRecipeShorts.mock.calls[1][0]).toMatchObject({
+      diet: Diet.Vegan,
+    });
   });
 
   const noResultCalls = () =>
-    mockTrackEvent.mock.calls.filter(([event]) => event === AnalyticsEvent.SEARCH_NO_RESULTS);
+    mockTrackEvent.mock.calls.filter(
+      ([event]) => event === AnalyticsEvent.SEARCH_NO_RESULTS,
+    );
 
   test("meldet eine erfolglose Suche genau einmal (Analytics)", async () => {
     mockListRecipeShorts.mockResolvedValueOnce(createPage([1], {total: 1}));
@@ -288,16 +333,19 @@ describe("RecipeSearch — Suche und Filter", () => {
     mockListRecipeShorts.mockResolvedValueOnce(createPage([], {total: 0}));
     typeSearch("xyz");
     await act(async () => {
-      jest.advanceTimersByTime(700);
+      vi.advanceTimersByTime(700);
     });
     await flush();
 
     expect(noResultCalls()).toHaveLength(1);
-    expect(noResultCalls()[0][1]).toEqual({source: "recipe", searchTerm: "xyz"});
+    expect(noResultCalls()[0][1]).toEqual({
+      source: "recipe",
+      searchTerm: "xyz",
+    });
 
     // Ein späterer, unabhängiger Neuaufbau derselben Anzeige meldet nicht erneut
     await act(async () => {
-      jest.advanceTimersByTime(2000);
+      vi.advanceTimersByTime(2000);
     });
     expect(noResultCalls()).toHaveLength(1);
   });
@@ -315,11 +363,13 @@ describe("RecipeSearch — Suche und Filter", () => {
     mockListRecipeShorts.mockResolvedValueOnce(createPage([], {total: 0}));
     typeSearch("qrs");
     await act(async () => {
-      jest.advanceTimersByTime(700);
+      vi.advanceTimersByTime(700);
     });
     await flush();
 
-    expect(screen.getByText("Kein passendes Rezept gefunden")).toBeInTheDocument();
+    expect(
+      screen.getByText("Kein passendes Rezept gefunden"),
+    ).toBeInTheDocument();
     expect(noResultCalls()).toHaveLength(0);
   });
 });
@@ -327,15 +377,19 @@ describe("RecipeSearch — Suche und Filter", () => {
 describe("RecipeSearch — eingebettet (Rezept-Schublade)", () => {
   test("übergibt den Anlass, lädt nicht bei enabled=false und startet beim Öffnen", async () => {
     mockListRecipeShorts.mockResolvedValue(createPage([1], {total: 1}));
-    const view = renderSearch({embeddedMode: true, eventUid: "event-1", enabled: false});
+    const view = renderSearch({
+      embeddedMode: true,
+      eventUid: "event-1",
+      enabled: false,
+    });
     await flush();
     expect(mockListRecipeShorts).not.toHaveBeenCalled();
 
     view.rerender(
       <DatabaseContext.Provider value={mockDatabase}>
         <RecipeSearch
-          onNewClick={jest.fn()}
-          onCardClick={jest.fn()}
+          onNewClick={vi.fn()}
+          onCardClick={vi.fn()}
           authUser={authUser}
           embeddedMode={true}
           eventUid="event-1"
@@ -346,12 +400,18 @@ describe("RecipeSearch — eingebettet (Rezept-Schublade)", () => {
     await flush();
 
     expect(mockListRecipeShorts).toHaveBeenCalledTimes(1);
-    expect(mockListRecipeShorts.mock.calls[0][0]).toMatchObject({eventUid: "event-1"});
+    expect(mockListRecipeShorts.mock.calls[0][0]).toMatchObject({
+      eventUid: "event-1",
+    });
   });
 
   test("ein neuer reloadToken lädt die Liste neu, die Suche bleibt bestehen", async () => {
     mockListRecipeShorts.mockResolvedValue(createPage([1], {total: 1}));
-    const view = renderSearch({embeddedMode: true, eventUid: "event-1", reloadToken: 0});
+    const view = renderSearch({
+      embeddedMode: true,
+      eventUid: "event-1",
+      reloadToken: 0,
+    });
     await flush();
     typeSearch("rez");
     expect(mockListRecipeShorts).toHaveBeenCalledTimes(1);
@@ -359,8 +419,8 @@ describe("RecipeSearch — eingebettet (Rezept-Schublade)", () => {
     view.rerender(
       <DatabaseContext.Provider value={mockDatabase}>
         <RecipeSearch
-          onNewClick={jest.fn()}
-          onCardClick={jest.fn()}
+          onNewClick={vi.fn()}
+          onCardClick={vi.fn()}
           authUser={authUser}
           embeddedMode={true}
           eventUid="event-1"
@@ -384,7 +444,9 @@ describe("RecipeSearch — eingebettet (Rezept-Schublade)", () => {
 });
 
 describe("RecipeSearch — Rückkehr aus einem Rezept (Rezeptseite)", () => {
-  const initialKey = getRecipeListQueryKey(buildRecipeListQuery(INITIAL_SEARCH_SETTINGS));
+  const initialKey = getRecipeListQueryKey(
+    buildRecipeListQuery(INITIAL_SEARCH_SETTINGS),
+  );
 
   const storeCache = () =>
     saveRecipeListCache({
@@ -400,8 +462,10 @@ describe("RecipeSearch — Rückkehr aus einem Rezept (Rezeptseite)", () => {
   test("stellt Karten wieder her, ohne neue Anfrage, und scrollt an die gemerkte Stelle", async () => {
     storeCache();
     saveRecipeListScrollY(420);
-    const scrollTo = jest.spyOn(window, "scrollTo").mockImplementation(() => undefined);
-    const raf = jest
+    const scrollTo = vi
+      .spyOn(window, "scrollTo")
+      .mockImplementation(() => undefined);
+    const raf = vi
       .spyOn(window, "requestAnimationFrame")
       .mockImplementation((callback) => {
         callback(0);
@@ -422,7 +486,10 @@ describe("RecipeSearch — Rückkehr aus einem Rezept (Rezeptseite)", () => {
     saveRecipeListCache({
       userId: "user-1",
       queryKey: getRecipeListQueryKey(
-        buildRecipeListQuery({...INITIAL_SEARCH_SETTINGS, searchString: "cache"}),
+        buildRecipeListQuery({
+          ...INITIAL_SEARCH_SETTINGS,
+          searchString: "cache",
+        }),
       ),
       searchSettings: {...INITIAL_SEARCH_SETTINGS, searchString: "cache"},
       recipes: [domainToRecipeShort(createDomain(1, "Cache-Rezept"))],
@@ -455,13 +522,18 @@ describe("RecipesPage", () => {
     await flush();
 
     expect(screen.getByText("Rezept 001")).toBeInTheDocument();
-    expect(mockListRecipeShorts.mock.calls[0][0]).toMatchObject({scope: "all", limit: 24});
+    expect(mockListRecipeShorts.mock.calls[0][0]).toMatchObject({
+      scope: "all",
+      limit: 24,
+    });
   });
 
   test("nach dem Löschen eines Rezepts (Snackbar-Hinweis) wird der Cache verworfen und neu geladen", async () => {
     saveRecipeListCache({
       userId: "user-1",
-      queryKey: getRecipeListQueryKey(buildRecipeListQuery(INITIAL_SEARCH_SETTINGS)),
+      queryKey: getRecipeListQueryKey(
+        buildRecipeListQuery(INITIAL_SEARCH_SETTINGS),
+      ),
       searchSettings: INITIAL_SEARCH_SETTINGS,
       recipes: [domainToRecipeShort(createDomain(9, "Gelöschtes Rezept"))],
       cursor: null,
@@ -470,11 +542,15 @@ describe("RecipesPage", () => {
     });
     mockListRecipeShorts.mockResolvedValue(createPage([1], {total: 1}));
 
-    renderPage({snackbar: {open: true, severity: "success", message: "Rezept gelöscht"}});
+    renderPage({
+      snackbar: {open: true, severity: "success", message: "Rezept gelöscht"},
+    });
     await flush();
 
     expect(screen.queryByText("Gelöschtes Rezept")).not.toBeInTheDocument();
     expect(mockListRecipeShorts).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(screen.getByText("Rezept gelöscht")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText("Rezept gelöscht")).toBeInTheDocument(),
+    );
   });
 });

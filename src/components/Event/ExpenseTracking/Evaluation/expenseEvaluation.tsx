@@ -1,6 +1,11 @@
 import React from "react";
 
-import {Alert, Box, Button, Chip, Grid, Typography} from "@mui/material";
+import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Chip from "@mui/material/Chip";
+import Grid from "@mui/material/Grid";
+import Typography from "@mui/material/Typography";
 
 import {ExpenseDomain} from "../Expense/expense.types";
 import {BudgetDomain} from "../Budget/budget.types";

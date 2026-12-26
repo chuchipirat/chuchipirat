@@ -5,17 +5,17 @@
  * Leerstandsmeldungen und Fehlerbehandlung.
  */
 // Polyfill fuer jsdom (react-router benoetigt TextEncoder/TextDecoder)
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 
 /** Mock: Sentry — um zu pruefen, dass transiente Netzfehler NICHT gemeldet werden */
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 import * as Sentry from "@sentry/react";
@@ -23,7 +23,7 @@ import {EventsPage} from "../events";
 import {DatabaseContext} from "../../../Database/DatabaseContext";
 import {EventDomain} from "../../../Database/Repository/EventRepository";
 
-const mockCaptureException = Sentry.captureException as jest.Mock;
+const mockCaptureException = Sentry.captureException as Mock;
 
 /** Mock: useAuthUser */
 const mockAuthUser = {
@@ -31,18 +31,20 @@ const mockAuthUser = {
   email: "test@chuchipirat.ch",
   roles: [],
 };
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock: useCustomDialog */
-jest.mock("../../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../../Shared/customDialogContext"),
-  useCustomDialog: () => ({customDialog: jest.fn()}),
+vi.mock("../../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
+  useCustomDialog: () => ({customDialog: vi.fn()}),
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../../constants/imageRepository", () => ({
+vi.mock("../../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({
       CARD_PLACEHOLDER_MEDIA: "test-placeholder.png",
@@ -51,9 +53,8 @@ jest.mock("../../../../constants/imageRepository", () => ({
   },
 }));
 
-
 /** Mock: EventRepository */
-const mockGetAllEventsForUser = jest.fn();
+const mockGetAllEventsForUser = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
@@ -61,7 +62,6 @@ const mockDatabase = {
     getAllEventsForUser: mockGetAllEventsForUser,
   },
 } as any;
-
 
 /**
  * Erzeugt ein Testevent mit den uebergebenen Daten.
@@ -93,7 +93,12 @@ const mockEvents: EventDomain[] = [
     name: "Sommerlager 2027",
     motto: "Abenteuer",
     dates: [
-      {uid: "d1", sortOrder: 0, dateFrom: futureDate, dateTo: new Date("2027-06-20")},
+      {
+        uid: "d1",
+        sortOrder: 0,
+        dateFrom: futureDate,
+        dateTo: new Date("2027-06-20"),
+      },
     ],
   }),
   createTestEvent({
@@ -101,11 +106,15 @@ const mockEvents: EventDomain[] = [
     name: "Winterlager 2024",
     motto: "Schnee",
     dates: [
-      {uid: "d2", sortOrder: 0, dateFrom: pastDate, dateTo: new Date("2025-01-15")},
+      {
+        uid: "d2",
+        sortOrder: 0,
+        dateFrom: pastDate,
+        dateTo: new Date("2025-01-15"),
+      },
     ],
   }),
 ];
-
 
 const renderEventsPage = () => {
   return render(
@@ -117,9 +126,8 @@ const renderEventsPage = () => {
   );
 };
 
-
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetAllEventsForUser.mockResolvedValue(mockEvents);
 });
 
@@ -155,7 +163,9 @@ describe("EventsPage", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText("Keine bevorstehenden Anlässe. Erstelle einen neuen Anlass!"),
+        screen.getByText(
+          "Keine bevorstehenden Anlässe. Erstelle einen neuen Anlass!",
+        ),
       ).toBeInTheDocument();
     });
   });

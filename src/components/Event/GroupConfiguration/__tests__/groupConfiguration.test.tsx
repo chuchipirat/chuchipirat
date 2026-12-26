@@ -8,13 +8,13 @@
  * UnhandledRejection aus dem Click-Handler, ohne Rückmeldung an den Nutzer.
  */
 // Polyfill für jsdom (react-router benötigt TextEncoder/TextDecoder)
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, fireEvent, screen, waitFor} from "@testing-library/react";
 import * as Sentry from "@sentry/react";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 
 import {EventGroupConfigurationPage} from "../groupConfiguration";
@@ -28,16 +28,16 @@ import {DatabaseContext} from "../../../Database/DatabaseContext";
 // =================================================================== */
 
 /** Mock: NavigationValuesContext */
-jest.mock("../../../Navigation/navigationContext", () => ({
+vi.mock("../../../Navigation/navigationContext", () => ({
   NavigationValuesContext: React.createContext({
-    setNavigationValues: jest.fn(),
+    setNavigationValues: vi.fn(),
   }),
   NavigationObject: {groupConfiguration: 1, none: 0},
 }));
 
 /** Mock: useCustomStyles */
-jest.mock("../../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({
+vi.mock("../../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({
     container: {},
     card: {},
     itemGroupConfigurationRow: {},
@@ -45,19 +45,21 @@ jest.mock("../../../../constants/styles", () => ({
   })),
 }));
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 /** Mock: useCustomDialog */
-jest.mock("../../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../../Shared/customDialogContext"),
-  useCustomDialog: () => ({customDialog: jest.fn()}),
+vi.mock("../../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
+  useCustomDialog: () => ({customDialog: vi.fn()}),
 }));
 
 /** Mock-DatabaseService — in diesen Tests nicht angesprochen */
 const mockDatabase = {
   eventGroupConfig: {
-    groupConfigUiToDomain: jest.fn(),
-    saveGroupConfig: jest.fn(),
+    groupConfigUiToDomain: vi.fn(),
+    saveGroupConfig: vi.fn(),
   },
 } as any;
 
@@ -95,7 +97,7 @@ function createMinimalGroupConfig(portions = 5): EventGroupConfiguration {
 
 const renderPage = (
   groupConfiguration: EventGroupConfiguration,
-  onConfirm?: {buttonText: string; onClick: jest.Mock},
+  onConfirm?: {buttonText: string; onClick: Mock},
 ) => {
   return render(
     <MemoryRouter>
@@ -195,7 +197,7 @@ describe("EventGroupConfigurationPage — Portionen-Eingabe", () => {
 });
 
 describe("EventGroupConfigurationPage — Speichern (CHUCHIPIRAT-FV)", () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   test("zeigt bei einem Netzfehler eine Meldung, bleibt auf der Seite und meldet nicht", async () => {
     mockDatabase.eventGroupConfig.saveGroupConfig.mockRejectedValueOnce({
@@ -204,7 +206,7 @@ describe("EventGroupConfigurationPage — Speichern (CHUCHIPIRAT-FV)", () => {
       hint: "",
       message: "TypeError: Failed to fetch (api.chuchipirat.ch)",
     });
-    const onConfirm = {buttonText: "Speichern", onClick: jest.fn()};
+    const onConfirm = {buttonText: "Speichern", onClick: vi.fn()};
     renderPage(createMinimalGroupConfig(), onConfirm);
 
     fireEvent.click(screen.getByRole("button", {name: "Speichern"}));
@@ -219,18 +221,22 @@ describe("EventGroupConfigurationPage — Speichern (CHUCHIPIRAT-FV)", () => {
       code: "23505",
       message: "duplicate key value",
     });
-    const onConfirm = {buttonText: "Speichern", onClick: jest.fn()};
+    const onConfirm = {buttonText: "Speichern", onClick: vi.fn()};
     renderPage(createMinimalGroupConfig(), onConfirm);
 
     fireEvent.click(screen.getByRole("button", {name: "Speichern"}));
 
-    await waitFor(() => expect(Sentry.captureException).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(Sentry.captureException).toHaveBeenCalledTimes(1),
+    );
     expect(onConfirm.onClick).not.toHaveBeenCalled();
   });
 
   test("ruft onConfirm nach erfolgreichem Speichern auf", async () => {
-    mockDatabase.eventGroupConfig.saveGroupConfig.mockResolvedValueOnce(undefined);
-    const onConfirm = {buttonText: "Speichern", onClick: jest.fn()};
+    mockDatabase.eventGroupConfig.saveGroupConfig.mockResolvedValueOnce(
+      undefined,
+    );
+    const onConfirm = {buttonText: "Speichern", onClick: vi.fn()};
     renderPage(createMinimalGroupConfig(), onConfirm);
 
     fireEvent.click(screen.getByRole("button", {name: "Speichern"}));
@@ -246,7 +252,7 @@ describe("EventGroupConfigurationPage — Speichern (CHUCHIPIRAT-FV)", () => {
  * @param onConfirm Callback, das die bestätigte Gruppenkonfiguration erhält.
  * @returns Render-Resultat von Testing Library.
  */
-const renderWizardPage = (onConfirm: {buttonText: string; onClick: jest.Mock}) =>
+const renderWizardPage = (onConfirm: {buttonText: string; onClick: Mock}) =>
   render(
     <MemoryRouter>
       <DatabaseContext.Provider value={mockDatabase}>
@@ -267,7 +273,9 @@ const renderWizardPage = (onConfirm: {buttonText: string; onClick: jest.Mock}) =
  * @param onConfirmClick Gemocktes onClick von onConfirm.
  * @returns Übergebene Gruppenkonfiguration.
  */
-const lastConfirmedGroupConfig = (onConfirmClick: jest.Mock): EventGroupConfiguration =>
+const lastConfirmedGroupConfig = (
+  onConfirmClick: Mock,
+): EventGroupConfiguration =>
   onConfirmClick.mock.calls[onConfirmClick.mock.calls.length - 1][1];
 
 describe("EventGroupConfigurationPage — neuer Anlass startet frisch", () => {
@@ -276,17 +284,19 @@ describe("EventGroupConfigurationPage — neuer Anlass startet frisch", () => {
   // übernahm Portionen, Gruppen und sogar die IDs des vorherigen — die IDs
   // haben beim Speichern die Zeilen des ersten Anlasses umgehängt.
   test("übernimmt weder Portionen, Gruppen noch IDs des vorherigen Anlasses", () => {
-    const firstConfirm = {buttonText: "Weiter", onClick: jest.fn()};
+    const firstConfirm = {buttonText: "Weiter", onClick: vi.fn()};
     const firstRender = renderWizardPage(firstConfirm);
     const firstPortionsInput = document.querySelector(
       'input[id^="portions_"]',
     ) as HTMLInputElement;
     fireEvent.change(firstPortionsInput, {target: {value: "7"}});
     fireEvent.click(screen.getByRole("button", {name: "Weiter"}));
-    const firstGroupConfig = structuredClone(lastConfirmedGroupConfig(firstConfirm.onClick));
+    const firstGroupConfig = structuredClone(
+      lastConfirmedGroupConfig(firstConfirm.onClick),
+    );
     firstRender.unmount();
 
-    const secondConfirm = {buttonText: "Weiter", onClick: jest.fn()};
+    const secondConfirm = {buttonText: "Weiter", onClick: vi.fn()};
     renderWizardPage(secondConfirm);
     fireEvent.click(screen.getByRole("button", {name: "Weiter"}));
     const secondGroupConfig = lastConfirmedGroupConfig(secondConfirm.onClick);
@@ -295,9 +305,13 @@ describe("EventGroupConfigurationPage — neuer Anlass startet frisch", () => {
     expect(secondGroupConfig.totalPortions).toBe(0);
     // Einzelne Zellen prüfen: das Total allein verrät die übernommenen Werte nicht
     Object.values(secondGroupConfig.portions).forEach((intolerancePortions) =>
-      Object.values(intolerancePortions).forEach((servings) => expect(servings).toBe(0)),
+      Object.values(intolerancePortions).forEach((servings) =>
+        expect(servings).toBe(0),
+      ),
     );
-    expect(secondGroupConfig.diets.order).toHaveLength(firstGroupConfig.diets.order.length);
+    expect(secondGroupConfig.diets.order).toHaveLength(
+      firstGroupConfig.diets.order.length,
+    );
     secondGroupConfig.diets.order.forEach((dietUid) =>
       expect(firstGroupConfig.diets.order).not.toContain(dietUid),
     );
@@ -311,16 +325,17 @@ describe("EventGroupConfigurationPage — bestätigte Zustände bleiben unverän
   // Die Portionen-Eingabe veränderte die Portionenmatrix direkt. Ein bereits
   // an den Aufrufer übergebener Zustand änderte sich dadurch nachträglich mit.
   test("eine spätere Portionen-Eingabe verändert die zuvor bestätigte Konfiguration nicht", () => {
-    const onConfirm = {buttonText: "Weiter", onClick: jest.fn()};
+    const onConfirm = {buttonText: "Weiter", onClick: vi.fn()};
     renderWizardPage(onConfirm);
     fireEvent.click(screen.getByRole("button", {name: "Weiter"}));
     const confirmedGroupConfig = lastConfirmedGroupConfig(onConfirm.onClick);
     const snapshotBefore = structuredClone(confirmedGroupConfig);
 
-    const portionsInput = document.querySelector('input[id^="portions_"]') as HTMLInputElement;
+    const portionsInput = document.querySelector(
+      'input[id^="portions_"]',
+    ) as HTMLInputElement;
     fireEvent.change(portionsInput, {target: {value: "4"}});
 
-    // Beide Seiten durch structuredClone, weil der Jest-Polyfill Dates zu Strings macht
-    expect(structuredClone(confirmedGroupConfig)).toEqual(snapshotBefore);
+    expect(confirmedGroupConfig).toEqual(snapshotBefore);
   });
 });

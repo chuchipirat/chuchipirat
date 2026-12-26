@@ -4,7 +4,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {LandingPage} from "../Landing";
 import userEvent from "@testing-library/user-event";
 import {
@@ -18,22 +17,25 @@ import {AuthUserContext} from "../../Session/authUserContext";
 import authUser from "../../Session/__mocks__/authuser.mock";
 import {AuthUser} from "../../Session/authUser.class";
 
-
 // IntersectionObserver-Mock: observe() löst Callback aus (nach Konstruktor-Return)
-type IntersectionCallback = (entries: Partial<IntersectionObserverEntry>[]) => void;
+type IntersectionCallback = (
+  entries: Partial<IntersectionObserverEntry>[],
+) => void;
 
 beforeEach(() => {
-  global.IntersectionObserver = jest.fn((callback: IntersectionCallback) => {
+  global.IntersectionObserver = vi.fn(function (
+    callback: IntersectionCallback,
+  ) {
     return {
-      observe: jest.fn((target: Element) => {
+      observe: vi.fn((target: Element) => {
         callback([{isIntersecting: true, target}]);
       }),
-      unobserve: jest.fn(),
-      disconnect: jest.fn(),
+      unobserve: vi.fn(),
+      disconnect: vi.fn(),
       root: null,
       rootMargin: "",
       thresholds: [],
-      takeRecords: jest.fn(),
+      takeRecords: vi.fn(),
     };
   }) as unknown as typeof IntersectionObserver;
 });
@@ -56,7 +58,7 @@ const renderLanding = (authUserValue: AuthUser | null = null) => {
 };
 
 describe("LandingPage", () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   // --- Bestehende Tests (migriert) ---
 
@@ -64,7 +66,9 @@ describe("LandingPage", () => {
     renderLanding(null);
     const signInButtons = screen.getAllByRole("button", {name: /Anmelden/i});
     expect(signInButtons[0]).toBeEnabled();
-    const signUpButtons = screen.getAllByRole("button", {name: /Registrieren/i});
+    const signUpButtons = screen.getAllByRole("button", {
+      name: /Registrieren/i,
+    });
     expect(signUpButtons[0]).toBeEnabled();
   });
 
@@ -74,7 +78,9 @@ describe("LandingPage", () => {
     await userEvent.click(signInButtons[0]);
     expect(testLocation.pathname).toBe(ROUTE_SIGN_IN);
 
-    const signUpButtons = screen.getAllByRole("button", {name: /Registrieren/i});
+    const signUpButtons = screen.getAllByRole("button", {
+      name: /Registrieren/i,
+    });
     await userEvent.click(signUpButtons[0]);
     expect(testLocation.pathname).toBe(ROUTE_SIGN_UP);
   });
@@ -88,7 +94,9 @@ describe("LandingPage", () => {
 
   test("Hero-Bereich zeigt App-Name und Claim", () => {
     renderLanding(null);
-    expect(screen.getByRole("heading", {level: 1})).toHaveTextContent("chuchipirat");
+    expect(screen.getByRole("heading", {level: 1})).toHaveTextContent(
+      "chuchipirat",
+    );
     expect(
       screen.getByRole("heading", {level: 2, name: /einfach kochen/i}),
     ).toBeInTheDocument();
@@ -112,7 +120,8 @@ describe("LandingPage", () => {
     const images = screen.getAllByRole("img");
     for (const image of images) {
       // Jedes Element mit role="img" muss entweder alt oder aria-label haben
-      const altText = image.getAttribute("alt") ?? image.getAttribute("aria-label") ?? "";
+      const altText =
+        image.getAttribute("alt") ?? image.getAttribute("aria-label") ?? "";
       expect(altText).not.toBe("");
     }
   });

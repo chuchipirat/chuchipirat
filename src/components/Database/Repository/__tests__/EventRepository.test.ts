@@ -16,18 +16,21 @@ import {
 } from "../EventRepository";
 import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {parseLocalDate} from "../../../../utils/dateUtils";
+import type {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual("../../../Shared/sessionStorageHandler.class");
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -58,7 +61,11 @@ function createEvent(dates: EventDateDomain[]): EventDomain {
 /**
  * Erzeugt einen EventDateDomain-Eintrag.
  */
-function createDate(dateFrom: string, dateTo: string, sortOrder = 0): EventDateDomain {
+function createDate(
+  dateFrom: string,
+  dateTo: string,
+  sortOrder = 0,
+): EventDateDomain {
   return {
     uid: `date-${sortOrder}`,
     sortOrder,
@@ -255,9 +262,9 @@ describe("getActiveDateSlice", () => {
   test("gibt die Zeitscheibe am letzten Tag zurueck, auch spaeter am Tag (nicht nur um Mitternacht)", () => {
     const slice = createDate("2026-08-01", "2026-08-03");
     const event = createEvent([slice]);
-    expect(
-      getActiveDateSlice(event, new Date("2026-08-03T14:32:00")),
-    ).toEqual(slice);
+    expect(getActiveDateSlice(event, new Date("2026-08-03T14:32:00"))).toEqual(
+      slice,
+    );
   });
 });
 
@@ -270,9 +277,9 @@ describe("getNearestUpcomingDateSlice", () => {
     const upcomingSlice = createDate("2026-08-15", "2026-08-17", 1);
     const event = createEvent([pastSlice, upcomingSlice]);
 
-    expect(
-      getNearestUpcomingDateSlice(event, new Date("2026-08-10")),
-    ).toEqual(upcomingSlice);
+    expect(getNearestUpcomingDateSlice(event, new Date("2026-08-10"))).toEqual(
+      upcomingSlice,
+    );
   });
 
   test("gibt null zurueck bei leerem dates-Array", () => {
@@ -290,7 +297,7 @@ describe("EventRepository.getAllEventsForUser", () => {
 
     // Auth-User simulieren
     (client as any).auth = {
-      getUser: jest.fn().mockResolvedValue({
+      getUser: vi.fn().mockResolvedValue({
         data: {user: {id: "11111111-1111-4111-8111-111111111111"}},
       }),
     };
@@ -310,8 +317,18 @@ describe("EventRepository.getAllEventsForUser", () => {
         updated_by: null,
         event_cooks: [{user_id: "11111111-1111-4111-8111-111111111111"}],
         event_dates: [
-          {id: "d1", sort_order: 0, date_from: "2026-03-10", date_to: "2026-03-12"},
-          {id: "d2", sort_order: 10, date_from: "2026-03-13", date_to: "2026-03-15"},
+          {
+            id: "d1",
+            sort_order: 0,
+            date_from: "2026-03-10",
+            date_to: "2026-03-12",
+          },
+          {
+            id: "d2",
+            sort_order: 10,
+            date_from: "2026-03-13",
+            date_to: "2026-03-15",
+          },
         ],
       },
     ];
@@ -335,7 +352,7 @@ describe("EventRepository.getAllEventsForUser", () => {
     const {client, queryMock} = createSupabaseMock();
 
     (client as any).auth = {
-      getUser: jest.fn().mockResolvedValue({
+      getUser: vi.fn().mockResolvedValue({
         data: {user: {id: "11111111-1111-4111-8111-111111111111"}},
       }),
     };
@@ -371,7 +388,7 @@ describe("EventRepository.getAllEventsForUser", () => {
 
     // Race kurz nach dem Login: auth.getUser() liefert (noch) keinen User
     (client as any).auth = {
-      getUser: jest.fn().mockResolvedValue({data: {user: undefined}}),
+      getUser: vi.fn().mockResolvedValue({data: {user: undefined}}),
     };
 
     const repo = new EventRepository(client as any);
@@ -385,7 +402,9 @@ describe("EventRepository.getAllEventsForUser", () => {
     const {client, queryMock} = createSupabaseMock();
 
     const repo = new EventRepository(client as any);
-    const events = await repo.getAllEventsForUser("e8WxnzFaEnMeo908kVxx1Qgv3hb2");
+    const events = await repo.getAllEventsForUser(
+      "e8WxnzFaEnMeo908kVxx1Qgv3hb2",
+    );
 
     expect(events).toEqual([]);
     expect(queryMock.order).not.toHaveBeenCalled();
@@ -406,5 +425,94 @@ describe("EventRepository.getEvent", () => {
     expect(client.from).not.toHaveBeenCalled();
     expect(client.rpc).not.toHaveBeenCalled();
     expect(queryMock.eq).not.toHaveBeenCalled();
+  });
+});
+
+/* =====================================================================
+// saveDates()
+// ===================================================================== */
+describe("EventRepository.saveDates", () => {
+  const authUser = {uid: "user-1"} as AuthUser;
+
+  test("ersetzt alle Zeitscheiben mit einem einzigen RPC-Aufruf, in der übergebenen Reihenfolge", async () => {
+    const {client} = createSupabaseMock();
+    const repo = new EventRepository(client as never);
+
+    await repo.saveDates(
+      "evt-1",
+      [
+        {
+          sortOrder: 0,
+          dateFrom: parseLocalDate("2027-07-20"),
+          dateTo: parseLocalDate("2027-07-22"),
+        },
+        {
+          sortOrder: 10,
+          dateFrom: parseLocalDate("2027-07-10"),
+          dateTo: parseLocalDate("2027-07-11"),
+        },
+      ],
+      authUser,
+    );
+
+    expect(client.rpc).toHaveBeenCalledTimes(1);
+    expect(client.rpc).toHaveBeenCalledWith("save_event_dates", {
+      p_event_id: "evt-1",
+      p_dates: [
+        {date_from: "2027-07-20", date_to: "2027-07-22"},
+        {date_from: "2027-07-10", date_to: "2027-07-11"},
+      ],
+    });
+    // Getrenntes Löschen und Einfügen könnte bei einem Abbruch alles verlieren
+    expect(client.from).not.toHaveBeenCalled();
+  });
+
+  test("behält den lokalen Tag, auch kurz nach Mitternacht und spät am Abend", async () => {
+    const {client} = createSupabaseMock();
+    const repo = new EventRepository(client as never);
+
+    await repo.saveDates(
+      "evt-1",
+      [
+        {
+          sortOrder: 0,
+          dateFrom: new Date(2027, 6, 10, 0, 30),
+          dateTo: new Date(2027, 6, 17, 23, 30),
+        },
+      ],
+      authUser,
+    );
+
+    expect(client.rpc).toHaveBeenCalledWith("save_event_dates", {
+      p_event_id: "evt-1",
+      p_dates: [{date_from: "2027-07-10", date_to: "2027-07-17"}],
+    });
+  });
+
+  test("wirft den Fehler der Datenbank weiter", async () => {
+    const {client} = createSupabaseMock();
+    const databaseError = {code: "42501", message: "row-level security"};
+    client.rpc.mockResolvedValue({data: null, error: databaseError});
+    const repo = new EventRepository(client as never);
+
+    await expect(
+      repo.saveDates(
+        "evt-1",
+        [createDate("2027-07-10", "2027-07-11")],
+        authUser,
+      ),
+    ).rejects.toBe(databaseError);
+  });
+
+  test("reicht eine leere Liste an die Datenbank weiter, die sie ablehnt", async () => {
+    const {client} = createSupabaseMock();
+    const repo = new EventRepository(client as never);
+
+    await repo.saveDates("evt-1", [], authUser);
+
+    expect(client.rpc).toHaveBeenCalledWith("save_event_dates", {
+      p_event_id: "evt-1",
+      p_dates: [],
+    });
   });
 });

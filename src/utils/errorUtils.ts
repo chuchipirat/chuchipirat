@@ -231,6 +231,26 @@ export function isForeignKeyViolationOn(
 }
 
 /**
+ * Erkennt eine Verletzung eines eindeutigen Index (Postgres `23505`), zum
+ * Beispiel einen Produktnamen, den es schon gibt.
+ *
+ * Bei Namen von Produkten und Materialien erwartetes Verhalten: Zwei Personen
+ * legen gleichzeitig denselben Namen an, die DB nimmt nur den ersten. Ein
+ * Nutzer-Hinweis, kein Code-Bug, darum nicht an Sentry melden.
+ *
+ * @param error - Der geworfene Wert.
+ * @returns `true`, wenn der Fehler eine Verletzung der Eindeutigkeit ist.
+ * @example
+ * isUniqueViolationError({code: "23505", message: "duplicate key …"}) // true
+ */
+export function isUniqueViolationError(error: unknown): boolean {
+  if (isRecordLike(error) && error.code === "23505") return true;
+  return /duplicate key value violates unique constraint/i.test(
+    extractErrorText(error),
+  );
+}
+
+/**
  * Erkennt Fehler, die daher rühren, dass ein DB-Aufruf ohne gültige
  * Supabase-Sitzung ausgeführt wurde:
  * - `42501` — „permission denied for … / row-level security policy" (fehlender

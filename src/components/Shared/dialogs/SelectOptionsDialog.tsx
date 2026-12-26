@@ -1,13 +1,11 @@
 import React from "react";
-import {
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  Button,
-  ButtonOwnProps,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogTitle from "@mui/material/DialogTitle";
+import Button from "@mui/material/Button";
+import {ButtonOwnProps} from "@mui/material/Button";
 
 interface SelectOption {
   key: number | string;
@@ -46,11 +44,7 @@ export const SelectOptionsDialog = ({
   onCancel,
 }: SelectOptionsDialogProps) => {
   return (
-    <Dialog
-      open={visible}
-      onClose={onCancel}
-      aria-labelledby="confirm-dialog"
-    >
+    <Dialog open={visible} onClose={onCancel} aria-labelledby="confirm-dialog">
       <DialogTitle id="confirm-dialog-title">{title}</DialogTitle>
       <DialogContent>
         <DialogContentText id="alert-dialog-description">

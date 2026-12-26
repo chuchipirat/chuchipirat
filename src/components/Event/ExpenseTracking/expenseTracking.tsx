@@ -1,30 +1,28 @@
 import * as Sentry from "@sentry/react";
 import React from "react";
 
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  Box,
-  Skeleton,
-  Container,
-  Typography,
-  Link,
-  Stack,
-  Button,
-  ToggleButtonGroup,
-  ToggleButton,
-  SnackbarCloseReason,
-  Tooltip,
-  Chip,
-  CircularProgress,
-  Menu,
-  MenuItem,
-  ListItemIcon,
-  ListItemText,
-  Dialog,
-  DialogContent,
-} from "@mui/material";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CardHeader from "@mui/material/CardHeader";
+import Box from "@mui/material/Box";
+import Skeleton from "@mui/material/Skeleton";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import Link from "@mui/material/Link";
+import Stack from "@mui/material/Stack";
+import Button from "@mui/material/Button";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import ToggleButton from "@mui/material/ToggleButton";
+import Tooltip from "@mui/material/Tooltip";
+import Chip from "@mui/material/Chip";
+import CircularProgress from "@mui/material/CircularProgress";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import Dialog from "@mui/material/Dialog";
+import DialogContent from "@mui/material/DialogContent";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 import {Event} from "../Event/event.class";
 
 import DatabaseService from "../../Database/DatabaseService";
@@ -68,14 +66,12 @@ import {BudgetWithProgress} from "./Budget/budget.types";
 import {CustomSnackbar} from "../../Shared/customSnackbar";
 import {AlertMessage} from "../../Shared/AlertMessage";
 
-import {
-  AddOutlined,
-  ArrowDropDown,
-  FileDownloadOutlined,
-  FolderZipOutlined,
-  PictureAsPdfOutlined,
-  TableChartOutlined,
-} from "@mui/icons-material";
+import AddOutlined from "@mui/icons-material/AddOutlined";
+import ArrowDropDown from "@mui/icons-material/ArrowDropDown";
+import FileDownloadOutlined from "@mui/icons-material/FileDownloadOutlined";
+import FolderZipOutlined from "@mui/icons-material/FolderZipOutlined";
+import PictureAsPdfOutlined from "@mui/icons-material/PictureAsPdfOutlined";
+import TableChartOutlined from "@mui/icons-material/TableChartOutlined";
 
 import {EventGroupConfiguration} from "../GroupConfiguration/groupConfiguration.class";
 import {useRealtimeConnectionStatus} from "../../Shared/useRealtimeConnectionStatus";

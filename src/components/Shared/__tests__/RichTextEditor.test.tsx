@@ -6,9 +6,9 @@
  * Rendern im StrictMode. Die übrigen Tests der App mocken den Editor weg, darum läuft
  * hier das echte TipTap in jsdom.
  */
+import type {MockInstance} from "vitest";
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {RichTextEditor} from "../RichTextEditor";
@@ -17,10 +17,10 @@ import {RichTextEditor} from "../RichTextEditor";
 const EXPECTED_LINK_REL = "noopener noreferrer nofollow";
 
 describe("RichTextEditor", () => {
-  let consoleWarnSpy: jest.SpyInstance;
+  let consoleWarnSpy: MockInstance;
 
   beforeEach(() => {
-    consoleWarnSpy = jest
+    consoleWarnSpy = vi
       .spyOn(console, "warn")
       .mockImplementation(() => undefined);
   });
@@ -41,7 +41,7 @@ describe("RichTextEditor", () => {
       .join("\n");
 
   it("registriert jede Erweiterung nur einmal", () => {
-    render(<RichTextEditor value="<p>Hallo</p>" onChange={jest.fn()} />);
+    render(<RichTextEditor value="<p>Hallo</p>" onChange={vi.fn()} />);
 
     expect(collectTiptapWarnings()).not.toMatch(/Duplicate extension/);
   });
@@ -50,7 +50,7 @@ describe("RichTextEditor", () => {
     const {container} = render(
       <RichTextEditor
         value='<p><a href="https://chuchipirat.ch">Startseite</a></p>'
-        onChange={jest.fn()}
+        onChange={vi.fn()}
       />,
     );
 
@@ -64,10 +64,10 @@ describe("RichTextEditor", () => {
     const originalElementFromPoint = document.elementFromPoint;
     const originalGetClientRects = Range.prototype.getClientRects;
     const originalGetBoundingClientRect = Range.prototype.getBoundingClientRect;
-    let windowOpenSpy: jest.SpyInstance;
+    let windowOpenSpy: MockInstance;
 
     beforeEach(() => {
-      windowOpenSpy = jest.spyOn(window, "open").mockImplementation(() => null);
+      windowOpenSpy = vi.spyOn(window, "open").mockImplementation(() => null);
 
       // jsdom kennt kein Layout. ProseMirror bestimmt die Klickposition über
       // elementFromPoint und die Rechtecke eines Range; ohne diese Stubs
@@ -92,7 +92,7 @@ describe("RichTextEditor", () => {
       render(
         <RichTextEditor
           value='<p><a href="https://chuchipirat.ch">Startseite</a></p>'
-          onChange={jest.fn()}
+          onChange={vi.fn()}
         />,
       );
 
@@ -104,25 +104,25 @@ describe("RichTextEditor", () => {
 
   it("übernimmt einen neuen Wert von aussen", () => {
     const {rerender} = render(
-      <RichTextEditor value="<p>Erster Text</p>" onChange={jest.fn()} />,
+      <RichTextEditor value="<p>Erster Text</p>" onChange={vi.fn()} />,
     );
     expect(screen.getByText("Erster Text")).toBeInTheDocument();
 
-    rerender(
-      <RichTextEditor value="<p>Zweiter Text</p>" onChange={jest.fn()} />,
-    );
+    rerender(<RichTextEditor value="<p>Zweiter Text</p>" onChange={vi.fn()} />);
 
     expect(screen.getByText("Zweiter Text")).toBeInTheDocument();
     expect(screen.queryByText("Erster Text")).not.toBeInTheDocument();
   });
 
   it("meldet beim Übernehmen eines Werts von aussen keine Änderung zurück", () => {
-    const onChange = jest.fn();
+    const onChange = vi.fn();
     const {rerender} = render(
       <RichTextEditor value="<p>Erster Text</p>" onChange={onChange} />,
     );
 
-    rerender(<RichTextEditor value="<p>Zweiter Text</p>" onChange={onChange} />);
+    rerender(
+      <RichTextEditor value="<p>Zweiter Text</p>" onChange={onChange} />,
+    );
 
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -134,7 +134,7 @@ describe("RichTextEditor", () => {
   it("rendert den Inhalt im StrictMode", () => {
     render(
       <React.StrictMode>
-        <RichTextEditor value="<p>Hallo</p>" onChange={jest.fn()} />
+        <RichTextEditor value="<p>Hallo</p>" onChange={vi.fn()} />
       </React.StrictMode>,
     );
 

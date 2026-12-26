@@ -1,16 +1,14 @@
 import React from "react";
 import * as Sentry from "@sentry/react";
 
-import {
-  Stack,
-  Card,
-  CardHeader,
-  CardActions,
-  CardContent,
-  Typography,
-  Skeleton,
-  Button,
-} from "@mui/material";
+import Stack from "@mui/material/Stack";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import CardActions from "@mui/material/CardActions";
+import CardContent from "@mui/material/CardContent";
+import Typography from "@mui/material/Typography";
+import Skeleton from "@mui/material/Skeleton";
+import Button from "@mui/material/Button";
 import DeleteIcon from "@mui/icons-material/Delete";
 
 import {UserPaymentDetailsDomain} from "./userPaymentDetails.types";
@@ -44,6 +42,25 @@ import {
   PAYMENT_DETAILS_DELETED as TEXT_PAYMENT_DETAILS_DELETED,
 } from "../../constants/text";
 import {AlertMessage} from "../Shared/AlertMessage";
+
+/**
+ * Meldet einen Datenbankfehler der Zahlungsangaben an Sentry, aber nur mit
+ * seinem Text. Ein Supabase-Fehler kann in `details` die abgelehnte Zeile
+ * mit Adresse und IBAN tragen; darum weder den Rohfehler noch `toError(error)`
+ * melden, das ihn als `cause` anhängt. Netzfehler und abgelaufene Sitzungen
+ * sind erwartbar und gehen nicht an Sentry.
+ *
+ * @param error Gefangener Fehler aus dem Repository.
+ * @param context Aktion für `extra.context`, zum Beispiel «Zahlungsangaben laden».
+ * @example
+ * reportPaymentDetailsError(error, "Zahlungsangaben speichern");
+ */
+const reportPaymentDetailsError = (error: unknown, context: string) => {
+  if (isTransientNetworkError(error) || isMissingSessionError(error)) return;
+  Sentry.captureException(new Error(toError(error).message), {
+    extra: {context},
+  });
+};
 
 /**
  * Props der {@link UserPaymentDetailsCard}.
@@ -113,9 +130,7 @@ export const UserPaymentDetailsCard: React.FC<UserPaymentDetailsCardProps> = ({
       .getPaymentDetails(authUser.uid)
       .then((paymentDetails) => setDetails(paymentDetails))
       .catch((error) => {
-        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
-          Sentry.captureException(toError(error));
-        }
+        reportPaymentDetailsError(error, "Zahlungsangaben laden");
         onError(toError(error));
       })
       .finally(() => setIsLoading(false));
@@ -149,7 +164,7 @@ export const UserPaymentDetailsCard: React.FC<UserPaymentDetailsCardProps> = ({
       );
       onSuccess(TEXT_PAYMENT_DETAILS_SAVED);
     } catch (error) {
-      if (!isTransientNetworkError(error)) Sentry.captureException(error);
+      reportPaymentDetailsError(error, "Zahlungsangaben speichern");
       setSaveError(toError(error)); // Dialog bleibt offen, Eingaben bleiben
     } finally {
       setIsSaving(false);
@@ -178,11 +193,7 @@ export const UserPaymentDetailsCard: React.FC<UserPaymentDetailsCardProps> = ({
       setDetails(null);
       onSuccess(TEXT_PAYMENT_DETAILS_DELETED);
     } catch (error) {
-      if (!isTransientNetworkError(error)) {
-        Sentry.captureException(error, {
-          extra: {context: "Zahlungsangaben löschen"},
-        });
-      }
+      reportPaymentDetailsError(error, "Zahlungsangaben löschen");
       onError(toError(error));
     } finally {
       setIsDeleting(false);

@@ -55,7 +55,7 @@ describe("trackVirtualPageview", () => {
   });
 
   test("sendet einen Pageview mit der übergebenen URL über die Callback-Form", () => {
-    const track = jest.fn();
+    const track = vi.fn();
     window.umami = {track};
 
     trackVirtualPageview("/event/:id/materiallist");

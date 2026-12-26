@@ -8,8 +8,8 @@
 import {renderHook, waitFor} from "@testing-library/react";
 import * as Sentry from "@sentry/react";
 
-const mockGetGoalSections = jest.fn();
-const mockGetDonationGoalStats = jest.fn();
+const mockGetGoalSections = vi.fn();
+const mockGetDonationGoalStats = vi.fn();
 
 // Stabile Instanz wie im echten Context — sonst läuft der Effect (database
 // ist Dependency) nach jedem Render erneut.
@@ -19,11 +19,11 @@ const mockDatabase = {
     getDonationGoalStats: mockGetDonationGoalStats,
   },
 };
-jest.mock("../../Database/DatabaseContext", () => ({
+vi.mock("../../Database/DatabaseContext", () => ({
   useDatabase: () => mockDatabase,
 }));
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 import {useDonationGoalData} from "../useDonationGoalData";
 
@@ -35,7 +35,7 @@ const onUnhandledRejection = () => {
 
 describe("useDonationGoalData — Fehlerbehandlung", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     unhandledRejections = 0;
     process.on("unhandledRejection", onUnhandledRejection);
   });

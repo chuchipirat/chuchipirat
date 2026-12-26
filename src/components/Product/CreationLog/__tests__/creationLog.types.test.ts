@@ -44,6 +44,7 @@ describe("Enums des Anlegen-Protokolls", () => {
 
   test("NameHintKind enthält alle Hinweis-Arten der Abgleich-Logik", () => {
     expect(Object.values(NameHintKind).sort()).toEqual([
+      "alias",
       "brand",
       "combination",
       "contains_product",

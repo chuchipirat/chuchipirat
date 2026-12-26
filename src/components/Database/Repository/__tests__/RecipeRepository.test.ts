@@ -7,26 +7,24 @@
  * Admin-Suchmethoden searchByName(), searchByRecipeId(), searchByCreatorId(),
  * searchByCreatorIds().
  */
-import {
-  RecipeRepository,
-  RecipeDomain,
-  RecipeRow,
-} from "../RecipeRepository";
+import {RecipeRepository, RecipeDomain, RecipeRow} from "../RecipeRepository";
 import {STORAGE_OBJECT_PROPERTY} from "../../../Shared/sessionStorageHandler.class";
 import {createSupabaseMock, createQueryMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual("../../../Shared/sessionStorageHandler.class");
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -149,7 +147,11 @@ describe("RecipeRepository", () => {
       // die Werte früher stillschweigend auf 0 zurückgesetzt.
       const domainWithStringTimes = {
         ...testDomain,
-        times: {preparation: "20" as unknown as number, rest: "0" as unknown as number, cooking: "45" as unknown as number},
+        times: {
+          preparation: "20" as unknown as number,
+          rest: "0" as unknown as number,
+          cooking: "45" as unknown as number,
+        },
       };
       const row = repo.toRow(domainWithStringTimes);
       expect(row.time_preparation).toBe(20);
@@ -158,7 +160,10 @@ describe("RecipeRepository", () => {
     });
 
     test("toRow(): fällt bei fehlendem times-Objekt auf 0 zurück", () => {
-      const domainWithoutTimes = {...testDomain, times: undefined as unknown as RecipeDomain["times"]};
+      const domainWithoutTimes = {
+        ...testDomain,
+        times: undefined as unknown as RecipeDomain["times"],
+      };
       const row = repo.toRow(domainWithoutTimes);
       expect(row.time_preparation).toBe(0);
       expect(row.time_rest).toBe(0);
@@ -196,7 +201,10 @@ describe("RecipeRepository", () => {
       const result = await repo.getRecipe("recipe-uuid-001");
 
       expect(supabaseMock.client.from).toHaveBeenCalledWith("recipes");
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("id", "recipe-uuid-001");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "id",
+        "recipe-uuid-001",
+      );
       expect(result).not.toBeNull();
       expect(result!.name).toBe("Spaghetti Bolognese");
     });
@@ -218,8 +226,12 @@ describe("RecipeRepository", () => {
   // ------------------------------------------ */
   describe("getRecipesByIds()", () => {
     test("Lädt mehrere Rezepte mit einer einzigen id-IN-Abfrage (CHUCHIPIRAT-H9)", async () => {
-      const secondRow: RecipeRow = {...testRow, id: "recipe-uuid-002", name: "Risotto"};
-      supabaseMock.queryMock.in = jest
+      const secondRow: RecipeRow = {
+        ...testRow,
+        id: "recipe-uuid-002",
+        name: "Risotto",
+      };
+      supabaseMock.queryMock.in = vi
         .fn()
         .mockResolvedValue({data: [testRow, secondRow], error: null});
 
@@ -240,7 +252,7 @@ describe("RecipeRepository", () => {
     });
 
     test("dedupliziert IDs vor der Abfrage", async () => {
-      supabaseMock.queryMock.in = jest
+      supabaseMock.queryMock.in = vi
         .fn()
         .mockResolvedValue({data: [testRow], error: null});
 
@@ -263,7 +275,7 @@ describe("RecipeRepository", () => {
     });
 
     test("IDs ohne Treffer fehlen in der Map, statt zu crashen", async () => {
-      supabaseMock.queryMock.in = jest
+      supabaseMock.queryMock.in = vi
         .fn()
         .mockResolvedValue({data: [testRow], error: null});
 
@@ -282,10 +294,16 @@ describe("RecipeRepository", () => {
   // ------------------------------------------ */
   describe("getContentChangeDates()", () => {
     test("liefert pro Rezept den Zeitpunkt der letzten inhaltlichen Änderung", async () => {
-      supabaseMock.queryMock.in = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.in = vi.fn().mockResolvedValue({
         data: [
-          {id: "recipe-uuid-001", content_updated_at: "2026-11-09T17:20:00+00:00"},
-          {id: "recipe-uuid-002", content_updated_at: "1970-01-01T00:00:00+00:00"},
+          {
+            id: "recipe-uuid-001",
+            content_updated_at: "2026-11-09T17:20:00+00:00",
+          },
+          {
+            id: "recipe-uuid-002",
+            content_updated_at: "1970-01-01T00:00:00+00:00",
+          },
         ],
         error: null,
       });
@@ -298,17 +316,23 @@ describe("RecipeRepository", () => {
 
       // Eine Anfrage, nur die zwei benötigten Spalten, IDs dedupliziert
       expect(supabaseMock.client.from).toHaveBeenCalledTimes(1);
-      expect(supabaseMock.queryMock.select).toHaveBeenCalledWith("id, content_updated_at");
+      expect(supabaseMock.queryMock.select).toHaveBeenCalledWith(
+        "id, content_updated_at",
+      );
       expect(supabaseMock.queryMock.in).toHaveBeenCalledWith("id", [
         "recipe-uuid-001",
         "recipe-uuid-002",
       ]);
-      expect(result.get("recipe-uuid-001")).toEqual(new Date("2026-11-09T17:20:00Z"));
+      expect(result.get("recipe-uuid-001")).toEqual(
+        new Date("2026-11-09T17:20:00Z"),
+      );
       expect(result.get("recipe-uuid-002")).toEqual(new Date(0));
     });
 
     test("fragt bei jedem Aufruf neu ab, statt den Rezept-Cache zu nutzen", async () => {
-      supabaseMock.queryMock.in = jest.fn().mockResolvedValue({data: [], error: null});
+      supabaseMock.queryMock.in = vi
+        .fn()
+        .mockResolvedValue({data: [], error: null});
 
       await repo.getContentChangeDates(["recipe-uuid-001"]);
       await repo.getContentChangeDates(["recipe-uuid-001"]);
@@ -325,9 +349,13 @@ describe("RecipeRepository", () => {
 
     test("wirft den Supabase-Fehler weiter", async () => {
       const dbError = {code: "42501", message: "permission denied"};
-      supabaseMock.queryMock.in = jest.fn().mockResolvedValue({data: null, error: dbError});
+      supabaseMock.queryMock.in = vi
+        .fn()
+        .mockResolvedValue({data: null, error: dbError});
 
-      await expect(repo.getContentChangeDates(["recipe-uuid-001"])).rejects.toBe(dbError);
+      await expect(
+        repo.getContentChangeDates(["recipe-uuid-001"]),
+      ).rejects.toBe(dbError);
     });
   });
 
@@ -336,7 +364,7 @@ describe("RecipeRepository", () => {
   // ------------------------------------------ */
   describe("getAllPublicRecipes()", () => {
     test("Lädt alle öffentlichen Rezepte sortiert nach Name", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [testRow],
         error: null,
       });
@@ -344,7 +372,10 @@ describe("RecipeRepository", () => {
       const result = await repo.getAllPublicRecipes();
 
       expect(supabaseMock.client.from).toHaveBeenCalledWith("recipes");
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("recipe_type", "public");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "recipe_type",
+        "public",
+      );
       expect(supabaseMock.queryMock.order).toHaveBeenCalledWith("name", {
         ascending: true,
       });
@@ -353,7 +384,7 @@ describe("RecipeRepository", () => {
     });
 
     test("Gibt leeres Array zurück wenn keine öffentlichen Rezepte vorhanden", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [],
         error: null,
       });
@@ -388,7 +419,7 @@ describe("RecipeRepository", () => {
   // ------------------------------------------ */
   describe("deleteRecipe()", () => {
     test("Löscht ein Rezept via delete_recipe RPC", async () => {
-      supabaseMock.client.rpc = jest.fn().mockResolvedValue({
+      supabaseMock.client.rpc = vi.fn().mockResolvedValue({
         data: null,
         error: null,
       });
@@ -402,7 +433,7 @@ describe("RecipeRepository", () => {
 
     test("Wirft Fehler bei DB-Error", async () => {
       const dbError = {message: "RPC failed", code: "42000"};
-      supabaseMock.client.rpc = jest.fn().mockResolvedValue({
+      supabaseMock.client.rpc = vi.fn().mockResolvedValue({
         data: null,
         error: dbError,
       });
@@ -439,32 +470,38 @@ describe("RecipeRepository", () => {
 
   describe("searchByName()", () => {
     test("Ruft ilike mit eingebettetem Suchbegriff auf und gibt Array zurück", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [shortRow],
         error: null,
       });
 
       const results = await repo.searchByName("Gemüse");
 
-      expect(supabaseMock.queryMock.ilike).toHaveBeenCalledWith("name", "%Gemüse%");
+      expect(supabaseMock.queryMock.ilike).toHaveBeenCalledWith(
+        "name",
+        "%Gemüse%",
+      );
       expect(results).toHaveLength(1);
       expect(results[0].name).toBe("Gemüsesuppe");
       expect(results[0].noComments).toBe(5);
     });
 
     test("Wendet typeFilter=public an (eq recipe_type=public)", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [shortRow],
         error: null,
       });
 
       await repo.searchByName("Gemüse", "public");
 
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("recipe_type", "public");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "recipe_type",
+        "public",
+      );
     });
 
     test("Gibt leeres Array zurück wenn keine Treffer", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [],
         error: null,
       });
@@ -479,19 +516,22 @@ describe("RecipeRepository", () => {
   // ------------------------------------------ */
   describe("searchByRecipeId()", () => {
     test("Ruft eq('id', id) auf und gibt Array zurück", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [shortRow],
         error: null,
       });
 
       const results = await repo.searchByRecipeId("short-uuid-001");
 
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("id", "short-uuid-001");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "id",
+        "short-uuid-001",
+      );
       expect(results).toHaveLength(1);
     });
 
     test("Gibt leeres Array zurück wenn Rezept nicht gefunden", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [],
         error: null,
       });
@@ -506,7 +546,7 @@ describe("RecipeRepository", () => {
   // ------------------------------------------ */
   describe("searchByCreatorId()", () => {
     test("Ruft eq('created_by', uid) auf und gibt Array zurück", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [shortRow],
         error: null,
       });
@@ -521,14 +561,17 @@ describe("RecipeRepository", () => {
     });
 
     test("Wendet typeFilter=private an (eq recipe_type=private)", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [],
         error: null,
       });
 
       await repo.searchByCreatorId("creator-uuid-111", "private");
 
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("recipe_type", "private");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "recipe_type",
+        "private",
+      );
     });
   });
 
@@ -537,7 +580,7 @@ describe("RecipeRepository", () => {
   // ------------------------------------------ */
   describe("searchByCreatorIds()", () => {
     test("Ruft in('created_by', uids) auf und gibt Array zurück", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [shortRow],
         error: null,
       });
@@ -571,12 +614,14 @@ describe("RecipeRepository", () => {
       // Zwei parallele COUNT-Queries: select("*", {count, head}).eq().eq()
       // Jede Query braucht ein eigenes Mock, da sie parallel laufen
       const publicMock = createQueryMock();
-      publicMock.eq = jest.fn()
+      publicMock.eq = vi
+        .fn()
         .mockReturnValueOnce(publicMock) // eq("created_by", ...)
         .mockResolvedValueOnce({count: 2, error: null}); // eq("recipe_type", "public")
 
       const privateMock = createQueryMock();
-      privateMock.eq = jest.fn()
+      privateMock.eq = vi
+        .fn()
         .mockReturnValueOnce(privateMock) // eq("created_by", ...)
         .mockResolvedValueOnce({count: 1, error: null}); // eq("recipe_type", "private")
 
@@ -586,20 +631,28 @@ describe("RecipeRepository", () => {
 
       const result = await repo.findRecipeCountsByCreator("auth-uuid-1");
 
-      expect(publicMock.select).toHaveBeenCalledWith("*", {count: "exact", head: true});
-      expect(privateMock.select).toHaveBeenCalledWith("*", {count: "exact", head: true});
+      expect(publicMock.select).toHaveBeenCalledWith("*", {
+        count: "exact",
+        head: true,
+      });
+      expect(privateMock.select).toHaveBeenCalledWith("*", {
+        count: "exact",
+        head: true,
+      });
       expect(result.noRecipesPublic).toBe(2);
       expect(result.noRecipesPrivate).toBe(1);
     });
 
     test("Gibt {0, 0} zurück wenn keine Rezepte vorhanden", async () => {
       const publicMock = createQueryMock();
-      publicMock.eq = jest.fn()
+      publicMock.eq = vi
+        .fn()
         .mockReturnValueOnce(publicMock)
         .mockResolvedValueOnce({count: 0, error: null});
 
       const privateMock = createQueryMock();
-      privateMock.eq = jest.fn()
+      privateMock.eq = vi
+        .fn()
         .mockReturnValueOnce(privateMock)
         .mockResolvedValueOnce({count: 0, error: null});
 
@@ -607,7 +660,9 @@ describe("RecipeRepository", () => {
         .mockReturnValueOnce(publicMock)
         .mockReturnValueOnce(privateMock);
 
-      const result = await repo.findRecipeCountsByCreator("auth-uuid-no-recipes");
+      const result = await repo.findRecipeCountsByCreator(
+        "auth-uuid-no-recipes",
+      );
 
       expect(result.noRecipesPublic).toBe(0);
       expect(result.noRecipesPrivate).toBe(0);
@@ -617,12 +672,14 @@ describe("RecipeRepository", () => {
       const dbError = {message: "Query failed", code: "42000"};
 
       const publicMock = createQueryMock();
-      publicMock.eq = jest.fn()
+      publicMock.eq = vi
+        .fn()
         .mockReturnValueOnce(publicMock)
         .mockResolvedValueOnce({count: null, error: dbError});
 
       const privateMock = createQueryMock();
-      privateMock.eq = jest.fn()
+      privateMock.eq = vi
+        .fn()
         .mockReturnValueOnce(privateMock)
         .mockResolvedValueOnce({count: 0, error: null});
 
@@ -660,7 +717,7 @@ describe("RecipeRepository", () => {
     };
 
     test("Filtert nach recipe_type=variant und variant_event_uid", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [variantShortRow],
         error: null,
       });
@@ -683,7 +740,7 @@ describe("RecipeRepository", () => {
     });
 
     test("Gibt leeres Array zurück wenn keine Varianten vorhanden", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [],
         error: null,
       });
@@ -694,7 +751,7 @@ describe("RecipeRepository", () => {
 
     test("Wirft Fehler bei DB-Error", async () => {
       const dbError = {message: "Query failed", code: "42000"};
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: null,
         error: dbError,
       });
@@ -710,7 +767,10 @@ describe("RecipeRepository", () => {
   // ------------------------------------------ */
   describe("listRecipeShorts()", () => {
     /** Zeile, wie sie `list_recipe_shorts` liefert (snake_case). */
-    const createListRow = (index: number, extra: Record<string, unknown> = {}) => ({
+    const createListRow = (
+      index: number,
+      extra: Record<string, unknown> = {},
+    ) => ({
       id: `recipe-${String(index).padStart(3, "0")}`,
       name: `Rezept ${String(index).padStart(3, "0")}`,
       source: "",
@@ -732,9 +792,7 @@ describe("RecipeRepository", () => {
     });
 
     const mockRpcResult = (rows: unknown[] | null, error: unknown = null) => {
-      supabaseMock.client.rpc = jest
-        .fn()
-        .mockResolvedValue({data: rows, error});
+      supabaseMock.client.rpc = vi.fn().mockResolvedValue({data: rows, error});
     };
 
     test("ruft die RPC mit Standardwerten auf", async () => {
@@ -760,19 +818,22 @@ describe("RecipeRepository", () => {
         limit: 10,
         after: {name: "Rezept 010", uid: "recipe-010"},
       });
-      expect(supabaseMock.client.rpc).toHaveBeenCalledWith("list_recipe_shorts", {
-        p_scope: "public",
-        p_limit: 10,
-        p_search: "hornli",
-        p_diet: "vegan",
-        p_exclude_allergens: ["lactose", "gluten"],
-        p_menu_types: ["main_course", "dessert"],
-        p_outdoor: true,
-        p_only_mine: true,
-        p_event_id: "event-1",
-        p_after_name: "Rezept 010",
-        p_after_id: "recipe-010",
-      });
+      expect(supabaseMock.client.rpc).toHaveBeenCalledWith(
+        "list_recipe_shorts",
+        {
+          p_scope: "public",
+          p_limit: 10,
+          p_search: "hornli",
+          p_diet: "vegan",
+          p_exclude_allergens: ["lactose", "gluten"],
+          p_menu_types: ["main_course", "dessert"],
+          p_outdoor: true,
+          p_only_mine: true,
+          p_event_id: "event-1",
+          p_after_name: "Rezept 010",
+          p_after_id: "recipe-010",
+        },
+      );
     });
 
     test("lässt leere Filter weg (leerer Suchtext, kein Outdoor)", async () => {
@@ -805,7 +866,9 @@ describe("RecipeRepository", () => {
     });
 
     test("genau limit Zeilen: keine weitere Seite", async () => {
-      const rows = Array.from({length: 24}, (_, index) => createListRow(index + 1));
+      const rows = Array.from({length: 24}, (_, index) =>
+        createListRow(index + 1),
+      );
       mockRpcResult(rows);
       const page = await repo.listRecipeShorts({});
       expect(page.recipes).toHaveLength(24);
@@ -814,7 +877,9 @@ describe("RecipeRepository", () => {
     });
 
     test("limit + 1 Zeilen: weitere Seite, die Zusatzzeile wird abgeschnitten", async () => {
-      const rows = Array.from({length: 25}, (_, index) => createListRow(index + 1));
+      const rows = Array.from({length: 25}, (_, index) =>
+        createListRow(index + 1),
+      );
       mockRpcResult(rows);
       const page = await repo.listRecipeShorts({});
       expect(page.recipes).toHaveLength(24);
@@ -838,13 +903,18 @@ describe("RecipeRepository", () => {
     test("leeres Ergebnis (data null)", async () => {
       mockRpcResult(null);
       const page = await repo.listRecipeShorts({});
-      expect(page).toEqual({recipes: [], hasMore: false, nextCursor: null, total: null});
+      expect(page).toEqual({
+        recipes: [],
+        hasMore: false,
+        nextCursor: null,
+        total: null,
+      });
     });
 
     test("reicht ein Abbruch-Signal an die Anfrage weiter", async () => {
       const result = {data: [], error: null};
-      const abortSignal = jest.fn().mockResolvedValue(result);
-      supabaseMock.client.rpc = jest.fn().mockReturnValue({abortSignal});
+      const abortSignal = vi.fn().mockResolvedValue(result);
+      supabaseMock.client.rpc = vi.fn().mockReturnValue({abortSignal});
       const controller = new AbortController();
       await repo.listRecipeShorts({}, controller.signal);
       expect(abortSignal).toHaveBeenCalledWith(controller.signal);
@@ -852,7 +922,9 @@ describe("RecipeRepository", () => {
 
     test("propagiert einen RPC-Fehler", async () => {
       mockRpcResult(null, {message: "boom"});
-      await expect(repo.listRecipeShorts({})).rejects.toEqual({message: "boom"});
+      await expect(repo.listRecipeShorts({})).rejects.toEqual({
+        message: "boom",
+      });
     });
   });
 
@@ -861,13 +933,19 @@ describe("RecipeRepository", () => {
   // ------------------------------------------ */
   describe("getPublicRecipeNames()", () => {
     test("liest nur id und name der öffentlichen Rezepte", async () => {
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
-        data: [{id: "r1", name: "Apfelmus"}, {id: "r2", name: "Birchermüesli"}],
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
+        data: [
+          {id: "r1", name: "Apfelmus"},
+          {id: "r2", name: "Birchermüesli"},
+        ],
         error: null,
       });
       const names = await repo.getPublicRecipeNames();
       expect(supabaseMock.queryMock.select).toHaveBeenCalledWith("id, name");
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("recipe_type", "public");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "recipe_type",
+        "public",
+      );
       expect(names).toEqual([
         {uid: "r1", name: "Apfelmus"},
         {uid: "r2", name: "Birchermüesli"},
@@ -879,21 +957,30 @@ describe("RecipeRepository", () => {
         id: `r${index}`,
         name: `Rezept ${index}`,
       }));
-      supabaseMock.queryMock.range = jest
+      supabaseMock.queryMock.range = vi
         .fn()
         .mockResolvedValueOnce({data: fullPage, error: null})
-        .mockResolvedValueOnce({data: [{id: "last", name: "Letztes"}], error: null});
+        .mockResolvedValueOnce({
+          data: [{id: "last", name: "Letztes"}],
+          error: null,
+        });
       const names = await repo.getPublicRecipeNames();
       expect(names).toHaveLength(1001);
       expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(1, 0, 999);
-      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(2, 1000, 1999);
+      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(
+        2,
+        1000,
+        1999,
+      );
     });
 
     test("propagiert einen Fehler", async () => {
-      supabaseMock.queryMock.range = jest
+      supabaseMock.queryMock.range = vi
         .fn()
         .mockResolvedValue({data: null, error: {message: "boom"}});
-      await expect(repo.getPublicRecipeNames()).rejects.toEqual({message: "boom"});
+      await expect(repo.getPublicRecipeNames()).rejects.toEqual({
+        message: "boom",
+      });
     });
   });
 });

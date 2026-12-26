@@ -519,41 +519,39 @@ export class EventRepository extends BaseRepository<EventDomain, EventRow> {
   }
 
   /* =====================================================================
-  // Zeitscheiben speichern (Replace-Strategie)
+  // Zeitscheiben speichern (via RPC)
   // ===================================================================== */
   /**
    * Ersetzt alle Zeitscheiben eines Events durch die übergebene Liste.
-   * Bestehende Zeitscheiben werden gelöscht, neue werden eingefügt.
+   *
+   * Löschen und Einfügen laufen in der RPC-Funktion `save_event_dates` in einer
+   * Transaktion: Scheitert das Speichern, bleiben die bisherigen Zeitscheiben
+   * erhalten. Die Reihenfolge der Liste bestimmt `sort_order`; eine leere Liste
+   * lehnt die Datenbank ab.
    *
    * @param eventId - Die ID des Events
-   * @param dates - Die neuen Zeitscheiben
-   * @param authUser - Der angemeldete Benutzer (für Audit-Zwecke)
+   * @param dates - Die neuen Zeitscheiben, mindestens eine
+   * @param _authUser - Der angemeldete Benutzer (ungenutzt, die Datenbank kennt ihn)
+   * @throws PostgrestError bei Datenbankfehlern, leerer Liste oder fehlender Berechtigung.
+   *
+   * @example
+   * await repo.saveDates("evt-1", [
+   *   {sortOrder: 0, dateFrom: parseLocalDate("2027-07-10"), dateTo: parseLocalDate("2027-07-17")},
+   * ], authUser);
    */
   async saveDates(
     eventId: string,
     dates: Omit<EventDateDomain, "uid">[],
     _authUser: AuthUser,
   ): Promise<void> {
-    // Alle alten Zeitscheiben löschen
-    const {error: deleteError} = await this.client
-      .from("event_dates")
-      .delete()
-      .eq("event_id", eventId);
-
-    if (deleteError) throw deleteError;
-
-    if (dates.length === 0) return;
-
-    // Neue Zeitscheiben einfügen
-    const rows = dates.map((dateEntry, index) => ({
-      event_id: eventId,
-      sort_order: index * 10,
-      date_from: formatLocalDate(dateEntry.dateFrom),
-      date_to: formatLocalDate(dateEntry.dateTo),
-    }));
-
-    const {error: insertError} = await this.client.from("event_dates").insert(rows);
-    if (insertError) throw insertError;
+    const {error} = await this.client.rpc("save_event_dates", {
+      p_event_id: eventId,
+      p_dates: dates.map((dateEntry) => ({
+        date_from: formatLocalDate(dateEntry.dateFrom),
+        date_to: formatLocalDate(dateEntry.dateTo),
+      })),
+    });
+    if (error) throw error;
   }
 
   /* =====================================================================

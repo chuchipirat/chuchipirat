@@ -1,27 +1,25 @@
 import React from "react";
 import * as Sentry from "@sentry/react";
 
-import {
-  Stack,
-  Backdrop,
-  CircularProgress,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  List,
-  ListItem,
-  ListItemIcon,
-  IconButton,
-  Container,
-  Checkbox,
-  useTheme,
-  Box,
-  AlertColor,
-  Button,
-  Autocomplete,
-} from "@mui/material";
+import Stack from "@mui/material/Stack";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import TextField from "@mui/material/TextField";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import IconButton from "@mui/material/IconButton";
+import Container from "@mui/material/Container";
+import Checkbox from "@mui/material/Checkbox";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Autocomplete from "@mui/material/Autocomplete";
+import {useTheme} from "@mui/material/styles";
+import {AlertColor} from "@mui/material/Alert";
 import Grid from "@mui/material/Grid";
 
 import {
@@ -41,20 +39,18 @@ import {
   FIELD_RESPONSIBLE as TEXT_FIELD_RESPONSIBLE,
 } from "../../../constants/text";
 
-import {MoreVert as MoreVertIcon} from "@mui/icons-material";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 import {useCustomStyles} from "../../../constants/styles";
 
 import AuthUser from "../../Session/authUser.class";
-import {Event,Cook} from "../Event/event.class";
+import {Event, Cook} from "../Event/event.class";
 import {EventGroupConfiguration} from "../GroupConfiguration/groupConfiguration.class";
 import {SnackbarState} from "../../Shared/customSnackbar";
 import {AlertMessage} from "../../Shared/AlertMessage";
 import {RealtimeStatusBanner} from "../../Shared/RealtimeStatusBanner";
 import {useRealtimeConnectionStatus} from "../../Shared/useRealtimeConnectionStatus";
-import {
-  DialogSelectMenues,
-} from "../Menuplan/dialogSelectMenues";
+import {DialogSelectMenues} from "../Menuplan/dialogSelectMenues";
 import {MealRecipe, MenuplanData} from "../Menuplan/menuplan.types";
 import {Utils} from "../../Shared/utils.class";
 import {
@@ -68,7 +64,8 @@ import {
   MasterDataCreateType,
   OnMasterdataCreateProps,
 } from "../Event/event";
-import {MaterialList,
+import {
+  MaterialList,
   MaterialListEntry,
   MaterialListMaterial,
 } from "./materialList.class";
@@ -78,7 +75,8 @@ import {
   EventListCard,
   PositionContextMenu,
 } from "../Event/eventSharedComponents";
-import {DialogMaterial,
+import {
+  DialogMaterial,
   MATERIAL_POP_UP_VALUES_INITIAL_STATE,
   MaterialDialog,
 } from "../../Material/dialogMaterial";
@@ -102,6 +100,7 @@ import {
   itemsDomainToMaterialListItems,
 } from "./materialListAdapter";
 import {CreationOrigin} from "../../Product/CreationLog/creationLog.types";
+import {useNameCheckContext} from "../../Product/NameCheck/useNameCheckContext";
 
 enum ReducerActions {
   SHOW_LOADING,
@@ -247,11 +246,21 @@ const EventMaterialListPage = ({
   const navigationValuesContext = React.useContext(NavigationValuesContext);
 
   const [state, dispatch] = React.useReducer(materialListReducer, initialState);
-  const [highlightedItemUids, setHighlightedItemUids] = React.useState<Set<string>>(new Set());
+  const [highlightedItemUids, setHighlightedItemUids] = React.useState<
+    Set<string>
+  >(new Set());
   const highlightTimeoutRef = React.useRef<
     ReturnType<typeof setTimeout> | undefined
   >(undefined);
-  const realtime = useRealtimeConnectionStatus();
+  // Nur die Funktionen sind stabil, das Objekt ist bei jedem Render neu:
+  // als Dependency würde es den Channel bei jedem Render neu aufbauen.
+  const {
+    overallStatus: realtimeStatus,
+    register: registerRealtime,
+    unregister: unregisterRealtime,
+    setStatus: setRealtimeStatus,
+    retryAll: retryRealtime,
+  } = useRealtimeConnectionStatus();
 
   const [recipeDrawerData, setRecipeDrawerData] =
     React.useState<RecipeDrawerData>(createRecipeDrawerDataInitialValues);
@@ -270,13 +279,19 @@ const EventMaterialListPage = ({
     fetchMissingData,
     onMaterialListUpdate,
     onSelectList: (listUid: string) =>
-      dispatch({type: ReducerActions.SET_SELECTED_LIST_ITEM, payload: {uid: listUid}}),
+      dispatch({
+        type: ReducerActions.SET_SELECTED_LIST_ITEM,
+        payload: {uid: listUid},
+      }),
     onDispatchLoading: (isLoading) =>
       dispatch({type: ReducerActions.SHOW_LOADING, payload: {isLoading}}),
     onDispatchError: (error) =>
       dispatch({type: ReducerActions.GENERIC_ERROR, payload: error}),
     onDispatchSnackbar: (severity, message) =>
-      dispatch({type: ReducerActions.SNACKBAR_SHOW, payload: {severity, message}}),
+      dispatch({
+        type: ReducerActions.SNACKBAR_SHOW,
+        payload: {severity, message},
+      }),
   });
 
   /* ------------------------------------------
@@ -284,7 +299,13 @@ const EventMaterialListPage = ({
   // ------------------------------------------ */
   React.useEffect(() => {
     if (!recipeDrawerData.isLoadingData) return;
-    if (!Object.prototype.hasOwnProperty.call(recipes, recipeDrawerData.recipe.uid)) return;
+    if (
+      !Object.prototype.hasOwnProperty.call(
+        recipes,
+        recipeDrawerData.recipe.uid,
+      )
+    )
+      return;
 
     if (!recipeDrawerData.recipe.name) {
       setRecipeDrawerData((prev) => ({
@@ -334,7 +355,8 @@ const EventMaterialListPage = ({
   // Ref synchron halten, damit der Realtime-Callback immer den aktuellen Stand hat
   React.useEffect(() => {
     if (state.selectedListItem && materialList.lists[state.selectedListItem]) {
-      materialListItemsRef.current = materialList.lists[state.selectedListItem].items;
+      materialListItemsRef.current =
+        materialList.lists[state.selectedListItem].items;
     }
   }, [materialList, state.selectedListItem]);
 
@@ -355,11 +377,14 @@ const EventMaterialListPage = ({
           // Während eines eigenen Saves ignorieren.
           if (saveInProgressRef.current) return;
 
-          const headers = await database.materialLists.getListsForEvent(event.uid);
+          const headers = await database.materialLists.getListsForEvent(
+            event.uid,
+          );
           const reloaded = headersDomainToMaterialList(headers, event.uid);
           for (const header of headers) {
             const items = await database.materialLists.getListItems(header.id);
-            reloaded.lists[header.id].items = itemsDomainToMaterialListItems(items);
+            reloaded.lists[header.id].items =
+              itemsDomainToMaterialListItems(items);
           }
 
           // Highlight-Diff für die aktuell ausgewählte Liste (item.id-basiert).
@@ -372,7 +397,9 @@ const EventMaterialListPage = ({
                   quantity: material.quantity,
                   checked: material.checked,
                   cookName:
-                    material.resolvedCookName ?? material.assignedCookName ?? "",
+                    material.resolvedCookName ??
+                    material.assignedCookName ??
+                    "",
                 },
               ]),
             );
@@ -409,19 +436,21 @@ const EventMaterialListPage = ({
             extra: {context: "Realtime materiallistitems subscription"},
           });
         },
-        (status) => realtime.setStatus("materiallistitems", status),
+        (status) => setRealtimeStatus("materiallistitems", status),
       );
-    realtime.register("materiallistitems", reconnect);
+    registerRealtime("materiallistitems", reconnect);
 
     return () => {
       unsubscribe();
-      realtime.unregister("materiallistitems");
+      unregisterRealtime("materiallistitems");
     };
   }, [
     materialListIdsKey,
     event.uid,
     database,
-    realtime,
+    setRealtimeStatus,
+    registerRealtime,
+    unregisterRealtime,
     state.selectedListItem,
     onMaterialListUpdate,
     saveInProgressRef,
@@ -433,7 +462,8 @@ const EventMaterialListPage = ({
   const onListElementSelect = React.useCallback(
     async (event: React.MouseEvent<HTMLElement, MouseEvent>) => {
       const selectedListItem = event.currentTarget.dataset.uid;
-      if (!selectedListItem || state.selectedListItem === selectedListItem) return;
+      if (!selectedListItem || state.selectedListItem === selectedListItem)
+        return;
 
       dispatch({
         type: ReducerActions.SET_SELECTED_LIST_ITEM,
@@ -456,10 +486,7 @@ const EventMaterialListPage = ({
   /* ------------------------------------------
   // Recipe-Drawer-Handler
   // ------------------------------------------ */
-  const onOpenRecipeDrawer = (
-    menueUid: string,
-    recipeUid: string,
-  ) => {
+  const onOpenRecipeDrawer = (menueUid: string, recipeUid: string) => {
     let mealRecipe: MealRecipe | undefined;
     let recipe = new Recipe();
     recipe.uid = recipeUid;
@@ -507,8 +534,8 @@ const EventMaterialListPage = ({
   return (
     <Stack spacing={2}>
       <RealtimeStatusBanner
-        status={realtime.overallStatus}
-        onRetry={realtime.retryAll}
+        status={realtimeStatus}
+        onRetry={retryRealtime}
       />
       {state.isError && (
         <AlertMessage
@@ -522,7 +549,9 @@ const EventMaterialListPage = ({
       <EventListCard
         cardTitle={TEXT_MATERIAL_LIST}
         cardDescription={TEXT_MATERIAL_LIST_MENUE_SELECTION_DESCRIPTION}
-        outOfDateWarnMessage={TEXT_LIST_ENTRY_MAYBE_OUT_OF_DATE(TEXT_MATERIAL_LIST)}
+        outOfDateWarnMessage={TEXT_LIST_ENTRY_MAYBE_OUT_OF_DATE(
+          TEXT_MATERIAL_LIST,
+        )}
         selectedListItem={state.selectedListItem}
         lists={materialList.lists}
         noOfLists={Object.keys(materialList.lists).length}
@@ -571,7 +600,9 @@ const EventMaterialListPage = ({
         material={handlers.handleMaterialDialogValues.material}
         quantity={handlers.handleMaterialDialogValues.quantity}
         materials={materials}
-        editMode={handlers.handleMaterialDialogValues.material.uid ? true : false}
+        editMode={
+          handlers.handleMaterialDialogValues.material.uid ? true : false
+        }
         handleOk={handlers.onAddMaterialDialogAdd}
         handleClose={handlers.onAddMaterialDialogClose}
         onMaterialCreate={onMaterialCreate}
@@ -583,7 +614,9 @@ const EventMaterialListPage = ({
           dialogOpen={handlers.traceItemDialogValues.open}
           trace={handlers.traceItemDialogValues.trace}
           sortedMenues={handlers.traceItemDialogValues.sortedMenues}
-          hasBeenManualyEdited={handlers.traceItemDialogValues.hasBeenManuallyEdited}
+          hasBeenManualyEdited={
+            handlers.traceItemDialogValues.hasBeenManuallyEdited
+          }
           handleClose={handlers.onDialogTraceItemClose}
           onShowRecipe={onOpenRecipeDrawer}
         />
@@ -680,7 +713,11 @@ interface EventMaterialListListProps {
   onCheckboxClick: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onOpenContexMenu: (event: React.MouseEvent<HTMLButtonElement>) => void;
   onChangeItem: (change: MaterialItemChange) => void;
-  onAssignedCookChange: (itemUid: string, cookId: string | null, cookName: string | null) => void;
+  onAssignedCookChange: (
+    itemUid: string,
+    cookId: string | null,
+    cookName: string | null,
+  ) => void;
 }
 const EventMaterialListList = React.memo(
   ({
@@ -749,7 +786,10 @@ const EventMaterialListList = React.memo(
       ) {
         templateRowIdRef.current = crypto.randomUUID();
       }
-      return prepareItemsForDisplay(materialList.items, templateRowIdRef.current);
+      return prepareItemsForDisplay(
+        materialList.items,
+        templateRowIdRef.current,
+      );
     }, [materialList.items, prepareItemsForDisplay]);
 
     React.useEffect(() => {
@@ -932,7 +972,13 @@ interface DialogHandleMaterialProps {
   materials: Material[];
   editMode: boolean;
   authUser: AuthUser;
-  handleOk: ({material, quantity}: {material: Material; quantity: number}) => void;
+  handleOk: ({
+    material,
+    quantity,
+  }: {
+    material: Material;
+    quantity: number;
+  }) => void;
   handleClose: () => void;
   onMaterialCreate: (material: Material) => void;
 }
@@ -956,6 +1002,12 @@ const DialogHandleMaterial = ({
   onMaterialCreate: onMaterialCreateSuper,
 }: DialogHandleMaterialProps) => {
   const theme = useTheme();
+  // Eine Prüfung für Dropdown und Anlegen-Dialog; Produkte lädt sie selbst.
+  // Beim Ändern ist das Dropdown gesperrt, dann braucht es keine.
+  const nameCheck = useNameCheckContext({
+    materials,
+    isActive: dialogOpen && !editMode,
+  });
 
   const [dialogValues, setDialogValues] = React.useState(
     DIALOG_VALUES_INITIAL_STATE,
@@ -1037,7 +1089,7 @@ const DialogHandleMaterial = ({
     }
   };
   const onMaterialCreate = (material: Material) => {
-    setDialogValues({...dialogValues, material: material});
+    setDialogValues({...dialogValues, material});
     setMaterialAddPopupValues({
       ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
       popUpOpen: false,
@@ -1045,6 +1097,20 @@ const DialogHandleMaterial = ({
     onMaterialCreateSuper(material);
   };
   const onCloseDialogMaterial = () => {
+    setMaterialAddPopupValues({
+      ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
+      popUpOpen: false,
+    });
+  };
+  /**
+   * Übernimmt ein bestehendes Material ins Formular und schliesst den
+   * Material-Dialog. Anders als `onMaterialCreate` ohne Rückmeldung an den
+   * Aufrufer: Es wurde nichts neu angelegt.
+   *
+   * @param material Das gewählte bestehende Material.
+   */
+  const onMaterialChooseExisting = (material: Material) => {
+    setDialogValues({...dialogValues, material});
     setMaterialAddPopupValues({
       ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
       popUpOpen: false,
@@ -1062,6 +1128,7 @@ const DialogHandleMaterial = ({
                 componentKey=""
                 material={dialogValues.material}
                 materials={materials}
+                checkBase={nameCheck.checkBase}
                 disabled={editMode}
                 onChange={onChangeMaterial}
                 error={dialogValidation}
@@ -1095,11 +1162,13 @@ const DialogHandleMaterial = ({
         materialType={materialAddPopupValues.type}
         materialUsable={materialAddPopupValues.usable}
         materials={materials}
+        sharedNameCheck={nameCheck}
         origin={CreationOrigin.MATERIAL_LIST}
         dialogType={MaterialDialog.CREATE}
         dialogOpen={materialAddPopupValues.popUpOpen}
         handleOk={onMaterialCreate}
         handleClose={onCloseDialogMaterial}
+        handleChooseExisting={onMaterialChooseExisting}
         authUser={authUser}
       />
     </React.Fragment>

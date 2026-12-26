@@ -1,21 +1,33 @@
 import React from "react";
 import TextField from "@mui/material/TextField";
 
+import Autocomplete from "@mui/material/Autocomplete";
 import {
-  Autocomplete,
   AutocompleteChangeReason,
   createFilterOptions,
-} from "@mui/material";
+} from "@mui/material/Autocomplete";
 
 import {RecipeProduct} from "../Recipe/recipe.class";
-import {Material, MaterialType, createEmptyMaterial} from "./material.types";
-import {Utils} from "../Shared/utils.class";
+import {createEmptyMaterial, Material} from "./material.types";
 
-import {MATERIAL, ADD, ITEM_CANT_BE_CHANGED} from "../../constants/text";
+import {
+  MATERIAL as TEXT_MATERIAL,
+  ADD as TEXT_ADD,
+  ITEM_CANT_BE_CHANGED as TEXT_ITEM_CANT_BE_CHANGED,
+  NAME_CHECK_DID_YOU_MEAN as TEXT_NAME_CHECK_DID_YOU_MEAN,
+} from "../../constants/text";
 import {TextFieldSize} from "../../constants/defaultValues";
+import {
+  buildDropdownOptions,
+  DropdownGroup,
+  DropdownOption,
+  withoutDropdownGroup,
+} from "../Product/NameCheck/dropdownOptions";
+import {NameCheckBase} from "../Product/NameCheck/nameCheck.types";
+import {DropdownGroupList} from "../Product/NameCheck/dropdownGroupList";
 
 /** Statelose Filterfunktion — wird einmalig auf Modulebene erzeugt. */
-const materialFilter = createFilterOptions<Material>();
+const materialFilter = createFilterOptions<DropdownOption<Material>>();
 
 /**
  * Props für das MaterialAutocomplete.
@@ -29,6 +41,7 @@ const materialFilter = createFilterOptions<Material>();
  * @param onChange - Callback bei Auswahl oder Eingabe.
  * @param error - Fehlerzustand mit Fehlertext.
  * @param size - Grösse des Textfelds.
+ * @param checkBase - Prüfung der Seite; mit ihr schlägt das Dropdown bei wenigen Treffern Materialien vor.
  */
 interface MaterialAutocompleteProps {
   componentKey?: string;
@@ -41,19 +54,11 @@ interface MaterialAutocompleteProps {
     event: React.ChangeEvent<HTMLInputElement>,
     newValue: string | Material | null,
     action: AutocompleteChangeReason,
-    objectId: string
+    objectId: string,
   ) => void;
   error?: {isError: boolean; errorText: string};
   size?: TextFieldSize;
-}
-interface filterHelpWithSortRank {
-  uid: string;
-  name: string;
-  type: MaterialType;
-  sortRank?: number;
-  usable: boolean;
-  qaChecked: boolean;
-  qaCheckedAt: string | null;
+  checkBase?: NameCheckBase | null;
 }
 
 // ===================================================================== */
@@ -70,15 +75,16 @@ const MaterialAutocomplete = ({
   componentKey,
   material,
   materials,
-  label = MATERIAL,
+  label = TEXT_MATERIAL,
   disabled,
   allowCreateNewMaterial = true,
   onChange,
   error,
   size = TextFieldSize.medium,
+  checkBase,
 }: MaterialAutocompleteProps) => {
   return (
-    <Autocomplete
+    <Autocomplete<DropdownOption<Material>, false, false, true>
       id={componentKey ? "material_" + componentKey : "material"}
       key={componentKey ? "material_" + componentKey : "material"}
       // `material` kann bei einem desynchronisierten Rezept-Editor-State
@@ -88,57 +94,37 @@ const MaterialAutocomplete = ({
       onChange={(event, newValue, reason) =>
         onChange(
           event as unknown as React.ChangeEvent<HTMLInputElement>,
-          newValue,
+          newValue && typeof newValue !== "string"
+            ? withoutDropdownGroup(newValue)
+            : newValue,
           reason,
-          componentKey ? "material_" + componentKey : "material"
+          componentKey ? "material_" + componentKey : "material",
         )
       }
-      filterOptions={(options, params) => {
-        let filtered = materialFilter(options, params) as Material[];
-        if (
-          params.inputValue !== "" &&
-          // Sicherstellen, dass kein Produkt mit gleichem Namen erfasst wird
-          materials.find(
-            (material) =>
-              material.name.toLowerCase() === params.inputValue.toLowerCase()
-          ) === undefined &&
-          !params.inputValue.endsWith(ADD)
-        ) {
-          if (allowCreateNewMaterial) {
-            // Hinzufügen-Möglichkeit auch als Produkt reinschmuggeln
-            filtered.push({
-              ...createEmptyMaterial(),
-              name: `"${params.inputValue}" ${ADD}`,
-            });
-          }
-        }
-        // So sortieren, dass Zutaten, die mit den gleichen Zeichen beginnen
-        // vorher angezeigt werden (Salz vor Erdnüsse, gesalzen)
-        let tempFiltered = filtered.map((entry) => {
-          let sortRank: number;
-
-          if (
-            entry.name.substring(0, params.inputValue.length).toLowerCase() ===
-            params.inputValue.toLowerCase()
-          ) {
-            sortRank = 1;
-          } else {
-            sortRank = 100;
-          }
-
-          return {...entry, ...{sortRank: sortRank}};
-        }) as filterHelpWithSortRank[];
-
-        tempFiltered = Utils.sortArray({
-          array: tempFiltered,
-          attributeName: "sortRank",
-        });
-        filtered = tempFiltered.map((entry) => {
-          delete entry.sortRank;
-          return entry;
-        });
-        return filtered;
-      }}
+      filterOptions={(options, params) =>
+        buildDropdownOptions({
+          filtered: materialFilter(options, params),
+          items: materials,
+          inputValue: params.inputValue,
+          checkBase,
+          createAddOption: allowCreateNewMaterial
+            ? (inputValue) => ({
+                ...createEmptyMaterial(),
+                name: `"${inputValue}" ${TEXT_ADD}`,
+              })
+            : undefined,
+        })
+      }
+      groupBy={(option) =>
+        option.dropdownGroup === DropdownGroup.SUGGESTION
+          ? TEXT_NAME_CHECK_DID_YOU_MEAN
+          : ""
+      }
+      renderGroup={(params) => (
+        <DropdownGroupList key={params.key} group={params.group}>
+          {params.children}
+        </DropdownGroupList>
+      )}
       selectOnFocus
       clearOnBlur
       handleHomeEndKeys
@@ -156,7 +142,7 @@ const MaterialAutocomplete = ({
           return option;
         }
 
-        if (option.name.endsWith(ADD)) {
+        if (option.name.endsWith(TEXT_ADD)) {
           const words = option.name.match('".*"');
           if (words && words.length >= 0) {
             return words[0].slice(1, -1);
@@ -189,8 +175,8 @@ const MaterialAutocomplete = ({
             error?.isError
               ? error.errorText
               : disabled
-              ? ITEM_CANT_BE_CHANGED
-              : ""
+                ? TEXT_ITEM_CANT_BE_CHANGED
+                : ""
           }
           size={size}
         />

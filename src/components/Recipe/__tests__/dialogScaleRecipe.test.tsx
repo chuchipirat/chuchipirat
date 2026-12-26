@@ -10,7 +10,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, fireEvent} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {DialogScaleRecipe} from "../dialogScaleRecipe";
@@ -21,12 +20,12 @@ import {DialogScaleRecipe} from "../dialogScaleRecipe";
 
 const baseProps = {
   dialogOpen: true,
-  handleOk: jest.fn(),
-  handleClose: jest.fn(),
+  handleOk: vi.fn(),
+  handleClose: vi.fn(),
   scaledPortions: 4,
 };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 /* ===================================================================
 // ======================== Tests =====================================
@@ -69,7 +68,7 @@ describe("DialogScaleRecipe", () => {
   // 3. OK-Button ruft handleOk mit Werten auf
   // ------------------------------------------ */
   test("OK-Button ruft handleOk mit Portionen und Optionen auf", async () => {
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     render(<DialogScaleRecipe {...baseProps} handleOk={handleOk} />);
 
     const okButton = screen.getByRole("button", {name: "Ok"});
@@ -86,7 +85,7 @@ describe("DialogScaleRecipe", () => {
   // 4. Abbrechen-Button ruft handleClose auf
   // ------------------------------------------ */
   test("Abbrechen-Button ruft handleClose auf", async () => {
-    const handleClose = jest.fn();
+    const handleClose = vi.fn();
     render(<DialogScaleRecipe {...baseProps} handleClose={handleClose} />);
 
     const cancelButton = screen.getByRole("button", {name: "Abbrechen"});

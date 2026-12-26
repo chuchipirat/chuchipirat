@@ -4,16 +4,15 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor, act} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 
 import {DatabaseContext} from "../../Database/DatabaseContext";
 
 /** Mock für auth.getUser — gibt standardmässig einen User zurück */
-const mockGetUser = jest.fn().mockResolvedValue({id: "test-auth-uid"});
+const mockGetUser = vi.fn().mockResolvedValue({id: "test-auth-uid"});
 
 /** Mock für users.findOwnProfile — gibt ein User-Domain-Objekt zurück */
-const mockFindOwnProfile = jest.fn().mockResolvedValue({
+const mockFindOwnProfile = vi.fn().mockResolvedValue({
   uid: "domain-uid-42",
   firstName: "Testina",
   memberId: "M-007",
@@ -23,7 +22,7 @@ const mockFindOwnProfile = jest.fn().mockResolvedValue({
 });
 
 /** Mock für users.registerSignIn */
-const mockRegisterSignIn = jest.fn().mockResolvedValue(undefined);
+const mockRegisterSignIn = vi.fn().mockResolvedValue(undefined);
 
 /** Mock-DatabaseService mit den benötigten Auth- und User-Methoden */
 const mockDatabase = {
@@ -35,18 +34,18 @@ const mockDatabase = {
     registerSignIn: mockRegisterSignIn,
   },
   feeds: {
-    insertFeed: jest.fn().mockResolvedValue(undefined),
+    insertFeed: vi.fn().mockResolvedValue(undefined),
   },
 } as any;
 
 /** Mock: supabaseClient — Edge-Function-Aufruf und Auth-Session simulieren */
-jest.mock("../../Database/supabaseClient", () => ({
+vi.mock("../../Database/supabaseClient", () => ({
   supabase: {
     functions: {
-      invoke: jest.fn().mockResolvedValue({data: null, error: null}),
+      invoke: vi.fn().mockResolvedValue({data: null, error: null}),
     },
     auth: {
-      getSession: jest.fn().mockResolvedValue({
+      getSession: vi.fn().mockResolvedValue({
         data: {session: {user: {app_metadata: {provider: "email"}}}},
       }),
     },
@@ -54,8 +53,8 @@ jest.mock("../../Database/supabaseClient", () => ({
 }));
 
 /** Mock: @sentry/react — captureException wird als noop-Spy erfasst. */
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 // Import nach Mock-Definition, damit die Mocks korrekt greifen
@@ -79,8 +78,8 @@ const renderVerifyEmailPage = () => {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
-  jest.useFakeTimers();
+  vi.clearAllMocks();
+  vi.useFakeTimers();
 
   // Standard-Mocks zurücksetzen
   mockGetUser.mockResolvedValue({id: "test-auth-uid"});
@@ -96,7 +95,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 describe("VerifyEmailPage", () => {
@@ -158,9 +157,7 @@ describe("VerifyEmailPage", () => {
     renderVerifyEmailPage();
 
     await waitFor(() => {
-      expect(Sentry.captureException).toHaveBeenCalledWith(
-        expect.any(Error),
-      );
+      expect(Sentry.captureException).toHaveBeenCalledWith(expect.any(Error));
     });
 
     // Komponente ist trotz Fehler noch gerendert

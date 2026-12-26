@@ -13,7 +13,7 @@ describe("trackServerEvent", () => {
   afterEach(() => {
     global.fetch = originalFetch;
     (globalThis as {Deno?: unknown}).Deno = originalDeno;
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   test("sendet ein Event mit korrektem Payload und Browser-User-Agent an Umami", async () => {
@@ -22,13 +22,16 @@ describe("trackServerEvent", () => {
       UMAMI_WEBSITE_ID: "site-123",
       SITE_URL: "https://chuchipirat.ch",
     });
-    const fetchMock = jest.fn().mockResolvedValue({
+    const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       text: () => Promise.resolve('{"cache":"..."}'),
     });
     global.fetch = fetchMock as unknown as typeof fetch;
 
-    await trackServerEvent("donation_completed", {revenue: 20, currency: "CHF"});
+    await trackServerEvent("donation_completed", {
+      revenue: 20,
+      currency: "CHF",
+    });
 
     expect(fetchMock).toHaveBeenCalledWith(
       "https://umami.example.com/api/send",
@@ -63,17 +66,15 @@ describe("trackServerEvent", () => {
       UMAMI_WEBSITE_ID: "site-123",
       SITE_URL: "https://chuchipirat.ch",
     });
-    global.fetch = jest.fn().mockResolvedValue({
+    global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       text: () => Promise.resolve('{"beep":"boop"}'),
     }) as unknown as typeof fetch;
-    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     await trackServerEvent("donation_completed");
 
-    expect(errorSpy).toHaveBeenCalledWith(
-      expect.stringContaining("verworfen"),
-    );
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("verworfen"));
   });
 
   test("loggt eine Warnung, wenn Umami einen Fehlerstatus zurückgibt", async () => {
@@ -82,23 +83,21 @@ describe("trackServerEvent", () => {
       UMAMI_WEBSITE_ID: "site-123",
       SITE_URL: "https://chuchipirat.ch",
     });
-    global.fetch = jest.fn().mockResolvedValue({
+    global.fetch = vi.fn().mockResolvedValue({
       ok: false,
       status: 400,
       text: () => Promise.resolve("Invalid payload"),
     }) as unknown as typeof fetch;
-    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     await trackServerEvent("donation_completed");
 
-    expect(errorSpy).toHaveBeenCalledWith(
-      expect.stringContaining("HTTP 400"),
-    );
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("HTTP 400"));
   });
 
   test("sendet nichts, wenn UMAMI_HOST fehlt", async () => {
     setDenoEnv({UMAMI_WEBSITE_ID: "site-123"});
-    const fetchMock = jest.fn();
+    const fetchMock = vi.fn();
     global.fetch = fetchMock as unknown as typeof fetch;
 
     await trackServerEvent("donation_completed");
@@ -108,7 +107,7 @@ describe("trackServerEvent", () => {
 
   test("sendet nichts, wenn UMAMI_WEBSITE_ID fehlt", async () => {
     setDenoEnv({UMAMI_HOST: "https://umami.example.com"});
-    const fetchMock = jest.fn();
+    const fetchMock = vi.fn();
     global.fetch = fetchMock as unknown as typeof fetch;
 
     await trackServerEvent("donation_completed");
@@ -117,10 +116,17 @@ describe("trackServerEvent", () => {
   });
 
   test("wirft nicht, wenn fetch fehlschlägt", async () => {
-    setDenoEnv({UMAMI_HOST: "https://umami.example.com", UMAMI_WEBSITE_ID: "site-123"});
-    global.fetch = jest.fn().mockRejectedValue(new Error("network down")) as unknown as typeof fetch;
-    jest.spyOn(console, "error").mockImplementation(() => {});
+    setDenoEnv({
+      UMAMI_HOST: "https://umami.example.com",
+      UMAMI_WEBSITE_ID: "site-123",
+    });
+    global.fetch = vi
+      .fn()
+      .mockRejectedValue(new Error("network down")) as unknown as typeof fetch;
+    vi.spyOn(console, "error").mockImplementation(() => {});
 
-    await expect(trackServerEvent("donation_completed")).resolves.toBeUndefined();
+    await expect(
+      trackServerEvent("donation_completed"),
+    ).resolves.toBeUndefined();
   });
 });

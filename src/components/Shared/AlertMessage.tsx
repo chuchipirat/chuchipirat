@@ -1,5 +1,8 @@
 import type {JSX} from "react";
-import {Alert, AlertColor, AlertTitle, Button} from "@mui/material";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import Button from "@mui/material/Button";
+import {AlertColor} from "@mui/material/Alert";
 import SupabaseMessageHandler from "../Database/supabaseMessageHandler.class";
 import {useCustomStyles} from "../../constants/styles";
 import {isMissingSessionError} from "../../utils/errorUtils";

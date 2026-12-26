@@ -1,16 +1,14 @@
 import React from "react";
 
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Autocomplete,
-  Button,
-  TextField,
-  Alert,
-  AlertTitle,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Autocomplete from "@mui/material/Autocomplete";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
 import Grid from "@mui/material/Grid";
 
 import {
@@ -96,10 +94,10 @@ const DialogCreateUnitConversion = ({
   handleClose,
 }: DialogCreateUnitConversionProps) => {
   const [formFields, setFormFields] = React.useState(
-    UNIT_CONVERSION_ADD_INITIAL_STATE
+    UNIT_CONVERSION_ADD_INITIAL_STATE,
   );
   const [validation, setValidation] = React.useState(
-    UNIT_CONVERSION_VALIDATION_INITIAL_STATE
+    UNIT_CONVERSION_VALIDATION_INITIAL_STATE,
   );
 
   /* ------------------------------------------
@@ -107,7 +105,7 @@ const DialogCreateUnitConversion = ({
   // ------------------------------------------ */
   const onChangeField = (
     event: React.ChangeEvent<HTMLInputElement>,
-    newValue?: Product | Unit | null
+    newValue?: Product | Unit | null,
   ) => {
     let value: string | Product | Unit | null;
     const field = event.target.id.split("-")[0];
@@ -275,131 +273,136 @@ const DialogCreateUnitConversion = ({
         <DialogTitle id="dialogAddUnitConversion">
           {TEXT_CREATE_NEW_UNIT_CONVERSION}
         </DialogTitle>
-      <DialogContent>
-        {unitConversionType === UnitConversionType.PRODUCT && (
-          <Alert severity="info">
-            <AlertTitle>{TEXT_METRIC_SYSTEM}</AlertTitle>
-            {TEXT_HINT_CREATE_IN_METRIC_SYSTEM}
-          </Alert>
-        )}
-        <Grid container spacing={2}>
+        <DialogContent>
           {unitConversionType === UnitConversionType.PRODUCT && (
-            <Grid size={12}>
+            <Alert severity="info">
+              <AlertTitle>{TEXT_METRIC_SYSTEM}</AlertTitle>
+              {TEXT_HINT_CREATE_IN_METRIC_SYSTEM}
+            </Alert>
+          )}
+          <Grid container spacing={2}>
+            {unitConversionType === UnitConversionType.PRODUCT && (
+              <Grid size={12}>
+                <Autocomplete
+                  id={"product"}
+                  value={formFields.product}
+                  options={products}
+                  autoSelect
+                  autoHighlight
+                  getOptionLabel={(product) => product.name}
+                  onChange={(event, newValue) => {
+                    onChangeField(
+                      event as React.ChangeEvent<HTMLInputElement>,
+                      newValue,
+                    );
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      margin="normal"
+                      label={TEXT_PRODUCT}
+                      error={validation.product.hasError}
+                      helperText={validation.product.helperText}
+                    />
+                  )}
+                />
+              </Grid>
+            )}
+            <Grid size={6}>
+              <TextField
+                error={validation.denominator.hasError}
+                margin="normal"
+                id="denominator"
+                name="denominator"
+                value={formFields.denominator}
+                required
+                fullWidth
+                onChange={onChangeField}
+                label={TEXT_DENOMINATOR}
+                type="number"
+                helperText={validation.denominator.helperText}
+              />
+            </Grid>
+            <Grid size={6}>
               <Autocomplete
-                id={"product"}
-                value={formFields.product}
-                options={products}
+                id={"fromUnit"}
+                value={formFields.fromUnit}
+                options={units}
                 autoSelect
                 autoHighlight
-                getOptionLabel={(product) => product.name}
+                getOptionLabel={(unit) => unit.key}
                 onChange={(event, newValue) => {
                   onChangeField(
                     event as React.ChangeEvent<HTMLInputElement>,
-                    newValue
+                    newValue,
                   );
                 }}
                 renderInput={(params) => (
                   <TextField
                     {...params}
                     margin="normal"
-                    label={TEXT_PRODUCT}
-                    error={validation.product.hasError}
-                    helperText={validation.product.helperText}
+                    label={TEXT_UNIT_FROM}
+                    error={validation.fromUnit.hasError}
+                    helperText={validation.fromUnit.helperText}
                   />
                 )}
               />
             </Grid>
-          )}
-          <Grid size={6}>
-            <TextField
-              error={validation.denominator.hasError}
-              margin="normal"
-              id="denominator"
-              name="denominator"
-              value={formFields.denominator}
-              required
-              fullWidth
-              onChange={onChangeField}
-              label={TEXT_DENOMINATOR}
-              type="number"
-              helperText={validation.denominator.helperText}
-            />
+            <Grid size={6}>
+              <TextField
+                error={validation.numerator.hasError}
+                margin="normal"
+                id="numerator"
+                name="numerator"
+                value={formFields.numerator}
+                required
+                fullWidth
+                onChange={onChangeField}
+                label={TEXT_NUMERATOR}
+                type="number"
+                helperText={validation.numerator.helperText}
+              />
+            </Grid>
+            <Grid size={6}>
+              <Autocomplete
+                id={"toUnit"}
+                value={formFields.toUnit}
+                options={units}
+                autoSelect
+                autoHighlight
+                getOptionLabel={(unit) => unit.key}
+                onChange={(event, newValue) => {
+                  onChangeField(
+                    event as React.ChangeEvent<HTMLInputElement>,
+                    newValue,
+                  );
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    margin="normal"
+                    label={TEXT_UNIT_TO}
+                    error={validation.toUnit.hasError}
+                    helperText={validation.toUnit.helperText}
+                  />
+                )}
+              />
+            </Grid>
           </Grid>
-          <Grid size={6}>
-            <Autocomplete
-              id={"fromUnit"}
-              value={formFields.fromUnit}
-              options={units}
-              autoSelect
-              autoHighlight
-              getOptionLabel={(unit) => unit.key}
-              onChange={(event, newValue) => {
-                onChangeField(
-                  event as React.ChangeEvent<HTMLInputElement>,
-                  newValue
-                );
-              }}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  margin="normal"
-                  label={TEXT_UNIT_FROM}
-                  error={validation.fromUnit.hasError}
-                  helperText={validation.fromUnit.helperText}
-                />
-              )}
-            />
-          </Grid>
-          <Grid size={6}>
-            <TextField
-              error={validation.numerator.hasError}
-              margin="normal"
-              id="numerator"
-              name="numerator"
-              value={formFields.numerator}
-              required
-              fullWidth
-              onChange={onChangeField}
-              label={TEXT_NUMERATOR}
-              type="number"
-              helperText={validation.numerator.helperText}
-            />
-          </Grid>
-          <Grid size={6}>
-            <Autocomplete
-              id={"toUnit"}
-              value={formFields.toUnit}
-              options={units}
-              autoSelect
-              autoHighlight
-              getOptionLabel={(unit) => unit.key}
-              onChange={(event, newValue) => {
-                onChangeField(
-                  event as React.ChangeEvent<HTMLInputElement>,
-                  newValue
-                );
-              }}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  margin="normal"
-                  label={TEXT_UNIT_TO}
-                  error={validation.toUnit.hasError}
-                  helperText={validation.toUnit.helperText}
-                />
-              )}
-            />
-          </Grid>
-        </Grid>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onCancelClick} color="primary" variant="outlined" type="button">
-          {TEXT_CANCEL}
-        </Button>
-        <Button color="primary" variant="contained" type="submit">
-          {TEXT_CREATE}
-        </Button>
-      </DialogActions>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={onCancelClick}
+            color="primary"
+            variant="outlined"
+            type="button"
+          >
+            {TEXT_CANCEL}
+          </Button>
+          <Button color="primary" variant="contained" type="submit">
+            {TEXT_CREATE}
+          </Button>
+        </DialogActions>
       </form>
     </Dialog>
   );

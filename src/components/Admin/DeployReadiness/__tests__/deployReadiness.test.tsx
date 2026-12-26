@@ -11,7 +11,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 import React from "react";
 import * as Sentry from "@sentry/react";
 import {render, screen, waitFor, act} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -29,26 +28,30 @@ import {BUTTON_RELOAD_PAGE as TEXT_BUTTON_RELOAD_PAGE} from "../../../../constan
 // ======================== Mock-Setup ================================
 // =================================================================== */
 
-const mockNavigate = jest.fn();
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
+const mockNavigate = vi.fn();
+vi.mock("react-router", async () => ({
+  ...(await vi.importActual<typeof import("react-router")>("react-router")),
   useNavigate: () => mockNavigate,
 }));
 
-jest.mock("../../../../constants/imageRepository", () => ({
+vi.mock("../../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({SIGN_IN_HEADER: "test-image.png"}),
   },
 }));
 
-jest.mock("../../../Session/authUserContext", () => ({
-  useAuthUser: () => ({uid: "admin-1", email: "admin@test.ch", roles: ["admin"]}),
+vi.mock("../../../Session/authUserContext", () => ({
+  useAuthUser: () => ({
+    uid: "admin-1",
+    email: "admin@test.ch",
+    roles: ["admin"],
+  }),
 }));
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
-const mockGetRunningEvents = jest.fn();
-const mockGetRecentActivity = jest.fn();
+const mockGetRunningEvents = vi.fn();
+const mockGetRecentActivity = vi.fn();
 const mockDatabase = {
   adminOps: {
     getRunningEvents: mockGetRunningEvents,
@@ -67,14 +70,14 @@ const renderPage = () =>
 
 /** Simuliert ein Handy-Viewport, damit die Kartenansicht gerendert wird. */
 const mockMobileViewport = () => {
-  window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
     matches: true,
     media: query,
-    addListener: jest.fn(),
-    removeListener: jest.fn(),
-    addEventListener: jest.fn(),
-    removeEventListener: jest.fn(),
-    dispatchEvent: jest.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
   }));
 };
 
@@ -101,7 +104,7 @@ const createActivity = (
 });
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockMobileViewport();
   mockGetRunningEvents.mockResolvedValue([]);
   mockGetRecentActivity.mockResolvedValue([]);
@@ -168,35 +171,39 @@ describe("DeployReadinessPage", () => {
   });
 
   test("aktualisiert automatisch nach dem Intervall", async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     try {
       renderPage();
-      await waitFor(() => expect(mockGetRunningEvents).toHaveBeenCalledTimes(1));
+      await waitFor(() =>
+        expect(mockGetRunningEvents).toHaveBeenCalledTimes(1),
+      );
 
       await act(async () => {
-        jest.advanceTimersByTime(AUTO_REFRESH_INTERVAL_MS);
+        vi.advanceTimersByTime(AUTO_REFRESH_INTERVAL_MS);
       });
 
       expect(mockGetRunningEvents).toHaveBeenCalledTimes(2);
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
 
   test("stoppt den Auto-Refresh beim Verlassen der Seite", async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     try {
       const {unmount} = renderPage();
-      await waitFor(() => expect(mockGetRunningEvents).toHaveBeenCalledTimes(1));
+      await waitFor(() =>
+        expect(mockGetRunningEvents).toHaveBeenCalledTimes(1),
+      );
 
       unmount();
       await act(async () => {
-        jest.advanceTimersByTime(AUTO_REFRESH_INTERVAL_MS * 3);
+        vi.advanceTimersByTime(AUTO_REFRESH_INTERVAL_MS * 3);
       });
 
       expect(mockGetRunningEvents).toHaveBeenCalledTimes(1);
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
 

@@ -12,18 +12,22 @@ import {
 import {STORAGE_OBJECT_PROPERTY} from "../../../Shared/sessionStorageHandler.class";
 import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
+import {ItemDeactivationReason} from "../../../Product/Matching/productMatching.types";
+import {MaterialType} from "../../../Material/material.types";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual("../../../Shared/sessionStorageHandler.class");
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -43,6 +47,9 @@ const testRow: MaterialRow = {
   updated_by: "45e3ab65-7c56-4f0d-8a39-6db543c43dd7",
   qa_checked: false,
   qa_checked_at: null,
+  deactivation_reason: null,
+  deactivation_note: null,
+  replacement_material_id: null,
 };
 
 const testRow2: MaterialRow = {
@@ -57,6 +64,19 @@ const testRow2: MaterialRow = {
   updated_by: "45e3ab65-7c56-4f0d-8a39-6db543c43dd7",
   qa_checked: false,
   qa_checked_at: null,
+  deactivation_reason: ItemDeactivationReason.NOT_A_PRODUCT,
+  deactivation_note: null,
+  replacement_material_id: "mat-uuid-001",
+};
+
+/** Deaktivierungs-Spalten des Müllsacks wie in `testRow2`. */
+const BAG_DEACTIVATION_COLUMNS = {
+  id: testRow2.id,
+  name: testRow2.name,
+  deactivation_reason: testRow2.deactivation_reason,
+  deactivation_note: testRow2.deactivation_note,
+  replacement_material_id: testRow2.replacement_material_id,
+  type: testRow2.type,
 };
 
 const testDomain: MaterialDomain = {
@@ -66,6 +86,7 @@ const testDomain: MaterialDomain = {
   usable: true,
   qaChecked: false,
   qaCheckedAt: null,
+  deactivation: null,
 };
 
 const authUser = {uid: "auth-uuid-123"} as AuthUser;
@@ -135,7 +156,7 @@ describe("MaterialRepository", () => {
   describe("getAllMaterials()", () => {
     test("Lädt alle Materialien ohne Filter (Standard)", async () => {
       const mockData = [testRow, testRow2];
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -156,7 +177,7 @@ describe("MaterialRepository", () => {
 
     test("Lädt nur aktive Materialien wenn onlyUsable=true", async () => {
       const mockData = [testRow];
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -169,7 +190,7 @@ describe("MaterialRepository", () => {
     });
 
     test("Gibt leeres Array zurück wenn keine Materialien vorhanden", async () => {
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: [],
         error: null,
       });
@@ -179,13 +200,16 @@ describe("MaterialRepository", () => {
     });
 
     test("Lädt eine zweite Seite nach, wenn die erste Seite voll ist", async () => {
-      const fullPage: MaterialRow[] = Array.from({length: 1000}, (_, index) => ({
-        ...testRow,
-        id: `mat-uuid-${index}`,
-      }));
+      const fullPage: MaterialRow[] = Array.from(
+        {length: 1000},
+        (_, index) => ({
+          ...testRow,
+          id: `mat-uuid-${index}`,
+        }),
+      );
       const secondPage = [testRow2];
 
-      supabaseMock.queryMock.range = jest
+      supabaseMock.queryMock.range = vi
         .fn()
         .mockResolvedValueOnce({data: fullPage, error: null})
         .mockResolvedValueOnce({data: secondPage, error: null});
@@ -193,8 +217,132 @@ describe("MaterialRepository", () => {
       const result = await repo.getAllMaterials();
 
       expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(1, 0, 999);
-      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(2, 1000, 1999);
+      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(
+        2,
+        1000,
+        1999,
+      );
       expect(result).toHaveLength(1001);
+    });
+  });
+
+  /* ------------------------------------------
+  // getDeactivatedMaterials()
+  // ------------------------------------------ */
+  describe("Deaktivierung", () => {
+    test("toDomain(): aktiv ohne, deaktiviert mit Deaktivierung", () => {
+      expect(repo.toDomain(testRow).deactivation).toBeNull();
+      expect(repo.toDomain(testRow2).deactivation).toEqual({
+        reason: ItemDeactivationReason.NOT_A_PRODUCT,
+        note: null,
+        replacementUid: "mat-uuid-001",
+      });
+    });
+
+    test("toRow(): ohne Angabe bleiben die Spalten weg", () => {
+      const row = repo.toRow({...testDomain, deactivation: undefined});
+
+      expect(row).not.toHaveProperty("deactivation_reason");
+      expect(row).not.toHaveProperty("replacement_material_id");
+    });
+
+    test("toRow(): Deaktivierung in die Material-Spalte", () => {
+      const row = repo.toRow({
+        ...testDomain,
+        usable: false,
+        deactivation: {
+          reason: ItemDeactivationReason.BRAND,
+          note: "Marke",
+          replacementUid: "mat-uuid-009",
+        },
+      });
+
+      expect(row).toEqual(
+        expect.objectContaining({
+          deactivation_reason: "brand",
+          deactivation_note: "Marke",
+          replacement_material_id: "mat-uuid-009",
+        }),
+      );
+      expect(row).not.toHaveProperty("replacement_product_id");
+    });
+  });
+
+  describe("getDeactivatedMaterials()", () => {
+    test("lädt ID, Name, Typ und Deaktivierung der deaktivierten Materialien, nach Name", async () => {
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
+        data: [BAG_DEACTIVATION_COLUMNS],
+        error: null,
+      });
+
+      await repo.getDeactivatedMaterials();
+
+      expect(supabaseMock.client.from).toHaveBeenCalledWith("materials");
+      expect(supabaseMock.queryMock.select).toHaveBeenCalledWith(
+        "id, name, type, deactivation_reason, deactivation_note, replacement_material_id",
+      );
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("usable", false);
+      expect(supabaseMock.queryMock.order).toHaveBeenCalledWith("name", {
+        ascending: true,
+      });
+      expect(supabaseMock.queryMock.range).toHaveBeenCalledWith(0, 999);
+    });
+
+    test("liefert uid, Name, Typ und Deaktivierung, sonst nichts", async () => {
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
+        data: [BAG_DEACTIVATION_COLUMNS],
+        error: null,
+      });
+
+      const result = await repo.getDeactivatedMaterials();
+
+      expect(result).toEqual([
+        {
+          uid: "mat-uuid-002",
+          name: "Müllsack",
+          type: MaterialType.consumable,
+          deactivation: {
+            reason: ItemDeactivationReason.NOT_A_PRODUCT,
+            note: null,
+            replacementUid: "mat-uuid-001",
+          },
+        },
+      ]);
+    });
+
+    test("lädt eine zweite Seite nach, wenn die erste voll ist", async () => {
+      const fullPage = Array.from({length: 1000}, (_, index) => ({
+        id: `mat-uuid-${index}`,
+        name: `Material ${index}`,
+      }));
+      supabaseMock.queryMock.range = vi
+        .fn()
+        .mockResolvedValueOnce({data: fullPage, error: null})
+        .mockResolvedValueOnce({
+          data: [{id: testRow2.id, name: testRow2.name}],
+          error: null,
+        });
+
+      const result = await repo.getDeactivatedMaterials();
+
+      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(1, 0, 999);
+      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(
+        2,
+        1000,
+        1999,
+      );
+      expect(result).toHaveLength(1001);
+    });
+
+    test("wirft den Fehler der Abfrage weiter", async () => {
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
+        data: null,
+        error: {message: "Query failed"},
+      });
+
+      await expect(repo.getDeactivatedMaterials()).rejects.toEqual({
+        message: "Query failed",
+      });
     });
   });
 
@@ -228,7 +376,14 @@ describe("MaterialRepository", () => {
 
       const materials: MaterialDomain[] = [
         testDomain,
-        {uid: "mat-uuid-002", name: "Müllsack", type: 1, usable: false, qaChecked: false, qaCheckedAt: null},
+        {
+          uid: "mat-uuid-002",
+          name: "Müllsack",
+          type: 1,
+          usable: false,
+          qaChecked: false,
+          qaCheckedAt: null,
+        },
       ];
       await repo.saveAllMaterials(materials, authUser);
 

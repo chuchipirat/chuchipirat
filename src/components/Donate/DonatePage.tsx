@@ -9,14 +9,12 @@ import {useSearchParams} from "react-router";
 import {trackEvent} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
 
-import {
-  Container,
-  Card,
-  CardContent,
-  Typography,
-  Stack,
-  Alert,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Typography from "@mui/material/Typography";
+import Stack from "@mui/material/Stack";
+import Alert from "@mui/material/Alert";
 
 import {
   DONATE as TEXT_DONATE,

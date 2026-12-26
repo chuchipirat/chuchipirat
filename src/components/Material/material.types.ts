@@ -5,6 +5,10 @@
  * Der numerische Enum bleibt aus Kompatibilitätsgründen erhalten —
  * eine Umstellung auf String-Enums ist als Tech-Debt geplant.
  */
+import {
+  DeactivatedItem,
+  ItemDeactivation,
+} from "../Product/Matching/productMatching.types";
 
 // HINT💡:
 // wird dies erweitert, muss auch im Cloud-Function File index
@@ -25,6 +29,7 @@ export enum MaterialType {
  * @param usable - Ob das Material aktiv/nutzbar ist.
  * @param qaChecked - Ob das Material qualitätsgeprüft wurde.
  * @param qaCheckedAt - Zeitpunkt der letzten QA-Prüfung (ISO-String oder null).
+ * @param deactivation - `null` aktiv, `undefined` beim Speichern «nicht anfassen».
  */
 export type Material = {
   uid: string;
@@ -33,6 +38,7 @@ export type Material = {
   usable: boolean;
   qaChecked: boolean;
   qaCheckedAt: string | null;
+  deactivation?: ItemDeactivation | null;
 };
 
 /**
@@ -52,3 +58,13 @@ export function createEmptyMaterial(): Material {
     qaCheckedAt: null,
   };
 }
+
+/**
+ * Deaktiviertes Material mit seinem Typ. Der Typ entscheidet, in welche Liste
+ * es gehört: Verbrauchsmaterial in die Einkaufsliste, Gebrauchsmaterial in die
+ * Materialliste.
+ */
+export type DeactivatedMaterial = DeactivatedItem & {
+  /** Verbrauchs- oder Gebrauchsmaterial. */
+  type: MaterialType;
+};

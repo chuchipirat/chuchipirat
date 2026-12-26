@@ -192,6 +192,9 @@ export const getMatchingHelpPage = ({
           case ROUTES.SYSTEM_DEPLOY_READINESS:
             page = "deploy_readiness";
             break;
+          case ROUTES.SYSTEM_PRODUCT_MATCHING:
+            page = "product_matching";
+            break;
           default:
             page = "system";
         }

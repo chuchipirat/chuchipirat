@@ -6,16 +6,14 @@
  * (Produkte, Materialien, Portionen).
  */
 import React, {useState} from "react";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  FormGroup,
-  FormControlLabel,
-  Switch,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
+import FormGroup from "@mui/material/FormGroup";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Switch from "@mui/material/Switch";
 
 import {
   CANCEL as TEXT_CANCEL,
@@ -25,7 +23,6 @@ import {
   MENUPLAN_PDF_SHOW_MATERIALS as TEXT_MENUPLAN_PDF_SHOW_MATERIALS,
   MENUPLAN_PDF_SHOW_PORTIONS as TEXT_MENUPLAN_PDF_SHOW_PORTIONS,
 } from "../../../constants/text";
-
 
 /**
  * Optionen für den Menüplan-PDF-Export.
@@ -60,7 +57,6 @@ interface DialogMenuplanPdfOptionsProps {
   onCancel: () => void;
 }
 
-
 /**
  * Dialog mit Schaltern für die Menüplan-PDF-Exportoptionen.
  *
@@ -77,7 +73,7 @@ const DialogMenuplanPdfOptions = ({
   onCancel,
 }: DialogMenuplanPdfOptionsProps) => {
   const [options, setOptions] = useState<MenuplanPdfOptions>(
-    MENUPLAN_PDF_OPTIONS_INITIAL
+    MENUPLAN_PDF_OPTIONS_INITIAL,
   );
 
   const handleToggle = (key: keyof MenuplanPdfOptions) => {

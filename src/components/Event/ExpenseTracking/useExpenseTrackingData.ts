@@ -52,6 +52,13 @@ export const useExpenseTrackingData = ({
   realtime,
   saveInProgressRef,
 }: UseExpenseTrackingDataParams) => {
+  // Nur die Funktionen sind stabil, `realtime` ist bei jedem Render neu:
+  // als Dependency würde es die Channels bei jedem Render neu aufbauen.
+  const {
+    register: registerRealtime,
+    unregister: unregisterRealtime,
+    setStatus: setRealtimeStatus,
+  } = realtime;
   const authUser = useAuthUser();
   const [state, dispatch] = React.useReducer(
     expenseTrackingReducer,
@@ -208,9 +215,6 @@ export const useExpenseTrackingData = ({
   // Realtime: `onChange` liefert keinen Payload, daher wird bei jeder
   // Änderung neu geladen. Ein eigener Save löst ebenfalls ein Echo aus — das
   // ist harmlos, weil der Reload idempotent ist und dieselben Daten liefert.
-  // Zu `realtime` werden nur die (stabilen) Funktionen als Dependencies
-  // geführt: `useRealtimeConnectionStatus()` gibt bei jedem Render ein neues
-  // Objekt zurück, sonst würde der Channel bei jedem Render neu aufgebaut.
   React.useEffect(() => {
     if (!event.uid || hasDonation !== true || !authUser) return;
 
@@ -222,17 +226,17 @@ export const useExpenseTrackingData = ({
           extra: {context: "Realtime budgets subscription"},
         }),
       (status) => {
-        realtime.setStatus("budgets", status);
+        setRealtimeStatus("budgets", status);
         // Nach einem Verbindungsabbruch sind Änderungen verpasst worden, die
         // Realtime nicht nachliefert — daher einmalig neu laden.
         if (status === "connected") void loadDataAndHighlightChanges();
       },
     );
 
-    realtime.register("budgets", reconnect);
+    registerRealtime("budgets", reconnect);
     return () => {
       unsubscribe();
-      realtime.unregister("budgets");
+      unregisterRealtime("budgets");
     };
   }, [
     hasDonation,
@@ -240,9 +244,9 @@ export const useExpenseTrackingData = ({
     event.uid,
     database,
     loadDataAndHighlightChanges,
-    realtime.setStatus,
-    realtime.register,
-    realtime.unregister,
+    setRealtimeStatus,
+    registerRealtime,
+    unregisterRealtime,
   ]);
   /* ------------------------------------------
   // Realtime-Subscription für Ausgaben
@@ -250,9 +254,6 @@ export const useExpenseTrackingData = ({
   // Realtime: `onChange` liefert keinen Payload, daher wird bei jeder
   // Änderung neu geladen. Ein eigener Save löst ebenfalls ein Echo aus — das
   // ist harmlos, weil der Reload idempotent ist und dieselben Daten liefert.
-  // Zu `realtime` werden nur die (stabilen) Funktionen als Dependencies
-  // geführt: `useRealtimeConnectionStatus()` gibt bei jedem Render ein neues
-  // Objekt zurück, sonst würde der Channel bei jedem Render neu aufgebaut.
 
   React.useEffect(() => {
     if (!event.uid || hasDonation !== true || !authUser) return;
@@ -265,15 +266,15 @@ export const useExpenseTrackingData = ({
           extra: {context: "Realtime expenses subscription"},
         }),
       (status) => {
-        realtime.setStatus("expenses", status);
+        setRealtimeStatus("expenses", status);
         if (status === "connected") void loadDataAndHighlightChanges();
       },
     );
 
-    realtime.register("expenses", reconnect);
+    registerRealtime("expenses", reconnect);
     return () => {
       unsubscribe();
-      realtime.unregister("expenses");
+      unregisterRealtime("expenses");
     };
   }, [
     hasDonation,
@@ -281,9 +282,9 @@ export const useExpenseTrackingData = ({
     event.uid,
     database,
     loadDataAndHighlightChanges,
-    realtime.setStatus,
-    realtime.register,
-    realtime.unregister,
+    setRealtimeStatus,
+    registerRealtime,
+    unregisterRealtime,
   ]);
 
   return {

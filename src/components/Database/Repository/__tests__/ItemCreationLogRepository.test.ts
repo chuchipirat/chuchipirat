@@ -14,23 +14,24 @@ import {
   LEGACY_RULES_VERSION,
   ItemCreationLogRow,
 } from "../../../Product/CreationLog/creationLog.types";
+import {ItemLogTable} from "../../../Product/CreationLog/creationStats.types";
 import {NameHintKind} from "../../../Product/Matching/nameHint.types";
 import {STORAGE_OBJECT_PROPERTY} from "../../../Shared/sessionStorageHandler.class";
 import {createSupabaseMock} from "../__mocks__/supabaseMock";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual(
-    "../../../Shared/sessionStorageHandler.class",
-  );
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -159,7 +160,7 @@ describe("ItemCreationLogRepository", () => {
   // ------------------------------------------ */
   describe("logCreation()", () => {
     test("fügt genau eine Zeile in item_creation_logs ein", async () => {
-      supabaseMock.queryMock.insert = jest
+      supabaseMock.queryMock.insert = vi
         .fn()
         .mockResolvedValue({data: null, error: null});
 
@@ -175,7 +176,7 @@ describe("ItemCreationLogRepository", () => {
     });
 
     test("liest die eingefügte Zeile nicht zurück (RLS: lesen nur Admins)", async () => {
-      supabaseMock.queryMock.insert = jest
+      supabaseMock.queryMock.insert = vi
         .fn()
         .mockResolvedValue({data: null, error: null});
 
@@ -186,7 +187,7 @@ describe("ItemCreationLogRepository", () => {
     });
 
     test("gibt nichts zurück", async () => {
-      supabaseMock.queryMock.insert = jest
+      supabaseMock.queryMock.insert = vi
         .fn()
         .mockResolvedValue({data: null, error: null});
 
@@ -194,14 +195,140 @@ describe("ItemCreationLogRepository", () => {
     });
 
     test("wirft den Fehler der Datenbank weiter", async () => {
-      const databaseError = {code: "23514", message: "violates check constraint"};
-      supabaseMock.queryMock.insert = jest
+      const databaseError = {
+        code: "23514",
+        message: "violates check constraint",
+      };
+      supabaseMock.queryMock.insert = vi
         .fn()
         .mockResolvedValue({data: null, error: databaseError});
 
       await expect(repo.logCreation(createdEntry)).rejects.toEqual(
         databaseError,
       );
+    });
+  });
+
+  /* ------------------------------------------
+  // Auswertung (nur Admins)
+  // ------------------------------------------ */
+  describe("getCreationStats()", () => {
+    const groupRow = {
+      rules_version: 1,
+      item_type: CreationItemType.PRODUCT,
+      is_admin_origin: false,
+      decision: CreationDecision.CANCELLED,
+      hint_kinds: [NameHintKind.BRAND, NameHintKind.SIMILAR_PRODUCT],
+      later_merged: false,
+      later_deleted: false,
+      log_count: 2,
+    };
+
+    test("ruft get_item_creation_stats mit dem Startzeitpunkt als ISO-Text auf", async () => {
+      supabaseMock.client.rpc.mockResolvedValue({data: [], error: null});
+      const from = new Date("2026-11-01T00:00:00Z");
+
+      await repo.getCreationStats(from);
+
+      expect(supabaseMock.client.rpc).toHaveBeenCalledWith(
+        "get_item_creation_stats",
+        {p_from: "2026-11-01T00:00:00.000Z"},
+      );
+    });
+
+    test("ohne Startzeitpunkt alle Vorgänge (p_from null)", async () => {
+      supabaseMock.client.rpc.mockResolvedValue({data: [], error: null});
+
+      await repo.getCreationStats(null);
+
+      expect(supabaseMock.client.rpc).toHaveBeenCalledWith(
+        "get_item_creation_stats",
+        {p_from: null},
+      );
+    });
+
+    test("wandelt jede Gruppe in camelCase um", async () => {
+      supabaseMock.client.rpc.mockResolvedValue({
+        data: [
+          groupRow,
+          {...groupRow, later_merged: true, log_count: 1},
+          {...groupRow, later_deleted: true, log_count: 3},
+        ],
+        error: null,
+      });
+
+      const groups = await repo.getCreationStats(null);
+
+      expect(groups).toEqual([
+        {
+          rulesVersion: 1,
+          itemType: CreationItemType.PRODUCT,
+          isAdminOrigin: false,
+          decision: CreationDecision.CANCELLED,
+          hintKinds: [NameHintKind.BRAND, NameHintKind.SIMILAR_PRODUCT],
+          laterMerged: false,
+          laterDeleted: false,
+          logCount: 2,
+        },
+        expect.objectContaining({laterMerged: true, logCount: 1}),
+        expect.objectContaining({laterDeleted: true, logCount: 3}),
+      ]);
+    });
+
+    test("ohne Daten eine leere Liste", async () => {
+      supabaseMock.client.rpc.mockResolvedValue({data: null, error: null});
+
+      await expect(repo.getCreationStats(null)).resolves.toEqual([]);
+    });
+
+    test("wirft den Fehler der Datenbank weiter (z.B. ohne Admin-Recht)", async () => {
+      const databaseError = {code: "42501", message: "Nur Admins"};
+      supabaseMock.client.rpc.mockResolvedValue({
+        data: null,
+        error: databaseError,
+      });
+
+      await expect(repo.getCreationStats(null)).rejects.toEqual(databaseError);
+    });
+  });
+
+  describe("getLogSizes()", () => {
+    test("ruft get_item_log_sizes auf und wandelt die Einträge um", async () => {
+      supabaseMock.client.rpc.mockResolvedValue({
+        data: [
+          {
+            table_name: "item_creation_logs",
+            row_count: 1200,
+            total_bytes: 2_500_000,
+          },
+          {
+            table_name: "item_decision_logs",
+            row_count: 80,
+            total_bytes: 64_000,
+          },
+        ],
+        error: null,
+      });
+
+      const sizes = await repo.getLogSizes();
+
+      expect(supabaseMock.client.rpc).toHaveBeenCalledWith(
+        "get_item_log_sizes",
+      );
+      expect(sizes).toEqual([
+        {table: ItemLogTable.CREATION, rowCount: 1200, totalBytes: 2_500_000},
+        {table: ItemLogTable.DECISION, rowCount: 80, totalBytes: 64_000},
+      ]);
+    });
+
+    test("wirft den Fehler der Datenbank weiter", async () => {
+      const databaseError = {code: "42501", message: "Nur Admins"};
+      supabaseMock.client.rpc.mockResolvedValue({
+        data: null,
+        error: databaseError,
+      });
+
+      await expect(repo.getLogSizes()).rejects.toEqual(databaseError);
     });
   });
 });

@@ -4,7 +4,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -18,26 +17,26 @@ import {LocalStorageKey} from "../../../constants/localStorage";
 // =================================================================== */
 
 /** Mock fuer die resendConfirmationEmail-Methode des AuthService */
-const mockResendConfirmationEmail = jest.fn();
+const mockResendConfirmationEmail = vi.fn();
 
 /** Mock-DatabaseService mit AuthService */
 const mockDatabase = {
   auth: {
     resendConfirmationEmail: mockResendConfirmationEmail,
-    signInWithPassword: jest.fn(),
-    signUp: jest.fn(),
-    signOut: jest.fn(),
-    resetPassword: jest.fn(),
-    updatePassword: jest.fn(),
-    onAuthStateChange: jest.fn(),
-    getUser: jest.fn(),
-    getSession: jest.fn(),
+    signInWithPassword: vi.fn(),
+    signUp: vi.fn(),
+    signOut: vi.fn(),
+    resetPassword: vi.fn(),
+    updatePassword: vi.fn(),
+    onAuthStateChange: vi.fn(),
+    getUser: vi.fn(),
+    getSession: vi.fn(),
   },
   users: {},
 } as unknown as DatabaseService;
 
 /** Mock: ImageRepository — wird von pageTitle und buttonRow indirekt benoetigt */
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({
       SIGN_IN_HEADER: "test-image.png",
@@ -46,8 +45,8 @@ jest.mock("../../../constants/imageRepository", () => ({
 }));
 
 /** Mock: Sentry — wird fuer die Fehlerbehandlung bei resendConfirmationEmail verwendet */
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 /* ===================================================================
@@ -107,7 +106,7 @@ const createAuthUser = (overrides: Partial<AuthUser> = {}): AuthUser => ({
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   localStorage.clear();
 });
 
@@ -283,7 +282,7 @@ describe("EmailVerificationGuard", () => {
      * Sentry erfasst werden und der Button aktiviert bleiben.
      */
     test("Fehlerbehandlung wenn resendConfirmationEmail fehlschlaegt", async () => {
-      const Sentry = jest.requireMock("@sentry/react");
+      const Sentry = await import("@sentry/react");
       const networkError = new Error("Network error");
       mockResendConfirmationEmail.mockRejectedValueOnce(networkError);
       const authUser = createAuthUser({

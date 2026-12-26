@@ -11,7 +11,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -28,26 +27,26 @@ const mockAuthUser = {
   email: "leader@chuchipirat.ch",
   roles: ["communityLeader"],
 };
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({SIGN_IN_HEADER: "test-image.png"}),
   },
 }));
 
 /** Mock: UnitConversion-Repository-Methoden */
-const mockGetAllBasicConversions = jest.fn();
-const mockGetAllProductConversions = jest.fn();
-const mockUpsertBasicConversion = jest.fn().mockResolvedValue(undefined);
-const mockUpsertProductConversion = jest.fn().mockResolvedValue(undefined);
-const mockDeleteBasicConversion = jest.fn().mockResolvedValue(undefined);
-const mockDeleteProductConversion = jest.fn().mockResolvedValue(undefined);
-const mockGetAllProducts = jest.fn();
-const mockGetAllUnits = jest.fn();
+const mockGetAllBasicConversions = vi.fn();
+const mockGetAllProductConversions = vi.fn();
+const mockUpsertBasicConversion = vi.fn().mockResolvedValue(undefined);
+const mockUpsertProductConversion = vi.fn().mockResolvedValue(undefined);
+const mockDeleteBasicConversion = vi.fn().mockResolvedValue(undefined);
+const mockDeleteProductConversion = vi.fn().mockResolvedValue(undefined);
+const mockGetAllProducts = vi.fn();
+const mockGetAllUnits = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
@@ -67,7 +66,9 @@ const mockDatabase = {
   units: {
     getAllUnits: mockGetAllUnits,
   },
-} as unknown as ReturnType<typeof import("../../Database/DatabaseContext").useDatabase>;
+} as unknown as ReturnType<
+  typeof import("../../Database/DatabaseContext").useDatabase
+>;
 
 /** Mock-Daten: Basis-Umrechnungen */
 const mockBasicConversions = [
@@ -106,7 +107,7 @@ const renderUnitConversionPage = () => {
       <DatabaseContext.Provider value={mockDatabase}>
         <UnitConversionPage />
       </DatabaseContext.Provider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -115,7 +116,7 @@ const renderUnitConversionPage = () => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetAllBasicConversions.mockResolvedValue(mockBasicConversions);
   mockGetAllProductConversions.mockResolvedValue(mockProductConversions);
   mockUpsertBasicConversion.mockResolvedValue(undefined);
@@ -132,9 +133,7 @@ describe("UnitConversionPage", () => {
       renderUnitConversionPage();
 
       await waitFor(() => {
-        expect(
-          screen.getByText("Umrechnung Einheiten")
-        ).toBeInTheDocument();
+        expect(screen.getByText("Umrechnung Einheiten")).toBeInTheDocument();
       });
     });
 
@@ -163,11 +162,9 @@ describe("UnitConversionPage", () => {
       // "Basic" erscheint sowohl als Tab als auch als Card-Überschrift,
       // daher wird hier gezielt der Tab via role selektiert
       await waitFor(() => {
+        expect(screen.getByRole("tab", {name: "Basic"})).toBeInTheDocument();
         expect(
-          screen.getByRole("tab", {name: "Basic"})
-        ).toBeInTheDocument();
-        expect(
-          screen.getByRole("tab", {name: "Produktspezifisch"})
+          screen.getByRole("tab", {name: "Produktspezifisch"}),
         ).toBeInTheDocument();
       });
     });
@@ -179,7 +176,7 @@ describe("UnitConversionPage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /anpassen/i})
+          screen.getByRole("button", {name: /anpassen/i}),
         ).toBeInTheDocument();
       });
     });
@@ -188,7 +185,9 @@ describe("UnitConversionPage", () => {
       renderUnitConversionPage();
 
       // Warten bis Daten geladen
-      await waitFor(() => expect(mockGetAllBasicConversions).toHaveBeenCalled());
+      await waitFor(() =>
+        expect(mockGetAllBasicConversions).toHaveBeenCalled(),
+      );
 
       // Bearbeitungsmodus aktivieren
       await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
@@ -196,7 +195,7 @@ describe("UnitConversionPage", () => {
       // Speichern-Button ist jetzt sichtbar
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /Speichern/i})
+          screen.getByRole("button", {name: /Speichern/i}),
         ).toBeInTheDocument();
       });
 
@@ -213,7 +212,9 @@ describe("UnitConversionPage", () => {
       renderUnitConversionPage();
 
       // Warten bis Daten geladen
-      await waitFor(() => expect(mockGetAllBasicConversions).toHaveBeenCalled());
+      await waitFor(() =>
+        expect(mockGetAllBasicConversions).toHaveBeenCalled(),
+      );
 
       // Bearbeitungsmodus aktivieren
       await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
@@ -221,7 +222,7 @@ describe("UnitConversionPage", () => {
       // Abbrechen-Button ist jetzt sichtbar
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /abbrechen/i})
+          screen.getByRole("button", {name: /abbrechen/i}),
         ).toBeInTheDocument();
       });
 
@@ -230,7 +231,7 @@ describe("UnitConversionPage", () => {
 
       // Bearbeitungsmodus geschlossen → "Anpassen"-Button wieder sichtbar
       expect(
-        screen.getByRole("button", {name: /anpassen/i})
+        screen.getByRole("button", {name: /anpassen/i}),
       ).toBeInTheDocument();
       expect(mockUpsertBasicConversion).not.toHaveBeenCalled();
       expect(mockUpsertProductConversion).not.toHaveBeenCalled();

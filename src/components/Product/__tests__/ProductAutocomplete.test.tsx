@@ -9,26 +9,27 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {ProductAutocomplete} from "../productAutocomplete";
 import {Product, Diet} from "../product.types";
 import {products as mockProducts} from "../__mocks__/products.mock";
+import {buildTestCheckBase} from "../NameCheck/__mocks__/checkBase.mock";
+import {NAME_CHECK_DID_YOU_MEAN} from "../../../constants/text/nameCheck";
 
 /* ===================================================================
 // ======================== Mocks =====================================
 // =================================================================== */
 
 /** sortArray gibt das Array unveraendert zurueck */
-jest.mock("../../Shared/utils.class", () => ({
+vi.mock("../../Shared/utils.class", () => ({
   Utils: {
     sortArray: ({array}: {array: unknown[]}) => array,
   },
 }));
 
 /** IngredientProduct wird direkt aus recipe.class importiert — Mock genuegt */
-jest.mock("../../Recipe/recipe.class", () => ({
+vi.mock("../../Recipe/recipe.class", () => ({
   __esModule: true,
 }));
 
@@ -69,7 +70,7 @@ function defaultProps(
     componentKey: "test-key",
     product: createTestProduct({uid: "okt0", name: "Oktopus"}),
     products: mockProducts,
-    onChange: jest.fn(),
+    onChange: vi.fn(),
     ...overrides,
   };
 }
@@ -89,9 +90,7 @@ describe("ProductAutocomplete", () => {
   test('Zeigt "hinzufuegen"-Option wenn allowCreateNewProduct=true und neuer Name eingegeben wird', async () => {
     const user = userEvent.setup();
     render(
-      <ProductAutocomplete
-        {...defaultProps({allowCreateNewProduct: true})}
-      />,
+      <ProductAutocomplete {...defaultProps({allowCreateNewProduct: true})} />,
     );
 
     const input = screen.getByRole("combobox");
@@ -109,9 +108,7 @@ describe("ProductAutocomplete", () => {
   test('Zeigt keine "hinzufuegen"-Option wenn allowCreateNewProduct=false', async () => {
     const user = userEvent.setup();
     render(
-      <ProductAutocomplete
-        {...defaultProps({allowCreateNewProduct: false})}
-      />,
+      <ProductAutocomplete {...defaultProps({allowCreateNewProduct: false})} />,
     );
 
     const input = screen.getByRole("combobox");
@@ -120,14 +117,12 @@ describe("ProductAutocomplete", () => {
 
     // Kurz warten, damit das Dropdown aktualisiert wird
     await waitFor(() => {
-      expect(
-        screen.queryByText(/hinzufügen/),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText(/hinzufügen/)).not.toBeInTheDocument();
     });
   });
 
   test("Ruft onChange mit korrekten Parametern auf bei Produktauswahl", async () => {
-    const handleChange = jest.fn();
+    const handleChange = vi.fn();
     const user = userEvent.setup();
 
     render(
@@ -160,12 +155,142 @@ describe("ProductAutocomplete", () => {
   });
 
   test("Rendert mit benutzerdefiniertem Label", () => {
-    render(
-      <ProductAutocomplete
-        {...defaultProps({label: "Spezialzutat"})}
-      />,
-    );
+    render(<ProductAutocomplete {...defaultProps({label: "Spezialzutat"})} />);
 
     expect(screen.getByLabelText("Spezialzutat")).toBeInTheDocument();
+  });
+});
+
+/* ===================================================================
+// ======================== Meinst du …? ==============================
+// =================================================================== */
+
+describe("ProductAutocomplete mit Prüfung der Seite", () => {
+  const PRODUCTS = [
+    createTestProduct({uid: "p-tomaten", name: "Tomaten"}),
+    createTestProduct({uid: "p-karotten", name: "Karotten"}),
+    createTestProduct({uid: "p-zimt", name: "Zimt"}),
+    createTestProduct({uid: "p-zimtstangen", name: "Zimtstangen"}),
+  ];
+  const CHECK_BASE = buildTestCheckBase(PRODUCTS, [
+    {uid: "m-alufolie", name: "Alufolie", usable: true},
+  ]);
+
+  /** Rendert das Dropdown leer, mit Prüfung, und tippt einen Namen. */
+  const typeInDropdown = async (
+    text: string,
+    overrides: Partial<React.ComponentProps<typeof ProductAutocomplete>> = {},
+  ) => {
+    const handleChange = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <ProductAutocomplete
+        {...defaultProps({
+          product: {uid: "", name: ""},
+          products: PRODUCTS,
+          checkBase: CHECK_BASE,
+          onChange: handleChange,
+          ...overrides,
+        })}
+      />,
+    );
+    await user.type(screen.getByRole("combobox"), text);
+    return {handleChange, user};
+  };
+
+  /**
+   * Überschriften im offenen Dropdown. Über die MUI-Klasse, weil eine
+   * Überschrift keine eigene Rolle hat; leere Überschriften zählen mit.
+   */
+  const groupHeaders = () =>
+    screen.getByRole("listbox").querySelectorAll(".MuiListSubheader-root");
+
+  /** Texte der Einträge im offenen Dropdown, in ihrer Reihenfolge. */
+  const optionTexts = () =>
+    screen.getAllByRole("option").map((option) => option.textContent);
+
+  test("Tippfehler: «Meinst du …?» mit dem Produkt vor «hinzufügen»", async () => {
+    await typeInDropdown("Tomatem");
+
+    expect(
+      await screen.findByText(NAME_CHECK_DID_YOU_MEAN),
+    ).toBeInTheDocument();
+    expect(optionTexts()).toEqual(["Tomaten", '"Tomatem" hinzufügen']);
+    // Nur die Vorschläge haben eine Überschrift, «hinzufügen» nicht
+    expect(groupHeaders()).toHaveLength(1);
+  });
+
+  test("Synonym: «Rüebli» findet «Karotten»", async () => {
+    await typeInDropdown("Rüebli");
+
+    expect(
+      await screen.findByText(NAME_CHECK_DID_YOU_MEAN),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("option", {name: "Karotten"})).toBeInTheDocument();
+  });
+
+  test("ein Vorschlag kommt ohne Zusatzfeld beim Aufrufer an", async () => {
+    const {handleChange, user} = await typeInDropdown("Tomatem");
+
+    await user.click(await screen.findByRole("option", {name: "Tomaten"}));
+
+    const selected = handleChange.mock.calls[0][1];
+    expect(selected).toEqual(PRODUCTS[0]);
+    expect(selected).not.toHaveProperty("dropdownGroup");
+    expect(handleChange.mock.calls[0][2]).toBe("selectOption");
+  });
+
+  test("ein normaler Treffer kommt ebenso ohne Zusatzfeld an", async () => {
+    const {handleChange, user} = await typeInDropdown("Zimtst");
+
+    await user.click(await screen.findByRole("option", {name: "Zimtstangen"}));
+
+    expect(handleChange.mock.calls[0][1]).toEqual(PRODUCTS[3]);
+  });
+
+  test("ohne Vorschläge keine Überschrift", async () => {
+    await typeInDropdown("Zimt");
+
+    await screen.findByRole("option", {name: "Zimtstangen"});
+    expect(screen.queryByText(NAME_CHECK_DID_YOU_MEAN)).not.toBeInTheDocument();
+    expect(groupHeaders()).toHaveLength(0);
+  });
+
+  test("Materialien werden nicht vorgeschlagen", async () => {
+    await typeInDropdown("Alufolien");
+
+    await screen.findByText(/"Alufolien" hinzufügen/);
+    expect(screen.queryByText(NAME_CHECK_DID_YOU_MEAN)).not.toBeInTheDocument();
+  });
+
+  test("gleicher Name in anderer Schreibweise: kein «hinzufügen»", async () => {
+    await typeInDropdown("tomaten ");
+
+    await screen.findByRole("option", {name: "Tomaten"});
+    expect(screen.queryByText(/hinzufügen/)).not.toBeInTheDocument();
+  });
+
+  test("Tab übernimmt den ersten Vorschlag, wie sonst den ersten Eintrag", async () => {
+    const {handleChange, user} = await typeInDropdown("Tomatem");
+    await screen.findByText(NAME_CHECK_DID_YOU_MEAN);
+
+    await user.tab();
+
+    expect(handleChange).toHaveBeenCalledTimes(1);
+    expect(handleChange.mock.calls[0][1]).toEqual(PRODUCTS[0]);
+  });
+
+  test("ohne Prüfung der Seite wie bisher: keine Vorschläge", async () => {
+    await typeInDropdown("Tomatem", {checkBase: undefined});
+
+    await screen.findByText(/"Tomatem" hinzufügen/);
+    expect(screen.queryByText(NAME_CHECK_DID_YOU_MEAN)).not.toBeInTheDocument();
+  });
+
+  test("solange die Seite vorbereitet, wie bisher", async () => {
+    await typeInDropdown("Tomatem", {checkBase: null});
+
+    await screen.findByText(/"Tomatem" hinzufügen/);
+    expect(screen.queryByText(NAME_CHECK_DID_YOU_MEAN)).not.toBeInTheDocument();
   });
 });

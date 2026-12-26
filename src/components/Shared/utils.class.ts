@@ -477,26 +477,6 @@ export class Utils {
   }
   // ===================================================================== */
   /**
-   * Jaccard-Index-Algorithmus - Prozent bestimmen, wie ähnlich sich zwei
-   * Strings sind
-   * @param a: String 1
-   * @param b: String 2
-   * @result Number -  Prozent wie fest sie sich überschneiden
-   */
-  static jaccardIndex(a: string, b: string): number {
-    // Normalisiere die Eingabestrings, indem Leerzeichen entfernt und in Kleinbuchstaben umgewandelt werden
-    const normalizedA = a.trim().toLowerCase();
-    const normalizedB = b.trim().toLowerCase();
-
-    const setA = new Set(normalizedA);
-    const setB = new Set(normalizedB);
-    const intersectionSize = new Set([...setA].filter((char) => setB.has(char)))
-      .size;
-    const unionSize = new Set([...setA, ...setB]).size;
-    return intersectionSize / unionSize;
-  }
-  // ===================================================================== */
-  /**
    * Prüfung ob es der Code im Safari ausgeführt wird.
    * Strings sind
    * @returns `true` if a `Safari` browser.

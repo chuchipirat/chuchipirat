@@ -1,11 +1,9 @@
 import React from "react";
 
-import {
-  TextField,
-  IconButton,
-  InputAdornment,
-  FormControl,
-} from "@mui/material";
+import TextField from "@mui/material/TextField";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import FormControl from "@mui/material/FormControl";
 
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
@@ -18,7 +16,7 @@ import * as TEXT from "../../constants/text";
 interface SearchPanelProps {
   searchString: string;
   onUpdateSearchString: (
-    event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
+    event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
   ) => void;
   onClearSearchString: () => void;
 }

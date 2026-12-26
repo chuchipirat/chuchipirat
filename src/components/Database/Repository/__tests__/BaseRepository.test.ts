@@ -170,9 +170,10 @@ describe("BaseRepository", () => {
         error: {message: "Insert failed", code: "23505"},
       });
 
-      await expect(repo.insert({value: testDomain, authUser})).rejects.toEqual(
-        {message: "Insert failed", code: "23505"}
-      );
+      await expect(repo.insert({value: testDomain, authUser})).rejects.toEqual({
+        message: "Insert failed",
+        code: "23505",
+      });
     });
   });
 
@@ -190,7 +191,10 @@ describe("BaseRepository", () => {
 
       expect(supabaseMock.client.from).toHaveBeenCalledWith("test_table");
       expect(supabaseMock.queryMock.select).toHaveBeenCalledWith("*");
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("id", "test-id-123");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "id",
+        "test-id-123",
+      );
       expect(result).not.toBeNull();
       expect(result!.uid).toBe("test-id-123");
       expect(result!.name).toBe("Test Item");
@@ -235,8 +239,7 @@ describe("BaseRepository", () => {
       // Auch ohne limit: select() sollte auflösen
       supabaseMock.queryMock.select.mockReturnValue({
         ...supabaseMock.queryMock,
-        then: (resolve: any) =>
-          resolve({data: mockData, error: null}),
+        then: (resolve: any) => resolve({data: mockData, error: null}),
       });
 
       const result = await repo.findMany();
@@ -270,8 +273,7 @@ describe("BaseRepository", () => {
       const mockData = [testRow];
       supabaseMock.queryMock.eq.mockReturnValue({
         ...supabaseMock.queryMock,
-        then: (resolve: any) =>
-          resolve({data: mockData, error: null}),
+        then: (resolve: any) => resolve({data: mockData, error: null}),
       });
 
       const result = await repo.findMany({
@@ -300,7 +302,10 @@ describe("BaseRepository", () => {
       });
 
       expect(supabaseMock.queryMock.update).toHaveBeenCalled();
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("id", "test-id-123");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "id",
+        "test-id-123",
+      );
       expect(result.uid).toBe("test-id-123");
     });
 
@@ -311,7 +316,7 @@ describe("BaseRepository", () => {
       });
 
       await expect(
-        repo.update({id: "test-id", value: testDomain, authUser})
+        repo.update({id: "test-id", value: testDomain, authUser}),
       ).rejects.toEqual({message: "Update failed"});
     });
   });
@@ -334,7 +339,10 @@ describe("BaseRepository", () => {
       expect(supabaseMock.queryMock.update).toHaveBeenCalledWith({
         name: "Updated Name",
       });
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("id", "test-id-123");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "id",
+        "test-id-123",
+      );
     });
 
     test("Fehler bei patch() werfen", async () => {
@@ -344,7 +352,7 @@ describe("BaseRepository", () => {
       });
 
       await expect(
-        repo.patch({id: "test-id", fields: {name: "fail"}})
+        repo.patch({id: "test-id", fields: {name: "fail"}}),
       ).rejects.toEqual({message: "Patch failed"});
     });
   });
@@ -376,41 +384,8 @@ describe("BaseRepository", () => {
       });
 
       await expect(
-        repo.upsert({id: "test-id", value: testDomain, authUser})
+        repo.upsert({id: "test-id", value: testDomain, authUser}),
       ).rejects.toEqual({message: "Upsert failed"});
-    });
-  });
-
-  /* ------------------------------------------
-  // increment()
-  // ------------------------------------------ */
-  describe("increment()", () => {
-    test("Feld atomar inkrementieren", async () => {
-      supabaseMock.client.rpc.mockResolvedValue({data: null, error: null});
-
-      await repo.increment({
-        id: "test-id-123",
-        field: "counter",
-        amount: 1,
-      });
-
-      expect(supabaseMock.client.rpc).toHaveBeenCalledWith("increment_field", {
-        table_name: "test_table",
-        row_id: "test-id-123",
-        field_name: "counter",
-        amount: 1,
-      });
-    });
-
-    test("Fehler bei increment() werfen", async () => {
-      supabaseMock.client.rpc.mockResolvedValue({
-        data: null,
-        error: {message: "RPC failed"},
-      });
-
-      await expect(
-        repo.increment({id: "test-id", field: "counter", amount: 1})
-      ).rejects.toEqual({message: "RPC failed"});
     });
   });
 
@@ -427,7 +402,10 @@ describe("BaseRepository", () => {
       await repo.remove("test-id-123");
 
       expect(supabaseMock.queryMock.delete).toHaveBeenCalled();
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("id", "test-id-123");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "id",
+        "test-id-123",
+      );
     });
 
     test("Fehler bei remove() werfen", async () => {
@@ -447,8 +425,8 @@ describe("BaseRepository", () => {
   // ------------------------------------------ */
   describe("subscribe()", () => {
     test("Unsubscribe-Funktion zurückgeben", () => {
-      const onData = jest.fn();
-      const onError = jest.fn();
+      const onData = vi.fn();
+      const onError = vi.fn();
 
       const unsubscribe = repo.subscribe({
         id: "test-id-123",
@@ -457,7 +435,7 @@ describe("BaseRepository", () => {
       });
 
       expect(supabaseMock.client.channel).toHaveBeenCalledWith(
-        "test_table:test-id-123"
+        "test_table:test-id-123",
       );
       expect(typeof unsubscribe).toBe("function");
     });
@@ -465,8 +443,8 @@ describe("BaseRepository", () => {
     test("removeChannel bei Unsubscribe aufrufen", () => {
       const unsubscribe = repo.subscribe({
         id: "test-id",
-        onData: jest.fn(),
-        onError: jest.fn(),
+        onData: vi.fn(),
+        onError: vi.fn(),
       });
 
       unsubscribe();
@@ -474,18 +452,18 @@ describe("BaseRepository", () => {
     });
 
     test("onData wird bei UPDATE-Payload aufgerufen", () => {
-      const onData = jest.fn();
-      const onError = jest.fn();
+      const onData = vi.fn();
+      const onError = vi.fn();
 
       // Callback des .on()-Aufrufs abfangen
       let postgresCallback: (payload: any) => void = () => {};
-      const mockOn = jest.fn().mockImplementation((_event, _filter, cb) => {
+      const mockOn = vi.fn().mockImplementation((_event, _filter, cb) => {
         postgresCallback = cb;
-        return {subscribe: jest.fn()};
+        return {subscribe: vi.fn()};
       });
       supabaseMock.client.channel.mockReturnValue({
         on: mockOn,
-        subscribe: jest.fn(),
+        subscribe: vi.fn(),
       });
 
       repo.subscribe({id: "test-id-123", onData, onError});
@@ -498,17 +476,17 @@ describe("BaseRepository", () => {
     });
 
     test("onError wird bei DELETE-Payload aufgerufen", () => {
-      const onData = jest.fn();
-      const onError = jest.fn();
+      const onData = vi.fn();
+      const onError = vi.fn();
 
       let postgresCallback: (payload: any) => void = () => {};
-      const mockOn = jest.fn().mockImplementation((_event, _filter, cb) => {
+      const mockOn = vi.fn().mockImplementation((_event, _filter, cb) => {
         postgresCallback = cb;
-        return {subscribe: jest.fn()};
+        return {subscribe: vi.fn()};
       });
       supabaseMock.client.channel.mockReturnValue({
         on: mockOn,
-        subscribe: jest.fn(),
+        subscribe: vi.fn(),
       });
 
       repo.subscribe({id: "test-id-123", onData, onError});
@@ -521,16 +499,16 @@ describe("BaseRepository", () => {
     });
 
     test("onError wird bei CHANNEL_ERROR aufgerufen", () => {
-      const onData = jest.fn();
-      const onError = jest.fn();
+      const onData = vi.fn();
+      const onError = vi.fn();
 
       let statusCallback: (status: string) => void = () => {};
-      const mockSubscribe = jest.fn().mockImplementation((cb) => {
+      const mockSubscribe = vi.fn().mockImplementation((cb) => {
         statusCallback = cb;
         return {};
       });
       supabaseMock.client.channel.mockReturnValue({
-        on: jest.fn().mockReturnValue({subscribe: mockSubscribe}),
+        on: vi.fn().mockReturnValue({subscribe: mockSubscribe}),
       });
 
       repo.subscribe({id: "test-id-123", onData, onError});
@@ -538,22 +516,22 @@ describe("BaseRepository", () => {
       statusCallback("CHANNEL_ERROR");
 
       expect(onError).toHaveBeenCalledWith(
-        new Error("Realtime subscription error for test_table:test-id-123")
+        new Error("Realtime subscription error for test_table:test-id-123"),
       );
     });
 
     test("onError wird bei Fehler im toDomain-Callback aufgerufen", () => {
-      const onData = jest.fn();
-      const onError = jest.fn();
+      const onData = vi.fn();
+      const onError = vi.fn();
 
       let postgresCallback: (payload: any) => void = () => {};
-      const mockOn = jest.fn().mockImplementation((_event, _filter, cb) => {
+      const mockOn = vi.fn().mockImplementation((_event, _filter, cb) => {
         postgresCallback = cb;
-        return {subscribe: jest.fn()};
+        return {subscribe: vi.fn()};
       });
       supabaseMock.client.channel.mockReturnValue({
         on: mockOn,
-        subscribe: jest.fn(),
+        subscribe: vi.fn(),
       });
 
       repo.subscribe({id: "test-id-123", onData, onError});
@@ -563,59 +541,6 @@ describe("BaseRepository", () => {
 
       expect(onError).toHaveBeenCalled();
       expect(onData).not.toHaveBeenCalled();
-    });
-  });
-
-  /* ------------------------------------------
-  // incrementMany()
-  // ------------------------------------------ */
-  describe("incrementMany()", () => {
-    test("Mehrere Felder sequenziell inkrementieren", async () => {
-      supabaseMock.client.rpc.mockResolvedValue({data: null, error: null});
-
-      await repo.incrementMany({
-        id: "test-id-123",
-        increments: [
-          {field: "counter_a", amount: 1},
-          {field: "counter_b", amount: -2},
-        ],
-      });
-
-      expect(supabaseMock.client.rpc).toHaveBeenCalledTimes(2);
-      expect(supabaseMock.client.rpc).toHaveBeenCalledWith("increment_field", {
-        table_name: "test_table",
-        row_id: "test-id-123",
-        field_name: "counter_a",
-        amount: 1,
-      });
-      expect(supabaseMock.client.rpc).toHaveBeenCalledWith("increment_field", {
-        table_name: "test_table",
-        row_id: "test-id-123",
-        field_name: "counter_b",
-        amount: -2,
-      });
-    });
-
-    test("Leeres Array verursacht keinen RPC-Aufruf", async () => {
-      await repo.incrementMany({id: "test-id", increments: []});
-
-      expect(supabaseMock.client.rpc).not.toHaveBeenCalled();
-    });
-
-    test("Fehler beim zweiten Increment bricht ab", async () => {
-      supabaseMock.client.rpc
-        .mockResolvedValueOnce({data: null, error: null})
-        .mockResolvedValueOnce({data: null, error: {message: "RPC failed"}});
-
-      await expect(
-        repo.incrementMany({
-          id: "test-id",
-          increments: [
-            {field: "a", amount: 1},
-            {field: "b", amount: 1},
-          ],
-        })
-      ).rejects.toEqual({message: "RPC failed"});
     });
   });
 
@@ -662,7 +587,7 @@ describe("BaseRepository", () => {
     const runWithFilter = async (
       operator: string,
       value: unknown,
-      expectedMethod: string
+      expectedMethod: string,
     ) => {
       supabaseMock = createSupabaseMock();
       repo = new TestRepository();
@@ -681,7 +606,7 @@ describe("BaseRepository", () => {
 
       expect(supabaseMock.queryMock[expectedMethod]).toHaveBeenCalledWith(
         "name",
-        value
+        value,
       );
     };
 
@@ -759,7 +684,7 @@ describe("BaseRepository", () => {
     });
 
     test("findById schreibt Ergebnis in den Cache", async () => {
-      const spy = jest.spyOn(SessionStorageHandler, "upsertDocument");
+      const spy = vi.spyOn(SessionStorageHandler, "upsertDocument");
       supabaseMock.queryMock.single.mockResolvedValue({
         data: testRow,
         error: null,
@@ -771,13 +696,13 @@ describe("BaseRepository", () => {
         expect.objectContaining({
           documentUid: "test-id-123",
           value: testDomain,
-        })
+        }),
       );
       spy.mockRestore();
     });
 
     test("findById liest aus dem Cache wenn vorhanden", async () => {
-      const getSpy = jest
+      const getSpy = vi
         .spyOn(SessionStorageHandler, "getDocument")
         .mockReturnValue(testDomain as any);
 
@@ -791,7 +716,7 @@ describe("BaseRepository", () => {
     });
 
     test("findById mit ignoreCache=true überspringt Cache-Lookup", async () => {
-      const getSpy = jest
+      const getSpy = vi
         .spyOn(SessionStorageHandler, "getDocument")
         .mockReturnValue(testDomain as any);
       supabaseMock.queryMock.single.mockResolvedValue({
@@ -810,7 +735,7 @@ describe("BaseRepository", () => {
     });
 
     test("insert schreibt Ergebnis in den Cache", async () => {
-      const spy = jest.spyOn(SessionStorageHandler, "upsertDocument");
+      const spy = vi.spyOn(SessionStorageHandler, "upsertDocument");
       supabaseMock.queryMock.single.mockResolvedValue({
         data: testRow,
         error: null,
@@ -822,13 +747,13 @@ describe("BaseRepository", () => {
         expect.objectContaining({
           documentUid: "test-id-123",
           value: testDomain,
-        })
+        }),
       );
       spy.mockRestore();
     });
 
     test("update schreibt Ergebnis in den Cache", async () => {
-      const spy = jest.spyOn(SessionStorageHandler, "upsertDocument");
+      const spy = vi.spyOn(SessionStorageHandler, "upsertDocument");
       supabaseMock.queryMock.single.mockResolvedValue({
         data: testRow,
         error: null,
@@ -840,13 +765,13 @@ describe("BaseRepository", () => {
         expect.objectContaining({
           documentUid: "test-id-123",
           value: testDomain,
-        })
+        }),
       );
       spy.mockRestore();
     });
 
     test("patch aktualisiert Cache-Felder", async () => {
-      const spy = jest.spyOn(SessionStorageHandler, "updateDocumentField");
+      const spy = vi.spyOn(SessionStorageHandler, "updateDocumentField");
       supabaseMock.queryMock.eq.mockResolvedValue({data: null, error: null});
 
       await cacheRepo.patch({
@@ -858,13 +783,13 @@ describe("BaseRepository", () => {
         expect.objectContaining({
           documentUid: "test-id-123",
           value: {name: "New Name"},
-        })
+        }),
       );
       spy.mockRestore();
     });
 
     test("upsert schreibt Ergebnis in den Cache", async () => {
-      const spy = jest.spyOn(SessionStorageHandler, "upsertDocument");
+      const spy = vi.spyOn(SessionStorageHandler, "upsertDocument");
       supabaseMock.queryMock.single.mockResolvedValue({
         data: testRow,
         error: null,
@@ -876,13 +801,13 @@ describe("BaseRepository", () => {
         expect.objectContaining({
           documentUid: "test-id-123",
           value: testDomain,
-        })
+        }),
       );
       spy.mockRestore();
     });
 
     test("remove löscht Eintrag aus dem Cache", async () => {
-      const spy = jest.spyOn(SessionStorageHandler, "deleteDocument");
+      const spy = vi.spyOn(SessionStorageHandler, "deleteDocument");
       supabaseMock.queryMock.eq.mockResolvedValue({data: null, error: null});
 
       await cacheRepo.remove("test-id-123");
@@ -890,7 +815,7 @@ describe("BaseRepository", () => {
       expect(spy).toHaveBeenCalledWith(
         expect.objectContaining({
           documentUid: "test-id-123",
-        })
+        }),
       );
       spy.mockRestore();
     });

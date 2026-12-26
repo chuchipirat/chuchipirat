@@ -3,7 +3,8 @@ import {useTheme} from "@mui/material/styles";
 
 import useMediaQuery from "@mui/material/useMediaQuery";
 
-import {TextField, Autocomplete} from "@mui/material";
+import TextField from "@mui/material/TextField";
+import Autocomplete from "@mui/material/Autocomplete";
 
 import {Unit} from "./unit.class";
 
@@ -12,7 +13,7 @@ import {
   ABBREVIATION_UNIT,
   ERROR_NO_OPTIONS,
 } from "../../constants/text";
-import {AutocompleteChangeReason} from "@mui/material";
+import {AutocompleteChangeReason} from "@mui/material/Autocomplete";
 import {TextFieldSize} from "../../constants/defaultValues";
 
 interface UnitAutocompleteProps {
@@ -23,7 +24,7 @@ interface UnitAutocompleteProps {
     event: React.ChangeEvent<HTMLInputElement>,
     newValue: Unit | null,
     action: AutocompleteChangeReason,
-    objectId: string
+    objectId: string,
   ) => void;
   size?: TextFieldSize;
 }
@@ -74,7 +75,7 @@ const UnitAutocomplete = ({
           event as unknown as React.ChangeEvent<HTMLInputElement>,
           newValue,
           action,
-          componentKey ? "unit_" + componentKey : "unit"
+          componentKey ? "unit_" + componentKey : "unit",
         );
       }}
       fullWidth

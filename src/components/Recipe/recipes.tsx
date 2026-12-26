@@ -7,27 +7,25 @@ import {useDebouncedValue} from "../../hooks/useDebouncedValue";
 
 import Container from "@mui/material/Container";
 import Grid from "@mui/material/Grid";
-import {
-  Button,
-  ToggleButton,
-  ToggleButtonGroup,
-  Collapse,
-  InputLabel,
-  Select,
-  OutlinedInput,
-  MenuItem,
-  Checkbox,
-  ListItemText,
-  FormControl,
-  FormControlLabel,
-  Switch,
-  Fab,
-  Typography,
-  LinearProgress,
-  SelectChangeEvent,
-  SnackbarCloseReason,
-  Paper,
-} from "@mui/material";
+import Button from "@mui/material/Button";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import Collapse from "@mui/material/Collapse";
+import InputLabel from "@mui/material/InputLabel";
+import Select from "@mui/material/Select";
+import OutlinedInput from "@mui/material/OutlinedInput";
+import MenuItem from "@mui/material/MenuItem";
+import Checkbox from "@mui/material/Checkbox";
+import ListItemText from "@mui/material/ListItemText";
+import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Switch from "@mui/material/Switch";
+import Fab from "@mui/material/Fab";
+import Typography from "@mui/material/Typography";
+import LinearProgress from "@mui/material/LinearProgress";
+import Paper from "@mui/material/Paper";
+import {SelectChangeEvent} from "@mui/material/Select";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 
 import AddIcon from "@mui/icons-material/Add";
 
@@ -72,10 +70,7 @@ import {useCustomStyles} from "../../constants/styles";
 import {RecipeShort} from "./recipe.types";
 import {MenuType, RecipeType, SELECTABLE_MENU_TYPES} from "./recipe.class";
 import {parseMenuTypeSelection} from "./parseMenuTypeSelection";
-import {
-  INITIAL_SEARCH_SETTINGS,
-  SearchSettings,
-} from "./recipeList.types";
+import {INITIAL_SEARCH_SETTINGS, SearchSettings} from "./recipeList.types";
 import {useRecipeList} from "./useRecipeList";
 import {
   clearRecipeListCache,
@@ -92,7 +87,8 @@ import {RecipeCard, RecipeCardLoading} from "./recipeCard";
 import {AlertMessage} from "../Shared/AlertMessage";
 import {CustomSnackbar, SnackbarState} from "../Shared/customSnackbar";
 
-import {Lock as LockIcon, Category as CategoryIcon} from "@mui/icons-material";
+import LockIcon from "@mui/icons-material/Lock";
+import CategoryIcon from "@mui/icons-material/Category";
 
 import {Allergen, Diet} from "../Product/product.types";
 import {useAuthUser} from "../Session/authUserContext";
@@ -434,7 +430,12 @@ export const RecipeSearch = ({
       source: embeddedMode ? "recipe_drawer" : "recipe",
       searchTerm: term,
     });
-  }, [debouncedSearchString, list.hasConfirmedNoResults, searchSettings, embeddedMode]);
+  }, [
+    debouncedSearchString,
+    list.hasConfirmedNoResults,
+    searchSettings,
+    embeddedMode,
+  ]);
 
   /* ------------------------------------------
   // Hilfsfunktion: Sucheinstellungen anwenden
@@ -990,7 +991,13 @@ const getCardGridSize = (embeddedMode: boolean) => ({
 });
 
 /** Skeleton-Karten als Platzhalter (erstes Laden und beim Nachladen). */
-const LoadingCards = ({count, embeddedMode}: {count: number; embeddedMode: boolean}) => (
+const LoadingCards = ({
+  count,
+  embeddedMode,
+}: {
+  count: number;
+  embeddedMode: boolean;
+}) => (
   <React.Fragment>
     {Array.from({length: count}, (_, index) => (
       <Grid

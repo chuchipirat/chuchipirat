@@ -13,18 +13,21 @@ import {
 import {STORAGE_OBJECT_PROPERTY} from "../../../Shared/sessionStorageHandler.class";
 import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
+import {ItemDeactivationReason} from "../../../Product/Matching/productMatching.types";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual("../../../Shared/sessionStorageHandler.class");
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -36,7 +39,6 @@ const testRow: ProductRow = {
   id: "prod-uuid-001",
   firebase_uid: "fb-prod-001",
   name: "Tomaten",
-  name_singular: "Tomate",
   department_id: "dept-uuid-001",
   shopping_unit: "kg",
   allergens: [],
@@ -44,6 +46,9 @@ const testRow: ProductRow = {
   usable: true,
   qa_checked: false,
   qa_checked_at: null,
+  deactivation_reason: null,
+  deactivation_note: null,
+  replacement_product_id: null,
   created_at: "2026-01-01T00:00:00Z",
   created_by: "45e3ab65-7c56-4f0d-8a39-6db543c43dd7",
   updated_at: "2026-01-01T00:00:00Z",
@@ -60,7 +65,6 @@ const testRow2: ProductRow = {
   id: "prod-uuid-002",
   firebase_uid: "fb-prod-002",
   name: "Milch",
-  name_singular: "Milch",
   department_id: "dept-uuid-002",
   shopping_unit: "l",
   allergens: ["lactose"],
@@ -68,6 +72,9 @@ const testRow2: ProductRow = {
   usable: false,
   qa_checked: false,
   qa_checked_at: null,
+  deactivation_reason: ItemDeactivationReason.BRAND,
+  deactivation_note: "Marke",
+  replacement_product_id: "prod-uuid-001",
   created_at: "2026-02-01T00:00:00Z",
   created_by: "45e3ab65-7c56-4f0d-8a39-6db543c43dd7",
   updated_at: "2026-02-01T00:00:00Z",
@@ -77,16 +84,25 @@ const testRow2: ProductRow = {
 const testDomain: ProductDomain = {
   uid: "prod-uuid-001",
   name: "Tomaten",
-  nameSingular: "Tomate",
   department: {uid: "dept-uuid-001", name: "Gemüse"},
   shoppingUnit: "kg",
   dietProperties: {allergens: [], diet: 3},
   usable: true,
   qaChecked: false,
   qaCheckedAt: null,
+  deactivation: null,
 };
 
 const authUser = {uid: "auth-uuid-123"} as AuthUser;
+
+/** Deaktivierungs-Spalten eines Milch-Eintrags wie in `testRow2`. */
+const MILK_DEACTIVATION_COLUMNS = {
+  id: testRow2.id,
+  name: testRow2.name,
+  deactivation_reason: testRow2.deactivation_reason,
+  deactivation_note: testRow2.deactivation_note,
+  replacement_product_id: testRow2.replacement_product_id,
+};
 
 /* =====================================================================
 // Tests
@@ -119,7 +135,8 @@ describe("ProductRepository", () => {
     test("toRow(): Domain → DB-Zeile — flacht department und dietProperties ab", () => {
       const row = repo.toRow(testDomain);
       expect(row.name).toBe("Tomaten");
-      expect(row.name_singular).toBe("Tomate");
+      // Die Spalte gibt es nicht mehr; ein Feld im Insert liesse ihn scheitern
+      expect(row).not.toHaveProperty("name_singular");
       expect(row.department_id).toBe("dept-uuid-001");
       expect(row.shopping_unit).toBe("kg");
       expect(row.allergens).toEqual([]);
@@ -152,7 +169,7 @@ describe("ProductRepository", () => {
       const domain = repo.toDomain(testRow);
       expect(domain.uid).toBe(testRow.id);
       expect(domain.name).toBe("Tomaten");
-      expect(domain.nameSingular).toBe("Tomate");
+      expect(domain).not.toHaveProperty("nameSingular");
       expect(domain.department.uid).toBe("dept-uuid-001");
       // Ohne JOIN ist der department.name leer
       expect(domain.department.name).toBe("");
@@ -189,7 +206,7 @@ describe("ProductRepository", () => {
   describe("getAllProducts()", () => {
     test("Lädt alle Produkte ohne Filter und ohne JOIN", async () => {
       const mockData = [testRow, testRow2];
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -216,7 +233,7 @@ describe("ProductRepository", () => {
       }));
       const secondPage = [testRow2];
 
-      supabaseMock.queryMock.range = jest
+      supabaseMock.queryMock.range = vi
         .fn()
         .mockResolvedValueOnce({data: fullPage, error: null})
         .mockResolvedValueOnce({data: secondPage, error: null});
@@ -224,13 +241,17 @@ describe("ProductRepository", () => {
       const result = await repo.getAllProducts();
 
       expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(1, 0, 999);
-      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(2, 1000, 1999);
+      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(
+        2,
+        1000,
+        1999,
+      );
       expect(result).toHaveLength(1001);
     });
 
     test("Verwendet departments-JOIN wenn withDepartmentName=true", async () => {
       const mockData = [testRowWithDept];
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -238,14 +259,14 @@ describe("ProductRepository", () => {
       const result = await repo.getAllProducts({withDepartmentName: true});
 
       expect(supabaseMock.queryMock.select).toHaveBeenCalledWith(
-        "*, departments(name)"
+        "*, departments(name)",
       );
       expect(result[0].department.name).toBe("Gemüse");
     });
 
     test("Filtert auf usable=true wenn onlyUsable=true", async () => {
       const mockData = [testRow];
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -258,7 +279,7 @@ describe("ProductRepository", () => {
 
     test("Kombiniert onlyUsable und withDepartmentName", async () => {
       const mockData = [testRowWithDept];
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -269,18 +290,177 @@ describe("ProductRepository", () => {
       });
 
       expect(supabaseMock.queryMock.select).toHaveBeenCalledWith(
-        "*, departments(name)"
+        "*, departments(name)",
       );
       expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("usable", true);
     });
 
     test("Fehler bei getAllProducts() werfen", async () => {
-      supabaseMock.queryMock.range = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
         data: null,
         error: {message: "Query failed"},
       });
 
       await expect(repo.getAllProducts()).rejects.toEqual({
+        message: "Query failed",
+      });
+    });
+  });
+
+  /* ------------------------------------------
+  // Deaktivierung in toRow() / toDomain()
+  // ------------------------------------------ */
+  describe("Deaktivierung", () => {
+    test("toDomain(): aktive Zeile hat keine Deaktivierung", () => {
+      expect(repo.toDomain(testRow).deactivation).toBeNull();
+    });
+
+    test("toDomain(): deaktivierte Zeile mit Grund, Text und Ersatz", () => {
+      expect(repo.toDomain(testRow2).deactivation).toEqual({
+        reason: ItemDeactivationReason.BRAND,
+        note: "Marke",
+        replacementUid: "prod-uuid-001",
+      });
+    });
+
+    test("toRow(): ohne Angabe bleiben die Spalten weg (DB behält ihre Werte)", () => {
+      const row = repo.toRow({...testDomain, deactivation: undefined});
+
+      expect(row).not.toHaveProperty("deactivation_reason");
+      expect(row).not.toHaveProperty("deactivation_note");
+      expect(row).not.toHaveProperty("replacement_product_id");
+    });
+
+    test("toRow(): aktiv (null) leert alle drei Spalten", () => {
+      expect(repo.toRow({...testDomain, deactivation: null})).toEqual(
+        expect.objectContaining({
+          deactivation_reason: null,
+          deactivation_note: null,
+          replacement_product_id: null,
+        }),
+      );
+    });
+
+    test("toRow(): Deaktivierung setzt alle drei Spalten", () => {
+      const row = repo.toRow({
+        ...testDomain,
+        usable: false,
+        deactivation: {
+          reason: ItemDeactivationReason.COMBINATION,
+          note: null,
+          replacementUid: "prod-uuid-009",
+        },
+      });
+
+      expect(row).toEqual(
+        expect.objectContaining({
+          usable: false,
+          deactivation_reason: "combination",
+          deactivation_note: null,
+          replacement_product_id: "prod-uuid-009",
+        }),
+      );
+      expect(row).not.toHaveProperty("replacement_material_id");
+    });
+  });
+
+  /* ------------------------------------------
+  // getDeactivatedProducts()
+  // ------------------------------------------ */
+  describe("getDeactivatedProducts()", () => {
+    test("lädt ID, Name und Deaktivierung der deaktivierten Produkte, nach Name", async () => {
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
+        data: [MILK_DEACTIVATION_COLUMNS],
+        error: null,
+      });
+
+      await repo.getDeactivatedProducts();
+
+      expect(supabaseMock.client.from).toHaveBeenCalledWith("products");
+      expect(supabaseMock.queryMock.select).toHaveBeenCalledWith(
+        "id, name, deactivation_reason, deactivation_note, replacement_product_id",
+      );
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("usable", false);
+      expect(supabaseMock.queryMock.order).toHaveBeenCalledWith("name", {
+        ascending: true,
+      });
+      expect(supabaseMock.queryMock.range).toHaveBeenCalledWith(0, 999);
+    });
+
+    test("liefert uid, Name und Deaktivierung, sonst nichts", async () => {
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
+        data: [MILK_DEACTIVATION_COLUMNS],
+        error: null,
+      });
+
+      const result = await repo.getDeactivatedProducts();
+
+      expect(result).toEqual([
+        {
+          uid: "prod-uuid-002",
+          name: "Milch",
+          deactivation: {
+            reason: ItemDeactivationReason.BRAND,
+            note: "Marke",
+            replacementUid: "prod-uuid-001",
+          },
+        },
+      ]);
+    });
+
+    test("ohne Grund in der Zeile gilt «anderes»", async () => {
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
+        data: [
+          {
+            ...MILK_DEACTIVATION_COLUMNS,
+            deactivation_reason: null,
+            deactivation_note: null,
+            replacement_product_id: null,
+          },
+        ],
+        error: null,
+      });
+
+      const [deactivated] = await repo.getDeactivatedProducts();
+
+      expect(deactivated.deactivation).toEqual({
+        reason: ItemDeactivationReason.OTHER,
+        note: null,
+        replacementUid: null,
+      });
+    });
+
+    test("lädt eine zweite Seite nach, wenn die erste voll ist", async () => {
+      const fullPage = Array.from({length: 1000}, (_, index) => ({
+        id: `prod-uuid-${index}`,
+        name: `Produkt ${index}`,
+      }));
+      supabaseMock.queryMock.range = vi
+        .fn()
+        .mockResolvedValueOnce({data: fullPage, error: null})
+        .mockResolvedValueOnce({
+          data: [{id: testRow2.id, name: testRow2.name}],
+          error: null,
+        });
+
+      const result = await repo.getDeactivatedProducts();
+
+      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(1, 0, 999);
+      expect(supabaseMock.queryMock.range).toHaveBeenNthCalledWith(
+        2,
+        1000,
+        1999,
+      );
+      expect(result).toHaveLength(1001);
+    });
+
+    test("wirft den Fehler der Abfrage weiter", async () => {
+      supabaseMock.queryMock.range = vi.fn().mockResolvedValue({
+        data: null,
+        error: {message: "Query failed"},
+      });
+
+      await expect(repo.getDeactivatedProducts()).rejects.toEqual({
         message: "Query failed",
       });
     });
@@ -299,7 +479,6 @@ describe("ProductRepository", () => {
       const result = await repo.insertProduct(
         {
           name: "Tomaten",
-          nameSingular: "Tomate",
           department: {uid: "dept-uuid-001", name: "Gemüse"},
           shoppingUnit: "kg",
           dietProperties: {allergens: [], diet: 3},
@@ -325,7 +504,6 @@ describe("ProductRepository", () => {
         repo.insertProduct(
           {
             name: "Tomaten",
-            nameSingular: "Tomate",
             department: {uid: "dept-uuid-001", name: "Gemüse"},
             shoppingUnit: "kg",
             dietProperties: {allergens: [], diet: 3},
@@ -344,7 +522,7 @@ describe("ProductRepository", () => {
   // ------------------------------------------ */
   describe("getRecentProductUids()", () => {
     test("Gibt UIDs der neuesten Produkte zurück", async () => {
-      supabaseMock.queryMock.gte = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.gte = vi.fn().mockResolvedValue({
         data: [{id: "prod-uuid-001"}, {id: "prod-uuid-002"}],
         error: null,
       });
@@ -360,7 +538,7 @@ describe("ProductRepository", () => {
     });
 
     test("Gibt leeres Array zurück wenn keine neuesten Produkte", async () => {
-      supabaseMock.queryMock.gte = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.gte = vi.fn().mockResolvedValue({
         data: [],
         error: null,
       });
@@ -371,7 +549,7 @@ describe("ProductRepository", () => {
     });
 
     test("Fehler bei getRecentProductUids() werfen", async () => {
-      supabaseMock.queryMock.gte = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.gte = vi.fn().mockResolvedValue({
         data: null,
         error: {message: "Query failed"},
       });
@@ -436,7 +614,6 @@ describe("ProductRepository", () => {
         {
           uid: "prod-uuid-002",
           name: "Milch",
-          nameSingular: "Milch",
           department: {uid: "dept-uuid-002", name: "Milchprodukte"},
           shoppingUnit: "l",
           dietProperties: {allergens: [1], diet: 2},

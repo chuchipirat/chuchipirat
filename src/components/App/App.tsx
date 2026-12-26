@@ -5,7 +5,8 @@ import {
   StyledEngineProvider,
   createTheme,
 } from "@mui/material/styles";
-import {CssBaseline, useMediaQuery} from "@mui/material";
+import CssBaseline from "@mui/material/CssBaseline";
+import useMediaQuery from "@mui/material/useMediaQuery";
 
 import "./App.css";
 import {Navigation} from "../Navigation/navigation";
@@ -38,7 +39,7 @@ const App = () => {
 
   const theme = useMemo(
     () => createTheme({palette: getTheme(prefersDarkMode)}),
-    [prefersDarkMode]
+    [prefersDarkMode],
   );
 
   // Beim Neuladen der Seite den Session-Storage leeren, damit
