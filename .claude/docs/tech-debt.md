@@ -398,15 +398,6 @@ _(Claude Code: append entries here for anything that doesn't fit the categories 
 
 Aufgefallen bei der Umstellung von Jest auf Vitest (#271). Die Tests wurden dabei bewusst nur umgestellt, nicht inhaltlich geändert.
 
-- **`@react-pdf/renderer`-Mocks evtl. überflüssig** (zum Beispiel `src/components/Recipe/__tests__/recipe.edit.clampQuantity.test.ts`, `src/components/Event/Event/__tests__/event.reducer.test.ts`, `src/components/Event/Menuplan/__tests__/useMenuplanDragDrop.test.ts`; `grep -rn "von Jest nicht transformiert\|nicht von Jest" src`) — Die Kommentare begründen den Mock mit «ESM-only, Jest transformiert es nicht». Vitest lädt ESM, die Begründung stimmt nicht mehr. Pro Datei prüfen, ob der Mock wegkann; wo er bleibt (zum Beispiel weil echtes PDF-Rendering zu langsam ist), den Kommentar anpassen.
-  **Priorität:** tief · **Komplexität:** mittel
-- **`structuredClone`-Umwege wegen des alten Jest-Polyfills** (`src/components/Event/GroupConfiguration/__tests__/groupConfiguration.class.test.ts:266`, `groupConfiguration.test.tsx:323`, `src/components/Event/ExpenseTracking/Evaluation/__tests__/expenseStatistics.class.test.ts:611`) — Vergleiche schicken beide Seiten durch `structuredClone`, weil der Polyfill Dates zu Strings machte. Unter Vitest bleiben Dates erhalten; Vergleiche vereinfachen und Kommentare anpassen.
+- **Regressionstest für leere Strings in `DonationReceiptPdf` greift nicht** (`src/components/Donate/__tests__/DonationReceiptPdf.test.tsx`) — Der Test soll verhindern, dass ein leerer `eventName` als String ausserhalb von `<Text>` landet. Der react-pdf-Mock der Datei wirft dabei aber nicht, der Test bliebe mit dem alten Fehler grün. Den werfenden Mock aus `expenseReportPdf.test.tsx` übernehmen und per Mutationsprobe prüfen.
   **Priorität:** tief · **Komplexität:** klein
-- **jsdom auf 26 gepinnt** (`package.json`) — jsdom 31 wertet `matchMedia` mit 1024 px Fensterbreite aus; MUI-`useMediaQuery` schaltet damit auf das Tablet-Layout (zum Beispiel `ButtonRow` zeigt weniger Buttons, `src/components/Product/__tests__/products.test.tsx` «Speichern ohne Änderungen» findet den Speichern-Button nicht). Jest lief mit jsdom 26 ohne `matchMedia`. Für ein Update: Fensterbreite im Setup festlegen oder die betroffenen Tests auf das Layout ausrichten.
-  **Priorität:** tief · **Komplexität:** mittel
-- **Toter `default`-Mock für `utils.class`** (`src/components/Event/MaterialList/__tests__/materialList.class.test.ts`, `vi.mock("../../../Shared/utils.class")`) — Mockt `default.generateUid`, das Modul hat aber keinen Default-Export; `Utils` (benannt) bleibt echt. War unter Jest schon wirkungslos. Entweder `Utils.generateUid` richtig mocken oder den Mock löschen.
-  **Priorität:** tief · **Komplexität:** klein
-- **Veralteter Kommentar zu `import.meta.env`** (`src/components/Admin/Overview/__tests__/overviewFeeds.test.tsx:27`) — Der Styles-Mock «umgeht den import.meta.env-Fehler». Den Fehler gibt es unter Vitest nicht mehr; prüfen, ob der Mock nötig ist.
-  **Priorität:** tief · **Komplexität:** klein
-- **Coverage-Zahlen nicht mit Jest vergleichbar** — Seit der Umstellung misst v8 statt istanbul. Stand 2026-12-25 (gleiche Tests): Statements 68.9 → 64.1 %, Branches 54.9 → 54.3 %, Functions 62.9 → 63.2 %, Lines 69.2 → 64.8 %. Neue Basislinie ist der Vitest-Wert.
-  **Priorität:** tief · **Komplexität:** klein
+
