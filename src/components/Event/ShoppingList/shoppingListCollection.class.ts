@@ -17,10 +17,8 @@ import {Product} from "../../Product/product.types";
 import {Meal, Menue, MenuplanData} from "../Menuplan/menuplan.types";
 import {getMealsOfMenues, getMenuesOfMeals} from "../Menuplan/menuplanService";
 import Recipe from "../../Recipe/recipe.class";
-import {MissingListItem, ShoppingList,
-  ItemType,
-  ShoppingListTrace,
-} from "./shoppingList.class";
+import {ShoppingList, ItemType, ShoppingListTrace} from "./shoppingList.class";
+import {MissingListItem} from "./missingListItems";
 import {
   UnitConversionBasic,
   UnitConversionProducts,

@@ -86,11 +86,25 @@ export const NO_DEPARTMENTS_MARKED = "Keine Abteilungen ausgewählt";
 export const QUANTITY = "Menge";
 
 /* =====================================================================
-// Einkaufsliste: Einträge, die nicht mehr verfügbar sind
+// Einkaufs- und Materialliste: Einträge, die nicht mehr verfügbar sind
 // ===================================================================== */
+/** Name der Liste, für die der Hinweis erscheint. */
+const MISSING_LIST_NAME: Record<"shoppingList" | "materialList", string> = {
+  shoppingList: "Einkaufsliste",
+  materialList: "Materialliste",
+};
 export const MISSING_LIST_ITEMS_TITLE = "Nicht mehr verfügbar";
-export const MISSING_LIST_ITEMS_INTRO =
-  "Diese Produkte und Materialien aus den gewählten Menüs sind nicht mehr verfügbar und darum nicht in der Einkaufsliste:";
+/**
+ * Einleitung des Hinweises; in die Materialliste kommen nur Materialien.
+ *
+ * @example
+ * MISSING_LIST_ITEMS_INTRO("materialList")
+ * // "Diese Materialien aus den gewählten Menüs sind nicht mehr verfügbar und darum nicht in der Materialliste:"
+ */
+export const MISSING_LIST_ITEMS_INTRO = (
+  listKind: "shoppingList" | "materialList",
+): string =>
+  `Diese ${listKind === "materialList" ? "Materialien" : "Produkte und Materialien"} aus den gewählten Menüs sind nicht mehr verfügbar und darum nicht in der ${MISSING_LIST_NAME[listKind]}:`;
 /**
  * Wo ein fehlender Eintrag vorkommt.
  *
@@ -136,9 +150,36 @@ export const MISSING_LIST_ITEM_DEACTIVATED = ({
     .join(" ");
 export const MISSING_LIST_ITEM_NOT_LOADED =
   "Neu angelegt, nachdem du den Anlass geöffnet hast.";
-export const MISSING_LIST_ITEMS_REPLACE =
-  "Ersetze die deaktivierten Einträge im Rezept oder im Menüplan und aktualisiere danach die Einkaufsliste.";
-export const MISSING_LIST_ITEMS_RELOAD =
-  "Lade die Seite neu und aktualisiere danach die Einkaufsliste, damit die neu angelegten Einträge dazukommen.";
-export const MISSING_LIST_ITEMS_CHECK =
-  "Prüfe die Rezepte und den Menüplan und aktualisiere danach die Einkaufsliste.";
+/**
+ * Nächster Schritt, wenn Einträge deaktiviert sind.
+ *
+ * @example
+ * MISSING_LIST_ITEMS_REPLACE("shoppingList")
+ * // "Ersetze die deaktivierten Einträge im Rezept oder im Menüplan und aktualisiere danach die Einkaufsliste."
+ */
+export const MISSING_LIST_ITEMS_REPLACE = (
+  listKind: "shoppingList" | "materialList",
+): string =>
+  `Ersetze die deaktivierten Einträge im Rezept oder im Menüplan und aktualisiere danach die ${MISSING_LIST_NAME[listKind]}.`;
+/**
+ * Nächster Schritt, wenn Einträge nach dem Öffnen des Anlasses angelegt wurden.
+ *
+ * @example
+ * MISSING_LIST_ITEMS_RELOAD("materialList")
+ * // "Lade die Seite neu und aktualisiere danach die Materialliste, damit die neu angelegten Einträge dazukommen."
+ */
+export const MISSING_LIST_ITEMS_RELOAD = (
+  listKind: "shoppingList" | "materialList",
+): string =>
+  `Lade die Seite neu und aktualisiere danach die ${MISSING_LIST_NAME[listKind]}, damit die neu angelegten Einträge dazukommen.`;
+/**
+ * Nächster Schritt, wenn der Stand der Einträge nicht geladen werden konnte.
+ *
+ * @example
+ * MISSING_LIST_ITEMS_CHECK("shoppingList")
+ * // "Prüfe die Rezepte und den Menüplan und aktualisiere danach die Einkaufsliste."
+ */
+export const MISSING_LIST_ITEMS_CHECK = (
+  listKind: "shoppingList" | "materialList",
+): string =>
+  `Prüfe die Rezepte und den Menüplan und aktualisiere danach die ${MISSING_LIST_NAME[listKind]}.`;

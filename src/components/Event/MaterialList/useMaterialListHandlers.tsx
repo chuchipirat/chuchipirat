@@ -65,6 +65,7 @@ import {MaterialListEditSource} from "../../Database/Repository/MaterialListRepo
 import {UsedRecipes} from "../UsedRecipes/usedRecipes.class";
 import {ProductTrace} from "../ShoppingList/shoppingListCollection.class";
 import {ItemType} from "../ShoppingList/shoppingList.class";
+import {notifyMissingListItems} from "../ShoppingList/notifyMissingListItems";
 import {MaterialListPdf} from "./materialListPdf";
 import {trackEvent} from "../../Analytics/analyticsService";
 import {AnalyticsEvent} from "../../Analytics/analyticsEvents";
@@ -336,7 +337,7 @@ export function useMaterialListHandlers({
           const menueKeys = Object.keys(selectedMenues);
           const loadedRecipes = await loadRecipesForMenues(menueKeys);
 
-          const listEntry = MaterialList.createNewList({
+          const {listEntry, missingItems} = MaterialList.createNewList({
             name: userInput.input,
             selectedMenues: menueKeys,
             menueplan: menuplan,
@@ -373,6 +374,13 @@ export function useMaterialListHandlers({
             eventUid: event.uid,
           });
           onDispatchLoading(false);
+          await notifyMissingListItems({
+            missingItems,
+            activeItems: {products: [], materials},
+            database,
+            customDialog,
+            listKind: "materialList",
+          });
         } catch (error) {
           if (
             (error as Error).toString().includes(TEXT_ERROR_NO_RECIPES_FOUND)
@@ -459,7 +467,7 @@ export function useMaterialListHandlers({
       });
       const loadedRecipes = await loadRecipesForMenues(allMenuesForMeals);
 
-      const result = MaterialList.refreshList({
+      const {materialList: result, missingItems} = MaterialList.refreshList({
         listUidToRefresh: selectedListItem,
         materialList: materialListToRefresh,
         keepManuallyAddedItems,
@@ -483,6 +491,13 @@ export function useMaterialListHandlers({
       onMaterialListUpdate(result);
       trackEvent(AnalyticsEvent.MATERIAL_LIST_REFRESHED, {eventUid: event.uid});
       onDispatchLoading(false);
+      await notifyMissingListItems({
+        missingItems,
+        activeItems: {products: [], materials},
+        database,
+        customDialog,
+        listKind: "materialList",
+      });
     } catch (error) {
       captureUnexpectedError(error);
       onDispatchError(

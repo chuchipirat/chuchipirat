@@ -796,6 +796,7 @@ const useShoppingListHandlers = ({
           activeItems: {products, materials},
           database,
           customDialog,
+          listKind: "shoppingList",
         });
       } catch (error) {
         // "Die Auswahl beinhaltet keine Artikel." ist ein Nutzer-Hinweis —
@@ -990,6 +991,7 @@ const useShoppingListHandlers = ({
               activeItems: {products, materials},
               database,
               customDialog,
+              listKind: "shoppingList",
             });
           } catch (error) {
             if (
