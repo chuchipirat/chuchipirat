@@ -118,6 +118,15 @@ describe("ManualDonationDialog: Person und Anlass", () => {
 });
 
 describe("ManualDonationDialog: Erfassen", () => {
+  test("Betrag öffnet auf dem Handy die Zahlentastatur", () => {
+    render(<ManualDonationDialog {...makeProps()} />);
+
+    expect(screen.getByLabelText("Betrag (CHF)")).toHaveAttribute(
+      "inputmode",
+      "decimal",
+    );
+  });
+
   test("übergibt alle Felder und meldet den Erfolg", async () => {
     const props = makeProps();
     render(<ManualDonationDialog {...props} />);

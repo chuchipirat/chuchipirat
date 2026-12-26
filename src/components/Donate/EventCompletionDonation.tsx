@@ -296,10 +296,10 @@ const EventCompletionDonation = ({
               onBlur={handleCustomBlur}
               autoFocus
               type="text"
-              inputMode="decimal"
               error={!!customError}
               helperText={customError ?? TEXT_DONATION_MIN_AMOUNT}
               slotProps={{
+                htmlInput: {inputMode: "decimal"},
                 input: {
                   startAdornment: <Typography sx={{mr: 1}}>CHF</Typography>,
                 },

@@ -257,7 +257,7 @@ export const ManualDonationDialog = ({
             label={TEXT_MANUAL_DONATION_AMOUNT}
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
-            inputMode="decimal"
+            slotProps={{htmlInput: {inputMode: "decimal"}}}
             size="small"
             error={showAmountError}
             helperText={

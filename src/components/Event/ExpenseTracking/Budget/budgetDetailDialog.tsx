@@ -252,7 +252,7 @@ export const BudgetDetailDialog: React.FC<BudgetDetailDialogProps> = ({
             }
             margin="normal"
             fullWidth
-            inputMode="decimal"
+            slotProps={{htmlInput: {inputMode: "decimal"}}}
           />
           <TextField
             select

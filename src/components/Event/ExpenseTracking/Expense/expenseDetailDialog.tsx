@@ -427,7 +427,7 @@ export const ExpenseDetailDialog: React.FC<ExpenseDetailDialogProps> = ({
             }
             margin="normal"
             fullWidth
-            inputMode="decimal"
+            slotProps={{htmlInput: {inputMode: "decimal"}}}
             sx={classes.expenseFormAmountField}
           />
           <TextField
