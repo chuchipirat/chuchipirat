@@ -263,8 +263,7 @@ describe("EventGroupConfiguration", () => {
 
       operation(config);
 
-      // Beide Seiten durch structuredClone, weil der Jest-Polyfill Dates zu Strings macht
-      expect(structuredClone(config)).toEqual(snapshotBefore);
+      expect(config).toEqual(snapshotBefore);
     });
   });
 });
