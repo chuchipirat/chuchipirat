@@ -101,10 +101,7 @@ describe("EventGroupConfiguration", () => {
     it("should generate unique UIDs for all entries", () => {
       const config = EventGroupConfiguration.factory();
 
-      const allUids = [
-        ...config.diets.order,
-        ...config.intolerances.order,
-      ];
+      const allUids = [...config.diets.order, ...config.intolerances.order];
       const uniqueUids = new Set(allUids);
       expect(uniqueUids.size).toBe(allUids.length);
     });
@@ -239,20 +236,46 @@ describe("EventGroupConfiguration", () => {
   describe("verändert die übergebene Konfiguration nicht", () => {
     // Die Methoden arbeiten auf dem React-State. Würden sie ihn direkt
     // verändern, teilten sich alter und neuer Zustand dieselben Objekte.
-    const operations: Array<[string, (config: EventGroupConfiguration) => void]> = [
-      ["addDietGroup", (config) =>
-        EventGroupConfiguration.addDietGroup({groupConfig: config, dietGroupName: "Vegan"})],
-      ["deleteDiet", (config) =>
-        EventGroupConfiguration.deleteDiet({groupConfig: config, dietUidToDelete: "diet-1"})],
-      ["addIntolerance", (config) =>
-        EventGroupConfiguration.addIntolerance({groupConfig: config, intoleranceName: "Laktose"})],
-      ["deleteIntolerance", (config) =>
-        EventGroupConfiguration.deleteIntolerance({
-          groupConfig: config,
-          intoleranceUidToDelete: "intol-1",
-        })],
-      ["calculateTotals", (config) =>
-        EventGroupConfiguration.calculateTotals({groupConfig: config})],
+    const operations: Array<
+      [string, (config: EventGroupConfiguration) => void]
+    > = [
+      [
+        "addDietGroup",
+        (config) =>
+          EventGroupConfiguration.addDietGroup({
+            groupConfig: config,
+            dietGroupName: "Vegan",
+          }),
+      ],
+      [
+        "deleteDiet",
+        (config) =>
+          EventGroupConfiguration.deleteDiet({
+            groupConfig: config,
+            dietUidToDelete: "diet-1",
+          }),
+      ],
+      [
+        "addIntolerance",
+        (config) =>
+          EventGroupConfiguration.addIntolerance({
+            groupConfig: config,
+            intoleranceName: "Laktose",
+          }),
+      ],
+      [
+        "deleteIntolerance",
+        (config) =>
+          EventGroupConfiguration.deleteIntolerance({
+            groupConfig: config,
+            intoleranceUidToDelete: "intol-1",
+          }),
+      ],
+      [
+        "calculateTotals",
+        (config) =>
+          EventGroupConfiguration.calculateTotals({groupConfig: config}),
+      ],
     ];
 
     it.each(operations)("%s", (_operationName, operation) => {
