@@ -24,22 +24,6 @@ import OverviewFeedsPage from "../overviewFeeds";
 import {DatabaseContext} from "../../../Database/DatabaseContext";
 import {FeedType} from "../../../Shared/feed.class";
 
-/* useCustomStyles liefert im Test nur leere Objekte –
-   umgeht den import.meta.env-Fehler in utils.class.ts */
-vi.mock("../../../../constants/styles", () => ({
-  useCustomStyles: vi.fn(() => ({
-    container: {},
-    backdrop: {},
-    card: {},
-    cardContent: {},
-    submit: {},
-    deleteButton: {},
-    typographyCode: "typographyCode",
-    dataGridDisabled: "dataGridDisabled",
-    dialogHeaderWithPicture: {},
-  })),
-}));
-
 /* ===================================================================
 // ======================== Mocks =====================================
 // =================================================================== */

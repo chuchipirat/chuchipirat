@@ -67,8 +67,6 @@ vi.mock("@react-pdf/renderer", async () => {
   };
 });
 
-vi.mock("@react-pdf/types", () => ({}));
-
 import React from "react";
 import {render} from "@testing-library/react";
 import {reportLayoutStyles} from "../../../../../constants/styles/expenseTrackingReportPDF.styles";

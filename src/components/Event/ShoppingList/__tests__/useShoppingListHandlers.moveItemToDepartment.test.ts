@@ -10,23 +10,6 @@
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(globalThis, {TextEncoder, TextDecoder});
 
-// @react-pdf/renderer ist ESM-only und wird von Jest nicht transformiert —
-// useShoppingListHandlers.tsx importiert transitiv davon.
-vi.mock("@react-pdf/renderer", () => ({
-  Document: () => null,
-  Page: () => null,
-  View: () => null,
-  Text: () => null,
-  Link: () => null,
-  Svg: () => null,
-  Path: () => null,
-  Font: {register: vi.fn(), registerEmojiSource: vi.fn()},
-  StyleSheet: {create: (styles: unknown) => styles},
-  pdf: vi.fn(),
-}));
-vi.mock("@react-pdf/types", () => ({}));
-vi.mock("../../../Shared/pdfFontRegistration", () => ({}));
-
 import {moveItemToDepartment} from "../useShoppingListHandlers";
 import {ShoppingList, ShoppingListItem, ItemType} from "../shoppingList.class";
 import Department from "../../../Department/department.class";

@@ -51,31 +51,6 @@ vi.mock("../../Menuplan/menuplanService", () => ({
   getMenuesOfMeals: vi.fn(),
 }));
 
-// Utils.generateUid deterministisch machen
-vi.mock("../../../Shared/utils.class", async () => {
-  const actual = await vi.importActual<
-    typeof import("../../../Shared/utils.class") & {
-      default?: Record<string, unknown>;
-    }
-  >("../../../Shared/utils.class");
-  return {
-    ...actual,
-    __esModule: true,
-    default: {
-      ...actual.default,
-      generateUid: vi.fn().mockReturnValue("gen-uid"),
-      areStringArraysEqual:
-        actual.default?.areStringArraysEqual ??
-        vi.fn((a: string[], b: string[]) => {
-          if (a?.length !== b?.length) return false;
-          const sortedA = [...a].sort();
-          const sortedB = [...b].sort();
-          return sortedA.every((v: string, i: number) => v === sortedB[i]);
-        }),
-    },
-  };
-});
-
 import {UsedRecipes} from "../../UsedRecipes/usedRecipes.class";
 import {
   getMealsOfMenues,

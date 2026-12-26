@@ -336,7 +336,6 @@ describe("EventGroupConfigurationPage — bestätigte Zustände bleiben unverän
     ) as HTMLInputElement;
     fireEvent.change(portionsInput, {target: {value: "4"}});
 
-    // Beide Seiten durch structuredClone, weil der Jest-Polyfill Dates zu Strings macht
-    expect(structuredClone(confirmedGroupConfig)).toEqual(snapshotBefore);
+    expect(confirmedGroupConfig).toEqual(snapshotBefore);
   });
 });

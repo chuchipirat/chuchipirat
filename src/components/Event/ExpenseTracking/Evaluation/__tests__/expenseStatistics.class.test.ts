@@ -608,11 +608,7 @@ describe("ExpenseStatistics.cumulativeByEventDay", () => {
       createExpense({id: "e2", date: parseLocalDate("2026-07-06")}),
       createExpense({id: "e1", date: parseLocalDate("2026-07-05")}),
     ];
-    // keine structuredClone: Der Jest-Polyfill (JSON) macht aus Date einen String
-    const expensesBefore = expenses.map((expense) => ({
-      ...expense,
-      date: new Date(expense.date),
-    }));
+    const expensesBefore = structuredClone(expenses);
 
     cumulate(expenses, "2026-07-07");
 

@@ -13,6 +13,8 @@ Unit and component tests run with **Vitest** on the same Vite config as the app 
 | `npm run test:ui`            | Vitest UI in the browser (watch mode)                           |
 | `npm run test:report`        | One run, then serves the HTML report from `.vitest`             |
 
+Coverage is measured with v8 since the switch from Jest (istanbul); the numbers are not comparable with older ones. Baseline 2026-12-25: statements 64.3 %, branches 54.4 %, functions 63.4 %, lines 64.9 %.
+
 CI (`.github/workflows/ci.yml`) splits the suite into three parallel parts (`--shard`). The job **«Tests»** merges their blob reports and computes the coverage; it is a required check in the ruleset, do not rename it.
 
 ## Setup
@@ -21,7 +23,7 @@ CI (`.github/workflows/ci.yml`) splits the suite into three parallel parts (`--s
 - `src/test/setup.ts` runs before every file: loads jest-dom matchers, a small `jest` object so Testing Library detects fake timers, and a realm-safe `structuredClone` (see Pool below). Do not import `@testing-library/jest-dom` in test files.
 - `VITE_*` values are fixed in `test.env`; `.env` files are not loaded in tests.
 - Every import ending in `/supabaseClient` resolves to `src/components/Database/__mocks__/supabaseClient.ts` (`test.alias`), so no test creates a real Supabase client.
-- jsdom is pinned to 26 (see `tech-debt.md`): newer versions evaluate `matchMedia` with a 1024 px window and MUI switches to the tablet layout.
+- `window.matchMedia` is removed in the setup file, so no media query matches (jsdom would evaluate them on a fixed 1024 px screen, which is MUI's tablet layout). A test that needs a specific width mocks `window.matchMedia` and removes the mock afterwards with `delete window.matchMedia` (example: `src/components/Product/NameCheck/__tests__/nameHints.test.tsx`).
 
 ## Files
 
@@ -35,6 +37,8 @@ CI (`.github/workflows/ci.yml`) splits the suite into three parallel parts (`--s
 - To mock a MUI hook, mock the path the component imports from (for example `vi.mock("@mui/material/styles", …)` for `useTheme`).
 
 ## Mocking
+
+- Mock only what the test needs to control (database, network, Sentry, time). Do not mock a module just because it is imported indirectly: Vitest loads ESM packages such as `@react-pdf/renderer` directly.
 
 - `vi.mock` factories are hoisted above the imports. Use file variables in them only lazily (`(...args) => mockFn(...args)`) or create them with `vi.hoisted`.
 - A factory must return an object with the named exports (`() => ({useCustomStyles: () => ({})})`), never a bare function or `undefined`.

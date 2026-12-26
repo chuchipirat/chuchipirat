@@ -7,8 +7,9 @@
  * - Varianten-Unterstützung
  * - Skalierte Portionen
  *
- * @react-pdf/renderer wird gemockt, da die ESM-Module nicht von Jest
- * transformiert werden.
+ * @react-pdf/renderer wird gemockt: Die PDF-Bausteine werden als einfache
+ * Elemente gerendert, damit React DOM und Testing Library den Baum prüfen
+ * können. Ein echtes PDF entsteht dabei nicht.
  */
 
 vi.mock("@react-pdf/renderer", async () => {
@@ -34,8 +35,6 @@ vi.mock("@react-pdf/renderer", async () => {
     },
   };
 });
-
-vi.mock("@react-pdf/types", () => ({}));
 
 // pdfFontRegistration wird durch den Font-Mock bereits abgedeckt
 vi.mock("../../Shared/pdfFontRegistration", () => ({}));

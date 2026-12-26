@@ -11,24 +11,6 @@
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(globalThis, {TextEncoder, TextDecoder});
 
-// @react-pdf/renderer ist ESM-only und wird von Jest nicht transformiert —
-// recipe.edit.tsx importiert transitiv (via recipe.tsx → recipe.view.tsx →
-// pdfUtils.ts) davon, obwohl clampQuantity selbst keine PDF-Abhängigkeit hat.
-vi.mock("@react-pdf/renderer", () => ({
-  Document: () => null,
-  Page: () => null,
-  View: () => null,
-  Text: () => null,
-  Link: () => null,
-  Svg: () => null,
-  Path: () => null,
-  Font: {register: vi.fn(), registerEmojiSource: vi.fn()},
-  StyleSheet: {create: (styles: unknown) => styles},
-  pdf: vi.fn(),
-}));
-vi.mock("@react-pdf/types", () => ({}));
-vi.mock("../../Shared/pdfFontRegistration", () => ({}));
-
 import {clampQuantity} from "../recipe.edit";
 import {POSTGRES_NUMERIC_12_4_MAX} from "../../../constants/defaultValues";
 

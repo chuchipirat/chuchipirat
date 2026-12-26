@@ -17,25 +17,6 @@ vi.mock("@sentry/react", () => ({
   captureException: vi.fn(),
 }));
 
-// event.tsx importiert transitiv @react-pdf/renderer über diverse
-// PDF-Feature-Dateien (Menuplan-, Einkaufslisten-, Rezept-PDF etc.) — ein
-// ESM-only-Package, das Jest ohne Transform nicht parsen kann. Für einen
-// reinen Reducer-Test irrelevant, daher direkt an der Quelle mocken statt
-// jede einzelne Zwischendatei zu verfolgen.
-vi.mock("@react-pdf/renderer", () => ({
-  StyleSheet: {create: (styles: unknown) => styles},
-  Document: "Document",
-  Page: "Page",
-  View: "View",
-  Text: "Text",
-  Image: "Image",
-  Svg: "Svg",
-  Path: "Path",
-  Link: "Link",
-  Font: {register: vi.fn()},
-  pdf: vi.fn(),
-}));
-
 import {eventReducer, ReducerActions, INITITIAL_STATE} from "../event";
 import {FieldValidationError} from "../../../Shared/fieldValidation.error.class";
 
