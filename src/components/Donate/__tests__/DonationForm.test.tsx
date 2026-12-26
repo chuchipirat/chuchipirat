@@ -116,6 +116,16 @@ describe("DonationForm", () => {
       expect(button10).toHaveAttribute("aria-pressed", "false");
     });
 
+    test("Custom-Feld öffnet auf dem Handy die Zahlentastatur", () => {
+      renderDonationForm();
+      fireEvent.click(screen.getByRole("button", {name: "Anderer Betrag"}));
+
+      expect(screen.getByLabelText("Anderer Betrag")).toHaveAttribute(
+        "inputmode",
+        "decimal",
+      );
+    });
+
     test("Custom-Feld akzeptiert numerische Eingabe", async () => {
       renderDonationForm();
 

@@ -65,6 +65,23 @@ describe("Budget Details Tests", () => {
       }),
     );
   });
+  test("Betrag öffnet auf dem Handy die Zahlentastatur", () => {
+    render(
+      <BudgetDetailDialog
+        open
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        budget={null}
+      />,
+    );
+
+    expect(screen.getByLabelText("Betrag")).toHaveAttribute(
+      "inputmode",
+      "decimal",
+    );
+  });
   test("Ruft den Dialog im Änderungsmodus", () => {
     const onCreate = vi.fn();
     const onEdit = vi.fn();

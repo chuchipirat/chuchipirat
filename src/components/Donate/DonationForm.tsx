@@ -217,8 +217,8 @@ const DonationForm = ({
             onChange={handleCustomChange}
             autoFocus
             type="text"
-            inputMode="decimal"
             slotProps={{
+              htmlInput: {inputMode: "decimal"},
               input: {
                 startAdornment: <Typography sx={{mr: 1}}>CHF</Typography>,
               },

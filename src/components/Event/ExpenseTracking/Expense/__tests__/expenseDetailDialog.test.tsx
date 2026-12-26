@@ -195,6 +195,26 @@ describe("Ausgabe Detail Test", () => {
       }),
     );
   });
+  test("Betrag öffnet auf dem Handy die Zahlentastatur", () => {
+    render(
+      <ExpenseDetailDialog
+        open
+        expense={null}
+        budgets={budgets}
+        defaultBudgetId={null}
+        cooks={cooks}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByLabelText("Betrag")).toHaveAttribute(
+      "inputmode",
+      "decimal",
+    );
+  });
   test("Richtige Vorbelegung des Budgets", () => {
     render(
       <ExpenseDetailDialog
