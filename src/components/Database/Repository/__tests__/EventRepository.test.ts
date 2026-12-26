@@ -16,6 +16,7 @@ import {
 } from "../EventRepository";
 import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {parseLocalDate} from "../../../../utils/dateUtils";
+import type {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
 vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
@@ -424,5 +425,94 @@ describe("EventRepository.getEvent", () => {
     expect(client.from).not.toHaveBeenCalled();
     expect(client.rpc).not.toHaveBeenCalled();
     expect(queryMock.eq).not.toHaveBeenCalled();
+  });
+});
+
+/* =====================================================================
+// saveDates()
+// ===================================================================== */
+describe("EventRepository.saveDates", () => {
+  const authUser = {uid: "user-1"} as AuthUser;
+
+  test("ersetzt alle Zeitscheiben mit einem einzigen RPC-Aufruf, in der übergebenen Reihenfolge", async () => {
+    const {client} = createSupabaseMock();
+    const repo = new EventRepository(client as never);
+
+    await repo.saveDates(
+      "evt-1",
+      [
+        {
+          sortOrder: 0,
+          dateFrom: parseLocalDate("2027-07-20"),
+          dateTo: parseLocalDate("2027-07-22"),
+        },
+        {
+          sortOrder: 10,
+          dateFrom: parseLocalDate("2027-07-10"),
+          dateTo: parseLocalDate("2027-07-11"),
+        },
+      ],
+      authUser,
+    );
+
+    expect(client.rpc).toHaveBeenCalledTimes(1);
+    expect(client.rpc).toHaveBeenCalledWith("save_event_dates", {
+      p_event_id: "evt-1",
+      p_dates: [
+        {date_from: "2027-07-20", date_to: "2027-07-22"},
+        {date_from: "2027-07-10", date_to: "2027-07-11"},
+      ],
+    });
+    // Getrenntes Löschen und Einfügen könnte bei einem Abbruch alles verlieren
+    expect(client.from).not.toHaveBeenCalled();
+  });
+
+  test("behält den lokalen Tag, auch kurz nach Mitternacht und spät am Abend", async () => {
+    const {client} = createSupabaseMock();
+    const repo = new EventRepository(client as never);
+
+    await repo.saveDates(
+      "evt-1",
+      [
+        {
+          sortOrder: 0,
+          dateFrom: new Date(2027, 6, 10, 0, 30),
+          dateTo: new Date(2027, 6, 17, 23, 30),
+        },
+      ],
+      authUser,
+    );
+
+    expect(client.rpc).toHaveBeenCalledWith("save_event_dates", {
+      p_event_id: "evt-1",
+      p_dates: [{date_from: "2027-07-10", date_to: "2027-07-17"}],
+    });
+  });
+
+  test("wirft den Fehler der Datenbank weiter", async () => {
+    const {client} = createSupabaseMock();
+    const databaseError = {code: "42501", message: "row-level security"};
+    client.rpc.mockResolvedValue({data: null, error: databaseError});
+    const repo = new EventRepository(client as never);
+
+    await expect(
+      repo.saveDates(
+        "evt-1",
+        [createDate("2027-07-10", "2027-07-11")],
+        authUser,
+      ),
+    ).rejects.toBe(databaseError);
+  });
+
+  test("reicht eine leere Liste an die Datenbank weiter, die sie ablehnt", async () => {
+    const {client} = createSupabaseMock();
+    const repo = new EventRepository(client as never);
+
+    await repo.saveDates("evt-1", [], authUser);
+
+    expect(client.rpc).toHaveBeenCalledWith("save_event_dates", {
+      p_event_id: "evt-1",
+      p_dates: [],
+    });
   });
 });
