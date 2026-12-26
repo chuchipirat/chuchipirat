@@ -96,6 +96,7 @@ import {
 import {RecipeDrawer} from "../../Recipe/RecipeDrawer";
 import {EventGroupConfiguration} from "../GroupConfiguration/groupConfiguration.class";
 import {ShoppingListPdf} from "./shoppingListPdf";
+import {formatItemQuantity} from "./formatItemQuantity";
 import {
   DialogTraceItem,
   EventListCard,
@@ -122,25 +123,6 @@ import {
 } from "./useShoppingListHandlers";
 import * as Sentry from "@sentry/react";
 import {CreationOrigin} from "../../Product/CreationLog/creationLog.types";
-
-/** Zahlenformat für Mengen im Einkaufsmodus (max. 2 Nachkommastellen). */
-const QUANTITY_FORMAT = new Intl.NumberFormat("de-CH", {
-  maximumFractionDigits: 2,
-});
-
-/**
- * Formatiert eine Menge für den Einkaufsmodus. Offene und abgehakte Positionen
- * nutzen dieselbe Funktion, damit die Menge beim Abhaken nicht umspringt.
- *
- * @param quantity Menge der Position.
- * @returns Formatierte Menge oder leerer Text, wenn keine Menge erfasst ist.
- * @example
- * formatItemQuantity(3.254) // "3.25"
- */
-const formatItemQuantity = (quantity: number): string =>
-  Number.isNaN(quantity) || quantity === 0
-    ? ""
-    : QUANTITY_FORMAT.format(quantity);
 
 enum ReducerActions {
   SHOW_LOADING,
