@@ -9,20 +9,18 @@ import React from "react";
 import {useParams} from "react-router";
 import * as Sentry from "@sentry/react";
 
-import {
-  Alert,
-  Button,
-  Container,
-  Backdrop,
-  CircularProgress,
-  Stack,
-  Card,
-  CardContent,
-  Chip,
-  ToggleButton,
-  ToggleButtonGroup,
-  useTheme,
-} from "@mui/material";
+import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
+import Container from "@mui/material/Container";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Stack from "@mui/material/Stack";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Chip from "@mui/material/Chip";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import {useTheme} from "@mui/material/styles";
 
 import {
   REQUESTS as TEXT_REQUESTS,
@@ -64,7 +62,8 @@ import {
 } from "./requestOverviewReducer";
 import type {State} from "./requestOverviewReducer";
 import {AlertMessage} from "../Shared/AlertMessage";
-import {EnhancedTable,
+import {
+  EnhancedTable,
   TableColumnTypes,
   ColumnTextAlign,
 } from "../Shared/enhancedTable";
@@ -88,7 +87,7 @@ import {Role} from "../../constants/roles";
 interface RequestUi {
   uid: string;
   number: number;
-  status: JSX.Element;
+  status: React.JSX.Element;
   recipeName: string;
   createDate: Date;
   assigneeDisplayName: string;
@@ -96,7 +95,6 @@ interface RequestUi {
   // Felder für den Dialog (nicht in Tabelle sichtbar)
   _domain: RequestDomain;
 }
-
 
 interface RequestTableProps {
   requests: RequestDomain[];
@@ -116,7 +114,6 @@ interface RequestTableProps {
 interface StatusChipsProps {
   status: string;
 }
-
 
 /* ===================================================================
 // =============================== Page ==============================
@@ -173,10 +170,13 @@ export const RequestOverviewPage = () => {
   // Wird ausgelöst durch /requestoverview/:id (z.B. aus E-Mail-Link)
   // ------------------------------------------ */
   React.useEffect(() => {
-    if (!deepLinkRequestId || state.isLoading || requestPopupValues.open) return;
+    if (!deepLinkRequestId || state.isLoading || requestPopupValues.open)
+      return;
 
     // Antrag in aktiven Requests suchen
-    let targetRequest = state.requests.find((request) => request.uid === deepLinkRequestId);
+    let targetRequest = state.requests.find(
+      (request) => request.uid === deepLinkRequestId,
+    );
 
     if (targetRequest) {
       // Gefunden — Dialog öffnen
@@ -309,7 +309,9 @@ export const RequestOverviewPage = () => {
         {status: nextStatus},
       );
 
-      const resolveDate = Request.isClosedStatus(nextStatus) ? new Date() : undefined;
+      const resolveDate = Request.isClosedStatus(nextStatus)
+        ? new Date()
+        : undefined;
 
       const updated = await database.requests.updateStatus(
         request.uid,
@@ -537,11 +539,7 @@ export const StatusChips = ({status}: StatusChipsProps) => {
   })();
 
   return (
-    <Chip
-      label={Request.translateStatus(status)}
-      sx={chipStyle}
-      size="small"
-    />
+    <Chip label={Request.translateStatus(status)} sx={chipStyle} size="small" />
   );
 };
 

@@ -10,27 +10,26 @@ import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 // jsdom implementiert window.scrollTo nicht
-window.scrollTo = jest.fn() as any;
+window.scrollTo = vi.fn() as any;
 
 import React from "react";
 import {render, screen, fireEvent, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 
 import {CreateEventPage} from "../createNewEvent";
 import {DatabaseContext} from "../../../Database/DatabaseContext";
-
+import {captureException} from "@sentry/react";
 
 /** Mock: @sentry/react — captureException wird als noop-Spy erfasst. */
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
-  addBreadcrumb: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
+  addBreadcrumb: vi.fn(),
 }));
 
 /** Mock: useNavigate */
-const mockNavigate = jest.fn();
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
+const mockNavigate = vi.fn();
+vi.mock("react-router", async () => ({
+  ...(await vi.importActual<typeof import("react-router")>("react-router")),
   useNavigate: () => mockNavigate,
 }));
 
@@ -40,18 +39,20 @@ const mockAuthUser = {
   email: "test@chuchipirat.ch",
   roles: [],
 };
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock: useCustomDialog */
-jest.mock("../../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../../Shared/customDialogContext"),
-  useCustomDialog: () => ({customDialog: jest.fn()}),
+vi.mock("../../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
+  useCustomDialog: () => ({customDialog: vi.fn()}),
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../../constants/imageRepository", () => ({
+vi.mock("../../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({
       CARD_PLACEHOLDER_MEDIA: "test-placeholder.png",
@@ -60,23 +61,22 @@ jest.mock("../../../../constants/imageRepository", () => ({
   },
 }));
 
-
 /** Mock: NavigationValuesContext */
-jest.mock("../../../Navigation/navigationContext", () => ({
+vi.mock("../../../Navigation/navigationContext", () => ({
   NavigationValuesContext: React.createContext({
-    setNavigationValues: jest.fn(),
+    setNavigationValues: vi.fn(),
   }),
   NavigationObject: {none: "none"},
 }));
 
 /** Mock: EventInfoPage (Stub) */
-jest.mock("../eventInfo", () => ({
+vi.mock("../eventInfo", () => ({
   __esModule: true,
   EventInfoPage: () => <div data-testid="event-info-page">EventInfoPage</div>,
 }));
 
 /** Mock: EventGroupConfigurationPage (Stub) — ruft onConfirm.onClick per Button auf */
-jest.mock("../../GroupConfiguration/groupConfiguration", () => ({
+vi.mock("../../GroupConfiguration/groupConfiguration", () => ({
   __esModule: true,
   EventGroupConfigurationPage: (props: any) => (
     <div data-testid="group-config-page">
@@ -89,28 +89,34 @@ jest.mock("../../GroupConfiguration/groupConfiguration", () => ({
 }));
 
 /** Mock: DonationForm (Stub) */
-jest.mock("../../../Donate/DonationForm", () => ({
+vi.mock("../../../Donate/DonationForm", () => ({
   __esModule: true,
   DonationForm: () => <div data-testid="donation-form">DonationForm</div>,
 }));
 
 /** Mock: Event.class */
-const mockEventFactory = jest.fn();
-const mockCheckEventData = jest.fn();
-const mockDeleteEmptyDates = jest.fn((dates: unknown[]) => dates);
+const mockEventFactory = vi.fn();
+const mockCheckEventData = vi.fn();
+const mockDeleteEmptyDates = vi.fn((dates: unknown[]) => dates);
 
-jest.mock("../event.class", () => {
-  const EventMock = jest.fn().mockImplementation(() => ({
-    uid: "",
-    name: "",
-    dates: [],
-    cooks: [],
-  }));
-  EventMock.factory = (...args: unknown[]) => mockEventFactory(...args);
-  EventMock.checkEventData = (...args: unknown[]) =>
-    mockCheckEventData(...args);
-  EventMock.deleteEmptyDates = (...args: unknown[]) =>
-    mockDeleteEmptyDates(...args);
+vi.mock("../event.class", () => {
+  // Konstruktor-Mock plus statische Methoden in einem Objekt, damit die
+  // Zusatzfelder typisiert sind (vi.fn() allein kennt sie nicht).
+  const EventMock = Object.assign(
+    vi.fn().mockImplementation(function () {
+      return {
+        uid: "",
+        name: "",
+        dates: [],
+        cooks: [],
+      };
+    }),
+    {
+      factory: (...args: unknown[]) => mockEventFactory(...args),
+      checkEventData: (...args: unknown[]) => mockCheckEventData(...args),
+      deleteEmptyDates: (dates: unknown[]) => mockDeleteEmptyDates(dates),
+    },
+  );
   return {
     __esModule: true,
     Event: EventMock,
@@ -118,21 +124,23 @@ jest.mock("../event.class", () => {
 });
 
 /** Mock: EventGroupConfiguration.class */
-jest.mock("../../GroupConfiguration/groupConfiguration.class", () => {
+vi.mock("../../GroupConfiguration/groupConfiguration.class", () => {
   return {
     __esModule: true,
-    EventGroupConfiguration: jest.fn().mockImplementation(() => ({
-      diets: {entries: {}, order: []},
-      intolerances: {entries: {}, order: []},
-      portions: {},
-      totalPortions: 0,
-      lastChange: {date: new Date(0)},
-    })),
+    EventGroupConfiguration: vi.fn().mockImplementation(function () {
+      return {
+        diets: {entries: {}, order: []},
+        intolerances: {entries: {}, order: []},
+        portions: {},
+        totalPortions: 0,
+        lastChange: {date: new Date(0)},
+      };
+    }),
   };
 });
 
 /** Mock: FieldValidationError */
-jest.mock("../../../Shared/fieldValidation.error.class", () => {
+vi.mock("../../../Shared/fieldValidation.error.class", () => {
   class FieldValidationError extends Error {
     formValidation: {fieldName: string; errorMessage: string}[];
     constructor(
@@ -152,26 +160,28 @@ jest.mock("../../../Shared/fieldValidation.error.class", () => {
 });
 
 /** Mock: resizeImage */
-jest.mock("../../../Shared/imageResize", () => ({
-  resizeImage: jest.fn(),
+vi.mock("../../../Shared/imageResize", () => ({
+  resizeImage: vi.fn(),
 }));
 
 /** Mock: EventGroupConfigRepository */
-jest.mock("../../../Database/Repository/EventGroupConfigRepository", () => ({
+vi.mock("../../../Database/Repository/EventGroupConfigRepository", () => ({
   __esModule: true,
 }));
 
 /** Mock: useDatabase — liefert mockDatabase, damit database.events.createEvent()
  * (aufgerufen via useDatabase(), nicht nur via Context.Provider) im Test
  * greifbar ist. */
-jest.mock("../../../Database/DatabaseContext", () => ({
-  ...jest.requireActual("../../../Database/DatabaseContext"),
+vi.mock("../../../Database/DatabaseContext", async () => ({
+  ...(await vi.importActual<typeof import("../../../Database/DatabaseContext")>(
+    "../../../Database/DatabaseContext",
+  )),
   useDatabase: () => mockDatabase,
   DatabaseContext: React.createContext({}),
 }));
 
 /** Mock: database.events.createEvent — erster Aufruf in saveEvent() */
-const mockCreateEvent = jest.fn();
+const mockCreateEvent = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
@@ -179,7 +189,6 @@ const mockDatabase = {
     createEvent: mockCreateEvent,
   },
 } as any;
-
 
 /**
  * Rendert die CreateEventPage innerhalb eines MemoryRouters und
@@ -195,9 +204,8 @@ const renderCreateEventPage = () => {
   );
 };
 
-
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockEventFactory.mockReturnValue({
     uid: "",
     name: "",
@@ -210,9 +218,7 @@ describe("CreateEventPage", () => {
   test("zeigt Stepper mit allen 3 Schritt-Labels an", () => {
     renderCreateEventPage();
 
-    expect(
-      screen.getByText("Informationen zum Anlass"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Informationen zum Anlass")).toBeInTheDocument();
     expect(
       screen.getByText("Informationen zur Mengenberechnung"),
     ).toBeInTheDocument();
@@ -237,10 +243,10 @@ describe("CreateEventPage", () => {
   test("zeigt Fehlermeldung wenn Validierung fehlschlaegt", async () => {
     // FieldValidationError aus dem Mock-Modul verwenden
     const {FieldValidationError} =
-      jest.requireMock("../../../Shared/fieldValidation.error.class");
+      await import("../../../Shared/fieldValidation.error.class");
     mockCheckEventData.mockImplementation(() => {
       throw new FieldValidationError("Validierungsfehler", [
-        {fieldName: "name", errorMessage: "Name ist erforderlich"},
+        {priority: 1, fieldName: "name", errorMessage: "Name ist erforderlich"},
       ]);
     });
 
@@ -262,8 +268,6 @@ describe("CreateEventPage", () => {
  * in den else-Zweig und wurde unbedingt an Sentry gemeldet.
  */
 describe("CreateEventPage — Sitzung abgelaufen beim Speichern", () => {
-  const {captureException} = jest.requireMock("@sentry/react");
-
   beforeEach(() => {
     // Andere Tests in dieser Datei setzen mockCheckEventData.mockImplementation(),
     // was clearAllMocks() nicht zurücksetzt — hier explizit auf "erfolgreich" stellen,

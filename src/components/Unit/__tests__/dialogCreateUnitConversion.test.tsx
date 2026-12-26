@@ -5,12 +5,12 @@
  * bei leeren/ungueltigen Feldern und den handleCreate-Callback
  * mit korrektem UnitConversion-Objekt.
  */
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor, fireEvent} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {
@@ -28,7 +28,7 @@ import {Product} from "../../Product/product.types";
 const MOCK_UUID = "test-uuid-1234";
 beforeAll(() => {
   Object.defineProperty(globalThis.crypto, "randomUUID", {
-    value: jest.fn(() => MOCK_UUID),
+    value: vi.fn(() => MOCK_UUID),
     writable: true,
   });
 });
@@ -48,6 +48,8 @@ const mockProducts: Product[] = [
     shoppingUnit: "g",
     dietProperties: {allergens: [], diet: 1},
     usable: true,
+    qaChecked: false,
+    qaCheckedAt: null,
   },
   {
     uid: "prod-2",
@@ -56,10 +58,12 @@ const mockProducts: Product[] = [
     shoppingUnit: "kg",
     dietProperties: {allergens: [], diet: 1},
     usable: true,
+    qaChecked: false,
+    qaCheckedAt: null,
   },
 ];
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 /* ===================================================================
 // ======================== Render-Helper =============================
@@ -70,8 +74,8 @@ interface RenderOptions {
   unitConversionType?: UnitConversionType;
   units?: Unit[];
   products?: Product[];
-  handleCreate?: jest.Mock;
-  handleClose?: jest.Mock;
+  handleCreate?: Mock;
+  handleClose?: Mock;
 }
 
 /**
@@ -86,8 +90,8 @@ const renderDialog = (options: RenderOptions = {}) => {
     unitConversionType = UnitConversionType.BASIC,
     units = mockUnits,
     products = mockProducts,
-    handleCreate = jest.fn(),
-    handleClose = jest.fn(),
+    handleCreate = vi.fn(),
+    handleClose = vi.fn(),
   } = options;
 
   render(
@@ -98,7 +102,7 @@ const renderDialog = (options: RenderOptions = {}) => {
       products={products}
       handleCreate={handleCreate}
       handleClose={handleClose}
-    />
+    />,
   );
 
   return {handleCreate, handleClose};
@@ -114,7 +118,7 @@ describe("DialogCreateUnitConversion — BASIC", () => {
 
     // Dialog-Titel sichtbar
     expect(
-      screen.getByText("Neue Einheitenumrechnung anlegen")
+      screen.getByText("Neue Einheitenumrechnung anlegen"),
     ).toBeInTheDocument();
 
     // Menge- und Einheitsfelder sichtbar
@@ -131,7 +135,7 @@ describe("DialogCreateUnitConversion — BASIC", () => {
   });
 
   test("Zeigt Validierungsfehler bei leeren/ungueltigen Feldern", async () => {
-    const handleCreate = jest.fn();
+    const handleCreate = vi.fn();
     renderDialog({
       unitConversionType: UnitConversionType.BASIC,
       handleCreate,
@@ -145,7 +149,7 @@ describe("DialogCreateUnitConversion — BASIC", () => {
     // Alle Validierungsfehler muessen erscheinen
     await waitFor(() => {
       const greaterZeroErrors = screen.getAllByText(
-        "Bitte Wert grösser 0 angeben."
+        "Bitte Wert grösser 0 angeben.",
       );
       expect(greaterZeroErrors).toHaveLength(2); // denominator + numerator
     });
@@ -157,7 +161,7 @@ describe("DialogCreateUnitConversion — BASIC", () => {
   });
 
   test("Ruft handleCreate mit korrektem UnitConversion-Objekt auf", async () => {
-    const handleCreate = jest.fn();
+    const handleCreate = vi.fn();
     renderDialog({
       unitConversionType: UnitConversionType.BASIC,
       handleCreate,
@@ -208,7 +212,7 @@ describe("DialogCreateUnitConversion — PRODUCT", () => {
 
     // Dialog-Titel sichtbar
     expect(
-      screen.getByText("Neue Einheitenumrechnung anlegen")
+      screen.getByText("Neue Einheitenumrechnung anlegen"),
     ).toBeInTheDocument();
 
     // Produkt-Feld sichtbar
@@ -225,7 +229,7 @@ describe("DialogCreateUnitConversion — PRODUCT", () => {
   });
 
   test("Zeigt Produkt-Validierungsfehler bei PRODUCT-Typ", async () => {
-    const handleCreate = jest.fn();
+    const handleCreate = vi.fn();
     renderDialog({
       unitConversionType: UnitConversionType.PRODUCT,
       handleCreate,
@@ -242,7 +246,7 @@ describe("DialogCreateUnitConversion — PRODUCT", () => {
 
     // Alle anderen Fehler ebenfalls
     const greaterZeroErrors = screen.getAllByText(
-      "Bitte Wert grösser 0 angeben."
+      "Bitte Wert grösser 0 angeben.",
     );
     expect(greaterZeroErrors).toHaveLength(2);
 

@@ -6,30 +6,28 @@ import * as Sentry from "@sentry/react";
 import {trackEvent} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
 
-import {
-  Card,
-  CardHeader,
-  CardActionArea,
-  CardMedia,
-  CardContent,
-  Container,
-  Typography,
-  Button,
-  Divider,
-  useMediaQuery,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  ListItemAvatar,
-  Avatar,
-  Box,
-  Skeleton,
-  SnackbarCloseReason,
-} from "@mui/material";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import CardActionArea from "@mui/material/CardActionArea";
+import CardMedia from "@mui/material/CardMedia";
+import CardContent from "@mui/material/CardContent";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
+import Divider from "@mui/material/Divider";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemText from "@mui/material/ListItemText";
+import ListItemAvatar from "@mui/material/ListItemAvatar";
+import Avatar from "@mui/material/Avatar";
+import Box from "@mui/material/Box";
+import Skeleton from "@mui/material/Skeleton";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 
 import Grid from "@mui/material/Grid";
-import {Add as AddIcon} from "@mui/icons-material";
+import AddIcon from "@mui/icons-material/Add";
 
 import {PageTitle} from "../Shared/pageTitle";
 import {AlertMessage} from "../Shared/AlertMessage";
@@ -192,10 +190,7 @@ export const HomePage = () => {
       .catch((error) => {
         // Vorübergehende Netzfehler (z.B. Mobilgerät kurz offline) sind
         // erwartbar — dem Nutzer trotzdem anzeigen, aber nicht an Sentry melden.
-        if (
-          !isTransientNetworkError(error) &&
-          !isMissingSessionError(error)
-        ) {
+        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
           Sentry.captureException(toError(error));
         }
         dispatch({
@@ -223,10 +218,7 @@ export const HomePage = () => {
         });
       })
       .catch((error) => {
-        if (
-          !isTransientNetworkError(error) &&
-          !isMissingSessionError(error)
-        ) {
+        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
           Sentry.captureException(toError(error));
         }
         dispatch({
@@ -250,10 +242,7 @@ export const HomePage = () => {
         });
       })
       .catch((error) => {
-        if (
-          !isTransientNetworkError(error) &&
-          !isMissingSessionError(error)
-        ) {
+        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
           Sentry.captureException(toError(error));
         }
         dispatch({
@@ -277,10 +266,7 @@ export const HomePage = () => {
         });
       })
       .catch((error) => {
-        if (
-          !isTransientNetworkError(error) &&
-          !isMissingSessionError(error)
-        ) {
+        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
           Sentry.captureException(toError(error));
         }
         dispatch({
@@ -309,18 +295,11 @@ export const HomePage = () => {
         // Systemmeldungen sind rein informativ (Banner) — kein Fehlerzustand
         // in der UI, daher wie ein Hintergrund-Poll behandelt: transiente
         // Netzfehler verschlucken, echte Fehler melden.
-        if (
-          !isTransientNetworkError(error) &&
-          !isMissingSessionError(error)
-        ) {
+        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
           Sentry.captureException(toError(error));
         }
       });
   }, [authUser]);
-
-  if (!authUser) {
-    return null;
-  }
 
   /* ------------------------------------------
   // Vergangene Anlässe anzeigen/ausblenden
@@ -431,12 +410,21 @@ export const HomePage = () => {
     },
     [],
   );
+  if (!authUser) {
+    return null;
+  }
 
   return (
     <React.Fragment>
       <HomeHeader authUser={authUser} />
       <Container sx={classes.container} component="main" maxWidth="xl">
-        <Grid container spacing={2} justifyContent="center">
+        <Grid
+          container
+          spacing={2}
+          sx={{
+            justifyContent: "center",
+          }}
+        >
           {state.systemMessages.map((msg) => (
             <Grid size={12} key={`systemMessage_${msg.uid}`}>
               <AlertSystemMessage systemMessage={msg} />
@@ -883,9 +871,11 @@ const HomeOngoingEventSection = React.memo(
         </Typography>
         <Typography
           variant="body2"
-          color="text.secondary"
           align="center"
-          sx={{mb: 1.5}}
+          sx={{
+            color: "text.secondary",
+            mb: 1.5,
+          }}
         >
           {`${event.name} · ${TEXT_EVENT_DAY_OF_TOTAL(dayNumber, totalDays)}`}
         </Typography>
@@ -894,7 +884,13 @@ const HomeOngoingEventSection = React.memo(
             <Typography variant="subtitle2" align="center" sx={{mb: 1}}>
               {group.mealTypeName}
             </Typography>
-            <Grid container spacing={1} justifyContent="center">
+            <Grid
+              container
+              spacing={1}
+              sx={{
+                justifyContent: "center",
+              }}
+            >
               {group.recipes.map((recipe) => (
                 <Grid
                   key={"ongoingRecipe_" + recipe.mealPlanRecipeUid}
@@ -914,7 +910,12 @@ const HomeOngoingEventSection = React.memo(
                         alt={recipe.recipeName}
                       />
                       <CardContent sx={{p: 1, "&:last-child": {pb: 1}}}>
-                        <Typography variant="caption" display="block">
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            display: "block",
+                          }}
+                        >
                           {recipe.recipeName}
                           {recipe.variantName
                             ? ` [Variante: ${recipe.variantName}]`
@@ -922,8 +923,10 @@ const HomeOngoingEventSection = React.memo(
                         </Typography>
                         <Typography
                           variant="caption"
-                          color="text.secondary"
-                          display="block"
+                          sx={{
+                            color: "text.secondary",
+                            display: "block",
+                          }}
                         >
                           {generatePlanedPortionsText({
                             uid: recipe.mealPlanRecipeUid,
@@ -1142,7 +1145,13 @@ const HomeNextEvents = React.memo(
             messageTitle={TEXT_ALERT_TITLE_WAIT_A_MINUTE}
           />
         )}
-        <Grid container spacing={2} justifyContent="center">
+        <Grid
+          container
+          spacing={2}
+          sx={{
+            justifyContent: "center",
+          }}
+        >
           {isLoadingEvents && (
             <Grid size={{xs: 12, sm: 6, md: 4, lg: 3}}>
               <EventCardLoading key={"loadingEventCard"} />
@@ -1194,7 +1203,11 @@ const HomeNextEvents = React.memo(
                 }}
               >
                 <AddIcon sx={{fontSize: 48, color: "text.secondary", mb: 1}} />
-                <Typography color="text.secondary">
+                <Typography
+                  sx={{
+                    color: "text.secondary",
+                  }}
+                >
                   {TEXT_CREATE_EVENT}
                 </Typography>
               </CardActionArea>
@@ -1250,7 +1263,13 @@ const HomePassedEvents = React.memo(
 
     return (
       <React.Fragment>
-        <Grid container spacing={2} justifyContent="center">
+        <Grid
+          container
+          spacing={2}
+          sx={{
+            justifyContent: "center",
+          }}
+        >
           {!showPassedEvents ? (
             <Grid size={12} sx={classes.centerCenter}>
               <Button
@@ -1324,7 +1343,13 @@ const HomeNewestRecipes = React.memo(
     const classes = useCustomStyles();
 
     return (
-      <Grid container spacing={2} justifyContent="center">
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          justifyContent: "center",
+        }}
+      >
         <Grid size={12} key={"recipeTitle"}>
           <Typography
             align="center"
@@ -1436,7 +1461,13 @@ const HomeFeed = React.memo(
       : feed.slice(0, DEFAULT_VALUES_FEEDS_DISPLAY_COLLAPSED);
 
     return (
-      <Grid container spacing={2} justifyContent="center">
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          justifyContent: "center",
+        }}
+      >
         <Grid size={12}>
           <Typography
             align="center"
@@ -1597,7 +1628,13 @@ const HomeStats = React.memo(({stats, isLoadingStats}: HomeStatsProps) => {
   );
 
   return (
-    <Grid container spacing={2} justifyContent="center">
+    <Grid
+      container
+      spacing={2}
+      sx={{
+        justifyContent: "center",
+      }}
+    >
       {/* {!isMobile && ( */}
       <Grid size={12}>
         <Typography

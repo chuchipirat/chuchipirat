@@ -4,18 +4,16 @@ import {useNavigate} from "react-router";
 import * as Sentry from "@sentry/react";
 import {isAuthApiError} from "@supabase/supabase-js";
 
-import {
-  Container,
-  Typography,
-  Alert,
-  AlertTitle,
-  Link,
-  TextField,
-  Button,
-  IconButton,
-  InputAdornment,
-  CircularProgress,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import Link from "@mui/material/Link";
+import TextField from "@mui/material/TextField";
+import Button from "@mui/material/Button";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import CircularProgress from "@mui/material/CircularProgress";
 
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
@@ -52,9 +50,8 @@ type ResetState = "waitingForSession" | "ready" | "success";
  * mit Countdown zur Anmeldeseite weiter (der User ist bereits eingeloggt).
  */
 export const ResetPasswordPage = () => {
-  const [resetState, setResetState] = React.useState<ResetState>(
-    "waitingForSession",
-  );
+  const [resetState, setResetState] =
+    React.useState<ResetState>("waitingForSession");
   const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
   const [error, setError] = React.useState("");
@@ -105,8 +102,7 @@ export const ResetPasswordPage = () => {
       if (!isAuthApiError(err)) {
         Sentry.captureException(err);
       }
-      const message =
-        err instanceof Error ? err.message : "Unbekannter Fehler";
+      const message = err instanceof Error ? err.message : "Unbekannter Fehler";
       setError(SupabaseMessageHandler.translateMessage({message}));
     }
   };
@@ -127,10 +123,7 @@ export const ResetPasswordPage = () => {
               {TEXT_PASSWORD_RESET_SUCCESS_REDIRECT(timer)}
             </Typography>
             <Typography sx={{mt: 1}}>
-              <Link
-                component="button"
-                onClick={() => navigate(ROUTES.SIGN_IN)}
-              >
+              <Link component="button" onClick={() => navigate(ROUTES.SIGN_IN)}>
                 {TEXT_PASSWORD_RESET_GO_TO_SIGN_IN}
               </Link>
             </Typography>
@@ -168,19 +161,21 @@ export const ResetPasswordPage = () => {
               label={TEXT_PASSWORD}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      aria-label={TEXT_SHOW_PASSWORD}
-                      onClick={handleClickShowPassword}
-                      onMouseDown={handleMouseDownPassword}
-                      size="large"
-                    >
-                      {showPassword ? <Visibility /> : <VisibilityOff />}
-                    </IconButton>
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        aria-label={TEXT_SHOW_PASSWORD}
+                        onClick={handleClickShowPassword}
+                        onMouseDown={handleMouseDownPassword}
+                        size="large"
+                      >
+                        {showPassword ? <Visibility /> : <VisibilityOff />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
             <PasswordStrengthMeter password={password} />

@@ -1,17 +1,15 @@
 import React, {memo, useRef, useState, useEffect} from "react";
 
-import {
-  Box,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Menu,
-  MenuItem,
-  Typography,
-  useTheme,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import Typography from "@mui/material/Typography";
+import {useTheme} from "@mui/material/styles";
 import {
   GoodsPlanMode,
   MealRecipes,
@@ -35,12 +33,10 @@ import {
 import {createPortal} from "react-dom";
 import {useCustomStyles} from "../../../constants/styles";
 
-import {
-  DragIndicator as DragIndicatorIcon,
-  ArrowDownward as ArrowDownwardIcon,
-  ArrowUpward as ArrowUpwardIcon,
-  ArrowForward as ArrowForwardIcon,
-} from "@mui/icons-material";
+import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import invariant from "tiny-invariant";
 import {combine} from "@atlaskit/pragmatic-drag-and-drop/combine";
 import {
@@ -48,7 +44,7 @@ import {
   dropTargetForElements,
 } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import {setCustomNativeDragPreview} from "@atlaskit/pragmatic-drag-and-drop/element/set-custom-native-drag-preview";
-import {preserveOffsetOnSource} from "@atlaskit/pragmatic-drag-and-drop/element/preserve-offset-on-source";
+import {preserveOffsetOnSource} from "@atlaskit/pragmatic-drag-and-drop/utils/preserve-offset-on-source";
 import {RecipeType} from "../../Recipe/recipe.class";
 
 import {
@@ -63,8 +59,8 @@ import {EventGroupConfiguration} from "../GroupConfiguration/groupConfiguration.
 
 export type TListItem = {
   id: string;
-  primaryText: JSX.Element | string | null;
-  secondaryText: JSX.Element | JSX.Element[] | string | null;
+  primaryText: React.JSX.Element | string | null;
+  secondaryText: React.JSX.Element | React.JSX.Element[] | string | null;
   type: MenuplanDragDropTypes;
 };
 
@@ -112,7 +108,7 @@ export function getCardListItemData({
   };
 }
 export function isCardListData(
-  value: Record<string | symbol, unknown>
+  value: Record<string | symbol, unknown>,
 ): value is TListItemData {
   return Boolean(value[cardListItemKey]);
 }
@@ -141,7 +137,7 @@ export type TCardListDropTargetData = {
   menueUid: string;
 };
 export function isCardListDropTargetData(
-  value: Record<string | symbol, unknown>
+  value: Record<string | symbol, unknown>,
 ): value is TCardListDropTargetData {
   return Boolean(value[cardDropTargetKey]);
 }
@@ -181,13 +177,13 @@ export function getListContainerDropTargetData({
   };
 }
 export function isListContainerDropTargetData(
-  value: Record<string | symbol, unknown>
+  value: Record<string | symbol, unknown>,
 ): value is TListContainerDropTargetData {
   return Boolean(value[listContainerKey]);
 }
 export function isShallowEqual(
   obj1: Record<string, unknown>,
-  obj2: Record<string, unknown>
+  obj2: Record<string, unknown>,
 ): boolean {
   const keys1 = Object.keys(obj1);
   const keys2 = Object.keys(obj2);
@@ -211,8 +207,7 @@ const STYLE_LIST_ITEM_TEXT: React.CSSProperties = {margin: 0, flex: 1};
  * besitzt.
  */
 type TEmptyListDragState =
-  | {type: "idle"}
-  | {type: "is-over"; dragging: DOMRect};
+  {type: "idle"} | {type: "is-over"; dragging: DOMRect};
 const emptyListDragStateIdle = {type: "idle"} satisfies TEmptyListDragState;
 
 interface MenucardListProps {
@@ -271,7 +266,7 @@ export const MenueCardList = memo(function MenueCardList({
   const getPrimaryText = (
     menue: Menue,
     memberName: string,
-    listEntryUid: string
+    listEntryUid: string,
   ) => {
     switch (listType) {
       case MenuplanDragDropTypes.MEALRECIPE:
@@ -347,7 +342,7 @@ export const MenueCardList = memo(function MenueCardList({
   const getSecondaryText = (
     menue: Menue,
     memberName: string,
-    listEntryUid: string
+    listEntryUid: string,
   ) => {
     switch (listType) {
       case MenuplanDragDropTypes.MEALRECIPE:
@@ -415,7 +410,7 @@ export const MenueCardList = memo(function MenueCardList({
       canDrop: ({source}) =>
         Boolean(
           isDraggingACardListItem({source}) &&
-            isCardListType({source: source, cardType: listType})
+          isCardListType({source: source, cardType: listType}),
         ),
       getData: () =>
         getListContainerDropTargetData({
@@ -438,7 +433,7 @@ export const MenueCardList = memo(function MenueCardList({
         if (!isCardListData(source.data)) return;
         if (menueRef.current[memberName].length !== 0) {
           setEmptyListDragState((current) =>
-            current.type === "idle" ? current : emptyListDragStateIdle
+            current.type === "idle" ? current : emptyListDragStateIdle,
           );
           return;
         }
@@ -447,10 +442,7 @@ export const MenueCardList = memo(function MenueCardList({
             type: "is-over",
             dragging: source.data.rect as DOMRect,
           };
-          if (
-            current.type === "is-over" &&
-            isShallowEqual(proposed, current)
-          ) {
+          if (current.type === "is-over" && isShallowEqual(proposed, current)) {
             return current;
           }
           return proposed;
@@ -479,10 +471,7 @@ export const MenueCardList = memo(function MenueCardList({
           ) : null}
           {menue[memberName].map((uid: string, index) => {
             // Kein Rendering, solange Daten noch nicht verfügbar
-            if (
-              listType === MenuplanDragDropTypes.PRODUCT &&
-              !products?.[uid]
-            )
+            if (listType === MenuplanDragDropTypes.PRODUCT && !products?.[uid])
               return null;
             if (
               listType === MenuplanDragDropTypes.MATERIAL &&
@@ -599,7 +588,7 @@ const DraggableListItem = memo(function DraggableListItem({
         canDrop: ({source}) =>
           Boolean(
             isDraggingACardListItem({source}) &&
-              isCardListType({source: source, cardType: listType})
+            isCardListType({source: source, cardType: listType}),
           ),
         getData: ({element, input}) => {
           const data = getCardListDropTargetData({
@@ -663,7 +652,7 @@ const DraggableListItem = memo(function DraggableListItem({
         onDrop() {
           setState(listItemIdle);
         },
-      })
+      }),
     );
   }, [menueUid, menuplanSettings.enableDragAndDrop]);
 
@@ -695,7 +684,7 @@ const DraggableListItem = memo(function DraggableListItem({
               dragAndDropListType={listType}
               menueUid={menueUid}
             />,
-            state.container
+            state.container,
           )
         : null}
     </>
@@ -706,8 +695,8 @@ interface MenuCardListItemProps {
   index: number;
   lastElement: boolean;
   listItemKey: string;
-  primaryText: JSX.Element | string | null;
-  secondaryText: JSX.Element | JSX.Element[] | string | null;
+  primaryText: React.JSX.Element | string | null;
+  secondaryText: React.JSX.Element | React.JSX.Element[] | string | null;
   menueUid: Menue["uid"];
   dragAndDropListType: MenuplanDragDropTypes;
   state: TListItemState;

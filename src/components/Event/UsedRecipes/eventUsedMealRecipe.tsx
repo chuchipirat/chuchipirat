@@ -10,15 +10,13 @@
  */
 import React from "react";
 
-import {
-  Typography,
-  Divider,
-  List,
-  Container,
-  useTheme,
-  Link,
-  Box,
-} from "@mui/material";
+import Typography from "@mui/material/Typography";
+import Divider from "@mui/material/Divider";
+import List from "@mui/material/List";
+import Container from "@mui/material/Container";
+import Link from "@mui/material/Link";
+import Box from "@mui/material/Box";
+import {useTheme} from "@mui/material/styles";
 import Grid from "@mui/material/Grid";
 
 import {
@@ -43,7 +41,6 @@ import {
   RecipePreparation,
 } from "../../Recipe/recipe.view";
 import {useEventMasterData} from "../Event/eventMasterDataContext";
-
 
 interface EventUsedMealRecipeProps {
   recipe: Recipe;
@@ -73,9 +70,11 @@ const EventUsedMealRecipe = React.memo(function EventUsedMealRecipe({
     >
       <Grid
         container
-        justifyContent="center"
         spacing={2}
         key={"recipeGridUsedRecipe_" + mealRecipe.uid}
+        sx={{
+          justifyContent: "center",
+        }}
       >
         {/* Titel */}
         <EventUsedMealRecipeTitle
@@ -126,12 +125,16 @@ const EventUsedMealRecipe = React.memo(function EventUsedMealRecipe({
           <Divider key={"recipeDividerLeft_" + mealRecipe.uid}>
             <Box
               component="img"
-              sx={classes.marginCenter}
               src={
                 ImageRepository.getEnvironmentRelatedPicture().VECTOR_LOGO_GREY
               }
               alt=""
-              width="50px"
+              sx={[
+                {
+                  width: "50px",
+                },
+                classes.marginCenter,
+              ]}
             />
           </Divider>
         </Grid>
@@ -139,7 +142,6 @@ const EventUsedMealRecipe = React.memo(function EventUsedMealRecipe({
     </Container>
   );
 });
-
 
 interface EventUsedMealRecipeTitleProps {
   recipe: Recipe;
@@ -180,7 +182,12 @@ const EventUsedMealRecipeTitle = React.memo(function EventUsedMealRecipeTitle({
         </Typography>
       )}
       <Typography align="center">
-        <Box component="span" color={theme.palette.text.secondary}>
+        <Box
+          component="span"
+          sx={{
+            color: theme.palette.text.secondary,
+          }}
+        >
           {TEXT_PLANED_FOR}
           {": "}
         </Box>
@@ -190,7 +197,12 @@ const EventUsedMealRecipeTitle = React.memo(function EventUsedMealRecipeTitle({
           month: "2-digit",
           day: "2-digit",
         })}
-        <Box component="span" color={theme.palette.text.secondary}>
+        <Box
+          component="span"
+          sx={{
+            color: theme.palette.text.secondary,
+          }}
+        >
           {", "}
           {TEXT_FOR_DATIVE}
           {": "}
@@ -200,7 +212,6 @@ const EventUsedMealRecipeTitle = React.memo(function EventUsedMealRecipeTitle({
     </Grid>
   );
 });
-
 
 interface EventUsedMealRecipeInfoBlockProps {
   recipe: Recipe;
@@ -251,11 +262,7 @@ const EventUsedMealRecipeInfoBlock = React.memo(
               label={TEXT_PLANED_FOR}
             />
             {recipe.note && (
-              <FormListItem
-                id={"note"}
-                value={recipe.note}
-                label={TEXT_NOTE}
-              />
+              <FormListItem id={"note"} value={recipe.note} label={TEXT_NOTE} />
             )}
             {recipe.type == RecipeType.variant &&
               recipe.variantProperties?.note && (
@@ -271,7 +278,6 @@ const EventUsedMealRecipeInfoBlock = React.memo(
     );
   },
 );
-
 
 interface EventUsedMealRecipeIngredientBlockProps {
   recipe: Recipe;
@@ -322,7 +328,6 @@ const EventUsedMealRecipeIngredientBlock = React.memo(
     );
   },
 );
-
 
 interface EventUsedMealRecipeMaterialBlockProps {
   recipe: Recipe;

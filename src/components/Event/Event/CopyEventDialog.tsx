@@ -9,23 +9,21 @@ import * as Sentry from "@sentry/react";
 import React from "react";
 import dayjs, {Dayjs} from "dayjs";
 
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  TextField,
-  Stack,
-  Typography,
-  Checkbox,
-  FormControlLabel,
-  FormGroup,
-  CircularProgress,
-  Alert,
-  Box,
-  Divider,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormGroup from "@mui/material/FormGroup";
+import CircularProgress from "@mui/material/CircularProgress";
+import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import Divider from "@mui/material/Divider";
 import {DatePicker} from "@mui/x-date-pickers";
 
 import {useDatabase} from "../../Database/DatabaseContext";
@@ -149,9 +147,7 @@ function buildInitialSlices(sourceDates: SourceDateSlice[]): SliceState[] {
       sourceDate.dateTo,
     );
     const newFrom =
-      index === 0
-        ? today
-        : suggestNextSliceStart(originalSlices, today, index);
+      index === 0 ? today : suggestNextSliceStart(originalSlices, today, index);
 
     return {
       originalFrom: sourceDate.dateFrom,
@@ -336,9 +332,7 @@ const CopyEventDialog = ({
         extra: {context: "Event kopieren"},
       });
       setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : TEXT_COPY_EVENT_ERROR,
+        error instanceof Error ? error.message : TEXT_COPY_EVENT_ERROR,
       );
       setIsSubmitting(false);
     }
@@ -382,7 +376,13 @@ const CopyEventDialog = ({
             />
 
             {/* Foto */}
-            <Stack direction="row" spacing={2} alignItems="center">
+            <Stack
+              direction="row"
+              spacing={2}
+              sx={{
+                alignItems: "center",
+              }}
+            >
               <Button variant="outlined" component="label" size="small">
                 {TEXT_COPY_EVENT_CHOOSE_PHOTO}
                 <input
@@ -397,11 +397,21 @@ const CopyEventDialog = ({
                   component="img"
                   src={photoPreview}
                   alt="Vorschau"
-                  sx={{width: 60, height: 40, objectFit: "cover", borderRadius: 1}}
+                  sx={{
+                    width: 60,
+                    height: 40,
+                    objectFit: "cover",
+                    borderRadius: 1,
+                  }}
                 />
               )}
               {!photoPreview && (
-                <Typography variant="caption" color="text.secondary">
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: "text.secondary",
+                  }}
+                >
                   {TEXT_COPY_EVENT_NO_PHOTO}
                 </Typography>
               )}
@@ -412,7 +422,9 @@ const CopyEventDialog = ({
 
           {/* ── Sektion 2: Zeitscheiben ── */}
           <Stack spacing={2}>
-            <Typography variant="subtitle2">{TEXT_COPY_EVENT_TIMESLICES}</Typography>
+            <Typography variant="subtitle2">
+              {TEXT_COPY_EVENT_TIMESLICES}
+            </Typography>
             {slices.map((slice, sliceIndex) => {
               const newEndDate = computeEndDate(
                 slice.newFrom,
@@ -420,8 +432,18 @@ const CopyEventDialog = ({
               );
               return (
                 <Stack key={sliceIndex} spacing={1}>
-                  <Typography variant="caption" color="text.secondary">
-                    {TEXT_COPY_EVENT_TIMESLICE_LABEL(sliceIndex + 1, formatDate(slice.originalFrom), formatDate(slice.originalTo), slice.durationDays)}
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      color: "text.secondary",
+                    }}
+                  >
+                    {TEXT_COPY_EVENT_TIMESLICE_LABEL(
+                      sliceIndex + 1,
+                      formatDate(slice.originalFrom),
+                      formatDate(slice.originalTo),
+                      slice.durationDays,
+                    )}
                   </Typography>
                   <Stack direction="row" spacing={2}>
                     <DatePicker
@@ -452,7 +474,9 @@ const CopyEventDialog = ({
 
           {/* ── Sektion 3: Optionen ── */}
           <Stack spacing={1}>
-            <Typography variant="subtitle2">{TEXT_COPY_EVENT_OPTIONS}</Typography>
+            <Typography variant="subtitle2">
+              {TEXT_COPY_EVENT_OPTIONS}
+            </Typography>
             <FormGroup>
               <FormControlLabel
                 control={<Checkbox checked disabled />}
@@ -481,7 +505,12 @@ const CopyEventDialog = ({
                 label={TEXT_COPY_EVENT_COOKS}
               />
             </FormGroup>
-            <Typography variant="caption" color="text.secondary">
+            <Typography
+              variant="caption"
+              sx={{
+                color: "text.secondary",
+              }}
+            >
               {TEXT_COPY_EVENT_LISTS_INFO}
             </Typography>
           </Stack>

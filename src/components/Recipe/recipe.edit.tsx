@@ -28,44 +28,43 @@ import Recipe, {
   PositionType,
   Section,
   RecipeObjectStructure,
+  SELECTABLE_MENU_TYPES,
 } from "./recipe.class";
 import {parseMenuTypeSelection} from "./parseMenuTypeSelection";
 import {OnUpdateRecipeProps, RecipeDivider, SwitchEditMode} from "./recipe";
 
-import {
-  Backdrop,
-  CircularProgress,
-  Container,
-  TextField,
-  Typography,
-  Tooltip,
-  GridSize,
-  Card,
-  CardContent,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  ListItemSecondaryAction,
-  InputAdornment,
-  Chip,
-  IconButton,
-  Switch,
-  Menu,
-  MenuItem,
-  FormControl,
-  InputLabel,
-  Select,
-  Checkbox,
-  Link,
-  Box,
-  SelectChangeEvent,
-  OutlinedInput,
-  Divider,
-  SnackbarCloseReason,
-  Alert,
-  AlertColor,
-} from "@mui/material";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import Tooltip from "@mui/material/Tooltip";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import ListItemSecondaryAction from "@mui/material/ListItemSecondaryAction";
+import InputAdornment from "@mui/material/InputAdornment";
+import Chip from "@mui/material/Chip";
+import IconButton from "@mui/material/IconButton";
+import Switch from "@mui/material/Switch";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import FormControl from "@mui/material/FormControl";
+import InputLabel from "@mui/material/InputLabel";
+import Select from "@mui/material/Select";
+import Checkbox from "@mui/material/Checkbox";
+import Link from "@mui/material/Link";
+import Box from "@mui/material/Box";
+import OutlinedInput from "@mui/material/OutlinedInput";
+import Divider from "@mui/material/Divider";
+import Alert from "@mui/material/Alert";
+import {GridSize} from "@mui/material/Grid";
+import {SelectChangeEvent} from "@mui/material/Select";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
+import {AlertColor} from "@mui/material/Alert";
 import Grid from "@mui/material/Grid";
 
 import {AutocompleteChangeReason} from "@mui/material/Autocomplete";
@@ -74,10 +73,8 @@ import AddIcon from "@mui/icons-material/Add";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import ViewDayIcon from "@mui/icons-material/ViewDay";
 import DeleteIcon from "@mui/icons-material/Delete";
-import {
-  ArrowUpward as ArrowUpwardIcon,
-  ArrowDownward as ArrowDownwardIcon,
-} from "@mui/icons-material";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import {CustomSnackbar, SnackbarState} from "../Shared/customSnackbar";
 import {ButtonRow} from "../Shared/buttonRow";
 import {FormListItem} from "../Shared/formListItem";
@@ -103,7 +100,11 @@ import {Utils} from "../Shared/utils.class";
 import Department from "../Department/department.class";
 import {AlertMessage} from "../Shared/AlertMessage";
 import {FieldValidationError} from "../Shared/fieldValidation.error.class";
-import {isMissingSessionError, isTransientNetworkError, toError} from "../../utils/errorUtils";
+import {
+  isMissingSessionError,
+  isTransientNetworkError,
+  toError,
+} from "../../utils/errorUtils";
 
 import {ImageRepository} from "../../constants/imageRepository";
 import * as TEXT from "../../constants/text";
@@ -161,6 +162,9 @@ import {
   HELPCENTER_URL,
   POSTGRES_NUMERIC_12_4_MAX,
 } from "../../constants/defaultValues";
+import {CreationOrigin} from "../Product/CreationLog/creationLog.types";
+import {useNameCheckContext} from "../Product/NameCheck/useNameCheckContext";
+import {NameCheckBase} from "../Product/NameCheck/nameCheck.types";
 /* ===================================================================
 // ======================== globale Funktionen =======================
 // =================================================================== */
@@ -438,9 +442,7 @@ const recipesReducer = (state: State, action: DispatchAction): State => {
           [action.payload.fieldName]: Recipe.repairPositionStructure(
             action.payload.value as RecipeObjectStructure<Ingredient | Section>,
             action.payload.fieldName as
-              | "ingredients"
-              | "preparationSteps"
-              | "materials",
+              "ingredients" | "preparationSteps" | "materials",
           ),
         },
       };
@@ -657,9 +659,7 @@ const recipesReducer = (state: State, action: DispatchAction): State => {
               order: action.payload.value,
             } as RecipeObjectStructure<Ingredient | Section>,
             action.payload.field as
-              | "ingredients"
-              | "preparationSteps"
-              | "materials",
+              "ingredients" | "preparationSteps" | "materials",
           ),
         },
       };
@@ -850,6 +850,12 @@ const RecipeEdit = ({
   const navigationValuesContext = useContext(NavigationValuesContext);
 
   const [state, dispatch] = useReducer(recipesReducer, inititialState);
+  // Eine Prüfung für alle Dropdowns und beide Anlegen-Dialoge der Seite
+  const nameCheck = useNameCheckContext({
+    products: state.products,
+    materials: state.materials,
+    isActive: true,
+  });
   const [tagAddDialogOpen, setTagAddDialogOpen] = useState(false);
   const [triggeredIngredientUid, setTriggeredIngredientUid] = useState("");
   const [positionMenuSelectedItem, setPositionMenuSelectedItem] =
@@ -926,7 +932,10 @@ const RecipeEdit = ({
           });
         })
         .catch((error) => {
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error), {
               extra: {context: "RecipeEdit – Einheiten laden"},
             });
@@ -951,7 +960,10 @@ const RecipeEdit = ({
           });
         })
         .catch((error) => {
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error), {
               extra: {context: "RecipeEdit – Produkte laden"},
             });
@@ -976,7 +988,10 @@ const RecipeEdit = ({
           });
         })
         .catch((error) => {
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error), {
               extra: {context: "RecipeEdit – Abteilungen laden"},
             });
@@ -1001,7 +1016,10 @@ const RecipeEdit = ({
           });
         })
         .catch((error) => {
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error), {
               extra: {context: "RecipeEdit – Materialien laden"},
             });
@@ -1025,7 +1043,10 @@ const RecipeEdit = ({
           });
         })
         .catch((error) => {
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error), {
               extra: {context: "RecipeEdit – Öffentliche Rezepte laden"},
             });
@@ -1067,7 +1088,7 @@ const RecipeEdit = ({
   // Prüfen ob es das Rezept bereits gibt
   const onBlurRecipeName = (event: React.FocusEvent<HTMLInputElement>) => {
     // Die Prüfung macht nur Sinn, wenn es sich um ein neues Rezept handelt
-    if (state.recipe.uid) {
+    if (state.recipe.uid || !event.target.value) {
       return;
     }
 
@@ -1330,6 +1351,8 @@ const RecipeEdit = ({
       const preparedRecipe = Recipe.prepareSave({
         recipe: state.recipe,
         products: state.products,
+        // Für eine Meldung mit Grund und Ersatz, falls ein Produkt deaktiviert ist
+        deactivatedProducts: nameCheck.deactivatedProducts,
       });
 
       // In RecipeDomain konvertieren und in der DB speichern
@@ -1520,10 +1543,7 @@ const RecipeEdit = ({
       | RecipeObjectStructure<PreparationStep | Section>
       | RecipeObjectStructure<RecipeMaterialPosition | Section>;
     let newObject:
-      | Ingredient
-      | PreparationStep
-      | RecipeMaterialPosition
-      | Section;
+      Ingredient | PreparationStep | RecipeMaterialPosition | Section;
     if (positionMenuSelectedItem.type === RecipeBlock.none) {
       return;
     }
@@ -1703,6 +1723,30 @@ const RecipeEdit = ({
       popUpOpen: false,
     });
   };
+
+  /**
+   * Setzt ein bestehendes Material in die Zeile, die den Dialog geöffnet hat.
+   * Anders als beim Anlegen ohne Snackbar und ohne die Materialliste zu
+   * ergänzen: Das Material gibt es schon.
+   *
+   * @param material Das gewählte bestehende Material.
+   */
+  const onChooseExistingMaterialToAdd = (material: Material) => {
+    dispatch({
+      type: ReducerActions.ON_MATERIAL_CHANGE,
+      payload: {
+        field: "material",
+        value: {uid: material.uid, name: material.name},
+        uid: triggeredMaterialUid,
+      },
+    });
+    setTriggeredMaterialUid("");
+    setMaterialAddPopupValues({
+      ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
+      popUpOpen: false,
+    });
+  };
+
   const onCloseMaterialToAdd = () => {
     // Wert löschen.... der das ausgelöst hat.
     dispatch({
@@ -1751,7 +1795,13 @@ const RecipeEdit = ({
           <CircularProgress color="inherit" />
         </Backdrop>
 
-        <Grid container spacing={4} justifyContent="center">
+        <Grid
+          container
+          spacing={4}
+          sx={{
+            justifyContent: "center",
+          }}
+        >
           {state.error && (
             <Grid size={12} key={"error"}>
               <AlertMessage
@@ -1792,6 +1842,7 @@ const RecipeEdit = ({
               recipe={state.recipe}
               units={state.units}
               products={state.products}
+              checkBase={nameCheck.checkBase}
               onChangeField={onChangeField}
               onChangeIngredient={onChangeIngredient}
               onDragAndDropUpdate={onDragAndDropUpdate}
@@ -1812,6 +1863,7 @@ const RecipeEdit = ({
             <RecipeMaterials
               recipe={state.recipe}
               materials={state.materials}
+              checkBase={nameCheck.checkBase}
               onChange={onChangeMaterial}
               onDragAndDropUpdate={onDragAndDropUpdate}
               onPositionMoreClick={onPositionMoreClick}
@@ -1850,8 +1902,11 @@ const RecipeEdit = ({
         handleClose={onCloseProductToAdd}
         handleChooseExisting={onChooseExistingProductToAdd}
         products={state.products}
+        materials={state.materials}
+        sharedNameCheck={nameCheck}
         units={state.units}
         departments={state.departments}
+        origin={CreationOrigin.RECIPE}
         authUser={authUser}
       />
       <DialogMaterial
@@ -1860,10 +1915,14 @@ const RecipeEdit = ({
         materialType={materialAddPopupValues.type}
         materialUsable={materialAddPopupValues.usable}
         materials={state.materials}
+        products={state.products}
+        sharedNameCheck={nameCheck}
+        origin={CreationOrigin.RECIPE}
         dialogType={MaterialDialog.CREATE}
         dialogOpen={materialAddPopupValues.popUpOpen}
         handleOk={onCreateMaterialToAdd}
         handleClose={onCloseMaterialToAdd}
+        handleChooseExisting={onChooseExistingMaterialToAdd}
         authUser={authUser}
       />
       <DialogTagAdd
@@ -2095,10 +2154,12 @@ const RecipeInfoPanel = ({
   const ITEM_HEIGHT = 48;
   const ITEM_PADDING_TOP = 8;
   const MenuProps = {
-    PaperProps: {
-      style: {
-        maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
-        width: 250,
+    slotProps: {
+      paper: {
+        style: {
+          maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
+          width: 250,
+        },
       },
     },
   };
@@ -2167,29 +2228,22 @@ const RecipeInfoPanel = ({
                 value={recipe.menuTypes}
                 onChange={onChange}
                 input={<OutlinedInput label={TEXT.MENU_TYPE} />}
-                renderValue={(selected) => {
-                  const selectedValues = selected as unknown as string[];
-                  const textArray = selectedValues.map(
-                    (value) => TEXT.MENU_TYPES[value],
-                  ) as string[];
-                  return (textArray as string[]).join(", ");
-                }}
+                renderValue={(selected) =>
+                  SELECTABLE_MENU_TYPES.filter((menuType) =>
+                    selected.includes(menuType),
+                  )
+                    .map((menuType) => TEXT.MENU_TYPES[menuType])
+                    .join(", ")
+                }
                 MenuProps={MenuProps}
                 fullWidth
               >
-                {Object.keys(MenuType).map(
-                  (menuType) =>
-                    parseInt(menuType) > 0 && (
-                      <MenuItem key={menuType} value={menuType}>
-                        <Checkbox
-                          checked={
-                            recipe.menuTypes.indexOf(parseInt(menuType)) > -1
-                          }
-                        />
-                        <ListItemText primary={TEXT.MENU_TYPES[menuType]} />
-                      </MenuItem>
-                    ),
-                )}
+                {SELECTABLE_MENU_TYPES.map((menuType) => (
+                  <MenuItem key={menuType} value={menuType}>
+                    <Checkbox checked={recipe.menuTypes.includes(menuType)} />
+                    <ListItemText primary={TEXT.MENU_TYPES[menuType]} />
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
           </ListItem>
@@ -2258,6 +2312,8 @@ interface RecipeIngredientsProps {
   recipe: Recipe;
   units: Unit[];
   products: Product[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   onChangeField: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onChangeIngredient: (
     event: React.ChangeEvent<HTMLInputElement>,
@@ -2276,6 +2332,7 @@ const RecipeIngredients = ({
   recipe,
   units,
   products,
+  checkBase,
   onChangeField,
   onChangeIngredient,
   onDragAndDropUpdate,
@@ -2418,7 +2475,13 @@ const RecipeIngredients = ({
       >
         {TEXT.INGREDIENTS}
       </Typography>
-      <Grid container spacing={2} alignItems="center">
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          alignItems: "center",
+        }}
+      >
         <Grid size={6} sx={classes.centerCenter}>
           <TextField
             id={"portions"}
@@ -2459,6 +2522,7 @@ const RecipeIngredients = ({
                       recipe={recipe}
                       units={units}
                       products={products}
+                      checkBase={checkBase}
                       gridSize={gridSize}
                       showScaleFactors={showScaleFactors}
                       onChangeIngredient={onChangeIngredient}
@@ -2484,6 +2548,8 @@ interface IngredientListEntryProps {
   recipe: Recipe;
   units: Unit[];
   products: Product[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   gridSize: GridSizeColums;
   showScaleFactors: boolean;
   onChangeIngredient: (event: React.ChangeEvent<HTMLInputElement>) => void;
@@ -2495,6 +2561,7 @@ const IngredientListEntry = ({
   recipe,
   units,
   products,
+  checkBase,
   gridSize,
   showScaleFactors,
   onChangeIngredient,
@@ -2502,10 +2569,10 @@ const IngredientListEntry = ({
 }: IngredientListEntryProps) => {
   const {registerItem, instanceId} = useIngredientListContext();
 
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLLIElement>(null);
   const [closestEdge, setClosestEdge] = useState<Edge | null>(null);
 
-  const dragHandleRef = useRef<HTMLButtonElement>(null);
+  const dragHandleRef = useRef<HTMLLIElement>(null);
 
   const [draggableState, setDraggableState] =
     useState<DraggableState>(idleState);
@@ -2620,6 +2687,7 @@ const IngredientListEntry = ({
           ingredient={ingredient as Ingredient}
           units={units}
           products={products}
+          checkBase={checkBase}
           gridSize={gridSize}
           showScaleFactors={showScaleFactors}
           onChangeIngredient={onChangeIngredient}
@@ -2642,6 +2710,8 @@ interface IngredientPositionProps {
   ingredient: Ingredient;
   units: Unit[];
   products: Product[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   showScaleFactors: boolean;
   gridSize: GridSizeColums;
   onChangeIngredient: (
@@ -2656,6 +2726,7 @@ const IngredientPosition = ({
   ingredient,
   units,
   products,
+  checkBase,
   showScaleFactors,
   gridSize,
   onChangeIngredient,
@@ -2667,7 +2738,13 @@ const IngredientPosition = ({
 
   return (
     <ListItemText>
-      <Grid container spacing={2} alignItems="center">
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          alignItems: "center",
+        }}
+      >
         {!breakpointIsXs && (
           <Grid
             size={{xs: gridSize.pos.xs, sm: gridSize.pos.sm}}
@@ -2696,9 +2773,11 @@ const IngredientPosition = ({
             }
             label={TEXT.FIELD_QUANTITY}
             type="number"
-            inputProps={{min: 0}}
             onChange={onChangeIngredient}
             fullWidth
+            slotProps={{
+              htmlInput: {min: 0},
+            }}
           />
         </Grid>
 
@@ -2733,10 +2812,12 @@ const IngredientPosition = ({
               type="number"
               onChange={onChangeIngredient}
               fullWidth
-              inputProps={{
-                min: "0.1",
-                max: "1",
-                step: "0.1",
+              slotProps={{
+                htmlInput: {
+                  min: "0.1",
+                  max: "1",
+                  step: "0.1",
+                },
               }}
             />
           </Grid>
@@ -2750,6 +2831,7 @@ const IngredientPosition = ({
             componentKey={ingredient.uid}
             product={ingredient.product}
             products={products}
+            checkBase={checkBase}
             onChange={onChangeIngredient}
           />
         </Grid>
@@ -2922,7 +3004,13 @@ const RecipePreparationSteps = ({
       >
         {TEXT.PREPARATION}
       </Typography>
-      <Grid container spacing={2} alignItems="center">
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          alignItems: "center",
+        }}
+      >
         <Grid size={12} sx={classes.centerCenter}>
           <PreparationListContext.Provider value={contextValue}>
             <List key={"listPreparationSteps"} sx={{flexGrow: 1}}>
@@ -2971,10 +3059,10 @@ const PreparationStepListEntry = ({
 }: PreparationStepListEntryProps) => {
   const {registerItem, instanceId} = usePreparationListContext();
 
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLLIElement>(null);
   const [closestEdge, setClosestEdge] = useState<Edge | null>(null);
 
-  const dragHandleRef = useRef<HTMLButtonElement>(null);
+  const dragHandleRef = useRef<HTMLLIElement>(null);
 
   const [draggableState, setDraggableState] =
     useState<DraggableState>(idleState);
@@ -3119,7 +3207,13 @@ const PreparationStepPosition = ({
   return (
     <React.Fragment>
       <ListItemText>
-        <Grid container spacing={2} alignItems="center">
+        <Grid
+          container
+          spacing={2}
+          sx={{
+            alignItems: "center",
+          }}
+        >
           <Grid
             size={1}
             key={"preparationstep_pos_grid_" + preparationStep.uid}
@@ -3164,6 +3258,8 @@ const PreparationStepPosition = ({
 interface RecipeMaterialsProps {
   recipe: Recipe;
   materials: Material[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   onChange: (
     event: React.ChangeEvent<HTMLInputElement>,
     newValue?: string | Material,
@@ -3180,6 +3276,7 @@ interface RecipeMaterialsProps {
 const RecipeMaterials = ({
   recipe,
   materials,
+  checkBase,
   onChange,
   onDragAndDropUpdate,
   onPositionMoreClick,
@@ -3310,7 +3407,13 @@ const RecipeMaterials = ({
       >
         {TEXT.MATERIAL}
       </Typography>
-      <Grid container spacing={2} alignItems="center">
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          alignItems: "center",
+        }}
+      >
         <Grid size={12} sx={classes.centerCenter}>
           <MaterialListContext.Provider value={contextValue}>
             <List key={"listMaterials"} sx={{flexGrow: 1}}>
@@ -3323,6 +3426,7 @@ const RecipeMaterials = ({
                     key={"material_" + materialUid}
                     material={material}
                     materials={materials}
+                    checkBase={checkBase}
                     index={index}
                     onChange={onChange}
                     onPositionMoreClick={onPositionMoreClick}
@@ -3342,6 +3446,8 @@ const RecipeMaterials = ({
 interface MaterialListEntryProps {
   material: RecipeMaterialPosition;
   materials: Material[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   index: number;
   onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onPositionMoreClick: (event: React.MouseEvent<HTMLElement>) => void;
@@ -3349,16 +3455,17 @@ interface MaterialListEntryProps {
 const MaterialListEntry = ({
   material,
   materials,
+  checkBase,
   index,
   onChange,
   onPositionMoreClick,
 }: MaterialListEntryProps) => {
   const {registerItem, instanceId} = useMaterialListContext();
 
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLLIElement>(null);
   const [closestEdge, setClosestEdge] = useState<Edge | null>(null);
 
-  const dragHandleRef = useRef<HTMLButtonElement>(null);
+  const dragHandleRef = useRef<HTMLLIElement>(null);
 
   const [draggableState, setDraggableState] =
     useState<DraggableState>(idleState);
@@ -3459,6 +3566,7 @@ const MaterialListEntry = ({
         key={material.uid}
         material={material}
         materials={materials}
+        checkBase={checkBase}
         onChangeMaterial={onChange}
       />
       {closestEdge && (
@@ -3476,12 +3584,15 @@ interface MaterialPositionProps {
   position: number;
   material: RecipeMaterialPosition;
   materials: Material[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   onChangeMaterial: (event: React.ChangeEvent<HTMLInputElement>) => void;
 }
 const MaterialPosition = ({
   position,
   material,
   materials,
+  checkBase,
   onChangeMaterial,
 }: MaterialPositionProps) => {
   const classes = useCustomStyles();
@@ -3490,7 +3601,13 @@ const MaterialPosition = ({
   return (
     <React.Fragment>
       <ListItemText>
-        <Grid container spacing={2} alignItems="center">
+        <Grid
+          container
+          spacing={2}
+          sx={{
+            alignItems: "center",
+          }}
+        >
           <Grid
             size={1}
             key={"material_pos_grid_" + material.uid}
@@ -3512,9 +3629,11 @@ const MaterialPosition = ({
               }
               label={TEXT.FIELD_QUANTITY}
               type="number"
-              inputProps={{min: 0}}
               onChange={onChangeMaterial}
               fullWidth
+              slotProps={{
+                htmlInput: {min: 0},
+              }}
             />
           </Grid>
           <Grid
@@ -3527,6 +3646,7 @@ const MaterialPosition = ({
               componentKey={material.uid}
               material={material.material}
               materials={materials}
+              checkBase={checkBase}
               disabled={false}
               onChange={onChangeMaterial}
             />
@@ -3556,7 +3676,13 @@ const SectionPosition = ({
   return (
     <React.Fragment>
       <ListItemText>
-        <Grid container spacing={2} alignItems="center">
+        <Grid
+          container
+          spacing={2}
+          sx={{
+            alignItems: "center",
+          }}
+        >
           {index !== 1 && <Grid size={12} sx={{marginTop: "0.5em"}} />}
           {!breakpointIsXs && (
             <Grid
@@ -3692,7 +3818,13 @@ const RecipeVariantNote = ({recipe, onChange}: RecipeVariantNoteProps) => {
       >
         {TEXT.VARIANT_NOTE}
       </Typography>
-      <Grid container spacing={2} alignItems="center">
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          alignItems: "center",
+        }}
+      >
         <Grid size={1} key={"grid_pos_note"} />
         <Grid size={11} key={"grid_note_note"}>
           <TextField

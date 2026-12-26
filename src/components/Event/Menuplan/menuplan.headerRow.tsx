@@ -6,28 +6,24 @@
  */
 import React, {memo, useState, useEffect} from "react";
 
-import {
-  Box,
-  Container,
-  Switch,
-  Button,
-  Card,
-  FormGroup,
-  FormControlLabel,
-  CardHeader,
-  IconButton,
-  Menu,
-  MenuItem,
-  ListItemIcon,
-  Typography,
-  CardContent,
-  useTheme,
-} from "@mui/material";
-import {
-  MoreVert as MoreVertIcon,
-  Edit as EditIcon,
-  Delete as DeleteIcon,
-} from "@mui/icons-material";
+import Box from "@mui/material/Box";
+import Container from "@mui/material/Container";
+import Switch from "@mui/material/Switch";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import FormGroup from "@mui/material/FormGroup";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import CardHeader from "@mui/material/CardHeader";
+import IconButton from "@mui/material/IconButton";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import Typography from "@mui/material/Typography";
+import CardContent from "@mui/material/CardContent";
+import {useTheme} from "@mui/material/styles";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
 
 import {useCustomStyles} from "../../../constants/styles";
 import {
@@ -45,7 +41,11 @@ import {Action} from "../../../constants/actions";
 import {Utils} from "../../Shared/utils.class";
 import {Note, MenuplanData} from "./menuplan.types";
 import {createMealType, createEmptyNote} from "./menuplanService";
-import {MenuplanSettings, OnNoteUpdate, OnMealTypeUpdate} from "./menuplan.constants";
+import {
+  MenuplanSettings,
+  OnNoteUpdate,
+  OnMealTypeUpdate,
+} from "./menuplan.constants";
 import {
   DialogType,
   SingleTextInputResult,
@@ -327,12 +327,14 @@ const MenuplanHeaderRow = memo(function MenuplanHeaderRow({
                   </IconButton>
                 }
                 title={date.toLocaleString("default", {weekday: "long"})}
-                titleTypographyProps={{variant: "h6"}}
                 subheader={date.toLocaleString("de-CH", {
                   year: "numeric",
                   month: "2-digit",
                   day: "2-digit",
                 })}
+                slotProps={{
+                  title: {variant: "h6"},
+                }}
               />
               {note && (
                 <CardContent>

@@ -4,7 +4,13 @@ import React from "react";
 import DatabaseService from "../../Database/DatabaseService";
 import {useRealtimeConnectionStatus} from "../../Shared/useRealtimeConnectionStatus";
 import {FieldValidationError} from "../../Shared/fieldValidation.error.class";
-import {isTransientNetworkError, toError} from "../../../utils/errorUtils";
+import {
+  isChunkLoadError,
+  isMissingSessionError,
+  isTransientNetworkError,
+  toError,
+} from "../../../utils/errorUtils";
+import {ERROR_MODULE_LOAD_FAILED as TEXT_ERROR_MODULE_LOAD_FAILED} from "../../../constants/text";
 import {
   expenseTrackingReducer,
   initialState,
@@ -46,6 +52,13 @@ export const useExpenseTrackingData = ({
   realtime,
   saveInProgressRef,
 }: UseExpenseTrackingDataParams) => {
+  // Nur die Funktionen sind stabil, `realtime` ist bei jedem Render neu:
+  // als Dependency würde es die Channels bei jedem Render neu aufbauen.
+  const {
+    register: registerRealtime,
+    unregister: unregisterRealtime,
+    setStatus: setRealtimeStatus,
+  } = realtime;
   const authUser = useAuthUser();
   const [state, dispatch] = React.useReducer(
     expenseTrackingReducer,
@@ -57,15 +70,36 @@ export const useExpenseTrackingData = ({
    // ------------------------------------------ */
   /**
    * Zentrale Fehlerbehandlung: zeigt den Fehler oben auf der Seite an und
-   * meldet ihn an Sentry. Nutzerhinweise (`FieldValidationError`) und
-   * vorübergehende Netzwerkfehler werden bewusst nicht gemeldet.
+   * meldet ihn an Sentry. Nutzerhinweise (`FieldValidationError`),
+   * vorübergehende Netzwerkfehler und eine fehlende oder abgelaufene Sitzung
+   * (auch «JWT issued at future») werden bewusst nicht gemeldet. Für die
+   * Sitzung zeigt `AlertMessage` den Hinweis zum Neuladen.
+   *
+   * Ein nicht nachgeladener App-Teil (dynamischer Import der Exporte)
+   * erscheint mit einer verständlichen Meldung. Die Originalmeldung filtert
+   * Sentry weg und der automatische Reload in `index.jsx` greift hier nicht,
+   * weil der Fehler nie die ErrorBoundary erreicht. Darum eine Warnung mit
+   * eigenem Text, damit Häufigkeit und Browser sichtbar bleiben.
    *
    * @param error - Der aufgetretene Fehler.
    * @param context - Kurzbeschreibung der Aktion für den Sentry-Kontext.
    */
   const handleError = React.useCallback((error: unknown, context: string) => {
+    if (isChunkLoadError(error)) {
+      Sentry.captureMessage("App-Teil konnte nicht nachgeladen werden", {
+        level: "warning",
+        extra: {context},
+      });
+      dispatch({
+        type: ReducerActions.GENERIC_ERROR,
+        payload: new Error(TEXT_ERROR_MODULE_LOAD_FAILED),
+      });
+      return;
+    }
     const isUserHint = error instanceof FieldValidationError;
-    if (!isTransientNetworkError(error) && !isUserHint) {
+    const isExpected =
+      isUserHint || isTransientNetworkError(error) || isMissingSessionError(error);
+    if (!isExpected) {
       Sentry.captureException(error, {extra: {context}});
     }
     dispatch({type: ReducerActions.GENERIC_ERROR, payload: toError(error)});
@@ -120,7 +154,9 @@ export const useExpenseTrackingData = ({
   const [highlightedExpenseIds, setHighlightedExpenseIds] = React.useState<
     Set<string>
   >(new Set());
-  const highlightTimeoutRef = React.useRef<ReturnType<typeof setTimeout>>();
+  const highlightTimeoutRef = React.useRef<
+    ReturnType<typeof setTimeout> | undefined
+  >(undefined);
 
   // Hält die Refs auch nach dem Erstladen aktuell (das ruft `loadData`
   // direkt auf, nicht `loadDataAndHighlightChanges`, siehe unten).
@@ -179,9 +215,6 @@ export const useExpenseTrackingData = ({
   // Realtime: `onChange` liefert keinen Payload, daher wird bei jeder
   // Änderung neu geladen. Ein eigener Save löst ebenfalls ein Echo aus — das
   // ist harmlos, weil der Reload idempotent ist und dieselben Daten liefert.
-  // Zu `realtime` werden nur die (stabilen) Funktionen als Dependencies
-  // geführt: `useRealtimeConnectionStatus()` gibt bei jedem Render ein neues
-  // Objekt zurück, sonst würde der Channel bei jedem Render neu aufgebaut.
   React.useEffect(() => {
     if (!event.uid || hasDonation !== true || !authUser) return;
 
@@ -193,17 +226,17 @@ export const useExpenseTrackingData = ({
           extra: {context: "Realtime budgets subscription"},
         }),
       (status) => {
-        realtime.setStatus("budgets", status);
+        setRealtimeStatus("budgets", status);
         // Nach einem Verbindungsabbruch sind Änderungen verpasst worden, die
         // Realtime nicht nachliefert — daher einmalig neu laden.
         if (status === "connected") void loadDataAndHighlightChanges();
       },
     );
 
-    realtime.register("budgets", reconnect);
+    registerRealtime("budgets", reconnect);
     return () => {
       unsubscribe();
-      realtime.unregister("budgets");
+      unregisterRealtime("budgets");
     };
   }, [
     hasDonation,
@@ -211,9 +244,9 @@ export const useExpenseTrackingData = ({
     event.uid,
     database,
     loadDataAndHighlightChanges,
-    realtime.setStatus,
-    realtime.register,
-    realtime.unregister,
+    setRealtimeStatus,
+    registerRealtime,
+    unregisterRealtime,
   ]);
   /* ------------------------------------------
   // Realtime-Subscription für Ausgaben
@@ -221,9 +254,6 @@ export const useExpenseTrackingData = ({
   // Realtime: `onChange` liefert keinen Payload, daher wird bei jeder
   // Änderung neu geladen. Ein eigener Save löst ebenfalls ein Echo aus — das
   // ist harmlos, weil der Reload idempotent ist und dieselben Daten liefert.
-  // Zu `realtime` werden nur die (stabilen) Funktionen als Dependencies
-  // geführt: `useRealtimeConnectionStatus()` gibt bei jedem Render ein neues
-  // Objekt zurück, sonst würde der Channel bei jedem Render neu aufgebaut.
 
   React.useEffect(() => {
     if (!event.uid || hasDonation !== true || !authUser) return;
@@ -236,15 +266,15 @@ export const useExpenseTrackingData = ({
           extra: {context: "Realtime expenses subscription"},
         }),
       (status) => {
-        realtime.setStatus("expenses", status);
+        setRealtimeStatus("expenses", status);
         if (status === "connected") void loadDataAndHighlightChanges();
       },
     );
 
-    realtime.register("expenses", reconnect);
+    registerRealtime("expenses", reconnect);
     return () => {
       unsubscribe();
-      realtime.unregister("expenses");
+      unregisterRealtime("expenses");
     };
   }, [
     hasDonation,
@@ -252,9 +282,9 @@ export const useExpenseTrackingData = ({
     event.uid,
     database,
     loadDataAndHighlightChanges,
-    realtime.setStatus,
-    realtime.register,
-    realtime.unregister,
+    setRealtimeStatus,
+    registerRealtime,
+    unregisterRealtime,
   ]);
 
   return {

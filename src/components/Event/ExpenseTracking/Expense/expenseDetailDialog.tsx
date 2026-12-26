@@ -42,26 +42,24 @@ import {
   EXPENSE_RECEIPT_TAB_BLOCKED as TEXT_EXPENSE_RECEIPT_TAB_BLOCKED,
 } from "../../../../constants/text";
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  MenuItem,
-  TextField,
-  Box,
-  FormLabel,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
-  Typography,
-  IconButton,
-  Tooltip,
-  useTheme,
-  useMediaQuery,
-  Link,
-} from "@mui/material";
+import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import MenuItem from "@mui/material/MenuItem";
+import TextField from "@mui/material/TextField";
+import Box from "@mui/material/Box";
+import FormLabel from "@mui/material/FormLabel";
+import RadioGroup from "@mui/material/RadioGroup";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Radio from "@mui/material/Radio";
+import Typography from "@mui/material/Typography";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import Link from "@mui/material/Link";
+import {useTheme} from "@mui/material/styles";
 
 import DeleteIcon from "@mui/icons-material/Delete";
 import {
@@ -80,12 +78,10 @@ import {useCustomStyles} from "../../../../constants/styles";
 import dayjs, {Dayjs} from "dayjs";
 import {BudgetDomain} from "../Budget/budget.types";
 import {Cook} from "../../Event/event.class";
-import {
-  CloudUploadOutlined,
-  DeleteOutlined,
-  OpenInNewOutlined,
-  UndoOutlined,
-} from "@mui/icons-material";
+import CloudUploadOutlined from "@mui/icons-material/CloudUploadOutlined";
+import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
+import OpenInNewOutlined from "@mui/icons-material/OpenInNewOutlined";
+import UndoOutlined from "@mui/icons-material/UndoOutlined";
 
 /**
  * Props des Ausgaben-Dialogs.
@@ -671,7 +667,12 @@ export const ExpenseDetailDialog: React.FC<ExpenseDetailDialogProps> = ({
             >
               <CloudUploadOutlined />
               <Typography>{TEXT_DROP_ATTACHMENT_HINT}</Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography
+                variant="caption"
+                sx={{
+                  color: "text.secondary",
+                }}
+              >
                 {retentionHint}
               </Typography>
               <input
@@ -686,7 +687,12 @@ export const ExpenseDetailDialog: React.FC<ExpenseDetailDialogProps> = ({
           )}
 
           {currentFilename && !formState.removeAttachment && (
-            <Typography variant="caption" color="text.secondary">
+            <Typography
+              variant="caption"
+              sx={{
+                color: "text.secondary",
+              }}
+            >
               {retentionHint}
             </Typography>
           )}

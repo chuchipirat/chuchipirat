@@ -46,6 +46,24 @@ test("Util.isUrl(): mit ungültiger URL", () => {
 test("Util.isUrl(): ohne Paramter", () => {
   expect(Utils.isUrl("")).toBeFalsy();
 });
+test("Utils.isUrl(): erkennt übliche Quellenangaben", () => {
+  expect(Utils.isUrl("migros.ch")).toBeTruthy();
+  expect(Utils.isUrl("https://www.betty-bossi.ch/de/Rezepte/Rezept/Zopf")).toBeTruthy();
+  expect(Utils.isUrl("http://sub-domain.example.org/pfad?seite=2#zutaten")).toBeTruthy();
+  expect(Utils.isUrl("192.168.1.10:8080/rezept")).toBeTruthy();
+  expect(Utils.isUrl("Grossmutters Kochbuch, Seite 12")).toBeFalsy();
+  expect(Utils.isUrl("-migros.ch")).toBeFalsy();
+});
+test("Utils.isUrl(): langer Text ohne Punkt friert nicht ein (ReDoS, CodeQL js/redos)", () => {
+  // Die Quellenangabe eines Rezepts ist Freitext und erscheint bei allen,
+  // die das Rezept sehen. Mit verschachtelter Wiederholung im Domain-Teil
+  // dauerte diese Prüfung bei 30 Zeichen fast 3 s, bei 40 Minuten.
+  const craftedSource = "a".repeat(5000) + "!";
+  const startedAt = Date.now();
+
+  expect(Utils.isUrl(craftedSource)).toBeFalsy();
+  expect(Date.now() - startedAt).toBeLessThan(100);
+});
 /* =====================================================================
 // Prüfen ob gültige Email
 // ===================================================================== */
@@ -402,31 +420,4 @@ test("Utils.areDatesIdentical(), gleiches Datum - unterschiedliche Zeit", () => 
   const date1 = new Date("2024-05-01T12:00:00");
   const date2 = new Date("2024-05-01T18:30:00");
   expect(Utils.areDatesIdentical(date1, date2)).toBe(true);
-});
-/* =====================================================================
-// Jaccard-Index
-// ===================================================================== */
-test("Utils.jaccardIndex(), richtiger Index bestimmen für ähnliche Begriffe", () => {
-  const a = "apple";
-  const b = "apricot";
-  // 'a', 'p' sind die übereinstimmenden Elemente
-  // (Anzahl der übereinstimmenden Elemente) / (Anzahl der Elemente in der Vereinigungsmenge) = 2 / 9 ≈ 0.2222
-  expect(Utils.jaccardIndex(a, b)).toBeCloseTo(2 / 9, 4); // Reduziere die Präzision auf 4 Dezimalstellen
-});
-
-test("Utils.jaccardIndex(), richtiger Index bestimmen für unterschiedliche Begriffe", () => {
-  const a = "hello";
-  const b = "mars";
-  // Keine übereinstimmenden Zeichen
-  // (0 übereinstimmende Zeichen) / (5 + 5 - 0) = 0 / 10 = 0
-  const jaccardIndex = Utils.jaccardIndex(a, b);
-  expect(jaccardIndex).toBeCloseTo(0);
-});
-
-test("Utils.jaccardIndex(), richtiger Index bestimmen für gleiche Begriffe", () => {
-  const a = "example";
-  const b = "example";
-  // Alle Zeichen sind gleich
-  // (7 übereinstimmende Zeichen) / (7 + 7 - 7) = 7 / 7 = 1
-  expect(Utils.jaccardIndex(a, b)).toBe(1);
 });

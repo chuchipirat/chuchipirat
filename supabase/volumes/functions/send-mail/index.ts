@@ -113,6 +113,11 @@ serve(async (req: Request) => {
     return new Response("ok", {headers: CORS_HEADERS});
   }
 
+  // Erst nach bestandener Admin-Prüfung darf eine interne Fehlermeldung an
+  // den Aufrufer zurück; Fehler davor könnten sonst Interna an beliebige
+  // Aufrufer verraten (CodeQL js/stack-trace-exposure)
+  let isVerifiedAdmin = false;
+
   try {
     // ── Authentifizierung & Autorisierung ──
     const authHeader = req.headers.get("Authorization");
@@ -151,6 +156,7 @@ serve(async (req: Request) => {
     if (!profile?.roles?.includes("admin")) {
       return errorResponse("send-mail", "Forbidden: admin role required", 403, true);
     }
+    isVerifiedAdmin = true;
 
     // Payload parsen
     const payload: SendMailPayload = await req.json();
@@ -408,7 +414,7 @@ serve(async (req: Request) => {
       "send-mail",
       error instanceof Error ? error.message : String(error),
       500,
-      true,
+      isVerifiedAdmin,
     );
   }
 });

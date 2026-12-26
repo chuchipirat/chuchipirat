@@ -6,22 +6,21 @@
  * führt den Merge via AdminOperationsRepository aus.
  */
 import React from "react";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Typography,
-  Box,
-  Divider,
-  CircularProgress,
-  Alert,
-} from "@mui/material";
-import {SwapHoriz as SwapHorizIcon} from "@mui/icons-material";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
+import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
+import Divider from "@mui/material/Divider";
+import CircularProgress from "@mui/material/CircularProgress";
+import Alert from "@mui/material/Alert";
+import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import {Material, MaterialType} from "./material.types";
 import {MergeMaterialsResult} from "../Database/Repository/AdminOperationsRepository";
-import {useDatabase} from "../Database/DatabaseContext";
+import {ReferenceCount, useReferenceCounts} from "../Shared/useReferenceCounts";
+import {ReferenceCountLine} from "../Shared/referenceCountLine";
 import {
   MATERIAL_TYPE_CONSUMABLE as TEXT_MATERIAL_TYPE_CONSUMABLE,
   MATERIAL_TYPE_USAGE as TEXT_MATERIAL_TYPE_USAGE,
@@ -78,36 +77,19 @@ export const DialogMergeMaterials = ({
   targetMaterialUid,
   onMerge,
 }: DialogMergeMaterialsProps) => {
-  const database = useDatabase();
   const [sourceUid, setSourceUid] = React.useState(sourceMaterialUid);
   const [targetUid, setTargetUid] = React.useState(targetMaterialUid);
   const [isLoading, setIsLoading] = React.useState(false);
   const [mergeResult, setMergeResult] =
     React.useState<MergeMaterialsResult | null>(null);
-  const [referenceCountA, setReferenceCountA] = React.useState<number | null>(
-    null,
-  );
-  const [referenceCountB, setReferenceCountB] = React.useState<number | null>(
-    null,
-  );
 
   const materialA = materials.find((material) => material.uid === sourceUid);
   const materialB = materials.find((material) => material.uid === targetUid);
 
-  // Referenzen laden
-  React.useEffect(() => {
-    if (open && sourceUid && targetUid) {
-      database.adminOps
-        .whereUsed(sourceUid, "material")
-        .then((entries) => setReferenceCountA(entries.length))
-        .catch(() => setReferenceCountA(null));
-
-      database.adminOps
-        .whereUsed(targetUid, "material")
-        .then((entries) => setReferenceCountB(entries.length))
-        .catch(() => setReferenceCountB(null));
-    }
-  }, [open, sourceUid, targetUid]);
+  const getReferenceCount = useReferenceCounts(
+    [sourceUid, targetUid],
+    "material",
+  );
 
   const handleSwap = () => {
     setSourceUid(targetUid);
@@ -129,7 +111,7 @@ export const DialogMergeMaterials = ({
   const renderMaterialDetails = (
     material: Material | undefined,
     role: string,
-    refCount: number | null,
+    referenceCount: ReferenceCount,
   ) => {
     if (!material) {
       return <Typography color="error">Material nicht gefunden</Typography>;
@@ -144,17 +126,26 @@ export const DialogMergeMaterials = ({
           {role}
         </Typography>
         <Typography variant="h6">{material.name}</Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography
+          variant="body2"
+          sx={{
+            color: "text.secondary",
+          }}
+        >
           Typ: {MATERIAL_TYPE_LABELS[material.type] ?? "—"}
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography
+          variant="body2"
+          sx={{
+            color: "text.secondary",
+          }}
+        >
           {TEXT_USABLE}: {material.usable ? "Ja" : "Nein"}
         </Typography>
-        {refCount !== null && (
-          <Typography variant="body2" color="text.secondary">
-            {MERGE_MATERIAL_REFERENCES_LABEL}: {refCount}
-          </Typography>
-        )}
+        <ReferenceCountLine
+          label={MERGE_MATERIAL_REFERENCES_LABEL}
+          referenceCount={referenceCount}
+        />
       </Box>
     );
   };
@@ -167,10 +158,10 @@ export const DialogMergeMaterials = ({
           <Alert severity="success" sx={{marginTop: 1}}>
             {MERGE_MATERIAL_SUCCESS}
             <br />
-            Rezeptmaterialien: {mergeResult.recipe_materials},
-            Materiallisten: {mergeResult.material_list_items},
-            Menüplan: {mergeResult.menue_materials},
-            Einkaufslisten: {mergeResult.shopping_list_items}
+            Rezeptmaterialien: {mergeResult.recipe_materials}, Materiallisten:{" "}
+            {mergeResult.material_list_items}, Menüplan:{" "}
+            {mergeResult.menue_materials}, Einkaufslisten:{" "}
+            {mergeResult.shopping_list_items}
           </Alert>
         ) : (
           <>
@@ -185,13 +176,13 @@ export const DialogMergeMaterials = ({
               {renderMaterialDetails(
                 materialA,
                 MERGE_MATERIAL_SOURCE,
-                referenceCountA,
+                getReferenceCount(sourceUid),
               )}
               <Divider orientation="vertical" flexItem />
               {renderMaterialDetails(
                 materialB,
                 MERGE_MATERIAL_TARGET,
-                referenceCountB,
+                getReferenceCount(targetUid),
               )}
             </Box>
 
@@ -225,9 +216,7 @@ export const DialogMergeMaterials = ({
             color="error"
             onClick={handleMerge}
             disabled={isLoading || !materialA || !materialB}
-            startIcon={
-              isLoading ? <CircularProgress size={16} /> : undefined
-            }
+            startIcon={isLoading ? <CircularProgress size={16} /> : undefined}
           >
             {MERGE_MATERIAL_CONFIRM}
           </Button>

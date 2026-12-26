@@ -9,15 +9,16 @@
  *   outside <Text> component" — trat auf, weil `donation.eventName && (...)`
  *   bei leerem String den String selbst statt `null`/`false` zurückgibt).
  *
- * @react-pdf/renderer wird gemockt, da die ESM-Module nicht von Jest
- * transformiert werden (gleiches Muster wie recipePdf.test.tsx).
+ * @react-pdf/renderer wird gemockt: Die PDF-Bausteine werden als einfache
+ * Elemente gerendert, damit React DOM und Testing Library den Baum prüfen
+ * können. Ein echtes PDF entsteht dabei nicht.
  */
 
-jest.mock("@react-pdf/renderer", () => {
-  const React = jest.requireActual("react");
+vi.mock("@react-pdf/renderer", async () => {
+  const React = await vi.importActual<typeof import("react")>("react");
   const createComponent = (name: string) =>
     React.forwardRef((props: any, _ref: any) =>
-      React.createElement(name, null, props.children)
+      React.createElement(name, null, props.children),
     );
   return {
     Document: createComponent("Document"),
@@ -28,8 +29,8 @@ jest.mock("@react-pdf/renderer", () => {
     Svg: createComponent("Svg"),
     Path: createComponent("Path"),
     Font: {
-      register: jest.fn(),
-      registerEmojiSource: jest.fn(),
+      register: vi.fn(),
+      registerEmojiSource: vi.fn(),
     },
     StyleSheet: {
       create: <T extends Record<string, any>>(styles: T): T => styles,
@@ -37,10 +38,8 @@ jest.mock("@react-pdf/renderer", () => {
   };
 });
 
-jest.mock("@react-pdf/types", () => ({}));
-
 // pdfFontRegistration wird durch den Font-Mock bereits abgedeckt
-jest.mock("../../Shared/pdfFontRegistration", () => {});
+vi.mock("../../Shared/pdfFontRegistration", () => ({}));
 
 import React from "react";
 import {render} from "@testing-library/react";
@@ -64,7 +63,9 @@ function buildAuthUser(): AuthUser {
 }
 
 /** Erzeugt eine minimale, vollständige Spende. Felder überschreibbar. */
-function buildDonation(overrides: Partial<DonationDomain> = {}): DonationDomain {
+function buildDonation(
+  overrides: Partial<DonationDomain> = {},
+): DonationDomain {
   return {
     id: "donation-1",
     eventId: null,
@@ -92,7 +93,10 @@ function buildDonation(overrides: Partial<DonationDomain> = {}): DonationDomain 
 describe("DonationReceiptPdf", () => {
   test("Rendert ohne Fehler mit vollständigen Feldern (Anlass + Quittungsnummer)", () => {
     const {queryByText} = render(
-      <DonationReceiptPdf donation={buildDonation()} authUser={buildAuthUser()} />,
+      <DonationReceiptPdf
+        donation={buildDonation()}
+        authUser={buildAuthUser()}
+      />,
     );
 
     expect(queryByText("Sommerlager 2026")).not.toBeNull();

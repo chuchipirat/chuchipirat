@@ -5,6 +5,7 @@
  * Die numerischen Enums bleiben aus Kompatibilitaetsgruenden erhalten —
  * eine Umstellung auf String-Enums ist als Tech-Debt geplant.
  */
+import {ItemDeactivation} from "./Matching/productMatching.types";
 
 // ATTENTION:
 // Wird dies erweitert, muss auch im Cloud-Function File index
@@ -20,6 +21,22 @@ export enum Allergen {
   Lactose = 1,
   Gluten,
 }
+
+/**
+ * Allergen, das ein Rezept oder Produkt enthalten kann (alle ausser
+ * `Allergen.None`).
+ */
+export type SelectableAllergen = Exclude<Allergen, Allergen.None>;
+
+/**
+ * Alle echten Allergene, z.B. für die «…frei»-Hinweise auf der Rezeptkarte.
+ * Über die Werte iterieren, nicht über `Object.keys`: Das liefert bei einem
+ * Array die Indizes, bei einem numerischen Enum auch die Namen.
+ */
+export const SELECTABLE_ALLERGENS: SelectableAllergen[] = [
+  Allergen.Lactose,
+  Allergen.Gluten,
+];
 
 /**
  * Diaet-Klassifikation fuer Produkte.
@@ -64,6 +81,7 @@ export type ProductDepartment = {
  * @param usable - Ob das Produkt aktiv/nutzbar ist.
  * @param qaChecked - Ob das Produkt qualitaetsgeprueft wurde.
  * @param qaCheckedAt - Zeitpunkt der letzten QA-Pruefung (ISO-String oder null).
+ * @param deactivation - `null` aktiv, `undefined` beim Speichern «nicht anfassen».
  */
 export type Product = {
   uid: string;
@@ -74,6 +92,7 @@ export type Product = {
   usable: boolean;
   qaChecked: boolean;
   qaCheckedAt: string | null;
+  deactivation?: ItemDeactivation | null;
 };
 
 /**

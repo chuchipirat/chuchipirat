@@ -8,20 +8,18 @@
  */
 import React from "react";
 
-import {
-  Checkbox,
-  Chip,
-  IconButton,
-  Link,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  TableSortLabel,
-  Typography,
-} from "@mui/material";
+import Checkbox from "@mui/material/Checkbox";
+import Chip from "@mui/material/Chip";
+import IconButton from "@mui/material/IconButton";
+import Link from "@mui/material/Link";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import TableSortLabel from "@mui/material/TableSortLabel";
+import Typography from "@mui/material/Typography";
 
 import {useCustomStyles} from "../../constants/styles";
 import {Utils} from "./utils.class";
@@ -83,7 +81,7 @@ export interface Column {
   disablePadding: boolean;
   label: string;
   visible: boolean;
-  iconButton?: JSX.Element;
+  iconButton?: React.JSX.Element;
   monoSpaces?: boolean;
 }
 
@@ -105,10 +103,10 @@ type Order = "asc" | "desc";
  */
 function stableSort(
   array: RowData[],
-  comparator: (a: RowData, b: RowData) => number
+  comparator: (a: RowData, b: RowData) => number,
 ): RowData[] {
   const stabilizedThis = array.map(
-    (el, index) => [el, index] as [RowData, number]
+    (el, index) => [el, index] as [RowData, number],
   );
   stabilizedThis.sort((a, b) => {
     const order = comparator(a[0], b[0]);
@@ -141,7 +139,7 @@ function descendingComparator<T>(a: T, b: T, orderBy: keyof T): number {
  */
 function getComparator(
   order: Order,
-  orderBy: string
+  orderBy: string,
 ): (a: RowData, b: RowData) => number {
   return order === "desc"
     ? (a, b) => descendingComparator(a, b, orderBy)
@@ -170,11 +168,11 @@ interface EnhancedTableProps {
   keyColum: string;
   onIconClick?: (
     event: React.MouseEvent<HTMLSpanElement, MouseEvent>,
-    row: RowData
+    row: RowData,
   ) => void;
   onRowClick?: (
     event: React.MouseEvent<HTMLTableRowElement, MouseEvent>,
-    rowId: string
+    rowId: string,
   ) => void;
 }
 
@@ -199,7 +197,7 @@ const EnhancedTable = ({
 
   const handleRequestSort = (
     _event: React.MouseEvent<unknown>,
-    property: string
+    property: string,
   ) => {
     const isAsc = orderBy === property && order === "asc";
     setOrder(isAsc ? "desc" : "asc");
@@ -304,7 +302,7 @@ const EnhancedTableHead = ({
                 {column.label}
               </TableSortLabel>
             </TableCell>
-          ) : null
+          ) : null,
         )}
       </TableRow>
     </TableHead>
@@ -334,11 +332,11 @@ interface EnhancedTableBodyProps {
   orderBy: string;
   onIconClick?: (
     event: React.MouseEvent<HTMLSpanElement, MouseEvent>,
-    row: RowData
+    row: RowData,
   ) => void;
   onRowClick?: (
     event: React.MouseEvent<HTMLTableRowElement, MouseEvent>,
-    rowKey: string
+    rowKey: string,
   ) => void;
 }
 
@@ -410,7 +408,9 @@ const EnhancedTableBody = ({
                     <TableCell
                       align={column.textAlign}
                       key={cellKey}
-                      sx={column.monoSpaces ? classes.typographyCode : undefined}
+                      sx={
+                        column.monoSpaces ? classes.typographyCode : undefined
+                      }
                     >
                       {cellValue as React.ReactNode}
                     </TableCell>
@@ -462,10 +462,7 @@ const EnhancedTableBody = ({
                 case TableColumnTypes.chip:
                   return (
                     <TableCell align={column.textAlign} key={cellKey}>
-                      <Chip
-                        label={cellValue as React.ReactNode}
-                        size="small"
-                      />
+                      <Chip label={cellValue as React.ReactNode} size="small" />
                     </TableCell>
                   );
                 case TableColumnTypes.JSX:

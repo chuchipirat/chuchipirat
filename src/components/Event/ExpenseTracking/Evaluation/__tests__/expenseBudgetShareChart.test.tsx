@@ -7,7 +7,6 @@
  */
 import React from "react";
 import {render, screen, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {createTheme, ThemeProvider} from "@mui/material/styles";
 import type {PieChartProps} from "@mui/x-charts/PieChart";
 
@@ -21,8 +20,8 @@ import {EVALUATION_SHARE_TITLE as TEXT_EVALUATION_SHARE_TITLE} from "../../../..
  * Mock: PieChart — jsdom hat kein Layout, ein gerendertes SVG lässt sich
  * nicht sinnvoll prüfen. Die Fake-Komponente hält ihre Props fest.
  */
-const mockPieChart = jest.fn();
-jest.mock("@mui/x-charts/PieChart", () => ({
+const mockPieChart = vi.fn();
+vi.mock("@mui/x-charts/PieChart", () => ({
   PieChart: (props: PieChartProps) => {
     mockPieChart(props);
     return <div data-testid="pie-chart" />;
@@ -34,7 +33,7 @@ jest.mock("@mui/x-charts/PieChart", () => ({
  *
  * @returns Props, die die Karte an `PieChart` übergeben hat.
  */
-const getLastChartProps = (): PieChartProps => mockPieChart.mock.lastCall[0];
+const getLastChartProps = (): PieChartProps => mockPieChart.mock.lastCall?.[0];
 
 /**
  * Normalisiert Leerzeichen eines Textes (geschützte → normale), für Texte,
@@ -127,7 +126,7 @@ describe("ExpenseBudgetShareChart, Donut", () => {
   test("eingebaute Legende ausgeblendet (eigene Legende daneben)", () => {
     renderChart();
 
-    expect(getLastChartProps().slotProps?.legend?.hidden).toBe(true);
+    expect(getLastChartProps().hideLegend).toBe(true);
   });
 
   test("Tooltip: Betrag mit Währung und Anteil", () => {

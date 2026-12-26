@@ -1,28 +1,42 @@
 // Polyfill für jsdom (react-router benötigt TextEncoder/TextDecoder)
+import type {MockInstance} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
+import {ThemeProvider, createTheme} from "@mui/material/styles";
 
-const detachMock = jest.fn();
-const attachToMock = jest.fn(() => detachMock);
-const feedbackIntegrationMock = jest.fn(() => ({attachTo: attachToMock}));
+import {getTheme} from "../customTheme";
+import {Environment, Utils} from "../../Shared/utils.class";
 
-jest.mock("@sentry/react", () => ({
-  feedbackIntegration: (...args: unknown[]) => feedbackIntegrationMock(...args),
+type FeedbackOptions = Record<string, unknown>;
+type FeedbackColors = Record<string, string>;
+
+const detachMock = vi.fn();
+const attachToMock = vi.fn(
+  (_element: HTMLElement, _options: FeedbackOptions) => detachMock,
+);
+const feedbackIntegrationMock = vi.fn((_options: FeedbackOptions) => ({
+  attachTo: attachToMock,
 }));
 
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({fabBottom: {position: "fixed", bottom: 16, right: 16}})),
+vi.mock("@sentry/react", () => ({
+  feedbackIntegration: (options: FeedbackOptions) =>
+    feedbackIntegrationMock(options),
 }));
 
-jest.mock("../../Shared/icons", () => ({
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({
+    fabBottom: {position: "fixed", bottom: 16, right: 16},
+  })),
+}));
+
+vi.mock("../../Shared/icons", () => ({
   FeedbackIcon: () => <span data-testid="feedback-icon">Feedback</span>,
 }));
 
-jest.mock("../../../constants/text", () => ({
+vi.mock("../../../constants/text", () => ({
   FEEDBACK: {
     title: "Feedback",
     submitButton: "Senden",
@@ -40,9 +54,25 @@ jest.mock("../../../constants/text", () => ({
 
 import {FeedbackFab} from "../FeedbackFab";
 
+/**
+ * Liefert die Optionen, mit denen die Feedback-Integration erstellt wurde.
+ */
+const getIntegrationOptions = (): FeedbackOptions => {
+  expect(feedbackIntegrationMock).toHaveBeenCalledTimes(1);
+  return feedbackIntegrationMock.mock.calls[0][0];
+};
+
+/**
+ * Liefert die Optionen, mit denen das Formular an den Button gehängt wurde.
+ */
+const getAttachOptions = (): FeedbackOptions => {
+  expect(attachToMock).toHaveBeenCalledTimes(1);
+  return attachToMock.mock.calls[0][1];
+};
+
 describe("FeedbackFab", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   test("rendert einen Fab mit id='custom-feedback-button'", () => {
@@ -57,18 +87,31 @@ describe("FeedbackFab", () => {
     expect(fab).toBeInTheDocument();
   });
 
+  test("erstellt die Integration ohne automatischen Button und mit Systemfarbschema", () => {
+    render(<FeedbackFab />);
+
+    expect(getIntegrationOptions()).toMatchObject({
+      autoInject: false,
+      colorScheme: "system",
+    });
+  });
+
   test("hängt das Sentry-Feedback-Formular beim Mount an den Button", () => {
     render(<FeedbackFab />);
 
-    expect(feedbackIntegrationMock).toHaveBeenCalledWith({autoInject: false});
     expect(attachToMock).toHaveBeenCalledTimes(1);
-
-    const [element, options] = attachToMock.mock.calls[0] as [
-      HTMLElement,
-      Record<string, unknown>,
-    ];
+    const [element] = attachToMock.mock.calls[0];
     expect(element).toHaveAttribute("id", "custom-feedback-button");
-    expect(options).toMatchObject({formTitle: "Feedback", colorScheme: "system"});
+    expect(getAttachOptions()).toMatchObject({formTitle: "Feedback"});
+  });
+
+  test("übergibt beim Anhängen nur Texte, keine Farben", () => {
+    render(<FeedbackFab />);
+
+    const attachOptions = getAttachOptions();
+    expect(attachOptions).not.toHaveProperty("colorScheme");
+    expect(attachOptions).not.toHaveProperty("themeLight");
+    expect(attachOptions).not.toHaveProperty("themeDark");
   });
 
   test("löst die Feedback-Anbindung beim Unmount wieder", () => {
@@ -77,5 +120,84 @@ describe("FeedbackFab", () => {
 
     unmount();
     expect(detachMock).toHaveBeenCalledTimes(1);
+  });
+
+  test("erstellt bei einem Wechsel des App-Themes keine zweite Integration", () => {
+    const lightTheme = createTheme({palette: getTheme(false)});
+    const darkTheme = createTheme({palette: getTheme(true)});
+    const {rerender} = render(
+      <ThemeProvider theme={lightTheme}>
+        <FeedbackFab />
+      </ThemeProvider>,
+    );
+
+    rerender(
+      <ThemeProvider theme={darkTheme}>
+        <FeedbackFab />
+      </ThemeProvider>,
+    );
+
+    expect(feedbackIntegrationMock).toHaveBeenCalledTimes(1);
+  });
+
+  describe("Farben", () => {
+    let getEnvironmentSpy: MockInstance;
+
+    beforeEach(() => {
+      getEnvironmentSpy = vi
+        .spyOn(Utils, "getEnvironment")
+        .mockReturnValue(Environment.development);
+    });
+
+    afterEach(() => {
+      getEnvironmentSpy.mockRestore();
+    });
+
+    test("leitet hell und dunkel aus der jeweiligen App-Palette ab", () => {
+      const lightPalette = createTheme({palette: getTheme(false)}).palette;
+      const darkPalette = createTheme({palette: getTheme(true)}).palette;
+
+      render(<FeedbackFab />);
+
+      const {themeLight, themeDark} = getIntegrationOptions();
+      expect(themeLight).toEqual({
+        foreground: lightPalette.text.primary,
+        background: lightPalette.background.default,
+        accentBackground: lightPalette.primary.main,
+        accentForeground: lightPalette.primary.contrastText,
+        successColor: lightPalette.success.main,
+        errorColor: lightPalette.error.main,
+      });
+      expect(themeDark).toEqual({
+        foreground: darkPalette.text.primary,
+        background: darkPalette.background.default,
+        accentBackground: darkPalette.primary.main,
+        accentForeground: darkPalette.primary.contrastText,
+        successColor: darkPalette.success.main,
+        errorColor: darkPalette.error.main,
+      });
+    });
+
+    test("verwendet ausserhalb von TEST die Produktionsfarben", () => {
+      render(<FeedbackFab />);
+
+      const themeLight = getIntegrationOptions().themeLight as FeedbackColors;
+      const themeDark = getIntegrationOptions().themeDark as FeedbackColors;
+      expect(themeLight.accentBackground).toBe("#006064");
+      expect(themeLight.background).toBe("#fff");
+      expect(themeDark.accentBackground).toBe("#00bcd4");
+      expect(themeDark.background).toBe("#121212");
+    });
+
+    test("verwendet auf TEST auch im Dunkelmodus die lila Testfarben", () => {
+      getEnvironmentSpy.mockReturnValue(Environment.test);
+
+      render(<FeedbackFab />);
+
+      const themeLight = getIntegrationOptions().themeLight as FeedbackColors;
+      const themeDark = getIntegrationOptions().themeDark as FeedbackColors;
+      expect(themeLight.accentBackground).toBe("#6a1b9a");
+      expect(themeDark.accentBackground).toBe("#AB47BC");
+    });
   });
 });

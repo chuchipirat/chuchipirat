@@ -15,16 +15,18 @@ import {createSupabaseMock, createQueryMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual("../../../Shared/sessionStorageHandler.class");
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -134,7 +136,7 @@ describe("UnitConversionBasicRepository", () => {
   describe("getAllConversions()", () => {
     test("Lädt alle Umrechnungen sortiert nach from_unit", async () => {
       const mockData = [testRow, testRow2];
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: mockData,
         error: null,
       });
@@ -142,7 +144,7 @@ describe("UnitConversionBasicRepository", () => {
       const result = await repo.getAllConversions();
 
       expect(supabaseMock.client.from).toHaveBeenCalledWith(
-        "unit_conversion_basic"
+        "unit_conversion_basic",
       );
       expect(supabaseMock.queryMock.order).toHaveBeenCalledWith("from_unit", {
         ascending: true,
@@ -153,7 +155,7 @@ describe("UnitConversionBasicRepository", () => {
     });
 
     test("Gibt leeres Array zurück wenn keine Umrechnungen vorhanden", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [],
         error: null,
       });
@@ -173,23 +175,23 @@ describe("UnitConversionBasicRepository", () => {
       // 2. batchRemove — delete().in()
       // 3. batchUpsert — upsert().select()
       const loadMock = createQueryMock();
-      loadMock.order = jest.fn().mockResolvedValue({
+      loadMock.order = vi.fn().mockResolvedValue({
         data: [testRow, testRow2],
         error: null,
       });
 
       const deleteMock = createQueryMock();
-      deleteMock.in = jest.fn().mockResolvedValue({error: null});
+      deleteMock.in = vi.fn().mockResolvedValue({error: null});
 
       const upsertMock = createQueryMock();
-      upsertMock.select = jest.fn().mockResolvedValue({
+      upsertMock.select = vi.fn().mockResolvedValue({
         data: [testRow],
         error: null,
       });
 
       supabaseMock.client.from
-        .mockReturnValueOnce(loadMock)    // 1. getAllConversions
-        .mockReturnValueOnce(deleteMock)  // 2. batchRemove
+        .mockReturnValueOnce(loadMock) // 1. getAllConversions
+        .mockReturnValueOnce(deleteMock) // 2. batchRemove
         .mockReturnValueOnce(upsertMock); // 3. batchUpsert
 
       // Nur testDomain übergeben — testRow2 (conv-uuid-002) soll gelöscht werden
@@ -197,10 +199,7 @@ describe("UnitConversionBasicRepository", () => {
 
       // batchRemove: delete().in() für den entfernten Eintrag
       expect(deleteMock.delete).toHaveBeenCalled();
-      expect(deleteMock.in).toHaveBeenCalledWith(
-        "id",
-        ["conv-uuid-002"],
-      );
+      expect(deleteMock.in).toHaveBeenCalledWith("id", ["conv-uuid-002"]);
       // batchUpsert: upsert(rows).select() für den verbleibenden Eintrag
       expect(upsertMock.upsert).toHaveBeenCalledTimes(1);
     });
@@ -210,21 +209,27 @@ describe("UnitConversionBasicRepository", () => {
       // 1. getAllConversions — select().order()
       // 2. batchUpsert — upsert().select()
       const loadMock = createQueryMock();
-      loadMock.order = jest.fn().mockResolvedValue({data: [], error: null});
+      loadMock.order = vi.fn().mockResolvedValue({data: [], error: null});
 
       const upsertMock = createQueryMock();
-      upsertMock.select = jest.fn().mockResolvedValue({
+      upsertMock.select = vi.fn().mockResolvedValue({
         data: [testRow, testRow2],
         error: null,
       });
 
       supabaseMock.client.from
-        .mockReturnValueOnce(loadMock)    // 1. getAllConversions
+        .mockReturnValueOnce(loadMock) // 1. getAllConversions
         .mockReturnValueOnce(upsertMock); // 2. batchUpsert
 
       const conversions: UnitConversionBasicDomain[] = [
         testDomain,
-        {uid: "conv-uuid-002", fromUnit: "l", toUnit: "dl", numerator: 10, denominator: 1},
+        {
+          uid: "conv-uuid-002",
+          fromUnit: "l",
+          toUnit: "dl",
+          numerator: 10,
+          denominator: 1,
+        },
       ];
       await repo.saveAllConversions(conversions, authUser);
 
@@ -241,7 +246,7 @@ describe("UnitConversionBasicRepository", () => {
   // ------------------------------------------ */
   describe("deleteConversion()", () => {
     test("Löscht eine Umrechnung anhand der UID", async () => {
-      supabaseMock.queryMock.eq = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.eq = vi.fn().mockResolvedValue({
         data: null,
         error: null,
       });
@@ -249,17 +254,17 @@ describe("UnitConversionBasicRepository", () => {
       await repo.deleteConversion("conv-uuid-001");
 
       expect(supabaseMock.client.from).toHaveBeenCalledWith(
-        "unit_conversion_basic"
+        "unit_conversion_basic",
       );
       expect(supabaseMock.queryMock.delete).toHaveBeenCalled();
       expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
         "id",
-        "conv-uuid-001"
+        "conv-uuid-001",
       );
     });
 
     test("Fehler bei deleteConversion() werfen", async () => {
-      supabaseMock.queryMock.eq = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.eq = vi.fn().mockResolvedValue({
         data: null,
         error: {message: "Delete failed"},
       });

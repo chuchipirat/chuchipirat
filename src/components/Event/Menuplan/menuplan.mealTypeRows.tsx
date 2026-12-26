@@ -6,9 +6,18 @@
  * `MealTypeRow` rendert eine einzelne Zeile mit der Mahlzeit-Typ-Karte
  * und den Datumsspalten mit den jeweiligen Menüs.
  */
-import React, {memo, useState, useEffect, useMemo, useCallback, useRef} from "react";
+import React, {
+  memo,
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+  useRef,
+} from "react";
 
-import {Box, Container, useTheme} from "@mui/material";
+import Box from "@mui/material/Box";
+import Container from "@mui/material/Container";
+import {useTheme} from "@mui/material/styles";
 
 import {
   DraggableState,
@@ -370,7 +379,7 @@ const MealTypeRow = memo(function MealTypeRow({
 
   const mealRowRef = useRef<HTMLDivElement>(null);
   const [closestEdge, setClosestEdge] = useState<Edge | null>(null);
-  const dragHandleRef = useRef<HTMLButtonElement>(null);
+  const dragHandleRef = useRef<HTMLDivElement>(null);
   // **const scrollableRef = useRef<HTMLDivElement | null>(null);
   const [draggableState, setDraggableState] =
     useState<DraggableState>(idleState);

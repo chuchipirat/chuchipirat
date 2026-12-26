@@ -16,6 +16,10 @@ import {
 } from "../../../constants/text";
 
 import {FieldValidationError} from "../../Shared/fieldValidation.error.class";
+import {
+  DeactivatedItem,
+  ItemDeactivationReason,
+} from "../../Product/Matching/productMatching.types";
 import unitConversionBasic from "../../Unit/__mocks__/unitConversionBasic.mock";
 import unitConversionProducts from "../../Unit/__mocks__/unitConversionProducts.mock";
 /* =====================================================================
@@ -621,7 +625,7 @@ describe("Recipe.defineDietProperties()", () => {
   test("unknown Product", () => {
     const recipeMock = structuredClone(recipe);
     const productsMock = structuredClone(products);
-    (recipeMock.ingredients.entries.abc = {
+    recipeMock.ingredients.entries.abc = {
       uid: "abc",
       product: {uid: "123", name: "Fake"},
       posType: PositionType.ingredient,
@@ -629,13 +633,13 @@ describe("Recipe.defineDietProperties()", () => {
       unit: "",
       detail: "",
       scalingFactor: 1,
-    }),
-      expect(() =>
-        Recipe.defineDietProperties({
-          recipe: recipeMock,
-          products: productsMock,
-        })
-      ).toThrow(TEXT_ERROR_PRODUCT_UNKNOWN("Fake"));
+    };
+    expect(() =>
+      Recipe.defineDietProperties({
+        recipe: recipeMock,
+        products: productsMock,
+      })
+    ).toThrow(TEXT_ERROR_PRODUCT_UNKNOWN("Fake"));
   });
   // Regression CHUCHIPIRAT-J0: ein (vom Admin deaktiviertes) Produkt fehlt in
   // der Produktliste → Nutzer-Hinweis statt App-Fehler, damit onSave in
@@ -1176,5 +1180,101 @@ describe("Recipe.scaleMaterials()", () => {
     });
 
     expect(scaledMaterials["yyy"].quantity).toBe(0);
+  });
+});
+
+describe("Recipe.defineDietProperties: deaktiviertes Produkt", () => {
+  /** Rezept mit einer Zutat «Philadelphia», die nicht in der aktiven Liste steht. */
+  const recipeWithPhiladelphia = () => {
+    const recipeMock = structuredClone(recipe);
+    recipeMock.ingredients.entries.abc = {
+      uid: "abc",
+      product: {uid: "p-philadelphia", name: "Philadelphia"},
+      posType: PositionType.ingredient,
+      quantity: 1,
+      unit: "",
+      detail: "",
+      scalingFactor: 1,
+    };
+    return recipeMock;
+  };
+
+  /** Fehlertext beim Berechnen mit den gegebenen Deaktivierten. */
+  const messageWith = (
+    deactivatedProducts: DeactivatedItem[] | undefined,
+  ): string => {
+    try {
+      Recipe.defineDietProperties({
+        recipe: recipeWithPhiladelphia(),
+        products: structuredClone(products),
+        deactivatedProducts,
+      });
+    } catch (error) {
+      return (error as Error).message;
+    }
+    throw new Error("Kein Fehler geworfen");
+  };
+
+  const philadelphia = (
+    deactivation: Partial<DeactivatedItem["deactivation"]> = {},
+  ): DeactivatedItem => ({
+    uid: "p-philadelphia",
+    name: "Philadelphia",
+    deactivation: {
+      reason: ItemDeactivationReason.BRAND,
+      note: null,
+      // «Mozzarella» steht in der Produktliste der Tests
+      replacementUid: "mozza",
+      ...deactivation,
+    },
+  });
+
+  test("nennt Grund und Ersatz", () => {
+    expect(messageWith([philadelphia()])).toBe(
+      "Das Produkt «Philadelphia» ist nicht mehr verfügbar (Grund: Marke). Ersetze die Zutat durch «Mozzarella».",
+    );
+  });
+
+  test("mit Hinweistext des Admins", () => {
+    expect(
+      messageWith([philadelphia({note: "Bitte den allgemeinen Begriff verwenden."})]),
+    ).toBe(
+      "Das Produkt «Philadelphia» ist nicht mehr verfügbar (Grund: Marke). Bitte den allgemeinen Begriff verwenden. Ersetze die Zutat durch «Mozzarella».",
+    );
+  });
+
+  test("Grund «anderes» und kein Ersatz: allgemeiner Handlungshinweis", () => {
+    expect(
+      messageWith([
+        philadelphia({
+          reason: ItemDeactivationReason.OTHER,
+          replacementUid: null,
+        }),
+      ]),
+    ).toBe(
+      "Das Produkt «Philadelphia» ist nicht mehr verfügbar. Bitte ersetze die Zutat durch ein anderes Produkt.",
+    );
+  });
+
+  test("unbekannter Ersatz (nicht in der aktiven Liste): wie ohne Ersatz", () => {
+    expect(messageWith([philadelphia({replacementUid: "p-weg"})])).toBe(
+      "Das Produkt «Philadelphia» ist nicht mehr verfügbar (Grund: Marke). Bitte ersetze die Zutat durch ein anderes Produkt.",
+    );
+  });
+
+  test("prepareSave reicht die Deaktivierten weiter", () => {
+    expect(() =>
+      Recipe.prepareSave({
+        recipe: recipeWithPhiladelphia(),
+        products: structuredClone(products),
+        deactivatedProducts: [philadelphia()],
+      }),
+    ).toThrow("(Grund: Marke)");
+  });
+
+  test("ohne Deaktivierte bleibt die bisherige Meldung", () => {
+    expect(messageWith(undefined)).toBe(
+      TEXT_ERROR_PRODUCT_UNKNOWN("Philadelphia"),
+    );
   });
 });

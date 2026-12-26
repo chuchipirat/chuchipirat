@@ -1,7 +1,7 @@
 import AuthUser from "../Session/authUser.class";
 import {SortOrder} from "./global.interface";
 import {ChangeRecord} from "./global.interface";
-import {once} from "@atlaskit/pragmatic-drag-and-drop/once";
+import {once} from "@atlaskit/pragmatic-drag-and-drop/utils/once";
 
 /**
  * Schnittstelle für Utils.insertArrayElementAtPosition
@@ -16,13 +16,14 @@ export interface InsertArrayElementAtPosition<T> {
   newElement: T;
 }
 /**
- * Schnittstelle für Util.RenumberArray
- * @param array - Array
- * @param field - Name des Object.Key
+ * Schnittstelle für Utils.renumberArray.
+ *
+ * @param array Einträge, die neu nummeriert werden (wird direkt verändert).
+ * @param field Schlüssel des Felds, das die Position enthält (muss eine Zahl sein).
  */
-export interface RenumberArray<T> {
+export interface RenumberArray<T, K extends keyof T> {
   array: T[];
-  field: string;
+  field: K;
 }
 /**
  * Schnittstelle für Util.differenceBetweenTwoDates
@@ -95,10 +96,24 @@ export class Utils {
   /* =====================================================================
   // Prüfen ob gültige URL
   // ===================================================================== */
+  /**
+   * Prüft, ob ein Text wie eine Web-Adresse aussieht (mit oder ohne
+   * `http(s)://`, Domain oder IPv4, optional Port, Pfad, Query und Anker).
+   *
+   * @param url - Der zu prüfende Text, zum Beispiel die Quellenangabe eines Rezepts.
+   * @returns `true`, wenn der Text als Link dargestellt werden kann.
+   * @example
+   * Utils.isUrl("https://migusto.migros.ch/de.html") // true
+   * Utils.isUrl("Grossmutters Kochbuch") // false
+   */
   static isUrl(url: string) {
+    // Domain-Label ohne verschachtelte Wiederholung und mit DNS-Obergrenze
+    // (63 Zeichen): Die frühere Form `([a-z\d-]*[a-z\d])*` brauchte bei
+    // langem Text ohne Punkt exponentiell lange (ReDoS). Geprüft wird die
+    // frei eingegebene Quellenangabe von Rezepten, die alle sehen.
     const regexp = new RegExp(
       "^(https?:\\/\\/)?" + // protocol
-        "((([a-z\\d]([a-z\\d-]*[a-z\\d])*)\\.)+[a-z]{2,}|" + // domain name
+        "(([a-z\\d](?:[a-z\\d-]{0,61}[a-z\\d])?\\.)+[a-z]{2,}|" + // domain name
         "((\\d{1,3}\\.){3}\\d{1,3}))" + // OR ip (v4) address
         "(:\\d+)?(\\/[-a-z\\d%_.~+]*)*" + // port and path
         "(\\?[;&a-z\\d%_.~+=-]*)?" + // query string
@@ -142,8 +157,29 @@ export class Utils {
   /* =====================================================================
   // Array nach bestimmten Feld neu Nummerieren
   // ===================================================================== */
-  static renumberArray<T>({array, field}: RenumberArray<T>) {
-    array.forEach((entry, index) => (entry[field] = index + 1));
+  /**
+   * Nummeriert die Einträge fortlaufend ab 1 im angegebenen Zahlenfeld.
+   *
+   * Verändert das übergebene Array direkt und gibt es zurück.
+   *
+   * @param params.array Einträge in der gewünschten Reihenfolge.
+   * @param params.field Schlüssel des Positionsfelds; der Typ erlaubt nur
+   *   Felder mit Zahlenwert.
+   * @returns Dasselbe Array mit neu gesetzten Positionen.
+   * @example
+   * Utils.renumberArray({array: event.dates, field: "pos"});
+   * // pos: 1, 2, 3, …
+   */
+  static renumberArray<T extends Record<K, number>, K extends keyof T>({
+    array,
+    field,
+  }: RenumberArray<T, K>): T[] {
+    array.forEach((entry, index) => {
+      // T[K] kann enger sein als number (z.B. 1 | 2), darum lässt TypeScript
+      // `index + 1` nicht direkt zu. Die Sicht als Record<K, number> ist durch
+      // die Einschränkung von T gedeckt.
+      (entry as Record<K, number>)[field] = index + 1;
+    });
     return array;
   }
   /* =====================================================================
@@ -438,26 +474,6 @@ export class Utils {
       date1.getMonth() === date2.getMonth() &&
       date1.getFullYear() === date2.getFullYear()
     );
-  }
-  // ===================================================================== */
-  /**
-   * Jaccard-Index-Algorithmus - Prozent bestimmen, wie ähnlich sich zwei
-   * Strings sind
-   * @param a: String 1
-   * @param b: String 2
-   * @result Number -  Prozent wie fest sie sich überschneiden
-   */
-  static jaccardIndex(a: string, b: string): number {
-    // Normalisiere die Eingabestrings, indem Leerzeichen entfernt und in Kleinbuchstaben umgewandelt werden
-    const normalizedA = a.trim().toLowerCase();
-    const normalizedB = b.trim().toLowerCase();
-
-    const setA = new Set(normalizedA);
-    const setB = new Set(normalizedB);
-    const intersectionSize = new Set([...setA].filter((char) => setB.has(char)))
-      .size;
-    const unionSize = new Set([...setA, ...setB]).size;
-    return intersectionSize / unionSize;
   }
   // ===================================================================== */
   /**

@@ -7,7 +7,6 @@
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
-import "@testing-library/jest-dom";
 import {render, screen, within} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
@@ -17,22 +16,22 @@ import {MemoryRouter} from "react-router";
 // =================================================================== */
 
 /** Mock: Utils — Standardwerte für Testumgebung */
-jest.mock("../../Shared/utils.class", () => ({
+vi.mock("../../Shared/utils.class", () => ({
   Utils: {
-    isTestEnvironment: jest.fn(() => false),
-    isDevEnvironment: jest.fn(() => true),
-    isProductionEnvironment: jest.fn(() => false),
-    getEnvironment: jest.fn(() => "DEV"),
-    isUrl: jest.fn(() => false),
-    getDomain: jest.fn(() => ""),
-    sortArray: jest.fn(({array}: {array: unknown[]}) => array),
-    generateUid: jest.fn(() => "mock-uid"),
+    isTestEnvironment: vi.fn(() => false),
+    isDevEnvironment: vi.fn(() => true),
+    isProductionEnvironment: vi.fn(() => false),
+    getEnvironment: vi.fn(() => "DEV"),
+    isUrl: vi.fn(() => false),
+    getDomain: vi.fn(() => ""),
+    sortArray: vi.fn(({array}: {array: unknown[]}) => array),
+    generateUid: vi.fn(() => "mock-uid"),
   },
 }));
 
-const mockNavigate = jest.fn();
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
+const mockNavigate = vi.fn();
+vi.mock("react-router", async () => ({
+  ...(await vi.importActual<typeof import("react-router")>("react-router")),
   useNavigate: () => mockNavigate,
 }));
 
@@ -52,17 +51,13 @@ const createAuthUser = (roles: string[] = ["basic"]): AuthUser => {
   return user;
 };
 
-const mockOnClose = jest.fn();
+const mockOnClose = vi.fn();
 
 const renderComponent = (authUser = createAuthUser(), open = true) => {
   return render(
     <MemoryRouter>
-      <NavigationDrawer
-        open={open}
-        onClose={mockOnClose}
-        authUser={authUser}
-      />
-    </MemoryRouter>
+      <NavigationDrawer open={open} onClose={mockOnClose} authUser={authUser} />
+    </MemoryRouter>,
   );
 };
 
@@ -72,7 +67,7 @@ const renderComponent = (authUser = createAuthUser(), open = true) => {
 
 describe("NavigationDrawer", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   test("zeigt alle Basis-Menüeinträge für einen einfachen Benutzer", () => {
@@ -94,7 +89,7 @@ describe("NavigationDrawer", () => {
     expect(within(drawer).queryByText("Produkte")).not.toBeInTheDocument();
     expect(within(drawer).queryByText("Materialien")).not.toBeInTheDocument();
     expect(
-      within(drawer).queryByText("Abteilungen (Einkauf)")
+      within(drawer).queryByText("Abteilungen (Einkauf)"),
     ).not.toBeInTheDocument();
     expect(within(drawer).queryByText("System")).not.toBeInTheDocument();
   });
@@ -106,16 +101,14 @@ describe("NavigationDrawer", () => {
     expect(within(drawer).getByText("Produkte")).toBeInTheDocument();
     expect(within(drawer).getByText("Materialien")).toBeInTheDocument();
     expect(
-      within(drawer).getByText("Abteilungen (Einkauf)")
+      within(drawer).getByText("Abteilungen (Einkauf)"),
     ).toBeInTheDocument();
     expect(within(drawer).getByText("Mengeneinheiten")).toBeInTheDocument();
     expect(within(drawer).getByText("System")).toBeInTheDocument();
   });
 
   test("hat keinen separaten Users-Eintrag im Menü", () => {
-    renderComponent(
-      createAuthUser(["basic", "communityLeader", "admin"])
-    );
+    renderComponent(createAuthUser(["basic", "communityLeader", "admin"]));
 
     const drawer = screen.getByLabelText("Hauptnavigation");
     expect(within(drawer).queryByText("Users")).not.toBeInTheDocument();

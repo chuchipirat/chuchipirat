@@ -11,7 +11,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 import {DatabaseContext} from "../../Database/DatabaseContext";
 import {AuthUserContext} from "../../Session/authUserContext";
@@ -22,7 +21,7 @@ import {AuthUser} from "../../Session/authUser.class";
 // =================================================================== */
 
 /** Mock: useCustomStyles */
-jest.mock("../../../constants/styles", () => ({
+vi.mock("../../../constants/styles", () => ({
   useCustomStyles: () => ({
     container: {},
     card: {},
@@ -31,7 +30,7 @@ jest.mock("../../../constants/styles", () => ({
 }));
 
 /** Mock: PageTitle */
-jest.mock("../../Shared/pageTitle", () => ({
+vi.mock("../../Shared/pageTitle", () => ({
   PageTitle: ({title, subTitle}: {title: string; subTitle: string}) => (
     <div data-testid="page-title">
       {title} - {subTitle}
@@ -40,9 +39,10 @@ jest.mock("../../Shared/pageTitle", () => ({
 }));
 
 /** Mock: useNavigate — merkt sich den letzten Aufruf. */
-const mockNavigate = jest.fn();
-jest.mock("react-router", () => {
-  const actual = jest.requireActual("react-router");
+const mockNavigate = vi.fn();
+vi.mock("react-router", async () => {
+  const actual =
+    await vi.importActual<typeof import("react-router")>("react-router");
   return {
     ...actual,
     useNavigate: () => mockNavigate,
@@ -50,14 +50,14 @@ jest.mock("react-router", () => {
 });
 
 /** Mock: trackEvent (Umami) */
-const mockTrackEvent = jest.fn();
-jest.mock("../../Analytics/analyticsService", () => ({
+const mockTrackEvent = vi.fn();
+vi.mock("../../Analytics/analyticsService", () => ({
   trackEvent: (...args: unknown[]) => mockTrackEvent(...args),
 }));
 
 /** Mock: supabase.functions.invoke (Retry ruft create-donation direkt auf) */
-const mockInvoke = jest.fn();
-jest.mock("../../Database/supabaseClient", () => ({
+const mockInvoke = vi.fn();
+vi.mock("../../Database/supabaseClient", () => ({
   supabase: {
     functions: {
       invoke: (...args: unknown[]) => mockInvoke(...args),
@@ -72,7 +72,7 @@ import {DonationResultPage} from "../DonationResult";
 // =================================================================== */
 
 /** Mock für database.donations.cancelOwnPendingDonation */
-const mockCancelOwnPendingDonation = jest.fn().mockResolvedValue(undefined);
+const mockCancelOwnPendingDonation = vi.fn().mockResolvedValue(undefined);
 
 const mockDatabase = {
   donations: {
@@ -115,7 +115,9 @@ describe("DonationResultPage", () => {
     mockCancelOwnPendingDonation.mockClear();
     mockTrackEvent.mockClear();
     mockInvoke.mockClear();
-    mockInvoke.mockResolvedValue({data: {paymentUrl: "https://payment.example/gw"}});
+    mockInvoke.mockResolvedValue({
+      data: {paymentUrl: "https://payment.example/gw"},
+    });
   });
 
   /* ----- Status: success ----- */
@@ -135,8 +137,10 @@ describe("DonationResultPage", () => {
     test("zeigt ein Check-Icon an (success.main Farbe)", () => {
       renderResult("?status=success");
 
-      // Das CheckCircleOutline-Icon wird als SVG gerendert (data-testid=CheckCircleOutlineIcon)
-      const icon = document.querySelector("[data-testid='CheckCircleOutlineIcon']");
+      // Das Icon wird als SVG gerendert (data-testid=CheckCircleOutlinedIcon)
+      const icon = document.querySelector(
+        "[data-testid='CheckCircleOutlinedIcon']",
+      );
       expect(icon).toBeInTheDocument();
     });
   });
@@ -158,7 +162,7 @@ describe("DonationResultPage", () => {
     test("zeigt ein Error-Icon an", () => {
       renderResult("?status=failed");
 
-      const icon = document.querySelector("[data-testid='ErrorOutlineIcon']");
+      const icon = document.querySelector("[data-testid='ErrorOutlinedIcon']");
       expect(icon).toBeInTheDocument();
     });
   });
@@ -228,7 +232,9 @@ describe("DonationResultPage", () => {
         "?status=cancel&amount=1500&eventId=event-123&donationId=old-donation-id",
       );
 
-      const retryButton = screen.getByRole("button", {name: "Erneut versuchen"});
+      const retryButton = screen.getByRole("button", {
+        name: "Erneut versuchen",
+      });
       await userEvent.click(retryButton);
 
       await waitFor(() => {

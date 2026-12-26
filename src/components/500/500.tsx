@@ -7,7 +7,11 @@
  */
 import {useEffect} from "react";
 import Typography from "@mui/material/Typography";
-import {Box, Button, Container, Stack, useTheme} from "@mui/material";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Container from "@mui/material/Container";
+import Stack from "@mui/material/Stack";
+import {useTheme} from "@mui/material/styles";
 
 import {
   PAGE_TITLE_500 as TEXT_PAGE_TITLE_500,
@@ -33,15 +37,20 @@ export const ErrorPage = () => {
     <Container component="main" maxWidth="sm">
       <Stack
         spacing={4}
-        alignItems="center"
-        justifyContent="center"
-        sx={{minHeight: "60vh", py: theme.spacing(4)}}
+        sx={{
+          alignItems: "center",
+          justifyContent: "center",
+          minHeight: "60vh",
+          py: theme.spacing(4),
+        }}
       >
         <Box
           component="img"
           src={ImageRepository.getEnvironmentRelatedPicture().LANDING_LOGO}
-          width="35em"
           alt="Logo"
+          sx={{
+            width: "35em",
+          }}
         />
 
         <Typography variant="h2" color="textSecondary" align="center">

@@ -12,11 +12,11 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import EditIcon from "@mui/icons-material/Edit";
 
-import {EnhancedTable,
+import {
+  EnhancedTable,
   Column,
   ColumnTextAlign,
   TableColumnTypes,
@@ -27,14 +27,14 @@ import {EnhancedTable,
 // =================================================================== */
 
 /** Mock: useCustomStyles — gibt ein minimales Styles-Objekt zurück. */
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({typographyCode: {fontFamily: "monospace"}})),
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({typographyCode: {fontFamily: "monospace"}})),
 }));
 
 /** Mock: Utils.getDomain — gibt die Domain aus einer URL zurück. */
-jest.mock("../utils.class", () => ({
+vi.mock("../utils.class", () => ({
   Utils: {
-    getDomain: jest.fn((url: string) => {
+    getDomain: vi.fn((url: string) => {
       try {
         return new URL(url).hostname;
       } catch {
@@ -84,7 +84,7 @@ const SIMPLE_COLUMNS: Column[] = [
  * @returns Render-Ergebnis von @testing-library/react
  */
 const renderTable = (
-  props: Partial<React.ComponentProps<typeof EnhancedTable>> = {}
+  props: Partial<React.ComponentProps<typeof EnhancedTable>> = {},
 ) => {
   const defaults: React.ComponentProps<typeof EnhancedTable> = {
     tableData: SIMPLE_DATA,
@@ -213,7 +213,7 @@ describe("EnhancedTable", () => {
     });
 
     test("button-Spalte rendert einen IconButton", () => {
-      const onIconClick = jest.fn();
+      const onIconClick = vi.fn();
       const data = [{id: "r1", name: "Zeile"}];
       const columns: Column[] = [
         makeStringColumn("name", "Name"),
@@ -229,7 +229,7 @@ describe("EnhancedTable", () => {
     });
 
     test("button-Spalte ruft onIconClick mit der Zeile auf", async () => {
-      const onIconClick = jest.fn();
+      const onIconClick = vi.fn();
       const data = [{id: "r1", name: "Zeile"}];
       const columns: Column[] = [
         makeStringColumn("name", "Name"),
@@ -248,7 +248,7 @@ describe("EnhancedTable", () => {
       expect(onIconClick).toHaveBeenCalledTimes(1);
       expect(onIconClick).toHaveBeenCalledWith(
         expect.anything(),
-        expect.objectContaining({id: "r1", name: "Zeile"})
+        expect.objectContaining({id: "r1", name: "Zeile"}),
       );
     });
 
@@ -350,7 +350,7 @@ describe("EnhancedTable", () => {
   // ------------------------------------------------------------------ */
   describe("onRowClick", () => {
     test("Ruft onRowClick mit dem Zeilenschlüssel auf", async () => {
-      const onRowClick = jest.fn();
+      const onRowClick = vi.fn();
       renderTable({onRowClick});
 
       const rows = screen.getAllByRole("row");

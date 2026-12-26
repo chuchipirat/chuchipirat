@@ -6,22 +6,18 @@
  */
 import React, {memo, useState} from "react";
 
-import {
-  Card,
-  CardHeader,
-  IconButton,
-  Menu,
-  MenuItem,
-  ListItemIcon,
-  Typography,
-} from "@mui/material";
-import {
-  MoreVert as MoreVertIcon,
-  Edit as EditIcon,
-  Delete as DeleteIcon,
-  ArrowDownward as ArrowDownwardIcon,
-  ArrowUpward as ArrowUpwardIcon,
-} from "@mui/icons-material";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import IconButton from "@mui/material/IconButton";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import Typography from "@mui/material/Typography";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 
 import {useCustomStyles} from "../../../constants/styles";
 import {
@@ -148,7 +144,9 @@ const MealTypeCard = memo(function MealTypeCard({
             </IconButton>
           }
           title={mealType.name}
-          titleTypographyProps={{variant: "h6"}}
+          slotProps={{
+            title: {variant: "h6"},
+          }}
         />
       </Card>
       <Menu

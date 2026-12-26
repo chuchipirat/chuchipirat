@@ -1,13 +1,10 @@
 import React, {SyntheticEvent} from "react";
 
-import {
-  Alert,
-  AlertColor,
-  AlertProps,
-  Fade,
-  Snackbar,
-  SnackbarCloseReason,
-} from "@mui/material";
+import Alert from "@mui/material/Alert";
+import Fade from "@mui/material/Fade";
+import Snackbar from "@mui/material/Snackbar";
+import {AlertColor, AlertProps} from "@mui/material/Alert";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 
 import {useCustomStyles} from "../../constants/styles";
 
@@ -36,7 +33,7 @@ interface CustomSnackbarProps {
   snackbarOpen: boolean;
   handleClose: (
     event: Event | SyntheticEvent<Element, Event>,
-    reason: SnackbarCloseReason
+    reason: SnackbarCloseReason,
   ) => void;
 }
 
@@ -47,7 +44,7 @@ interface CustomSnackbarProps {
 const CustomAlert = React.forwardRef<HTMLDivElement, AlertProps>(
   function CustomAlert(props, ref) {
     return <Alert elevation={6} ref={ref} {...props} />;
-  }
+  },
 );
 
 /* ===================================================================
@@ -79,7 +76,9 @@ function CustomSnackbar({
       open={snackbarOpen}
       onClose={handleClose}
       autoHideDuration={6000}
-      TransitionComponent={Fade}
+      slots={{
+        transition: Fade,
+      }}
     >
       <div>
         <CustomAlert

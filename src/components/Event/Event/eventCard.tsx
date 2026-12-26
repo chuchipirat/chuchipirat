@@ -1,27 +1,23 @@
 import React from "react";
 
-import {
-  Typography,
-  Card,
-  CardMedia,
-  CardHeader,
-  CardActionArea,
-  Box,
-  Skeleton,
-  IconButton,
-  Menu,
-  MenuItem,
-  ListItemIcon,
-  ListItemText,
-  Chip,
-  List,
-  ListItemButton,
-  Checkbox,
-} from "@mui/material";
-import {
-  MoreVert as MoreVertIcon,
-  ContentCopy as ContentCopyIcon,
-} from "@mui/icons-material";
+import Typography from "@mui/material/Typography";
+import Card from "@mui/material/Card";
+import CardMedia from "@mui/material/CardMedia";
+import CardHeader from "@mui/material/CardHeader";
+import CardActionArea from "@mui/material/CardActionArea";
+import Box from "@mui/material/Box";
+import Skeleton from "@mui/material/Skeleton";
+import IconButton from "@mui/material/IconButton";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import Chip from "@mui/material/Chip";
+import List from "@mui/material/List";
+import ListItemButton from "@mui/material/ListItemButton";
+import Checkbox from "@mui/material/Checkbox";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 
 import {ImageRepository} from "../../../constants/imageRepository";
 import {useCustomStyles} from "../../../constants/styles";
@@ -302,7 +298,9 @@ const EventCard = ({
                     variant="caption"
                     color="textSecondary"
                     key={i}
-                    display="block"
+                    sx={{
+                      display: "block",
+                    }}
                   >
                     {line}
                   </Typography>
@@ -311,8 +309,10 @@ const EventCard = ({
                   <Typography
                     variant="caption"
                     color="textSecondary"
-                    display="block"
-                    sx={{mt: 0.75}}
+                    sx={{
+                      display: "block",
+                      mt: 0.75,
+                    }}
                   >
                     {weatherDays
                       .map(
@@ -332,7 +332,12 @@ const EventCard = ({
           innerhalb eines anderen Buttons verschachtelt werden darf. */}
       {readiness && readiness.length > 0 && (
         <Box sx={{px: 2, pt: 1, pb: 0.5}}>
-          <Typography variant="caption" color="text.secondary">
+          <Typography
+            variant="caption"
+            sx={{
+              color: "text.secondary",
+            }}
+          >
             {TEXT_READINESS_CHECKLIST_TITLE}
           </Typography>
           <List dense disablePadding>

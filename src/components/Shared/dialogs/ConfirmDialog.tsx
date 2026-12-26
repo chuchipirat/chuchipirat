@@ -1,20 +1,19 @@
 import React from "react";
-import {
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  Button,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogTitle from "@mui/material/DialogTitle";
+import Button from "@mui/material/Button";
 
 interface ConfirmDialogProps {
   visible: boolean;
   title: string;
-  text: string | JSX.Element;
+  text: string | React.JSX.Element;
   buttonTextConfirm: string;
   buttonTextCancel: string;
   destructive?: boolean;
+  hideCancel?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -29,6 +28,7 @@ interface ConfirmDialogProps {
  * @param buttonTextCancel Text des Abbrechen-Buttons.
  * @param destructive Bestätigung löscht oder verwirft etwas: Bestätigen-Button
  *   rot, Fokus auf "Abbrechen" (Enter löst so nicht versehentlich das Löschen aus).
+ * @param hideCancel Nur ein Button: Der Dialog informiert, es gibt nichts zu entscheiden.
  * @param onConfirm Callback bei Bestätigung.
  * @param onCancel Callback bei Abbruch.
  */
@@ -39,6 +39,7 @@ export const ConfirmDialog = ({
   buttonTextConfirm,
   buttonTextCancel,
   destructive = false,
+  hideCancel = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) => {
@@ -55,9 +56,11 @@ export const ConfirmDialog = ({
         </DialogContentText>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onCancel} color="primary" autoFocus={destructive}>
-          {buttonTextCancel}
-        </Button>
+        {!hideCancel && (
+          <Button onClick={onCancel} color="primary" autoFocus={destructive}>
+            {buttonTextCancel}
+          </Button>
+        )}
         <Button
           onClick={onConfirm}
           color={destructive ? "error" : "primary"}

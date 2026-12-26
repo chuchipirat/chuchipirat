@@ -8,22 +8,20 @@
  */
 import React, {SyntheticEvent} from "react";
 
-import {
-  Container,
-  Typography,
-  TextField,
-  Divider,
-  Card,
-  CardContent,
-  Backdrop,
-  CircularProgress,
-  Select,
-  MenuItem,
-  SnackbarCloseReason,
-  Stack,
-  SelectChangeEvent,
-  IconButton,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import TextField from "@mui/material/TextField";
+import Divider from "@mui/material/Divider";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
+import Stack from "@mui/material/Stack";
+import IconButton from "@mui/material/IconButton";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
+import {SelectChangeEvent} from "@mui/material/Select";
 import Grid from "@mui/material/Grid";
 import DeleteIcon from "@mui/icons-material/Delete";
 
@@ -42,7 +40,7 @@ import {
   UNIT_DIMENSION as TEXT_UNIT_DIMENSION,
   DIALOG_TITLE_DELETION_CONFIRMATION as TEXT_DIALOG_TITLE_DELETION_CONFIRMATION,
   DIALOG_SUBTITLE_DELETION_CONFIRMATION as TEXT_DIALOG_SUBTITLE_DELETION_CONFIRMATION,
-  DIALOG_TEXT_DELETION_CONFIRMATION as TEXT_DIALOG_TEXT_DELETION_CONFIRMATION,
+  UNIT_DELETION_CONFIRMATION_TEXT as TEXT_UNIT_DELETION_CONFIRMATION_TEXT,
   CANCEL as TEXT_CANCEL,
   DELETE as TEXT_DELETE,
 } from "../../constants/text";
@@ -329,11 +327,7 @@ const UnitsPage = () => {
       .catch((error) => {
         dispatch({type: ReducerActions.GENERIC_ERROR, payload: error});
       });
-  }, []);
-
-  if (!authUser) {
-    return null;
-  }
+  }, [database.units]);
 
   /* ------------------------------------------
   // onChangeField
@@ -353,6 +347,51 @@ const UnitsPage = () => {
     },
     [],
   );
+  /* ------------------------------------------
+  // Einheit löschen (mit ConfirmSecure-Dialog)
+  // ------------------------------------------ */
+  /**
+   * Öffnet den ConfirmSecure-Dialog für die angegebene Einheit.
+   * Die Einheit wird nur gelöscht, wenn der Benutzer den Schlüssel
+   * korrekt eingibt und bestätigt.
+   *
+   * @param unit - Die zu löschende Einheit
+   */
+  const onDeleteUnit = React.useCallback(
+    async (unit: Unit) => {
+      const isConfirmed = await customDialog({
+        dialogType: DialogType.ConfirmSecure,
+        deletionDialogProperties: {confirmationString: unit.key},
+        title: TEXT_DIALOG_TITLE_DELETION_CONFIRMATION,
+        subtitle: TEXT_DIALOG_SUBTITLE_DELETION_CONFIRMATION,
+        text: TEXT_UNIT_DELETION_CONFIRMATION_TEXT,
+        buttonTextCancel: TEXT_CANCEL,
+        buttonTextConfirm: TEXT_DELETE,
+      });
+      if (!authUser) return;
+      if (!isConfirmed) return;
+
+      database.units
+        .deleteUnit(unit.key, authUser)
+        .then(() => {
+          trackEvent(AnalyticsEvent.UNIT_DELETED, {
+            unit: unit.key,
+            deletedBy: authUser.uid,
+            role: getAnalyticsRole(authUser),
+          });
+
+          dispatch({type: ReducerActions.UNIT_DELETED, payload: unit.key});
+        })
+        .catch((error) => {
+          dispatch({type: ReducerActions.GENERIC_ERROR, payload: error});
+        });
+    },
+    [customDialog, database.units, authUser],
+  );
+
+  if (!authUser) {
+    return null;
+  }
 
   /* ------------------------------------------
   // Speichern (nur geänderte Einheiten)
@@ -431,48 +470,6 @@ const UnitsPage = () => {
 
     setUnitCreateDialogOpen(false);
   };
-
-  /* ------------------------------------------
-  // Einheit löschen (mit ConfirmSecure-Dialog)
-  // ------------------------------------------ */
-  /**
-   * Öffnet den ConfirmSecure-Dialog für die angegebene Einheit.
-   * Die Einheit wird nur gelöscht, wenn der Benutzer den Schlüssel
-   * korrekt eingibt und bestätigt.
-   *
-   * @param unit - Die zu löschende Einheit
-   */
-  const onDeleteUnit = React.useCallback(
-    async (unit: Unit) => {
-      const isConfirmed = await customDialog({
-        dialogType: DialogType.ConfirmSecure,
-        deletionDialogProperties: {confirmationString: unit.key},
-        title: TEXT_DIALOG_TITLE_DELETION_CONFIRMATION,
-        subtitle: TEXT_DIALOG_SUBTITLE_DELETION_CONFIRMATION,
-        text: TEXT_DIALOG_TEXT_DELETION_CONFIRMATION,
-        buttonTextCancel: TEXT_CANCEL,
-        buttonTextConfirm: TEXT_DELETE,
-      });
-      if (!isConfirmed) {
-        return;
-      }
-      database.units
-        .deleteUnit(unit.key, authUser)
-        .then(() => {
-          trackEvent(AnalyticsEvent.UNIT_DELETED, {
-            unit: unit.key,
-            deletedBy: authUser.uid,
-            role: getAnalyticsRole(authUser),
-          });
-
-          dispatch({type: ReducerActions.UNIT_DELETED, payload: unit.key});
-        })
-        .catch((error) => {
-          dispatch({type: ReducerActions.GENERIC_ERROR, payload: error});
-        });
-    },
-    [customDialog, database.units, authUser],
-  );
 
   /* ------------------------------------------
   // Snackbar schliessen

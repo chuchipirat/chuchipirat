@@ -23,9 +23,9 @@ The app is used on **desktop/tablet** during camp preparation and on **mobile** 
 
 1. Make changes
 2. Typecheck: `npx tsc --noEmit`
-3. Run tests: `npx jest <pattern> --watchAll=false` (`npm run test` starts watch mode and has no `--filter`)
+3. Run tests: `npx vitest run <pattern>` (`npm run test` starts watch mode with coverage). Before writing a test, read `.claude/docs/testing.md`
 4. Lint: `npm run lint`
-5. Before PR: `npm run lint && npx tsc --noEmit && npx jest --watchAll=false`
+5. Before PR: `npm run lint && npx tsc --noEmit && npx vitest run`
 
 ## Environments
 
@@ -43,14 +43,17 @@ Three environments: **DEV / TEST / PROD**.
 - JSDoc/TSDoc on all public functions — **in German**
 - Data Access Layer (DAL): all Supabase calls go through Repository/DAL functions, never direct in components
 - **Material UI only** — do not introduce other UI frameworks (no Tailwind, Chakra, Ant Design, etc.)
+- Import MUI by path (`@mui/material/Button`, `@mui/icons-material/Add`), never from the barrel `@mui/material` / `@mui/icons-material` (ESLint enforces it; the barrels slow down every test file)
 
 ## Naming
 
-- Components: PascalCase (`MenuPlanCard.tsx`)
+- Component files: camelCase, the component itself PascalCase (`menuPlanCard.tsx` → `MenuPlanCard`)
 - Hooks: camelCase with `use` prefix (`useMenuPlan.ts`)
 - Utilities: camelCase (`formatQuantity.ts`)
+- Classes alone in their file: file named exactly like the class (`ProductRepository.ts`)
 - Constants: UPPER_SNAKE_CASE
-- Files match their primary export name
+- Files match their primary export name; topic first, role second (`synonymForm.tsx`, `useSynonymForm.ts`)
+- Dot suffixes only `.class.ts`, `.types.ts`, `.reducer.ts`, `.styles.ts`, `.mock.ts`, `.test.ts(x)`; details and folder size in `.claude/docs/architecture.md`
 - **No single-letter or cryptic variable names** — not even in arrow functions, lambdas, or short callbacks. Use descriptive names (e.g. `material` not `m`, `recipe` not `r`).
 
 ## Anti-Patterns (Fehler, die nicht wiederholt werden dürfen)
@@ -62,6 +65,7 @@ Three environments: **DEV / TEST / PROD**.
 - Do NOT modify migration files that have already been applied
 - Do NOT hardcode environment-specific values — use env variables
 - Do NOT write English comments in code — comments and JSDoc/TSDoc are in **German**. Code (variable names, function names) is in English. UI strings are in German (Swiss).
+- Do NOT write or change user-visible texts (labels, buttons, help and error texts, dialogs, `aria-label`, emails) without following `.claude/docs/ux-writing.md` — tone per situation, «du», glossary, «zum Beispiel» instead of «z.B.», gender star. On contradictions or gaps: ask, don't invent a new style.
 - Do NOT use single-letter variable names. Use Clean Code naming conventions. Name things properly and descriptively.
 - Do NOT introduce UI libraries other than Material UI
 - Do NOT run any operation against the PROD environment
@@ -96,6 +100,7 @@ For deeper context, see `.claude/docs/`:
 | `conventions.md`            | Email templates, language rules, error logging                    |
 | `database-and-supabase.md`  | Creating/modifying tables, writing Repositories, RLS, enums       |
 | `tech-debt.md`              | Tracking and reviewing convention violations and cleanup tasks    |
+| `testing.md`                | **Every unit/component test**: Vitest setup, mocking, file structure, pitfalls |
 | `manual-testcases.md`       | Writing or generating integration test cases                      |
 | `refactoring-guidelines.md` | Refactoring code (naming, functions, performance, React patterns) |
 | `security-guidelines.md`    | Forms, auth flows, file uploads, RLS, input validation            |
@@ -103,6 +108,7 @@ For deeper context, see `.claude/docs/`:
 | `sentry-bugfix-workflow.md` | Triaging and fixing Sentry-reported issues (noise vs. real bugs)  |
 | `coaching-workflow.md`      | Multi-package features: user codes, Claude plans/tests/reviews (`/coach`) |
 | `release-notes.md`          | Writing user-facing Helpcenter release notes for a release batch  |
+| `ux-writing.md`             | **Every user-visible text**: tone, address, glossary, gendering, spelling, form/list patterns |
 
 ## Helpcenter
 

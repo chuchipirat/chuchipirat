@@ -1,26 +1,24 @@
 import React from "react";
-import {
-  Box,
-  Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  FormControl,
-  FormControlLabel,
-  FormLabel,
-  LinearProgress,
-  MenuItem,
-  Radio,
-  RadioGroup,
-  Stack,
-  Switch,
-  TextField,
-  Typography,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormLabel from "@mui/material/FormLabel";
+import LinearProgress from "@mui/material/LinearProgress";
+import MenuItem from "@mui/material/MenuItem";
+import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
+import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import {useTheme} from "@mui/material/styles";
 
 import {
   CANCEL as TEXT_CANCEL,
@@ -287,7 +285,9 @@ export const ExpenseReportDialog = ({
             </MenuItem>
           </TextField>
           <FormControl>
-            <FormLabel id={modeLabelId}>{TEXT_REPORT_MODE}</FormLabel>
+            <FormLabel id={modeLabelId} focused={false}>
+              {TEXT_REPORT_MODE}
+            </FormLabel>
             <RadioGroup
               aria-labelledby={modeLabelId}
               value={mode}
@@ -303,7 +303,12 @@ export const ExpenseReportDialog = ({
                       <Typography variant="body1">
                         {REPORT_MODE_LABELS[reportMode].label}
                       </Typography>
-                      <Typography variant="body2" color="text.secondary">
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          color: "text.secondary",
+                        }}
+                      >
                         {REPORT_MODE_LABELS[reportMode].description}
                       </Typography>
                     </Box>
@@ -337,7 +342,12 @@ export const ExpenseReportDialog = ({
                     {TEXT_REPORT_INCLUDE_MISSING_RECEIPT_PAGES}
                   </Typography>
                   {showMissingReceiptWarning && (
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: "text.secondary",
+                      }}
+                    >
                       {TEXT_REPORT_MISSING_RECEIPTS_COUNT(missingReceiptCount)}
                     </Typography>
                   )}
@@ -400,7 +410,13 @@ const ReportProgressIndicator = ({progress}: {progress: ReportProgress}) => (
     ) : (
       <LinearProgress />
     )}
-    <Typography variant="body2" color="text.secondary" role="status">
+    <Typography
+      variant="body2"
+      role="status"
+      sx={{
+        color: "text.secondary",
+      }}
+    >
       {progress.stage === "loading"
         ? TEXT_REPORT_PROGRESS_LOADING(progress.loaded, progress.total)
         : TEXT_REPORT_PROGRESS_RENDERING}

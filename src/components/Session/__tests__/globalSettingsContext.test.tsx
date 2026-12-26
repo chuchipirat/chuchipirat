@@ -1,7 +1,6 @@
+import type {Mock} from "vitest";
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import * as Sentry from "@sentry/react";
 
 import {DatabaseContext} from "../../Database/DatabaseContext";
@@ -12,11 +11,11 @@ import {DatabaseService} from "../../Database/DatabaseService";
 // =================================================================== */
 
 /** Mock: Sentry — wird fuer die Fehlerbehandlung verwendet */
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
-const mockGetSettings = jest.fn();
+const mockGetSettings = vi.fn();
 const mockDatabase = {
   globalSettings: {
     getSettings: mockGetSettings,
@@ -48,12 +47,12 @@ const renderProvider = () => {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
-  jest.useFakeTimers({advanceTimers: true});
+  vi.clearAllMocks();
+  vi.useFakeTimers({shouldAdvanceTime: true});
 });
 
 afterEach(() => {
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 /* ===================================================================
@@ -80,7 +79,10 @@ describe("useGlobalSettings", () => {
 
 describe("GlobalSettingsProvider", () => {
   test("Laedt maintenanceMode beim Start und aktualisiert den Context", async () => {
-    mockGetSettings.mockResolvedValue({allowSignUp: true, maintenanceMode: true});
+    mockGetSettings.mockResolvedValue({
+      allowSignUp: true,
+      maintenanceMode: true,
+    });
 
     renderProvider();
 
@@ -90,7 +92,10 @@ describe("GlobalSettingsProvider", () => {
   });
 
   test("Startet mit maintenanceMode: false, bis der erste Read abgeschlossen ist (fail-open)", async () => {
-    let resolveSettings!: (value: {allowSignUp: boolean; maintenanceMode: boolean}) => void;
+    let resolveSettings!: (value: {
+      allowSignUp: boolean;
+      maintenanceMode: boolean;
+    }) => void;
     mockGetSettings.mockReturnValue(
       new Promise((resolve) => {
         resolveSettings = resolve;
@@ -119,7 +124,7 @@ describe("GlobalSettingsProvider", () => {
     });
 
     // Naechsten Poll (60s) ausloesen — dieser schlaegt fehl
-    jest.advanceTimersByTime(60_000);
+    vi.advanceTimersByTime(60_000);
 
     await waitFor(() => {
       expect(mockGetSettings).toHaveBeenCalledTimes(2);
@@ -146,7 +151,7 @@ describe("GlobalSettingsProvider", () => {
       expect(screen.getByTestId("maintenance-mode")).toHaveTextContent("true");
     });
 
-    jest.advanceTimersByTime(60_000);
+    vi.advanceTimersByTime(60_000);
 
     await waitFor(() => {
       expect(mockGetSettings).toHaveBeenCalledTimes(2);
@@ -173,7 +178,7 @@ describe("GlobalSettingsProvider", () => {
       expect(screen.getByTestId("maintenance-mode")).toHaveTextContent("true");
     });
 
-    jest.advanceTimersByTime(60_000);
+    vi.advanceTimersByTime(60_000);
 
     await waitFor(() => {
       expect(mockGetSettings).toHaveBeenCalledTimes(2);
@@ -192,13 +197,16 @@ describe("GlobalSettingsProvider", () => {
       expect(Sentry.captureException).toHaveBeenCalledTimes(1);
     });
 
-    const capturedError = (Sentry.captureException as jest.Mock).mock.calls[0][0];
+    const capturedError = (Sentry.captureException as Mock).mock.calls[0][0];
     expect(capturedError).toBeInstanceOf(Error);
     expect(capturedError.message).toBe("unerwartet");
   });
 
   test("Fragt die Einstellungen periodisch erneut ab", async () => {
-    mockGetSettings.mockResolvedValue({allowSignUp: true, maintenanceMode: false});
+    mockGetSettings.mockResolvedValue({
+      allowSignUp: true,
+      maintenanceMode: false,
+    });
 
     renderProvider();
 
@@ -206,12 +214,12 @@ describe("GlobalSettingsProvider", () => {
       expect(mockGetSettings).toHaveBeenCalledTimes(1);
     });
 
-    jest.advanceTimersByTime(60_000);
+    vi.advanceTimersByTime(60_000);
     await waitFor(() => {
       expect(mockGetSettings).toHaveBeenCalledTimes(2);
     });
 
-    jest.advanceTimersByTime(60_000);
+    vi.advanceTimersByTime(60_000);
     await waitFor(() => {
       expect(mockGetSettings).toHaveBeenCalledTimes(3);
     });

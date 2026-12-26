@@ -1,11 +1,16 @@
 import React from "react";
-import {Box, Typography} from "@mui/material";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Typography from "@mui/material/Typography";
 
 import {useCustomStyles} from "../../../../constants/styles";
 import {
   EXPENSE_TRACKING_EVALUATION as TEXT_EXPENSE_TRACKING_EVALUATION,
   EXPENSE_TRACKING_EXPENSES as TEXT_EXPENSE_TRACKING_EXPENSES,
   EXPENSE_TRACKING_OVERVIEW as TEXT_EXPENSE_TRACKING_OVERVIEW,
+  EXPENSE_TRACKING_PREVIEW_CLOSING_TEXT as TEXT_EXPENSE_TRACKING_PREVIEW_CLOSING_TEXT,
+  EXPENSE_TRACKING_PREVIEW_CLOSING_TITLE as TEXT_EXPENSE_TRACKING_PREVIEW_CLOSING_TITLE,
+  EXPENSE_TRACKING_PREVIEW_DONATE_BUTTON as TEXT_EXPENSE_TRACKING_PREVIEW_DONATE_BUTTON,
   EXPENSE_TRACKING_PREVIEW_HINT as TEXT_EXPENSE_TRACKING_PREVIEW_HINT,
   EXPENSE_TRACKING_PREVIEW_TITLE as TEXT_EXPENSE_TRACKING_PREVIEW_TITLE,
 } from "../../../../constants/text/expenseTracking";
@@ -19,18 +24,15 @@ import {ExpenseTrackingPreviewData} from "./expenseTrackingPreview.data";
 const ignoreClick = () => undefined;
 
 /**
- * `inert` hält Tastatur und Screenreader fern. React 18 kennt das Attribut
- * noch nicht als boolesches Attribut, darum als leerer String.
- */
-const INERT_ATTRIBUTE = {inert: ""} as React.HTMLAttributes<HTMLDivElement>;
-
-/**
  * Props für {@link ExpenseTrackingPreview}.
  *
  * @param data - Beispieldaten, siehe `expenseTrackingPreview.data.ts`.
+ * @param onDonateClick - Klick auf «Zur Spende» am Ende der Vorschau. Die Seite
+ *   entscheidet, wohin gesprungen wird, weil das Spendenformular dort liegt.
  */
 type ExpenseTrackingPreviewProps = {
   data: ExpenseTrackingPreviewData;
+  onDonateClick: () => void;
 };
 
 /**
@@ -39,9 +41,22 @@ type ExpenseTrackingPreviewProps = {
  * fokussierbar, und es gibt keine Aktionsknöpfe. Titel und Hinweis stehen
  * ausserhalb des gesperrten Bereichs, damit Screenreader sie vorlesen.
  *
+ * Unten blendet die Vorschau aus. Im deckenden Teil des Verlaufs steht ein
+ * Schlusstext mit dem Button «Zur Spende»; er liegt nach dem gesperrten
+ * Bereich, sonst wäre der Button nicht klickbar.
+ *
  * @param props - Siehe {@link ExpenseTrackingPreviewProps}.
+ * @returns Titel, gesperrte Vorschau und Schlusstext.
+ * @example
+ * <ExpenseTrackingPreview
+ *   data={EXPENSE_TRACKING_PREVIEW_DATA}
+ *   onDonateClick={handleDonateClick}
+ * />
  */
-export const ExpenseTrackingPreview = ({data}: ExpenseTrackingPreviewProps) => {
+export const ExpenseTrackingPreview = ({
+  data,
+  onDonateClick,
+}: ExpenseTrackingPreviewProps) => {
   const classes = useCustomStyles();
   const expenseGroups = Expense.groupByBudget(data.expenses, data.budgets);
 
@@ -51,7 +66,12 @@ export const ExpenseTrackingPreview = ({data}: ExpenseTrackingPreviewProps) => {
         <Typography variant="h6" component="h2">
           {TEXT_EXPENSE_TRACKING_PREVIEW_TITLE}
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography
+          variant="body2"
+          sx={{
+            color: "text.secondary",
+          }}
+        >
           {TEXT_EXPENSE_TRACKING_PREVIEW_HINT}
         </Typography>
       </Box>
@@ -59,9 +79,14 @@ export const ExpenseTrackingPreview = ({data}: ExpenseTrackingPreviewProps) => {
       <Box
         sx={classes.expenseTrackingPreviewArea}
         data-testid="expense-tracking-preview-area"
-        {...INERT_ATTRIBUTE}
+        inert
       >
-        <Typography variant="subtitle2" color="text.secondary">
+        <Typography
+          variant="subtitle2"
+          sx={{
+            color: "text.secondary",
+          }}
+        >
           {TEXT_EXPENSE_TRACKING_OVERVIEW}
         </Typography>
         <BudgetCardGrid
@@ -70,7 +95,12 @@ export const ExpenseTrackingPreview = ({data}: ExpenseTrackingPreviewProps) => {
         />
 
         <Box sx={classes.expenseTrackingPreviewSection}>
-          <Typography variant="subtitle2" color="text.secondary">
+          <Typography
+            variant="subtitle2"
+            sx={{
+              color: "text.secondary",
+            }}
+          >
             {TEXT_EXPENSE_TRACKING_EXPENSES}
           </Typography>
           <ExpenseList
@@ -82,7 +112,12 @@ export const ExpenseTrackingPreview = ({data}: ExpenseTrackingPreviewProps) => {
         </Box>
 
         <Box sx={classes.expenseTrackingPreviewSection}>
-          <Typography variant="subtitle2" color="text.secondary">
+          <Typography
+            variant="subtitle2"
+            sx={{
+              color: "text.secondary",
+            }}
+          >
             {TEXT_EXPENSE_TRACKING_EVALUATION}
           </Typography>
           <ExpenseEvaluation
@@ -98,6 +133,27 @@ export const ExpenseTrackingPreview = ({data}: ExpenseTrackingPreviewProps) => {
             readOnly
           />
         </Box>
+      </Box>
+
+      <Box
+        sx={classes.expenseTrackingPreviewClosing}
+        data-testid="expense-tracking-preview-closing"
+      >
+        <Typography variant="subtitle1" component="p" sx={{fontWeight: "bold"}}>
+          {TEXT_EXPENSE_TRACKING_PREVIEW_CLOSING_TITLE}
+        </Typography>
+        <Typography
+          variant="body2"
+          sx={[
+            {color: "text.secondary"},
+            classes.expenseTrackingPreviewClosingText,
+          ]}
+        >
+          {TEXT_EXPENSE_TRACKING_PREVIEW_CLOSING_TEXT}
+        </Typography>
+        <Button variant="contained" onClick={onDonateClick}>
+          {TEXT_EXPENSE_TRACKING_PREVIEW_DONATE_BUTTON}
+        </Button>
       </Box>
     </Box>
   );

@@ -1,6 +1,4 @@
 import {fireEvent, render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {BudgetCardGrid} from "../budgetCardGrid";
 import {BudgetWithProgress} from "../budget.types";
 import {budget, budget2} from "../__mocks__/budget.mock";
@@ -23,7 +21,7 @@ describe("BudgetCardGrid", () => {
       <BudgetCardGrid
         budgetsWithProgress={budgetsWithProgress}
         highlightedBudgetIds={new Set()}
-        handleEditClick={jest.fn()}
+        handleEditClick={vi.fn()}
       />,
     );
 
@@ -36,7 +34,7 @@ describe("BudgetCardGrid", () => {
       <BudgetCardGrid
         budgetsWithProgress={budgetsWithProgress}
         highlightedBudgetIds={new Set()}
-        handleEditClick={jest.fn()}
+        handleEditClick={vi.fn()}
       />,
     );
 
@@ -46,12 +44,12 @@ describe("BudgetCardGrid", () => {
   });
 
   test("mit Handler: die Karte ruft ihn auf", () => {
-    const handleAddClick = jest.fn();
+    const handleAddClick = vi.fn();
     render(
       <BudgetCardGrid
         budgetsWithProgress={budgetsWithProgress}
         highlightedBudgetIds={new Set()}
-        handleEditClick={jest.fn()}
+        handleEditClick={vi.fn()}
         handleAddClick={handleAddClick}
       />,
     );

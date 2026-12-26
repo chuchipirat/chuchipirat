@@ -15,24 +15,23 @@ import React, {
   SyntheticEvent,
 } from "react";
 
-import {
-  Autocomplete,
-  Backdrop,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardActions,
-  CircularProgress,
-  Container,
-  IconButton,
-  Stack,
-  TextField,
-  Typography,
-  SnackbarCloseReason,
-} from "@mui/material";
+import Autocomplete from "@mui/material/Autocomplete";
+import Backdrop from "@mui/material/Backdrop";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CardHeader from "@mui/material/CardHeader";
+import CardActions from "@mui/material/CardActions";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import IconButton from "@mui/material/IconButton";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 import Grid from "@mui/material/Grid";
-import {Add as AddIcon, Delete as DeleteIcon} from "@mui/icons-material";
+import AddIcon from "@mui/icons-material/Add";
+import DeleteIcon from "@mui/icons-material/Delete";
 import * as Sentry from "@sentry/react";
 
 import {PageTitle} from "../../Shared/pageTitle";
@@ -317,7 +316,10 @@ const MealTypeCutoffTimesPage = () => {
       field: keyof MealTypeCutoffDomain,
       value: string | number | string[],
     ) => {
-      dispatch({type: ActionType.UPDATE_CUTOFF, payload: {index, field, value}});
+      dispatch({
+        type: ActionType.UPDATE_CUTOFF,
+        payload: {index, field, value},
+      });
     },
     [],
   );
@@ -364,7 +366,10 @@ const MealTypeCutoffTimesPage = () => {
         )}
 
         {state.error && (
-          <AlertMessage error={state.error} messageTitle={TEXT_ALERT_TITLE_UUPS} />
+          <AlertMessage
+            error={state.error}
+            messageTitle={TEXT_ALERT_TITLE_UUPS}
+          />
         )}
 
         {!state.isLoading && (
@@ -375,7 +380,9 @@ const MealTypeCutoffTimesPage = () => {
                 <Card key={cutoff.id || `new-${index}`} sx={classes.card}>
                   <CardHeader
                     title={cutoff.names.join(", ") || "Neue Cutoff-Zeit"}
-                    subheader={cutoff.id ? `ID: ${cutoff.id}` : "Noch nicht gespeichert"}
+                    subheader={
+                      cutoff.id ? `ID: ${cutoff.id}` : "Noch nicht gespeichert"
+                    }
                     action={
                       <IconButton
                         onClick={() => handleDelete(index)}
@@ -486,7 +493,12 @@ const MealTypeCutoffTimesPage = () => {
             </Button>
 
             {state.cutoffs.length === 0 && (
-              <Typography color="text.secondary" align="center">
+              <Typography
+                align="center"
+                sx={{
+                  color: "text.secondary",
+                }}
+              >
                 {TEXT_EMPTY}
               </Typography>
             )}

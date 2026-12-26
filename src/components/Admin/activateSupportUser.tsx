@@ -8,19 +8,17 @@
 import React from "react";
 import * as Sentry from "@sentry/react";
 
-import {
-  Container,
-  Typography,
-  TextField,
-  Button,
-  Card,
-  CardHeader,
-  CardContent,
-  useTheme,
-  LinearProgress,
-  Stack,
-  Alert,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import TextField from "@mui/material/TextField";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import CardContent from "@mui/material/CardContent";
+import LinearProgress from "@mui/material/LinearProgress";
+import Stack from "@mui/material/Stack";
+import Alert from "@mui/material/Alert";
+import {useTheme} from "@mui/material/styles";
 
 import {
   ACTIVATE_SUPPORT_USER as TEXT_ACTIVATE_SUPPORT_USER,
@@ -42,7 +40,8 @@ import {useCustomStyles} from "../../constants/styles";
 // =================================================================== */
 
 /** Support-User-ID aus Umgebungsvariable. */
-const SUPPORT_USER_ID = import.meta.env.VITE_SUPPORT_USER_ID as string | undefined;
+const SUPPORT_USER_ID = import.meta.env.VITE_SUPPORT_USER_ID as
+  string | undefined;
 
 /* ===================================================================
 // ======================== Reducer ==================================
@@ -85,17 +84,32 @@ const initialState: State = {
  */
 const activateSupportUserReducer = (
   state: State,
-  action: DispatchAction
+  action: DispatchAction,
 ): State => {
   switch (action.type) {
     case ReducerActions.EVENT_UID_UPDATE:
-      return {...state, eventUid: action.payload, activationComplete: false, error: null};
+      return {
+        ...state,
+        eventUid: action.payload,
+        activationComplete: false,
+        error: null,
+      };
     case ReducerActions.ACTIVATE_SUPPORT_USER_START:
-      return {...state, isActivating: true, activationComplete: false, error: null};
+      return {
+        ...state,
+        isActivating: true,
+        activationComplete: false,
+        error: null,
+      };
     case ReducerActions.ACTIVATE_SUPPORT_USER_FINISHED:
       return {...state, isActivating: false, activationComplete: true};
     case ReducerActions.GENERIC_ERROR:
-      return {...state, isActivating: false, activationComplete: true, error: action.payload};
+      return {
+        ...state,
+        isActivating: false,
+        activationComplete: true,
+        error: action.payload,
+      };
     default:
       throw new Error("Unbekannter ActionType");
   }
@@ -116,12 +130,12 @@ const ActivateSupportUserPage = () => {
 
   const [state, dispatch] = React.useReducer(
     activateSupportUserReducer,
-    initialState
+    initialState,
   );
 
   /** Event-UID Eingabefeld aktualisieren. */
   const onChangeEventUidField = (
-    event: React.ChangeEvent<HTMLInputElement>
+    event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     dispatch({
       type: ReducerActions.EVENT_UID_UPDATE,
@@ -157,7 +171,11 @@ const ActivateSupportUserPage = () => {
   return (
     <React.Fragment>
       {/*===== HEADER ===== */}
-      <PageTitle title={TEXT_ACTIVATE_SUPPORT_USER} subTitle="" breadcrumbs={[SYSTEM_BREADCRUMB]} />
+      <PageTitle
+        title={TEXT_ACTIVATE_SUPPORT_USER}
+        subTitle=""
+        breadcrumbs={[SYSTEM_BREADCRUMB]}
+      />
       {/* ===== BODY ===== */}
       <Container sx={classes.container} component="main" maxWidth="sm">
         <Stack spacing={2}>
@@ -221,8 +239,10 @@ const PanelActivateSupportUser = ({
           value={eventUid}
           onChange={onChangeField}
           fullWidth
-          InputLabelProps={{
-            shrink: true,
+          slotProps={{
+            inputLabel: {
+              shrink: true,
+            },
           }}
         />
         <Button

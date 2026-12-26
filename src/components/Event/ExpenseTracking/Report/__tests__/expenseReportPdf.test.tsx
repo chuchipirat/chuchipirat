@@ -13,8 +13,8 @@
  * direkt in `View`/`Page` landet («Invalid '' string child outside <Text>»).
  * Nur so fällt ein `{comment && …}` mit leerem Kommentar im Test auf.
  */
-jest.mock("@react-pdf/renderer", () => {
-  const React = jest.requireActual("react");
+vi.mock("@react-pdf/renderer", async () => {
+  const React = await vi.importActual<typeof import("react")>("react");
   /**
    * Komponente, die nur ihre Kinder rendert.
    *
@@ -22,7 +22,7 @@ jest.mock("@react-pdf/renderer", () => {
    * @param allowsStringChildren - `false` für Container ausserhalb von `Text`.
    */
   const createComponent = (name: string, allowsStringChildren = true) =>
-    React.forwardRef((props: {children?: unknown}, _ref: unknown) => {
+    React.forwardRef((props: {children?: React.ReactNode}, _ref: unknown) => {
       const hasStringChild = React.Children.toArray(props.children).some(
         (child: unknown) => typeof child === "string",
       );
@@ -36,7 +36,7 @@ jest.mock("@react-pdf/renderer", () => {
     Page: createComponent("Page", false),
     // gibt den Style aus, damit der Test das Feld der PDF-Belege findet
     View: React.forwardRef(
-      (props: {children?: unknown; style?: unknown}, _ref: unknown) => {
+      (props: {children?: React.ReactNode; style?: unknown}, _ref: unknown) => {
         const hasStringChild = React.Children.toArray(props.children).some(
           (child: unknown) => typeof child === "string",
         );
@@ -59,8 +59,8 @@ jest.mock("@react-pdf/renderer", () => {
     Path: (props: {d: string}) =>
       React.createElement("path", {"data-d": props.d}),
     Font: {
-      register: jest.fn(),
-      registerEmojiSource: jest.fn(),
+      register: vi.fn(),
+      registerEmojiSource: vi.fn(),
     },
     StyleSheet: {
       create: <T extends object>(styles: T): T => styles,
@@ -68,15 +68,11 @@ jest.mock("@react-pdf/renderer", () => {
   };
 });
 
-jest.mock("@react-pdf/types", () => ({}));
-
 // pdfFontRegistration wird durch den Font-Mock bereits abgedeckt
-jest.mock("../../../../Shared/pdfFontRegistration", () => {});
+vi.mock("../../../../Shared/pdfFontRegistration", () => ({}));
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import AuthUser from "../../../../Session/authUser.class";
 import {formatAmountFromCents} from "../../../../Shared/utils/currencyUtils";
 import {Cook} from "../../../Event/event.class";
@@ -387,17 +383,58 @@ describe("ExpenseReportPdf: Aufbau A und B", () => {
     expect(countViewsWithStyle(container, reportLayoutStyles.budgetBar)).toBe(
       2,
     );
-    // Küche: Migros (CHF) und Edeka (EUR), Zwischentotal mit « · »
-    expect(texts[indexOf("Küche") + 1]).toBe(
-      `${amountText(4250, "CHF")} · ${amountText(1100, "EUR")}`,
-    );
+    // Küche: Migros (CHF) und Edeka (EUR), Zwischentotal je Währung eine Zeile
+    expect(texts.slice(indexOf("Küche") + 1, indexOf("Küche") + 3)).toEqual([
+      amountText(4250, "CHF"),
+      amountText(1100, "EUR"),
+    ]);
     expect(indexOf("Küche")).toBeLessThan(indexOf("Migros"));
     expect(indexOf("Migros")).toBeLessThan(indexOf("Motto"));
     expect(indexOf("Motto")).toBeLessThan(indexOf("Bastelladen"));
     expect(indexOf("Bastelladen")).toBeLessThan(indexOf("Total Anna"));
-    expect(texts[indexOf("Total Anna") + 1]).toBe(
-      `${amountText(6750, "CHF")} · ${amountText(1100, "EUR")}`,
+    expect(
+      texts.slice(indexOf("Total Anna") + 1, indexOf("Total Anna") + 3),
+    ).toEqual([amountText(6750, "CHF"), amountText(1100, "EUR")]);
+  });
+
+  test("B: Total und Zwischentotal stehen in der Spalte «Betrag»", () => {
+    const {container} = renderReportPdf({
+      mode: ReportMode.PER_PERSON_AND_BUDGET,
+    });
+
+    // je Balken und Totalzeile ein Betragsblock mit der Breite der Spalte
+    expect(countViewsWithStyle(container, reportLayoutStyles.colAmount)).toBe(
+      3,
     );
+    // danach ein leerer Platzhalter in der Breite der Spalte «Beleg»
+    const amountBlocks = Array.from(container.querySelectorAll("View")).filter(
+      (element) =>
+        element.getAttribute("data-style") ===
+        JSON.stringify(reportLayoutStyles.colAmount),
+    );
+    amountBlocks.forEach((block) =>
+      expect(block.nextElementSibling?.getAttribute("data-style")).toBe(
+        JSON.stringify(reportLayoutStyles.colReceiptRef),
+      ),
+    );
+  });
+
+  test("B: nur ein Budget, Balken ohne Zwischentotal (gleich wie das Total)", () => {
+    const {container} = renderReportPdf({
+      mode: ReportMode.PER_PERSON_AND_BUDGET,
+      payeeSelection: {kind: "single", payeeKey: BEN.uid},
+    });
+    const texts = textsOf(container);
+
+    expect(countViewsWithStyle(container, reportLayoutStyles.budgetBar)).toBe(
+      1,
+    );
+    // Betrag nur in der Zeile und im Total, nicht im Balken
+    expect(texts[texts.indexOf("Küche") + 1]).not.toBe(amountText(1000, "CHF"));
+    expect(countViewsWithStyle(container, reportLayoutStyles.colAmount)).toBe(
+      1,
+    );
+    expect(texts[texts.indexOf("Total Ben") + 1]).toBe(amountText(1000, "CHF"));
   });
 
   test("B: Balken mit dem Icon des Budgets", () => {
@@ -464,14 +501,17 @@ describe("ExpenseReportPdf: Kommentare", () => {
 });
 
 describe("ExpenseReportPdf: Beträge pro Währung", () => {
-  test("Kartenkopf: Personentotal pro Währung untereinander", () => {
+  test("Kartenkopf: Buchhaltungsformat, Währungen und Zahlen je untereinander", () => {
     const {container} = renderReportPdf();
     const texts = textsOf(container);
     const nameIndex = texts.indexOf("Anna");
 
-    expect(texts.slice(nameIndex + 1, nameIndex + 3)).toEqual([
-      amountText(4250 + 2500, "CHF"),
-      amountText(1100, "EUR"),
+    // erst die Spalte der Währungen, dann die rechtsbündige Spalte der Zahlen
+    expect(texts.slice(nameIndex + 1, nameIndex + 5)).toEqual([
+      "CHF",
+      "EUR",
+      "67.50",
+      "11.00",
     ]);
   });
 });

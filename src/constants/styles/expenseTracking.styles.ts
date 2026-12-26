@@ -1,5 +1,6 @@
 import {Theme} from "@mui/material/styles";
 import {alpha} from "@mui/system/colorManipulator";
+import {lineClasses} from "@mui/x-charts/LineChart";
 
 /**
  * Styles der Abrechnungsseite (Budget-Karten, Fortschritt, Dialog-Formular).
@@ -370,11 +371,14 @@ export const getExpenseTrackingStyles = (theme: Theme) => ({
     minWidth: theme.spacing(4),
   },
   evaluationHistoryChart: {
-    // gestrichelte Soll-Linie; x-charts vergibt pro Serie die Klasse `MuiLineElement-series-<id>`
-    "& .MuiLineElement-series-target": {strokeDasharray: "6 4"},
+    // gestrichelte Soll-Linie. x-charts kennzeichnet die Serie über das
+    // Attribut `data-series` (Wert = Serien-ID, siehe TARGET_SERIES_ID in
+    // expenseHistoryChart.tsx); die Klassen kommen aus `lineClasses`, damit
+    // eine Umbenennung in x-charts als Typfehler auffällt statt still zu brechen.
+    [`& .${lineClasses.line}[data-series="target"]`]: {strokeDasharray: "6 4"},
     // heller «Budgetraum» unter der Soll-Linie, aus primary abgeleitet: passt
     // in Light/Dark und zum lila TEST-Theme. Sonst füllt x-charts deckend in der Linienfarbe.
-    "& .MuiAreaElement-series-target": {
+    [`& .${lineClasses.area}[data-series="target"]`]: {
       fill: alpha(theme.palette.primary.main, 0.08),
     },
   },
@@ -436,7 +440,7 @@ export const getExpenseTrackingStyles = (theme: Theme) => ({
     position: "relative",
     // so hoch, dass der Verlauf in der Auswertung noch als Diagramm erkennbar
     // ist; auf dem Handy einspaltig und darum höher
-    maxHeight: {xs: theme.spacing(170), md: theme.spacing(140)},
+    maxHeight: {xs: theme.spacing(270), md: theme.spacing(140)},
     overflow: "hidden",
     pointerEvents: "none",
     userSelect: "none",
@@ -447,9 +451,21 @@ export const getExpenseTrackingStyles = (theme: Theme) => ({
       left: 0,
       right: 0,
       bottom: 0,
-      height: theme.spacing(16),
-      background: `linear-gradient(to bottom, ${alpha(theme.palette.background.default, 0)}, ${theme.palette.background.default})`,
+      height: "45%",
+      // unteres Viertel deckend, damit der Schlusstext darauf lesbar ist
+      background: `linear-gradient(to bottom, ${alpha(theme.palette.background.default, 0)} 0%, ${theme.palette.background.default} 75%, ${theme.palette.background.default} 100%)`,
     },
+  },
+  expenseTrackingPreviewClosing: {
+    // liegt über dem deckenden Ende des Verlaufs von expenseTrackingPreviewArea
+    position: "relative",
+    zIndex: 1,
+    marginTop: theme.spacing(-18),
+    paddingX: theme.spacing(2),
+    textAlign: "center",
+  },
+  expenseTrackingPreviewClosingText: {
+    marginBottom: theme.spacing(2),
   },
   expenseTrackingPreviewSection: {
     marginTop: theme.spacing(3),

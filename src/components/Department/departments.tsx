@@ -26,7 +26,8 @@ import {
 } from "../../constants/text";
 
 import {useDatabase} from "../Database/DatabaseContext";
-import {CustomSnackbar,
+import {
+  CustomSnackbar,
   SNACKBAR_INITIAL_STATE_VALUES,
   SnackbarState,
 } from "../Shared/customSnackbar";
@@ -36,26 +37,25 @@ import {DepartmentDomain} from "../Database/Repository/DepartmentRepository";
 import {ButtonRow} from "../Shared/buttonRow";
 import {PageTitle} from "../Shared/pageTitle";
 import {useCustomStyles} from "../../constants/styles";
-import {
-  Backdrop,
-  Card,
-  CardContent,
-  CircularProgress,
-  Container,
-  Divider,
-  FormControl,
-  Grid,
-  InputLabel,
-  MenuItem,
-  Select,
-  SelectChangeEvent,
-  SnackbarCloseReason,
-  Switch,
-  TextField,
-  Typography,
-} from "@mui/material";
+import Backdrop from "@mui/material/Backdrop";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import Divider from "@mui/material/Divider";
+import FormControl from "@mui/material/FormControl";
+import Grid from "@mui/material/Grid";
+import InputLabel from "@mui/material/InputLabel";
+import MenuItem from "@mui/material/MenuItem";
+import Select from "@mui/material/Select";
+import Switch from "@mui/material/Switch";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import {SelectChangeEvent} from "@mui/material/Select";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 import {AlertMessage} from "../Shared/AlertMessage";
-import {EnhancedTable,
+import {
+  EnhancedTable,
   Column,
   ColumnTextAlign,
   TableColumnTypes,
@@ -169,7 +169,9 @@ const reorderDepartment = (
   newPos: number,
 ): DepartmentDomain[] | undefined => {
   const sorted = [...departments].sort((deptA, deptB) => deptA.pos - deptB.pos);
-  const currentIndex = sorted.findIndex((department) => department.uid === departmentUid);
+  const currentIndex = sorted.findIndex(
+    (department) => department.uid === departmentUid,
+  );
   if (currentIndex === -1) {
     return undefined;
   }
@@ -232,7 +234,9 @@ const departmentsReducer = (state: State, action: ReducerAction): State => {
     }
     case ReducerActions.SET_NEW_POSITION_FOR_DEPARTMENT: {
       // Position geändert — alle Abteilungen als geändert markieren
-      const allKeys = new Set(action.payload.map((department) => department.uid));
+      const allKeys = new Set(
+        action.payload.map((department) => department.uid),
+      );
       return {
         ...state,
         departments: action.payload,
@@ -296,7 +300,7 @@ const departmentsReducer = (state: State, action: ReducerAction): State => {
       // neuer ReducerActions-Wert nicht behandelt wird.
       const _exhaustiveCheck: never = action;
       throw new Error(
-        `Unbekannter ActionType: ${JSON.stringify(_exhaustiveCheck)}`
+        `Unbekannter ActionType: ${JSON.stringify(_exhaustiveCheck)}`,
       );
     }
   }
@@ -390,7 +394,9 @@ export const DepartmentsPage = () => {
    * verworfen werden können.
    */
   const onEditClick = () => {
-    departmentsSnapshot.current = state.departments.map((department) => ({...department}));
+    departmentsSnapshot.current = state.departments.map((department) => ({
+      ...department,
+    }));
     setEditMode(true);
   };
 
@@ -727,7 +733,9 @@ const DepartmentTable = ({
                     onChange={(_event, checked) =>
                       onToggleUsable(department.uid, checked)
                     }
-                    inputProps={{"aria-label": TEXT_ACTIVE}}
+                    slotProps={{
+                      input: {"aria-label": TEXT_ACTIVE},
+                    }}
                   />
                 </Grid>
                 <Grid key={"gridItemDivider_" + department.uid} size={12}>

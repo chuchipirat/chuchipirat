@@ -60,15 +60,15 @@ const createFakes = () => {
   const progress: ReportProgress[] = [];
   // jsdom kennt kein Blob.text(); darum merkt sich der Fake die URL je Blob
   const urlByBlob = new Map<Blob, string>();
-  const fetchBlob = jest.fn((url: string) => {
+  const fetchBlob = vi.fn((url: string) => {
     const blob = new Blob([url]);
     urlByBlob.set(blob, url);
     return Promise.resolve(blob);
   });
-  const prepareImage = jest.fn(
+  const prepareImage = vi.fn(
     async (blob: Blob) => `data:image/jpeg;base64,${urlByBlob.get(blob)}`,
   );
-  const preparePdf = jest.fn(async () => ({
+  const preparePdf = vi.fn(async () => ({
     bytes: new Uint8Array([37, 80, 68, 70]),
     pageCount: 2,
   }));
@@ -268,7 +268,7 @@ describe("loadReceipts: Fehler pro Beleg", () => {
 
   test("Standard-Download: HTTP 404 wird zu failed (fetch wirft dabei nicht)", async () => {
     const originalFetch = global.fetch;
-    global.fetch = jest.fn().mockResolvedValue({ok: false, status: 404});
+    global.fetch = vi.fn().mockResolvedValue({ok: false, status: 404});
     const {dependencies} = createFakes();
 
     try {

@@ -22,6 +22,15 @@ Consult this file when creating/modifying Postgres tables, writing Repository co
 - Use **snake_case** for all column and table names (e.g. `allow_sign_up`, `updated_at`)
 - Domain models in TypeScript use **camelCase** — the Repository's `toRow()`/`toDomain()` handles the mapping
 
+### Primary key in the domain model: `uid` or `id`
+
+The column is always `id`. The domain field has two names in the codebase, both valid:
+
+- **`uid`** — older entities from the Firebase era (Product, Material, ProductSynonym, Recipe, Event, Menuplan, User, Unit, …)
+- **`id`** — newer self-contained features built on Supabase from the start (Expense, Budget, Donation, ShoppingList, MaterialList, …)
+
+**Rule:** a new entity uses the name of its neighbours — the entities it is shown, edited or matched together with (e.g. `ProductNameWord` uses `uid` like `ProductSynonym`, `ProductDomain` and `MatchCandidate`). A new self-contained feature without such neighbours uses `id`. Never mix both names within one feature. Do not rename existing domain fields just to unify them.
+
 ## Audit Columns
 
 Every table **must** have these 4 audit columns:
@@ -64,7 +73,9 @@ The trigger functions are shared across all tables (created in the first migrati
 - Create explicit policies for SELECT, INSERT, UPDATE, DELETE as needed
 - Use `is_admin()` for admin-only write access
 - Use `auth.uid()` for user-scoped access (e.g. `USING (auth_uid = auth.uid())`)
-- Grant minimal permissions: `GRANT SELECT ON public.<table> TO anon, authenticated;`
+- Grants: new tables, views and sequences in `public` get no rights for `anon` and no `TRUNCATE`/`REFERENCES`/`TRIGGER` for `authenticated` (default privileges since `20261226000001_revoke_anon_privileges.sql`). `authenticated` still gets `SELECT`/`INSERT`/`UPDATE`/`DELETE` by default, so RLS remains the guard. Grant `anon` only what a logged-out page truly needs; today that is `SELECT` on `global_settings` and `system_messages`.
+- Views: create them `WITH (security_invoker = true)`, otherwise they bypass RLS and anyone with `SELECT` on the view sees every row.
+- Functions: Postgres grants `EXECUTE` to `PUBLIC` on every new function, and a default privilege per schema cannot take that away. Always add `REVOKE ALL ON FUNCTION public.<fn>(<args>) FROM PUBLIC, anon;` and grant `EXECUTE` to the roles that call it (`authenticated`, `service_role`). `SECURITY DEFINER` functions must check the caller themselves (`auth.uid()`, `is_admin()`) before reading anything.
 - Remember: this is a **multi-user app** — multiple cooks share the same event. RLS policies must allow access for all authorized team members, not just the row creator.
 
 ## Singleton Tables

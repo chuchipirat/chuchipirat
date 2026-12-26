@@ -18,16 +18,18 @@ import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {parseLocalDate} from "../../../../utils/dateUtils";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual("../../../Shared/sessionStorageHandler.class");
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -58,7 +60,11 @@ function createEvent(dates: EventDateDomain[]): EventDomain {
 /**
  * Erzeugt einen EventDateDomain-Eintrag.
  */
-function createDate(dateFrom: string, dateTo: string, sortOrder = 0): EventDateDomain {
+function createDate(
+  dateFrom: string,
+  dateTo: string,
+  sortOrder = 0,
+): EventDateDomain {
   return {
     uid: `date-${sortOrder}`,
     sortOrder,
@@ -255,9 +261,9 @@ describe("getActiveDateSlice", () => {
   test("gibt die Zeitscheibe am letzten Tag zurueck, auch spaeter am Tag (nicht nur um Mitternacht)", () => {
     const slice = createDate("2026-08-01", "2026-08-03");
     const event = createEvent([slice]);
-    expect(
-      getActiveDateSlice(event, new Date("2026-08-03T14:32:00")),
-    ).toEqual(slice);
+    expect(getActiveDateSlice(event, new Date("2026-08-03T14:32:00"))).toEqual(
+      slice,
+    );
   });
 });
 
@@ -270,9 +276,9 @@ describe("getNearestUpcomingDateSlice", () => {
     const upcomingSlice = createDate("2026-08-15", "2026-08-17", 1);
     const event = createEvent([pastSlice, upcomingSlice]);
 
-    expect(
-      getNearestUpcomingDateSlice(event, new Date("2026-08-10")),
-    ).toEqual(upcomingSlice);
+    expect(getNearestUpcomingDateSlice(event, new Date("2026-08-10"))).toEqual(
+      upcomingSlice,
+    );
   });
 
   test("gibt null zurueck bei leerem dates-Array", () => {
@@ -290,7 +296,7 @@ describe("EventRepository.getAllEventsForUser", () => {
 
     // Auth-User simulieren
     (client as any).auth = {
-      getUser: jest.fn().mockResolvedValue({
+      getUser: vi.fn().mockResolvedValue({
         data: {user: {id: "11111111-1111-4111-8111-111111111111"}},
       }),
     };
@@ -310,8 +316,18 @@ describe("EventRepository.getAllEventsForUser", () => {
         updated_by: null,
         event_cooks: [{user_id: "11111111-1111-4111-8111-111111111111"}],
         event_dates: [
-          {id: "d1", sort_order: 0, date_from: "2026-03-10", date_to: "2026-03-12"},
-          {id: "d2", sort_order: 10, date_from: "2026-03-13", date_to: "2026-03-15"},
+          {
+            id: "d1",
+            sort_order: 0,
+            date_from: "2026-03-10",
+            date_to: "2026-03-12",
+          },
+          {
+            id: "d2",
+            sort_order: 10,
+            date_from: "2026-03-13",
+            date_to: "2026-03-15",
+          },
         ],
       },
     ];
@@ -335,7 +351,7 @@ describe("EventRepository.getAllEventsForUser", () => {
     const {client, queryMock} = createSupabaseMock();
 
     (client as any).auth = {
-      getUser: jest.fn().mockResolvedValue({
+      getUser: vi.fn().mockResolvedValue({
         data: {user: {id: "11111111-1111-4111-8111-111111111111"}},
       }),
     };
@@ -371,7 +387,7 @@ describe("EventRepository.getAllEventsForUser", () => {
 
     // Race kurz nach dem Login: auth.getUser() liefert (noch) keinen User
     (client as any).auth = {
-      getUser: jest.fn().mockResolvedValue({data: {user: undefined}}),
+      getUser: vi.fn().mockResolvedValue({data: {user: undefined}}),
     };
 
     const repo = new EventRepository(client as any);
@@ -385,7 +401,9 @@ describe("EventRepository.getAllEventsForUser", () => {
     const {client, queryMock} = createSupabaseMock();
 
     const repo = new EventRepository(client as any);
-    const events = await repo.getAllEventsForUser("e8WxnzFaEnMeo908kVxx1Qgv3hb2");
+    const events = await repo.getAllEventsForUser(
+      "e8WxnzFaEnMeo908kVxx1Qgv3hb2",
+    );
 
     expect(events).toEqual([]);
     expect(queryMock.order).not.toHaveBeenCalled();

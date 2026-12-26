@@ -9,8 +9,7 @@ describe("SupabaseMessageHandler", () => {
   describe("translateMessage — Bekannte Supabase-Fehler", () => {
     test("Übersetzt 'New password should be different' ins Deutsche", () => {
       const error = {
-        message:
-          "New password should be different from the old password.",
+        message: "New password should be different from the old password.",
       };
 
       const result = SupabaseMessageHandler.translateMessage(error);
@@ -18,10 +17,10 @@ describe("SupabaseMessageHandler", () => {
       expect(result).toBe(
         SUPABASE_MESSAGES[
           "New password should be different from the old password."
-        ]
+        ],
       );
       expect(result).toBe(
-        "Das neue Passwort muss sich vom alten Passwort unterscheiden."
+        "Das neue Passwort muss sich vom alten Passwort unterscheiden.",
       );
     });
 
@@ -50,7 +49,7 @@ describe("SupabaseMessageHandler", () => {
       const result = SupabaseMessageHandler.translateMessage(error);
 
       expect(result).toBe(
-        SUPABASE_MESSAGES["Password should be at least 6 characters."]
+        SUPABASE_MESSAGES["Password should be at least 6 characters."],
       );
     });
 
@@ -63,7 +62,7 @@ describe("SupabaseMessageHandler", () => {
       const result = SupabaseMessageHandler.translateMessage(error);
 
       expect(result).toBe(
-        "Aus Sicherheitsgründen kannst du dies erst nach 10 Sekunden erneut anfordern."
+        "Aus Sicherheitsgründen kannst du dies erst nach 10 Sekunden erneut anfordern.",
       );
     });
 
@@ -76,7 +75,7 @@ describe("SupabaseMessageHandler", () => {
       const result = SupabaseMessageHandler.translateMessage(error);
 
       expect(result).toBe(
-        "Aus Sicherheitsgründen kannst du dies erst nach 27 Sekunden erneut anfordern."
+        "Aus Sicherheitsgründen kannst du dies erst nach 27 Sekunden erneut anfordern.",
       );
     });
   });
@@ -118,29 +117,29 @@ describe("SupabaseMessageHandler", () => {
 
     // Regression CHUCHIPIRAT-GW: Löschen eines Produkts/Materials/Rezepts,
     // das noch in einem Menüplan verwendet wird (ON DELETE RESTRICT).
-    test("Übersetzt eine FK-Verletzung beim Löschen (Produkt in Menüplan verwendet)", () => {
-      const error = {
-        message:
-          'update or delete on table "products" violates foreign key constraint "event_menue_products_product_id_fkey" on table "event_menue_products"',
-      };
-
-      const result = SupabaseMessageHandler.translateMessage(error);
-
-      expect(result).toBe(
-        "Dieses Element kann nicht gelöscht werden, da es noch in einem Menüplan verwendet wird.",
+    // Produkte und Materialien: Seit Rezepte das Löschen auch verhindern,
+    // nennt die Meldung den Ausweg statt nur den Menüplan.
+    test.each([
+      'update or delete on table "products" violates foreign key constraint "event_menue_products_product_id_fkey" on table "event_menue_products"',
+      'update or delete on table "products" violates foreign key constraint "recipe_ingredients_product_id_fkey" on table "recipe_ingredients"',
+    ])("Produkt noch verwendet: nennt den Ausweg (%s)", (message) => {
+      expect(SupabaseMessageHandler.translateMessage({message})).toBe(
+        "Ein Produkt lässt sich erst löschen, wenn es nirgends mehr vorkommt. Führe es mit einem anderen Produkt zusammen oder deaktiviere es.",
       );
     });
 
-    test("Übersetzt eine FK-Verletzung auch für Materialien und Rezepte", () => {
+    test("Material noch verwendet: nennt den Ausweg", () => {
       expect(
         SupabaseMessageHandler.translateMessage({
           message:
-            'update or delete on table "materials" violates foreign key constraint "event_menue_materials_material_id_fkey" on table "event_menue_materials"',
+            'update or delete on table "materials" violates foreign key constraint "recipe_materials_material_id_fkey" on table "recipe_materials"',
         }),
       ).toBe(
-        "Dieses Element kann nicht gelöscht werden, da es noch in einem Menüplan verwendet wird.",
+        "Ein Material lässt sich erst löschen, wenn es nirgends mehr vorkommt. Führe es mit einem anderen Material zusammen oder deaktiviere es.",
       );
+    });
 
+    test("Rezept im Menüplan: bisherige Meldung", () => {
       expect(
         SupabaseMessageHandler.translateMessage({
           message:
@@ -176,7 +175,8 @@ describe("SupabaseMessageHandler", () => {
 
     test("Übersetzt eine RLS-Verletzung (variabler Tabellenname) in denselben Sitzungs-Hinweis", () => {
       const error = {
-        message: 'new row violates row-level security policy for table "events"',
+        message:
+          'new row violates row-level security policy for table "events"',
       };
 
       const result = SupabaseMessageHandler.translateMessage(error);
@@ -193,5 +193,40 @@ describe("SupabaseMessageHandler", () => {
 
       expect(result).toBe("Some unknown Supabase error");
     });
+  });
+
+  describe("translateMessage — gleicher Name eines Produkts oder Materials", () => {
+    test("Produkt: nennt den Ausweg", () => {
+      expect(
+        SupabaseMessageHandler.translateMessage({
+          message:
+            'duplicate key value violates unique constraint "products_name_normalized_key"',
+        }),
+      ).toBe(
+        "Ein Produkt mit diesem Namen gibt es schon. Führe die beiden zusammen oder wähle einen anderen Namen.",
+      );
+    });
+
+    test("Material: nennt den Ausweg", () => {
+      expect(
+        SupabaseMessageHandler.translateMessage({
+          message:
+            'duplicate key value violates unique constraint "materials_name_normalized_key"',
+        }),
+      ).toBe(
+        "Ein Material mit diesem Namen gibt es schon. Führe die beiden zusammen oder wähle einen anderen Namen.",
+      );
+    });
+
+    test.each(["units_pkey", "products_pkey"])(
+      "andere eindeutige Indizes bleiben unübersetzt (%s)",
+      (indexName) => {
+        const message = `duplicate key value violates unique constraint "${indexName}"`;
+
+        expect(SupabaseMessageHandler.translateMessage({message})).toBe(
+          message,
+        );
+      },
+    );
   });
 });

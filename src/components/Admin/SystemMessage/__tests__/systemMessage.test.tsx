@@ -11,7 +11,7 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
+import {alertClasses} from "@mui/material/Alert";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter, useLocation, Route, Routes} from "react-router";
 
@@ -30,19 +30,19 @@ const mockAuthUser = {
   email: "admin@chuchipirat.ch",
   roles: ["admin"],
 };
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../../constants/imageRepository", () => ({
+vi.mock("../../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({SIGN_IN_HEADER: "test-image.png"}),
   },
 }));
 
 /** Mock: RichTextEditor — vereinfacht als Textarea */
-jest.mock("../../../Shared/RichTextEditor", () => ({
+vi.mock("../../../Shared/RichTextEditor", () => ({
   RichTextEditor: ({
     value,
     onChange,
@@ -59,7 +59,7 @@ jest.mock("../../../Shared/RichTextEditor", () => ({
 }));
 
 /** Mock: DatePicker — vereinfacht als Input */
-jest.mock("@mui/x-date-pickers/DatePicker", () => ({
+vi.mock("@mui/x-date-pickers/DatePicker", () => ({
   DatePicker: ({
     label,
     value,
@@ -82,9 +82,9 @@ jest.mock("@mui/x-date-pickers/DatePicker", () => ({
 }));
 
 /** Mock: SystemMessage-Repository-Methoden */
-const mockFindById = jest.fn();
-const mockCreateMessage = jest.fn();
-const mockUpdateMessage = jest.fn();
+const mockFindById = vi.fn();
+const mockCreateMessage = vi.fn();
+const mockUpdateMessage = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
@@ -123,7 +123,10 @@ const renderNewMode = () => {
     <MemoryRouter initialEntries={["/system/systemmessage/new"]}>
       <DatabaseContext.Provider value={mockDatabase}>
         <Routes>
-          <Route path="/system/systemmessage/:id" element={<SystemMessagePage />} />
+          <Route
+            path="/system/systemmessage/:id"
+            element={<SystemMessagePage />}
+          />
           <Route
             path={ROUTES.SYSTEM_SYSTEM_MESSAGES}
             element={<div data-testid="overview-page">Übersicht</div>}
@@ -131,7 +134,7 @@ const renderNewMode = () => {
         </Routes>
         <LocationDisplay />
       </DatabaseContext.Provider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -143,7 +146,10 @@ const renderEditMode = (messageId = "msg-edit-001") => {
     <MemoryRouter initialEntries={[`/system/systemmessage/${messageId}`]}>
       <DatabaseContext.Provider value={mockDatabase}>
         <Routes>
-          <Route path="/system/systemmessage/:id" element={<SystemMessagePage />} />
+          <Route
+            path="/system/systemmessage/:id"
+            element={<SystemMessagePage />}
+          />
           <Route
             path={ROUTES.SYSTEM_SYSTEM_MESSAGES}
             element={<div data-testid="overview-page">Übersicht</div>}
@@ -151,7 +157,7 @@ const renderEditMode = (messageId = "msg-edit-001") => {
         </Routes>
         <LocationDisplay />
       </DatabaseContext.Provider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -160,9 +166,12 @@ const renderEditMode = (messageId = "msg-edit-001") => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockFindById.mockResolvedValue(existingMessage);
-  mockCreateMessage.mockResolvedValue({id: "new-id-123", value: existingMessage});
+  mockCreateMessage.mockResolvedValue({
+    id: "new-id-123",
+    value: existingMessage,
+  });
   mockUpdateMessage.mockResolvedValue(existingMessage);
 });
 
@@ -171,7 +180,9 @@ describe("SystemMessagePage", () => {
     test("Seitentitel zeigt 'Neue Systemmeldung'", () => {
       renderNewMode();
 
-      expect(screen.getByRole("heading", {name: "Neue Systemmeldung"})).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", {name: "Neue Systemmeldung"}),
+      ).toBeInTheDocument();
     });
 
     test("Titel-Feld ist leer", () => {
@@ -191,7 +202,7 @@ describe("SystemMessagePage", () => {
       renderNewMode();
 
       expect(
-        screen.getByRole("button", {name: /Speichern/i})
+        screen.getByRole("button", {name: /Speichern/i}),
       ).toBeInTheDocument();
     });
 
@@ -203,14 +214,12 @@ describe("SystemMessagePage", () => {
       await userEvent.type(titleField, "Neue Meldung");
 
       // Speichern klicken
-      await userEvent.click(
-        screen.getByRole("button", {name: /Speichern/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
       await waitFor(() => {
         expect(mockCreateMessage).toHaveBeenCalledWith(
           expect.objectContaining({title: "Neue Meldung"}),
-          mockAuthUser
+          mockAuthUser,
         );
       });
     });
@@ -218,9 +227,7 @@ describe("SystemMessagePage", () => {
     test("Nach erfolgreichem Speichern wird zur Übersicht navigiert", async () => {
       renderNewMode();
 
-      await userEvent.click(
-        screen.getByRole("button", {name: /Speichern/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
       await waitFor(() => {
         expect(testLocation.pathname).toBe(ROUTES.SYSTEM_SYSTEM_MESSAGES);
@@ -234,7 +241,7 @@ describe("SystemMessagePage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByRole("heading", {name: "Systemmeldung bearbeiten"})
+          screen.getByRole("heading", {name: "Systemmeldung bearbeiten"}),
         ).toBeInTheDocument();
       });
     });
@@ -264,15 +271,13 @@ describe("SystemMessagePage", () => {
         expect(screen.getByLabelText(/Titel/i)).toHaveValue("Wartung geplant");
       });
 
-      await userEvent.click(
-        screen.getByRole("button", {name: /Speichern/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
       await waitFor(() => {
         expect(mockUpdateMessage).toHaveBeenCalledWith(
           "msg-edit-001",
           expect.objectContaining({title: "Wartung geplant"}),
-          mockAuthUser
+          mockAuthUser,
         );
       });
     });
@@ -322,9 +327,7 @@ describe("SystemMessagePage", () => {
       mockCreateMessage.mockRejectedValue(new Error("Save Fehler"));
       renderNewMode();
 
-      await userEvent.click(
-        screen.getByRole("button", {name: /Speichern/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
       // "Warte mal kurz...." ist der Titel der Fehler-AlertMessage
       await waitFor(() => {
@@ -351,7 +354,7 @@ describe("AlertSystemMessage", () => {
           text: "<p>Inhalt der Meldung</p>",
           type: "info",
         }}
-      />
+      />,
     );
 
     expect(screen.getByText("Testmeldung")).toBeInTheDocument();
@@ -366,12 +369,12 @@ describe("AlertSystemMessage", () => {
           text: "<p>Achtung!</p>",
           type: "warning",
         }}
-      />
+      />,
     );
 
     const alert = screen.getByRole("alert");
     expect(alert).toBeInTheDocument();
-    expect(alert).toHaveClass("MuiAlert-standardWarning");
+    expect(alert).toHaveClass(alertClasses.colorWarning);
   });
 
   test("Zeigt keinen Titel wenn leer", () => {
@@ -382,11 +385,13 @@ describe("AlertSystemMessage", () => {
           text: "<p>Nur Text</p>",
           type: "success",
         }}
-      />
+      />,
     );
 
     // AlertTitle sollte nicht gerendert werden
-    expect(screen.queryByText("", {selector: ".MuiAlertTitle-root"})).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("", {selector: ".MuiAlertTitle-root"}),
+    ).not.toBeInTheDocument();
     expect(screen.getByText("Nur Text")).toBeInTheDocument();
   });
 });

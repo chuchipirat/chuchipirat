@@ -32,37 +32,36 @@ import {
   MAIL_BODY as TEXT_MAIL_BODY,
 } from "../../constants/text";
 
-import {OpenInNew as OpenInNewIcon} from "@mui/icons-material";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 
 import {PageTitle} from "../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "./system";
 
 import {useCustomStyles} from "../../constants/styles";
-import {CustomSnackbar,
+import {
+  CustomSnackbar,
   SNACKBAR_INITIAL_STATE_VALUES,
   SnackbarState,
 } from "../Shared/customSnackbar";
-import {
-  Backdrop,
-  Card,
-  CardContent,
-  CircularProgress,
-  Container,
-  Tab,
-  Tabs,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  List,
-  Typography,
-  useTheme,
-  LinearProgress,
-  Button,
-  TextField,
-  Box,
-  Stack,
-} from "@mui/material";
+import Backdrop from "@mui/material/Backdrop";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
+import Dialog from "@mui/material/Dialog";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import IconButton from "@mui/material/IconButton";
+import List from "@mui/material/List";
+import Typography from "@mui/material/Typography";
+import LinearProgress from "@mui/material/LinearProgress";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
+import {useTheme} from "@mui/material/styles";
 
 import {AlertMessage} from "../Shared/AlertMessage";
 import {SearchPanel} from "../Shared/searchPanel";
@@ -289,7 +288,10 @@ const OverviewMailboxPage = () => {
   return (
     <React.Fragment>
       {/*===== HEADER ===== */}
-      <PageTitle title={`${TEXT_MAILBOX} ${TEXT_MONITOR}`} breadcrumbs={[SYSTEM_BREADCRUMB]} />
+      <PageTitle
+        title={`${TEXT_MAILBOX} ${TEXT_MONITOR}`}
+        breadcrumbs={[SYSTEM_BREADCRUMB]}
+      />
 
       {/* ===== BODY ===== */}
       <Container sx={classes.container} component="main" maxWidth="xl">
@@ -713,17 +715,20 @@ const DeleteMailsPanel = ({isDeleting, onDelete}: DeleteMailsPanelProps) => {
           id={"daysOffset"}
           key={"daysOffset"}
           type="number"
-          InputProps={{
-            inputProps: {min: DAYS_OFFSET_MIN, max: DAYS_OFFSET_MAX},
-          }}
           label={TEXT_DELETE_MAIL_PROTOCOLS_OLDER_THAN}
           name={"daysOffset"}
           required
           value={daysOffset}
           onChange={onChangeDayOffset}
           fullWidth
-          InputLabelProps={{
-            shrink: true,
+          slotProps={{
+            input: {
+              inputProps: {min: DAYS_OFFSET_MIN, max: DAYS_OFFSET_MAX},
+            },
+
+            inputLabel: {
+              shrink: true,
+            },
           }}
         />
         {isDeleting && (

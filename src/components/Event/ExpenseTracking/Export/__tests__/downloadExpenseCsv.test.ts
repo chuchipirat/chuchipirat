@@ -6,9 +6,9 @@
  * Test den Blob über `FileReader`. `readAsText` entfernt die BOM beim
  * Dekodieren, sie wird darum an den Bytes geprüft (so wie Excel sie sieht).
  */
-jest.mock("file-saver", () => ({
+vi.mock("file-saver", () => ({
   __esModule: true,
-  default: {saveAs: jest.fn()},
+  default: {saveAs: vi.fn()},
 }));
 
 import fileSaver from "file-saver";
@@ -17,7 +17,7 @@ import {Event} from "../../../Event/event.class";
 import {BudgetDomain, BudgetIcon, BudgetType} from "../../Budget/budget.types";
 import {ExpenseDomain, ExpensePayeeType} from "../../Expense/expense.types";
 
-const mockedSaveAs = jest.mocked(fileSaver.saveAs);
+const mockedSaveAs = vi.mocked(fileSaver.saveAs);
 
 /* =====================================================================
 // Fixture
@@ -86,7 +86,11 @@ const buildEvent = (): Event => {
 const runDownload = (
   expenses: ExpenseDomain[] = [EXPENSE_WITH_RECEIPT, EXPENSE_WITHOUT_RECEIPT],
 ) =>
-  downloadExpenseCsv({expenses, budgets: [KITCHEN_BUDGET], event: buildEvent()});
+  downloadExpenseCsv({
+    expenses,
+    budgets: [KITCHEN_BUDGET],
+    event: buildEvent(),
+  });
 
 /**
  * Liefert den Blob und den Dateinamen aus dem einzigen `saveAs`-Aufruf.

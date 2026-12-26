@@ -1,14 +1,12 @@
 import React from "react";
-import {
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  Button,
-  TextField,
-  Box,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogTitle from "@mui/material/DialogTitle";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Box from "@mui/material/Box";
 import WarningIcon from "@mui/icons-material/Warning";
 import {useCustomStyles} from "../../../constants/styles";
 import {
@@ -20,7 +18,7 @@ interface ConfirmSecureDialogProps {
   visible: boolean;
   title: string;
   subtitle: string;
-  text: string | JSX.Element;
+  text: string | React.JSX.Element;
   buttonTextConfirm: string;
   buttonTextCancel: string;
   confirmationString?: string;
@@ -64,7 +62,7 @@ export const ConfirmSecureDialog = ({
 
   // Ref für setTimeout-Cleanup
   const matchTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(
-    null
+    null,
   );
 
   React.useEffect(() => {

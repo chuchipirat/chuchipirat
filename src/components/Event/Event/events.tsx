@@ -2,15 +2,13 @@ import * as Sentry from "@sentry/react";
 import React from "react";
 
 import {useNavigate} from "react-router";
-import {
-  Backdrop,
-  Card,
-  CardActionArea,
-  CircularProgress,
-  Container,
-  Typography,
-} from "@mui/material";
-import {Add as AddIcon} from "@mui/icons-material";
+import Backdrop from "@mui/material/Backdrop";
+import Card from "@mui/material/Card";
+import CardActionArea from "@mui/material/CardActionArea";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import AddIcon from "@mui/icons-material/Add";
 import Grid from "@mui/material/Grid";
 
 import {PageTitle} from "../../Shared/pageTitle";
@@ -27,8 +25,11 @@ import {
 import {useCustomStyles} from "../../../constants/styles";
 import {AlertMessage} from "../../Shared/AlertMessage";
 import {useDatabase} from "../../Database/DatabaseContext";
-import {EventDomain, getMaxDate} from "../../Database/Repository/EventRepository";
-import {EventCard,EventCardLoading, EventCardData} from "./eventCard";
+import {
+  EventDomain,
+  getMaxDate,
+} from "../../Database/Repository/EventRepository";
+import {EventCard, EventCardLoading, EventCardData} from "./eventCard";
 import {CopyEventDialog} from "./CopyEventDialog";
 import {EventCompletionDonation} from "../../Donate/EventCompletionDonation";
 import {Action} from "../../../constants/actions";
@@ -91,9 +92,14 @@ const EventsPage = () => {
 
   // Copy-Dialog Zustand
   const [copyDialogOpen, setCopyDialogOpen] = React.useState(false);
-  const [eventToCopy, setEventToCopy] = React.useState<EventDomain | null>(null);
+  const [eventToCopy, setEventToCopy] = React.useState<EventDomain | null>(
+    null,
+  );
   // Nach erfolgreichem Kopieren: Spendenansicht
-  const [copiedEvent, setCopiedEvent] = React.useState<{id: string; name: string} | null>(null);
+  const [copiedEvent, setCopiedEvent] = React.useState<{
+    id: string;
+    name: string;
+  } | null>(null);
 
   /* ------------------------------------------
   // Daten holen
@@ -105,14 +111,20 @@ const EventsPage = () => {
       database.events
         .getAllEventsForUser(authUser.uid)
         .then((result) => {
-          dispatch({type: ReducerActions.EVENTS_FETCH_SUCCESS, payload: result});
+          dispatch({
+            type: ReducerActions.EVENTS_FETCH_SUCCESS,
+            payload: result,
+          });
         })
         .catch((error) => {
           // Vorübergehende Netzfehler (z.B. Mobilgerät kurz offline) und
           // abgelaufene Sitzungen sind erwartbar — dem Nutzer trotzdem
           // anzeigen (Anlässe konnten nicht geladen werden), aber nicht an
           // Sentry melden.
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error), {
               extra: {context: "Events laden"},
             });
@@ -300,8 +312,10 @@ const EventsGrid = ({
     <Grid
       container
       spacing={2}
-      justifyContent="center"
       style={{marginBottom: "3rem"}}
+      sx={{
+        justifyContent: "center",
+      }}
     >
       {isLoading && (
         <Grid size={{xs: 12, sm: 6, md: 4, lg: 3}}>
@@ -358,7 +372,13 @@ const EventsGrid = ({
               }}
             >
               <AddIcon sx={{fontSize: 48, color: "text.secondary", mb: 1}} />
-              <Typography color="text.secondary">{TEXT_CREATE_EVENT}</Typography>
+              <Typography
+                sx={{
+                  color: "text.secondary",
+                }}
+              >
+                {TEXT_CREATE_EVENT}
+              </Typography>
             </CardActionArea>
           </Card>
         </Grid>

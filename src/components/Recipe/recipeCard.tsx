@@ -1,26 +1,22 @@
 import React from "react";
 import {useCustomStyles} from "../../constants/styles";
 
-import {
-  Typography,
-  Card,
-  CardMedia,
-  CardHeader,
-  CardContent,
-  CardActions,
-  Tooltip,
-  Grid,
-  CardActionArea,
-  Fab,
-  Rating,
-  Skeleton,
-  Box,
-} from "@mui/material";
-import {
-  Info as InfoIcon,
-  Add as AddIcon,
-  ChatBubbleOutline as ChatBubbleOutlineIcon,
-} from "@mui/icons-material";
+import Typography from "@mui/material/Typography";
+import Card from "@mui/material/Card";
+import CardMedia from "@mui/material/CardMedia";
+import CardHeader from "@mui/material/CardHeader";
+import CardContent from "@mui/material/CardContent";
+import CardActions from "@mui/material/CardActions";
+import Tooltip from "@mui/material/Tooltip";
+import Grid from "@mui/material/Grid";
+import CardActionArea from "@mui/material/CardActionArea";
+import Fab from "@mui/material/Fab";
+import Rating from "@mui/material/Rating";
+import Skeleton from "@mui/material/Skeleton";
+import Box from "@mui/material/Box";
+import InfoIcon from "@mui/icons-material/Info";
+import AddIcon from "@mui/icons-material/Add";
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutlined";
 
 import {RecipeShort} from "./recipe.types";
 import {ImageRepository} from "../../constants/imageRepository";
@@ -34,7 +30,11 @@ import {
 } from "../../constants/text";
 
 import {Utils} from "../Shared/utils.class";
-import {Allergen, Diet, DietProperties} from "../Product/product.types";
+import {
+  Diet,
+  DietProperties,
+  SELECTABLE_ALLERGENS,
+} from "../Product/product.types";
 import {RecipeType} from "./recipe.class";
 // ===================================================================== */
 /**
@@ -61,7 +61,7 @@ interface RecipeCardProps {
   recipe: RecipeShort;
   onCardClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
   ribbon?: CardRibbonProps;
-  fabButtonIcon?: JSX.Element;
+  fabButtonIcon?: React.JSX.Element;
   onFabButtonClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }
 // ===================================================================== */
@@ -90,20 +90,11 @@ export const RecipeCard = ({
       infoLine = addTextEntry(infoLine, TEXT_DIET_TYPES[dietProperties.diet]);
     }
 
-    if (dietProperties.allergens.length > 0) {
-      Object.keys(Allergen).map((allergen) => {
-        if (
-          parseInt(allergen) > 0 &&
-          !isNaN(parseInt(allergen)) &&
-          !dietProperties.allergens.includes(parseInt(allergen))
-        ) {
-          infoLine = addTextEntry(
-            infoLine,
-            TEXT_ALLERGENS_FREE_TYPES[parseInt(allergen)],
-          );
-        }
-      });
-    }
+    SELECTABLE_ALLERGENS.filter(
+      (allergen) => !dietProperties.allergens.includes(allergen),
+    ).forEach((allergen) => {
+      infoLine = addTextEntry(infoLine, TEXT_ALLERGENS_FREE_TYPES[allergen]);
+    });
 
     return infoLine;
   };
@@ -285,13 +276,13 @@ const RecipeCardLoading = () => {
  */
 export interface CardRibbonProps {
   cssProperty: string;
-  icon: JSX.Element;
+  icon: React.JSX.Element;
   tooltip?: string;
 }
 /**
  * Ribon auf der Karte
  * @param Object - Siehe CardRibbonProps
- * @returns JSX.Element
+ * @returns React.JSX.Element
  */
 export const CardRibbon = ({cssProperty, icon, tooltip}: CardRibbonProps) => {
   return (

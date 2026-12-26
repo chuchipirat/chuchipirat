@@ -16,38 +16,34 @@
  */
 import React from "react";
 
-import {
-  Container,
-  Backdrop,
-  CircularProgress,
-  Card,
-  CardContent,
-  CardActionArea,
-  CardMedia,
-  Grid,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
-  TextField,
-  Button,
-  Chip,
-  Typography,
-  Stack,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  FormLabel,
-  FormControl,
-  Box,
-  List,
-} from "@mui/material";
-import {
-  Lock as LockIcon,
-  Public as PublicIcon,
-  Search as SearchIcon,
-  Category as CategoryIcon,
-} from "@mui/icons-material";
+import Container from "@mui/material/Container";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CardActionArea from "@mui/material/CardActionArea";
+import CardMedia from "@mui/material/CardMedia";
+import Grid from "@mui/material/Grid";
+import RadioGroup from "@mui/material/RadioGroup";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Radio from "@mui/material/Radio";
+import TextField from "@mui/material/TextField";
+import Button from "@mui/material/Button";
+import Chip from "@mui/material/Chip";
+import Typography from "@mui/material/Typography";
+import Stack from "@mui/material/Stack";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import FormLabel from "@mui/material/FormLabel";
+import FormControl from "@mui/material/FormControl";
+import Box from "@mui/material/Box";
+import List from "@mui/material/List";
+import LockIcon from "@mui/icons-material/Lock";
+import PublicIcon from "@mui/icons-material/Public";
+import SearchIcon from "@mui/icons-material/Search";
+import CategoryIcon from "@mui/icons-material/Category";
 
 import {PageTitle} from "../../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "../system";
@@ -61,10 +57,7 @@ import {CardRibbon} from "../../Recipe/recipeCard";
 import {FormListItem} from "../../Shared/formListItem";
 import {ImageRepository} from "../../../constants/imageRepository";
 import {getImageUrl, ImageSize} from "../../Shared/imageUrl";
-import {
-  useCustomDialog,
-  DialogType,
-} from "../../Shared/customDialogContext";
+import {useCustomDialog, DialogType} from "../../Shared/customDialogContext";
 import {
   CustomSnackbar,
   SNACKBAR_INITIAL_STATE_VALUES,
@@ -262,7 +255,13 @@ const RecipeCardAdmin = ({
           />
         </Box>
         <CardContent sx={{pb: "8px !important"}}>
-          <Typography variant="subtitle1" fontWeight="bold" noWrap>
+          <Typography
+            variant="subtitle1"
+            noWrap
+            sx={{
+              fontWeight: "bold",
+            }}
+          >
             {recipe.name}
           </Typography>
           <Chip
@@ -275,7 +274,14 @@ const RecipeCardAdmin = ({
               maxWidth: "100%",
             }}
           />
-          <Stack direction="row" spacing={0.5} alignItems="center" mt={0.5}>
+          <Stack
+            direction="row"
+            spacing={0.5}
+            sx={{
+              alignItems: "center",
+              mt: 0.5,
+            }}
+          >
             {isPublic ? (
               <PublicIcon
                 fontSize="small"
@@ -285,7 +291,13 @@ const RecipeCardAdmin = ({
             ) : (
               <LockIcon fontSize="small" color="action" titleAccess="privat" />
             )}
-            <Typography variant="caption" color="text.secondary" noWrap>
+            <Typography
+              variant="caption"
+              noWrap
+              sx={{
+                color: "text.secondary",
+              }}
+            >
               {creatorName ?? recipe.createdBy}
             </Typography>
           </Stack>
@@ -346,7 +358,13 @@ export const DialogRecipeAdminDetail = ({
 
   // Typ-Wert als JSX mit Icon
   const recipeTypeValue = (
-    <Stack direction="row" spacing={0.5} alignItems="center">
+    <Stack
+      direction="row"
+      spacing={0.5}
+      sx={{
+        alignItems: "center",
+      }}
+    >
       {isVariant ? (
         <CategoryIcon fontSize="small" sx={{color: "purple"}} />
       ) : isPublic ? (
@@ -671,8 +689,7 @@ const OverviewRecipePage = () => {
       Sentry.captureException(error);
       dispatch({
         type: ReducerActions.GENERIC_ERROR,
-        payload:
-          error instanceof Error ? error : new Error(String(error)),
+        payload: error instanceof Error ? error : new Error(String(error)),
       });
     }
   };
@@ -801,7 +818,12 @@ const OverviewRecipePage = () => {
                   </RadioGroup>
                 </FormControl>
 
-                <Box display="flex" justifyContent="flex-end">
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "flex-end",
+                  }}
+                >
                   <Button
                     variant="contained"
                     color="primary"
@@ -820,8 +842,10 @@ const OverviewRecipePage = () => {
           {!state.hasSearched && !state.isLoading && (
             <Typography
               variant="body2"
-              color="text.secondary"
-              textAlign="center"
+              sx={{
+                color: "text.secondary",
+                textAlign: "center",
+              }}
             >
               Suchbegriff eingeben und auf «{TEXT_BUTTON_SEARCH}» klicken…
             </Typography>
@@ -829,15 +853,22 @@ const OverviewRecipePage = () => {
 
           {state.hasSearched && !state.isLoading && (
             <>
-              <Typography variant="subtitle2" color="text.secondary">
+              <Typography
+                variant="subtitle2"
+                sx={{
+                  color: "text.secondary",
+                }}
+              >
                 {state.recipes.length} {TEXT_RECIPES}
               </Typography>
 
               {state.recipes.length === 0 && (
                 <Typography
                   variant="body2"
-                  color="text.secondary"
-                  textAlign="center"
+                  sx={{
+                    color: "text.secondary",
+                    textAlign: "center",
+                  }}
                 >
                   Keine Rezepte gefunden.
                 </Typography>

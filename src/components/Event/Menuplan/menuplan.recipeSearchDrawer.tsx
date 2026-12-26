@@ -6,16 +6,12 @@
  */
 import React from "react";
 
-import {
-  Container,
-  IconButton,
-  Typography,
-  Drawer,
-} from "@mui/material";
-import {
-  Add as AddIcon,
-  Close as CloseIcon,
-} from "@mui/icons-material";
+import Container from "@mui/material/Container";
+import IconButton from "@mui/material/IconButton";
+import Typography from "@mui/material/Typography";
+import Drawer from "@mui/material/Drawer";
+import AddIcon from "@mui/icons-material/Add";
+import CloseIcon from "@mui/icons-material/Close";
 
 import {useCustomStyles} from "../../../constants/styles";
 import {RECIPES_DRAWER_TITLE as TEXT_RECIPES_DRAWER_TITLE} from "../../../constants/text";

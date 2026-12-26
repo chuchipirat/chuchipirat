@@ -17,7 +17,6 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 import {LocalizationProvider} from "@mui/x-date-pickers";
 import {AdapterDayjs} from "@mui/x-date-pickers/AdapterDayjs";
@@ -32,11 +31,11 @@ import {DONATION_TOTAL_THIS_YEAR} from "../../../../constants/text/donations";
 // ======================== Mocks =====================================
 // =================================================================== */
 
-jest.mock("../../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({})),
+vi.mock("../../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({})),
 }));
 
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => ({
     uid: "admin-uid",
     email: "admin@test.ch",
@@ -76,7 +75,7 @@ const createDonationMock = (
   ...overrides,
 });
 
-const mockGetAllDonations = jest.fn();
+const mockGetAllDonations = vi.fn();
 
 const mockDatabase: any = {
   donations: {getAllDonations: mockGetAllDonations},
@@ -104,7 +103,7 @@ const findTotalThisYearValue = async (): Promise<string> => {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 /* ===================================================================
@@ -120,10 +119,31 @@ test("1 – getAllDonations wird beim Mount aufgerufen", async () => {
   });
 });
 
+test("1b – DataGrid zeigt seine Werkzeugleiste (Spalten, Filter, Export)", async () => {
+  // Seit MUI X 8 erscheint die Leiste nur mit `showToolbar`
+  renderPage();
+
+  await waitFor(() => {
+    expect(screen.getByRole("grid")).toBeInTheDocument();
+  });
+  expect(screen.getByRole("toolbar")).toBeInTheDocument();
+  expect(screen.getByRole("button", {name: /spalten/i})).toBeInTheDocument();
+  expect(screen.getByRole("button", {name: /filter/i})).toBeInTheDocument();
+  expect(screen.getByRole("button", {name: /export/i})).toBeInTheDocument();
+});
+
 test("2 – 'Total dieses Jahr' zählt nur Spenden mit paidAt im aktuellen Jahr", async () => {
   mockGetAllDonations.mockResolvedValue([
-    createDonationMock({id: "d1", amountInCents: 5000, paidAt: new Date(`${CURRENT_YEAR}-03-15`)}),
-    createDonationMock({id: "d2", amountInCents: 10000, paidAt: new Date(`${LAST_YEAR}-03-15`)}),
+    createDonationMock({
+      id: "d1",
+      amountInCents: 5000,
+      paidAt: new Date(`${CURRENT_YEAR}-03-15`),
+    }),
+    createDonationMock({
+      id: "d2",
+      amountInCents: 10000,
+      paidAt: new Date(`${LAST_YEAR}-03-15`),
+    }),
   ]);
   renderPage();
 
@@ -133,8 +153,16 @@ test("2 – 'Total dieses Jahr' zählt nur Spenden mit paidAt im aktuellen Jahr"
 
 test("3 – 'Total dieses Jahr' zählt migrierte Spenden wie bestätigte mit", async () => {
   mockGetAllDonations.mockResolvedValue([
-    createDonationMock({id: "d1", status: DonationStatus.confirmed, amountInCents: 5000}),
-    createDonationMock({id: "d2", status: DonationStatus.migrated, amountInCents: 3000}),
+    createDonationMock({
+      id: "d1",
+      status: DonationStatus.confirmed,
+      amountInCents: 5000,
+    }),
+    createDonationMock({
+      id: "d2",
+      status: DonationStatus.migrated,
+      amountInCents: 3000,
+    }),
   ]);
   renderPage();
 
@@ -143,8 +171,16 @@ test("3 – 'Total dieses Jahr' zählt migrierte Spenden wie bestätigte mit", a
 
 test("4 – 'Total dieses Jahr' schliesst ausstehende Spenden aus", async () => {
   mockGetAllDonations.mockResolvedValue([
-    createDonationMock({id: "d1", status: DonationStatus.confirmed, amountInCents: 5000}),
-    createDonationMock({id: "d2", status: DonationStatus.pending, amountInCents: 9000}),
+    createDonationMock({
+      id: "d1",
+      status: DonationStatus.confirmed,
+      amountInCents: 5000,
+    }),
+    createDonationMock({
+      id: "d2",
+      status: DonationStatus.pending,
+      amountInCents: 9000,
+    }),
   ]);
   renderPage();
 

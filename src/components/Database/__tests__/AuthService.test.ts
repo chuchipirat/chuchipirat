@@ -11,18 +11,18 @@
 
 /** Mock-Auth-Objekt für supabase.auth */
 const mockAuth = {
-  signInWithPassword: jest.fn(),
-  signUp: jest.fn(),
-  resend: jest.fn(),
-  signOut: jest.fn(),
-  resetPasswordForEmail: jest.fn(),
-  updateUser: jest.fn(),
-  onAuthStateChange: jest.fn(),
-  getUser: jest.fn(),
-  getSession: jest.fn(),
+  signInWithPassword: vi.fn(),
+  signUp: vi.fn(),
+  resend: vi.fn(),
+  signOut: vi.fn(),
+  resetPasswordForEmail: vi.fn(),
+  updateUser: vi.fn(),
+  onAuthStateChange: vi.fn(),
+  getUser: vi.fn(),
+  getSession: vi.fn(),
 };
 
-jest.mock("../supabaseClient", () => ({
+vi.mock("../supabaseClient", () => ({
   get supabase() {
     return {auth: mockAuth};
   },
@@ -43,7 +43,7 @@ let authService: AuthService;
 const ORIGIN = window.location.origin;
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   authService = new AuthService();
 });
 
@@ -61,7 +61,7 @@ describe("AuthService", () => {
 
       const result = await authService.signInWithPassword(
         "test@example.com",
-        "password123"
+        "password123",
       );
 
       expect(mockAuth.signInWithPassword).toHaveBeenCalledWith({
@@ -79,7 +79,7 @@ describe("AuthService", () => {
       });
 
       await expect(
-        authService.signInWithPassword("bad@example.com", "wrong")
+        authService.signInWithPassword("bad@example.com", "wrong"),
       ).rejects.toBe(authError);
     });
 
@@ -90,7 +90,7 @@ describe("AuthService", () => {
       });
 
       await expect(
-        authService.signInWithPassword("test@example.com", "password123")
+        authService.signInWithPassword("test@example.com", "password123"),
       ).rejects.toThrow("No session returned after sign-in");
     });
   });
@@ -149,7 +149,7 @@ describe("AuthService", () => {
       });
 
       await expect(
-        authService.signUp("existing@example.com", "password123")
+        authService.signUp("existing@example.com", "password123"),
       ).rejects.toBe(authError);
     });
 
@@ -160,7 +160,7 @@ describe("AuthService", () => {
       });
 
       await expect(
-        authService.signUp("test@example.com", "password123")
+        authService.signUp("test@example.com", "password123"),
       ).rejects.toThrow("No user returned after sign-up");
     });
   });
@@ -188,7 +188,7 @@ describe("AuthService", () => {
       mockAuth.resend.mockResolvedValue({error: authError});
 
       await expect(
-        authService.resendConfirmationEmail("test@example.com")
+        authService.resendConfirmationEmail("test@example.com"),
       ).rejects.toBe(authError);
     });
   });
@@ -224,7 +224,7 @@ describe("AuthService", () => {
 
       expect(mockAuth.resetPasswordForEmail).toHaveBeenCalledWith(
         "test@example.com",
-        {redirectTo: `${ORIGIN}/authservicehandler`}
+        {redirectTo: `${ORIGIN}/authservicehandler`},
       );
     });
 
@@ -232,9 +232,9 @@ describe("AuthService", () => {
       const authError = {message: "Rate limit exceeded", status: 429};
       mockAuth.resetPasswordForEmail.mockResolvedValue({error: authError});
 
-      await expect(
-        authService.resetPassword("test@example.com")
-      ).rejects.toBe(authError);
+      await expect(authService.resetPassword("test@example.com")).rejects.toBe(
+        authError,
+      );
     });
   });
 
@@ -265,9 +265,9 @@ describe("AuthService", () => {
         error: authError,
       });
 
-      await expect(
-        authService.updatePassword("altesPasswort")
-      ).rejects.toBe(authError);
+      await expect(authService.updatePassword("altesPasswort")).rejects.toBe(
+        authError,
+      );
     });
   });
 
@@ -285,7 +285,7 @@ describe("AuthService", () => {
 
       expect(mockAuth.updateUser).toHaveBeenCalledWith(
         {email: "new@example.com"},
-        {emailRedirectTo: `${ORIGIN}/authservicehandler`}
+        {emailRedirectTo: `${ORIGIN}/authservicehandler`},
       );
     });
 
@@ -296,9 +296,9 @@ describe("AuthService", () => {
         error: authError,
       });
 
-      await expect(
-        authService.updateEmail("taken@example.com")
-      ).rejects.toBe(authError);
+      await expect(authService.updateEmail("taken@example.com")).rejects.toBe(
+        authError,
+      );
     });
   });
 
@@ -307,12 +307,12 @@ describe("AuthService", () => {
   // ------------------------------------------ */
   describe("onAuthStateChange()", () => {
     test("Registriert Callback und gibt Unsubscribe-Funktion zurück", () => {
-      const mockUnsubscribe = jest.fn();
+      const mockUnsubscribe = vi.fn();
       mockAuth.onAuthStateChange.mockReturnValue({
         data: {subscription: {unsubscribe: mockUnsubscribe}},
       });
 
-      const callback = jest.fn();
+      const callback = vi.fn();
       const unsubscribe = authService.onAuthStateChange(callback);
 
       expect(mockAuth.onAuthStateChange).toHaveBeenCalledWith(callback);

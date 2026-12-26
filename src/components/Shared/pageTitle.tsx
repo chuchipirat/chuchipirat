@@ -2,9 +2,10 @@ import React from "react";
 import {useNavigate} from "react-router";
 
 import Typography from "@mui/material/Typography";
-import {Breadcrumbs, Link} from "@mui/material";
+import Breadcrumbs from "@mui/material/Breadcrumbs";
+import Link from "@mui/material/Link";
 import {useCustomStyles} from "../../constants/styles";
-import {Box} from "@mui/material";
+import Box from "@mui/material/Box";
 
 /**
  * Breadcrumb-Eintrag für die Seitennavigation.
@@ -95,6 +96,10 @@ const PageTitle = ({
             variant="h2"
             align="center"
             color="textPrimary"
+            // Lange zusammengesetzte Wörter (zum Beispiel «Produkterkennung»)
+            // sind in dieser Grösse breiter als ein Handy: trennen statt
+            // überlaufen (Silbentrennung über `lang="de"` in index.html)
+            sx={{hyphens: "auto", overflowWrap: "break-word"}}
           >
             {title}
           </Typography>
@@ -161,7 +166,13 @@ const BreadcrumbBar = ({
           {crumb.label}
         </Link>
       ))}
-      <Typography color="text.primary">{currentPage}</Typography>
+      <Typography
+        sx={{
+          color: "text.primary",
+        }}
+      >
+        {currentPage}
+      </Typography>
     </Breadcrumbs>
   );
 };

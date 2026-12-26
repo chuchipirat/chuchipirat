@@ -12,30 +12,28 @@
  */
 import React, {useState} from "react";
 
-import {
-  Container,
-  Switch,
-  Button,
-  FormGroup,
-  FormControlLabel,
-  Checkbox,
-  Typography,
-  TextField,
-  InputAdornment,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  useTheme,
-  Tooltip,
-  Divider,
-  Tabs,
-  Tab,
-  Alert,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Switch from "@mui/material/Switch";
+import Button from "@mui/material/Button";
+import FormGroup from "@mui/material/FormGroup";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Checkbox from "@mui/material/Checkbox";
+import Typography from "@mui/material/Typography";
+import TextField from "@mui/material/TextField";
+import InputAdornment from "@mui/material/InputAdornment";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Tooltip from "@mui/material/Tooltip";
+import Divider from "@mui/material/Divider";
+import Tabs from "@mui/material/Tabs";
+import Tab from "@mui/material/Tab";
+import Alert from "@mui/material/Alert";
+import {useTheme} from "@mui/material/styles";
 import Grid from "@mui/material/Grid";
 
-import {Info as InfoIcon} from "@mui/icons-material";
+import InfoIcon from "@mui/icons-material/Info";
 
 import {
   Menue,
@@ -54,14 +52,12 @@ import {
 import {PlanedObject} from "./menuplan.constants";
 import {MenuplanData} from "./menuplan.types";
 import {findMealOfMenu} from "./menuplanService";
-import {EventGroupConfiguration,
+import {
+  EventGroupConfiguration,
   Intolerance,
 } from "../GroupConfiguration/groupConfiguration.class";
 import {FormValidationFieldError} from "../../Shared/fieldValidation.error.class";
-import {
-  DialogType,
-  useCustomDialog,
-} from "../../Shared/customDialogContext";
+import {DialogType, useCustomDialog} from "../../Shared/customDialogContext";
 import {DialogSelectMenuesForRecipeDialogValues} from "./dialogSelectMenues";
 
 import {
@@ -93,7 +89,6 @@ import {
   KEEP_ALL as TEXT_KEEP_ALL,
   KEEP_INDIVIDUAL_DIETS as TEXT_KEEP_INDIVIDUAL_DIETS,
 } from "../../../constants/text";
-
 
 /**
  * Erstellt die Planungseinträge für eine einzelne Diät (alle Intoleranzen).
@@ -741,35 +736,35 @@ const DialogPlanPortions = ({
                         <Typography variant="subtitle1">
                           {`${TEXT_ON_DATE}: `}
                         </Typography>
-                        {Object.keys(selectedMenues).map(
-                          (syncMenueUid) => {
-                            const syncMeal = findMealOfMenu({
-                              menueUid: syncMenueUid,
-                              meals: meals,
-                            });
-                            return (
-                              <Typography
-                                variant="subtitle1"
-                                key={"date_" + syncMenueUid + counter}
-                              >
-                                <strong>
-                                  {new Date(
-                                    syncMeal.date,
-                                  ).toLocaleString("default", {
+                        {Object.keys(selectedMenues).map((syncMenueUid) => {
+                          const syncMeal = findMealOfMenu({
+                            menueUid: syncMenueUid,
+                            meals: meals,
+                          });
+                          return (
+                            <Typography
+                              variant="subtitle1"
+                              key={"date_" + syncMenueUid + counter}
+                            >
+                              <strong>
+                                {new Date(syncMeal.date).toLocaleString(
+                                  "default",
+                                  {
                                     weekday: "long",
-                                  })}
-                                </strong>
-                                {` ${new Date(
-                                  syncMeal.date,
-                                ).toLocaleString("de-CH", {
+                                  },
+                                )}
+                              </strong>
+                              {` ${new Date(syncMeal.date).toLocaleString(
+                                "de-CH",
+                                {
                                   year: "numeric",
                                   month: "2-digit",
                                   day: "2-digit",
-                                })} - ${mealTypes.entries[syncMeal.mealType].name}`}
-                              </Typography>
-                            );
-                          },
-                        )}
+                                },
+                              )} - ${mealTypes.entries[syncMeal.mealType].name}`}
+                            </Typography>
+                          );
+                        })}
                       </React.Fragment>
                     ) : (
                       <Typography variant="subtitle1">
@@ -841,9 +836,7 @@ const DialogPlanPortions = ({
                       <DialogPlanPortionsMealBlock
                         key={"dialogPlanPortionsMealBlock_" + menueUid}
                         activeDietUid={activeTab}
-                        dietPlan={
-                          dialogValues.plan[menueUid]![activeTab]
-                        }
+                        dietPlan={dialogValues.plan[menueUid]![activeTab]}
                         menuPlan={dialogValues.plan[menueUid]!}
                         menueUid={menueUid}
                         groupConfiguration={groupConfiguration}
@@ -864,9 +857,7 @@ const DialogPlanPortions = ({
                           }}
                         >
                           {dialogValidation
-                            .filter(
-                              (message) => message.fieldName == menueUid,
-                            )
+                            .filter((message) => message.fieldName == menueUid)
                             .map((errorMessage, idx) => (
                               <Typography
                                 color="error"
@@ -1081,12 +1072,14 @@ const DialogPlanPortionsMealBlock = ({
           disabled
           value={getDietTabPortions(dietPlan) || ""}
           label={TEXT_TOTAL_PORTIONS}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <strong>=</strong>
-              </InputAdornment>
-            ),
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <strong>=</strong>
+                </InputAdornment>
+              ),
+            },
           }}
         />
       </Grid>
@@ -1111,12 +1104,14 @@ const DialogPlanPortionsMealBlock = ({
                 disabled
                 value={entry.portions || ""}
                 label={entry.name}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <strong>+</strong>
-                    </InputAdornment>
-                  ),
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <strong>+</strong>
+                      </InputAdornment>
+                    ),
+                  },
                 }}
               />
             </Grid>
@@ -1138,12 +1133,14 @@ const DialogPlanPortionsMealBlock = ({
               disabled
               value={grandTotal || ""}
               label={TEXT_TOTAL_PORTIONS}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <strong>=</strong>
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <strong>=</strong>
+                    </InputAdornment>
+                  ),
+                },
               }}
             />
           </Grid>
@@ -1273,12 +1270,14 @@ export const DialogPlanPortionsMealBlockRow = ({
           disabled
           value={totalPortions == 0 ? "" : totalPortions}
           label={TEXT_TOTAL_PORTIONS}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <strong>=</strong>
-              </InputAdornment>
-            ),
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <strong>=</strong>
+                </InputAdornment>
+              ),
+            },
           }}
         />
       </Grid>

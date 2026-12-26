@@ -1,14 +1,12 @@
 import React from "react";
 
-import {
-  Button,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  useTheme,
-  useMediaQuery,
-} from "@mui/material";
+import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import {useTheme} from "@mui/material/styles";
 import {
   PAYMENT_DETAILS_EDIT as TEXT_PAYMENT_DETAILS_EDIT,
   PAYMENT_DETAILS_ADD as TEXT_PAYMENT_DETAILS_ADD,
@@ -124,7 +122,7 @@ export const UserPaymentDetailsDialog: React.FC<
    *
    * @param event - Submit-Event des Formulars.
    */
-  const handleSave = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSave = (event: React.FormEvent<HTMLElement>) => {
     event.preventDefault(); // kein Neuladen der Seite durch den Browser
     if (isSaving) return; // Enter während des Speicherns: kein Doppel-Submit
     const validationErrors = UserPaymentDetails.validatePaymentDetails(values);

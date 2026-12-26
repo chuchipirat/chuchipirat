@@ -31,14 +31,15 @@ mehrere Features, fragen, welches gemeint ist.
 3. Paket ausarbeiten: Worum es geht, Entscheidungen mit *Warum*, Schnittstellen (Namen,
    Signaturen, Pfade, kein fertiger Code), Texte, Tests, Mutationsproben, Schritte mit ✋,
    Im Browser ansehen.
-4. Entscheidungen klären lassen. Erst nach Freigabe: Testdateien schreiben, gegen eine
+4. Entscheidungen klären lassen. Erst nach Freigabe: Testdateien schreiben (Regeln in
+   `.claude/docs/testing.md`), gegen eine
    Wegwerf-Umsetzung prüfen, Wegwerf-Code löschen, sagen, dass `tsc` rot bleibt, bis die Module
    existieren.
 
 ## `review`: «Paket X.Y fertig, ungecommittet»
 
 1. `git status` und `git diff` (Working Tree gegen HEAD), neue Dateien vollständig lesen.
-2. Selbst prüfen: `npx tsc --noEmit`, `npx jest <Muster> --watchAll=false`, `npm run lint`.
+2. Selbst prüfen: `npx tsc --noEmit`, `npx vitest run <Muster>`, `npm run lint`.
 3. Feedback in den vier Kategorien aus dem Workflow-Dokument, getrennt nach **Muss** und **Kann**,
    mit Datei:Zeile und dem Prinzip dahinter. Pre-Commit-Checkliste durchgehen, Dateigrösse der
    berührten Dateien prüfen (`wc -l`, über ca. 500 Zeilen = Befund). Den Code des Nutzers nicht

@@ -9,15 +9,15 @@
  * `<Text>`. Zusätzlich ruft `Text` eine `render`-Funktion mit Seite 2 von
  * 8 auf, damit der Footer prüfbar ist.
  */
-jest.mock("@react-pdf/renderer", () => {
-  const React = jest.requireActual("react");
+vi.mock("@react-pdf/renderer", async () => {
+  const React = await vi.importActual<typeof import("react")>("react");
   /**
    * Wirft wie react-pdf, wenn ein String direkt in einem Container landet.
    *
    * @param name - Name des Elements.
    * @param children - Kinder des Elements.
    */
-  const assertNoStringChild = (name: string, children: unknown) => {
+  const assertNoStringChild = (name: string, children: React.ReactNode) => {
     if (
       React.Children.toArray(children).some(
         (child: unknown) => typeof child === "string",
@@ -27,7 +27,11 @@ jest.mock("@react-pdf/renderer", () => {
     }
   };
   return {
-    View: (props: {children?: unknown; style?: unknown; wrap?: boolean}) => {
+    View: (props: {
+      children?: React.ReactNode;
+      style?: unknown;
+      wrap?: boolean;
+    }) => {
       assertNoStringChild("View", props.children);
       return React.createElement(
         "View",
@@ -39,7 +43,7 @@ jest.mock("@react-pdf/renderer", () => {
       );
     },
     Text: (props: {
-      children?: unknown;
+      children?: React.ReactNode;
       render?: (pageProps: {pageNumber: number; totalPages: number}) => string;
     }) =>
       React.createElement(
@@ -51,7 +55,7 @@ jest.mock("@react-pdf/renderer", () => {
       ),
     Image: (props: {src: string}) =>
       React.createElement("img", {"data-src": props.src}),
-    Svg: (props: {children?: unknown}) => {
+    Svg: (props: {children?: React.ReactNode}) => {
       assertNoStringChild("Svg", props.children);
       return React.createElement("svg", null, props.children);
     },
@@ -63,12 +67,8 @@ jest.mock("@react-pdf/renderer", () => {
   };
 });
 
-jest.mock("@react-pdf/types", () => ({}));
-
 import React from "react";
 import {render} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {reportLayoutStyles} from "../../../../../constants/styles/expenseTrackingReportPDF.styles";
 import {ReportFooter} from "../expenseReportPdfFooter";
 import {ReportHeader} from "../expenseReportPdfHeader";

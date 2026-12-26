@@ -7,23 +7,21 @@
  */
 import React, {useEffect, useState, useCallback, useMemo} from "react";
 
-import {
-  Container,
-  Backdrop,
-  CircularProgress,
-  Card,
-  CardContent,
-  Typography,
-  Stack,
-  Chip,
-  Box,
-  Button,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Typography from "@mui/material/Typography";
+import Stack from "@mui/material/Stack";
+import Chip from "@mui/material/Chip";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
-import {DataGrid, GridColDef, GridToolbar} from "@mui/x-data-grid";
+import {DataGrid, GridColDef} from "@mui/x-data-grid";
 import {deDE} from "@mui/x-data-grid/locales";
 import * as Sentry from "@sentry/react";
-import {AddOutlined} from "@mui/icons-material";
+import AddOutlined from "@mui/icons-material/AddOutlined";
 
 import {PageTitle} from "../../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "../system";
@@ -33,7 +31,11 @@ import {useDatabase} from "../../Database/DatabaseContext";
 import {useAuthUser} from "../../Session/authUserContext";
 import {ManualDonationDialog} from "./manualDonationDialog";
 
-import {DonationDomain, DonationStatus, COUNTABLE_DONATION_STATUSES} from "../../Donate/donation.types";
+import {
+  DonationDomain,
+  DonationStatus,
+  COUNTABLE_DONATION_STATUSES,
+} from "../../Donate/donation.types";
 
 import {
   DONATIONS_OVERVIEW as TEXT_DONATIONS_OVERVIEW,
@@ -131,10 +133,10 @@ const OverviewDonationsPage = () => {
       (sum, donation) => sum + donation.amountInCents,
       0,
     );
-    const uniqueDonors = new Set(confirmed.map((donation) => donation.donorUid)).size;
-    const averageCents = confirmed.length > 0
-      ? Math.round(totalCents / confirmed.length)
-      : 0;
+    const uniqueDonors = new Set(confirmed.map((donation) => donation.donorUid))
+      .size;
+    const averageCents =
+      confirmed.length > 0 ? Math.round(totalCents / confirmed.length) : 0;
 
     return {
       totalFormatted: `CHF ${(totalCents / 100).toFixed(2)}`,
@@ -162,8 +164,7 @@ const OverviewDonationsPage = () => {
         field: "amountInCents",
         headerName: TEXT_AMOUNT,
         width: 110,
-        valueFormatter: (value: number) =>
-          `CHF ${(value / 100).toFixed(2)}`,
+        valueFormatter: (value: number) => `CHF ${(value / 100).toFixed(2)}`,
       },
       {
         field: "status",
@@ -286,7 +287,10 @@ const OverviewDonationsPage = () => {
             {/* Statistik-Karten */}
             <Grid container spacing={2}>
               <Grid size={{xs: 12, sm: 4}}>
-                <StatCard label={TEXT_TOTAL_THIS_YEAR} value={stats.totalFormatted} />
+                <StatCard
+                  label={TEXT_TOTAL_THIS_YEAR}
+                  value={stats.totalFormatted}
+                />
               </Grid>
               <Grid size={{xs: 12, sm: 4}}>
                 <StatCard
@@ -311,7 +315,7 @@ const OverviewDonationsPage = () => {
                 }}
                 pageSizeOptions={[10, 25, 50, 100]}
                 disableRowSelectionOnClick
-                slots={{toolbar: GridToolbar}}
+                showToolbar
                 localeText={deDE.components.MuiDataGrid.defaultProps.localeText}
                 autoHeight
               />
@@ -341,10 +345,20 @@ type StatCardProps = {
 const StatCard = ({label, value}: StatCardProps) => (
   <Card>
     <CardContent>
-      <Typography variant="caption" color="text.secondary">
+      <Typography
+        variant="caption"
+        sx={{
+          color: "text.secondary",
+        }}
+      >
         {label}
       </Typography>
-      <Typography variant="h5" fontWeight={600}>
+      <Typography
+        variant="h5"
+        sx={{
+          fontWeight: 600,
+        }}
+      >
         {value}
       </Typography>
     </CardContent>

@@ -1,13 +1,11 @@
 import React from "react";
-import {
-  Box,
-  Card,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Typography,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Card from "@mui/material/Card";
+import List from "@mui/material/List";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import Typography from "@mui/material/Typography";
 
 import {ExpenseDomain} from "../Expense/expense.types";
 import {BudgetDomain} from "../Budget/budget.types";
@@ -46,7 +44,12 @@ export const TopExpensesTile = ({
 
   return (
     <Card variant="outlined" sx={classes.evaluationTile}>
-      <Typography variant="subtitle2" color="text.secondary">
+      <Typography
+        variant="subtitle2"
+        sx={{
+          color: "text.secondary",
+        }}
+      >
         {TEXT_EVALUATION_TOP_EXPENSES}
       </Typography>
       <List dense disablePadding data-testid="evaluation-top-expenses">

@@ -361,15 +361,21 @@ describe("Budget.projectSpending", () => {
   });
   describe("Zeitumstellung im Anlass", () => {
     // Die Zeitumstellung (25.10.2026, 03:00 → 02:00) wirkt nur in einer
-    // Zeitzone mit Sommerzeit. Jest setzt keine TZ, darum hier explizit
-    // Europe/Zurich setzen und danach zurücksetzen, damit andere Tests im
-    // selben Worker nicht betroffen sind.
+    // Zeitzone mit Sommerzeit. Die Testumgebung setzt keine TZ, darum hier
+    // explizit Europe/Zurich setzen und danach zurücksetzen, damit andere
+    // Tests im selben Worker nicht betroffen sind.
     const originalTimeZone = process.env.TZ;
     beforeAll(() => {
       process.env.TZ = "Europe/Zurich";
     });
     afterAll(() => {
-      process.env.TZ = originalTimeZone;
+      // `process.env.TZ = undefined` würde den String "undefined" setzen
+      // (= UTC) und alle folgenden Datumstests verschieben.
+      if (originalTimeZone === undefined) {
+        delete process.env.TZ;
+      } else {
+        process.env.TZ = originalTimeZone;
+      }
     });
 
     test("Tage über die Umstellung hinweg werden korrekt gezählt", () => {

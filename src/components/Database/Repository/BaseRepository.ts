@@ -104,24 +104,6 @@ interface UpsertParams<TDomain> {
   authUser: AuthUser;
 }
 
-/** Parameter für {@link BaseRepository.increment} */
-interface IncrementParams {
-  /** ID des Datensatzes */
-  id: string;
-  /** Name des Feldes, das inkrementiert werden soll */
-  field: string;
-  /** Betrag der Inkrementierung (kann auch negativ sein) */
-  amount: number;
-}
-
-/** Parameter für {@link BaseRepository.incrementMany} */
-interface IncrementManyParams {
-  /** ID des Datensatzes */
-  id: string;
-  /** Liste der zu inkrementierenden Felder mit Beträgen */
-  increments: {field: string; amount: number}[];
-}
-
 export abstract class BaseRepository<TDomain, TRow extends Record<string, unknown>> {
   protected client: SupabaseClient;
 
@@ -175,10 +157,10 @@ export abstract class BaseRepository<TDomain, TRow extends Record<string, unknow
     authUser: _authUser,
     id,
   }: InsertParams<TDomain>): Promise<{id: string; value: TDomain}> {
-    const row = this.toRow(value);
+    const row: Record<string, unknown> = this.toRow(value);
 
     if (id) {
-      (row as Record<string, unknown>)[this.primaryKeyColumn] = id;
+      row[this.primaryKeyColumn] = id;
     }
 
     const {data, error} = await this.client
@@ -319,9 +301,9 @@ export abstract class BaseRepository<TDomain, TRow extends Record<string, unknow
     value,
     authUser: _authUser,
   }: UpdateParams<TDomain>): Promise<TDomain> {
-    const row = this.toRow(value);
+    const row: Record<string, unknown> = this.toRow(value);
     // Primärschlüssel aus dem Update-Payload entfernen
-    delete (row as Record<string, unknown>)[this.primaryKeyColumn];
+    delete row[this.primaryKeyColumn];
 
     const {data, error} = await this.client
       .from(this.tableName)
@@ -372,8 +354,8 @@ export abstract class BaseRepository<TDomain, TRow extends Record<string, unknow
     value,
     authUser: _authUser,
   }: UpsertParams<TDomain>): Promise<TDomain> {
-    const row = this.toRow(value);
-    (row as Record<string, unknown>)[this.primaryKeyColumn] = id;
+    const row: Record<string, unknown> = this.toRow(value);
+    row[this.primaryKeyColumn] = id;
 
     const {data, error} = await this.client
       .from(this.tableName)
@@ -386,46 +368,6 @@ export abstract class BaseRepository<TDomain, TRow extends Record<string, unknow
     const domain = this.toDomain(data as TRow);
     this.cacheUpsert(id, domain);
     return domain;
-  }
-
-  /* =====================================================================
-  // Atomares Inkrementieren eines einzelnen Feldes
-  // ===================================================================== */
-  /**
-   * Inkrementiert ein numerisches Feld atomar via DB-Funktion.
-   * @param params - id: Datensatz-ID, field: Feldname, amount: Betrag (auch negativ möglich)
-   */
-  async increment({id, field, amount}: IncrementParams): Promise<void> {
-    const {error} = await this.client.rpc("increment_field", {
-      table_name: this.tableName,
-      row_id: id,
-      field_name: field,
-      amount: amount,
-    });
-
-    if (error) throw error;
-
-    SessionStorageHandler.incrementFieldValue({
-      storageObjectProperty: this.getCacheConfig(),
-      documentUid: id,
-      field,
-      value: amount,
-    });
-  }
-
-  /* =====================================================================
-  // Atomares Inkrementieren mehrerer Felder
-  // ===================================================================== */
-  /**
-   * Inkrementiert mehrere numerische Felder eines Datensatzes sequentiell.
-   * @param params - id: Datensatz-ID, increments: Array mit Feld-/Betrag-Paaren
-   */
-  async incrementMany({id, increments}: IncrementManyParams): Promise<void> {
-    // Execute increments sequentially since Supabase doesn't have a native
-    // multi-field increment. Could be replaced with a DB function later.
-    for (const inc of increments) {
-      await this.increment({id, field: inc.field, amount: inc.amount});
-    }
   }
 
   /* =====================================================================
@@ -447,8 +389,8 @@ export abstract class BaseRepository<TDomain, TRow extends Record<string, unknow
     if (items.length === 0) return [];
 
     const rows = items.map((item) => {
-      const row = this.toRow(item);
-      (row as Record<string, unknown>)[this.primaryKeyColumn] = getIdFn(item);
+      const row: Record<string, unknown> = this.toRow(item);
+      row[this.primaryKeyColumn] = getIdFn(item);
       return row;
     });
 

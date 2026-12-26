@@ -96,6 +96,8 @@ export const DELETE_BUDGET_SIMPLE =
 export const BUDGET_CANT_BE_DELETED = "Budget kann nicht gelöscht werden.";
 export const BUDGET_HAS_EXPENSES =
   "Dieses Budget hat noch Ausgaben und kann nicht gelöscht werden.";
+export const EXPENSE_BUDGET_NO_LONGER_EXISTS =
+  "Das gewählte Budget gibt es nicht mehr. Die Ausgabe wurde nicht gespeichert, bitte wähle ein anderes Budget.";
 
 /* =====================================================================
 // Ausgabenliste
@@ -416,3 +418,11 @@ export const EVALUATION_MEAL_TYPE_FILTER_ARIA_LABEL =
 export const EXPENSE_TRACKING_PREVIEW_TITLE = "So sieht die Abrechnung aus";
 /** Hinweis, dass die Vorschau nur Beispieldaten zeigt. */
 export const EXPENSE_TRACKING_PREVIEW_HINT = "Vorschau mit Beispieldaten";
+/** Titel am Ende der Vorschau, im deckenden Teil des Verlaufs. */
+export const EXPENSE_TRACKING_PREVIEW_CLOSING_TITLE =
+  "So sieht eure Abrechnung aus, nur mit euren Zahlen.";
+/** Satz unter dem Titel am Ende der Vorschau. */
+export const EXPENSE_TRACKING_PREVIEW_CLOSING_TEXT =
+  "Eine Spende für diesen Anlass genügt, und ihr könnt loslegen.";
+/** Button am Ende der Vorschau, springt zum Spendenformular. */
+export const EXPENSE_TRACKING_PREVIEW_DONATE_BUTTON = "Zur Spende";

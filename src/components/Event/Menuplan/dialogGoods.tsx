@@ -8,18 +8,16 @@
  */
 import React, {useState} from "react";
 
-import {
-  Button,
-  ToggleButton,
-  ToggleButtonGroup,
-  TextField,
-  Typography,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  useTheme,
-} from "@mui/material";
+import Button from "@mui/material/Button";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import {useTheme} from "@mui/material/styles";
 import Grid from "@mui/material/Grid";
 import {AutocompleteChangeReason} from "@mui/material/Autocomplete";
 
@@ -29,7 +27,10 @@ import {
   MenuplanProduct,
   MenuplanMaterial,
 } from "./menuplan.types";
-import type {DialogGoodsValues, OnAddGoodToMenuProps} from "./menuplan.page.types";
+import type {
+  DialogGoodsValues,
+  OnAddGoodToMenuProps,
+} from "./menuplan.page.types";
 
 import {Unit} from "../../Unit/unit.class";
 import {UnitAutocomplete} from "../../Unit/unitAutocomplete";
@@ -42,7 +43,8 @@ import {
 } from "../../Product/dialogProduct";
 import {Material} from "../../Material/material.types";
 import {MaterialAutocomplete} from "../../Material/materialAutocomplete";
-import {DialogMaterial,
+import {
+  DialogMaterial,
   MATERIAL_POP_UP_VALUES_INITIAL_STATE,
   MaterialDialog,
 } from "../../Material/dialogMaterial";
@@ -66,6 +68,8 @@ import {
   QUANTITY_MUST_NOT_BE_NEGATIVE as TEXT_QUANTITY_MUST_NOT_BE_NEGATIVE,
   QUANTITY_TOO_LARGE as TEXT_QUANTITY_TOO_LARGE,
 } from "../../../constants/text";
+import {CreationOrigin} from "../../Product/CreationLog/creationLog.types";
+import {useNameCheckContext} from "../../Product/NameCheck/useNameCheckContext";
 
 /**
  * Props für den DialogGoods-Komponenten.
@@ -145,6 +149,8 @@ export const DialogGoods = ({
   onProductCreate: onProductCreateSuper,
 }: DialogGoodsProps) => {
   const theme = useTheme();
+  // Eine Prüfung für beide Dropdowns und beide Anlegen-Dialoge
+  const nameCheck = useNameCheckContext({products, materials, isActive: open});
   const [dialogValues, setDialogValues] = useState<DialogGoodsValues>(
     DIALOG_VALUES_INITIAL_STATE,
   );
@@ -330,7 +336,7 @@ export const DialogGoods = ({
   // Pop-Up Handler Material/Produkt
   // ------------------------------------------ */
   const onMaterialCreate = (material: Material) => {
-    setDialogValues({...dialogValues, material: material});
+    setDialogValues({...dialogValues, material});
     setMaterialAddPopupValues({
       ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
       popUpOpen: false,
@@ -353,6 +359,21 @@ export const DialogGoods = ({
       popUpOpen: false,
     });
   };
+  /**
+   * Übernimmt ein bestehendes Material ins Formular und schliesst den
+   * Material-Dialog. Anders als `onMaterialCreate` ohne Rückmeldung an den
+   * Aufrufer: Es wurde nichts neu angelegt.
+   *
+   * @param material Das gewählte bestehende Material.
+   */
+  const onMaterialChooseExisting = (material: Material) => {
+    setDialogValues({...dialogValues, material});
+    setMaterialAddPopupValues({
+      ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
+      popUpOpen: false,
+    });
+  };
+
   const onCloseDialogMaterial = () => {
     setMaterialAddPopupValues({
       ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
@@ -389,9 +410,7 @@ export const DialogGoods = ({
     // Eingabe) — vor der Übergabe in eine echte Zahl umwandeln, damit nie
     // ein leerer String beim Speichern in der numeric-Spalte landet.
     const parsedQuantity = parseFloat(`${dialogValues.quantity}`);
-    const sanitizedQuantity = Number.isNaN(parsedQuantity)
-      ? 0
-      : parsedQuantity;
+    const sanitizedQuantity = Number.isNaN(parsedQuantity) ? 0 : parsedQuantity;
 
     onOkSuper({
       planMode: dialogValues.planMode,
@@ -480,9 +499,12 @@ export const DialogGoods = ({
                 <ProductAutocomplete
                   componentKey={""}
                   product={
-                    dialogValues.product ? dialogValues.product : createEmptyProduct()
+                    dialogValues.product
+                      ? dialogValues.product
+                      : createEmptyProduct()
                   }
                   products={products}
+                  checkBase={nameCheck.checkBase}
                   onChange={onChangeField}
                   label={TEXT_PRODUCT}
                 />
@@ -496,6 +518,7 @@ export const DialogGoods = ({
                       : ({} as Material)
                   }
                   materials={materials}
+                  checkBase={nameCheck.checkBase}
                   onChange={onChangeField}
                 />
               )}
@@ -513,11 +536,13 @@ export const DialogGoods = ({
                 }
                 label={TEXT_QUANTITY}
                 type="number"
-                inputProps={{min: 0}}
                 onChange={onChangeField}
                 error={quantityError !== ""}
                 helperText={quantityError}
                 fullWidth
+                slotProps={{
+                  htmlInput: {min: 0},
+                }}
               />
             </Grid>
             {goodsType === GoodsType.PRODUCT && (
@@ -557,10 +582,14 @@ export const DialogGoods = ({
         materialType={materialAddPopupValues.type}
         materialUsable={materialAddPopupValues.usable}
         materials={materials}
+        products={products}
+        sharedNameCheck={nameCheck}
+        origin={CreationOrigin.MENUPLAN}
         dialogType={MaterialDialog.CREATE}
         dialogOpen={materialAddPopupValues.popUpOpen}
         handleOk={onMaterialCreate}
         handleClose={onCloseDialogMaterial}
+        handleChooseExisting={onMaterialChooseExisting}
         authUser={authUser}
       />
       <DialogProduct
@@ -574,8 +603,11 @@ export const DialogGoods = ({
         handleClose={onCloseDialogProduct}
         handleChooseExisting={onProductChooseExisting}
         products={products}
+        materials={materials}
+        sharedNameCheck={nameCheck}
         units={units}
         departments={departments}
+        origin={CreationOrigin.MENUPLAN}
         authUser={authUser}
       />
     </React.Fragment>

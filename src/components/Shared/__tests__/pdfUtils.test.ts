@@ -7,23 +7,27 @@
  * react-pdf, file-saver und Sentry werden gemockt; geprüft wird nur, was
  * die Funktion mit ihren Ergebnissen macht.
  */
-jest.mock("@react-pdf/renderer", () => ({pdf: jest.fn()}));
-jest.mock("file-saver", () => ({
+vi.mock("@react-pdf/renderer", () => ({pdf: vi.fn()}));
+vi.mock("file-saver", () => ({
   __esModule: true,
-  default: {saveAs: jest.fn()},
+  default: {saveAs: vi.fn()},
 }));
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 import React from "react";
-import {pdf} from "@react-pdf/renderer";
+import {pdf, type DocumentProps} from "@react-pdf/renderer";
 import fileSaver from "file-saver";
 import * as Sentry from "@sentry/react";
 
 import {generateAndDownloadPdf} from "../pdfUtils";
 
-const mockedPdf = jest.mocked(pdf);
-/** Platzhalter für das PDF-Element; `pdf` ist gemockt. */
-const PDF_ELEMENT = React.createElement("div");
+const mockedPdf = vi.mocked(pdf);
+/**
+ * Platzhalter für ein `<Document>` von react-pdf. `pdf()` ist gemockt, es
+ * zählt nur, dass das Element den Typ eines PDF-Dokuments hat.
+ */
+const FakeDocument = (_props: DocumentProps) => null;
+const PDF_ELEMENT = React.createElement(FakeDocument, {});
 
 /**
  * Lässt `pdf(...).toBlob()` mit dem gegebenen Ergebnis antworten.
@@ -37,7 +41,7 @@ const mockToBlob = (toBlob: () => Promise<Blob>) => {
 
 describe("generateAndDownloadPdf", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   test("Erfolg: speichert unter dem Dateinamen und liefert true", async () => {
@@ -57,7 +61,7 @@ describe("generateAndDownloadPdf", () => {
   test("Fehler: Sentry mit Dateiname und Kontext, onError, liefert false", async () => {
     const error = new Error("Bild kaputt");
     mockToBlob(() => Promise.reject(error));
-    const onError = jest.fn();
+    const onError = vi.fn();
 
     const isDownloaded = await generateAndDownloadPdf(
       PDF_ELEMENT,
@@ -82,7 +86,7 @@ describe("generateAndDownloadPdf", () => {
         arrayBuffer: async () => originalBytes.slice().buffer,
       } as unknown as Blob),
     );
-    const transformPdf = jest.fn(async () => new Uint8Array([9, 8, 7, 6]));
+    const transformPdf = vi.fn(async () => new Uint8Array([9, 8, 7, 6]));
 
     const isDownloaded = await generateAndDownloadPdf(
       PDF_ELEMENT,
@@ -94,7 +98,7 @@ describe("generateAndDownloadPdf", () => {
 
     expect(isDownloaded).toBe(true);
     expect(transformPdf).toHaveBeenCalledWith(originalBytes);
-    const [savedBlob, fileName] = jest.mocked(fileSaver.saveAs).mock.calls[0];
+    const [savedBlob, fileName] = vi.mocked(fileSaver.saveAs).mock.calls[0];
     expect(fileName).toBe("Abrechnung.pdf");
     expect(savedBlob).toBeInstanceOf(Blob);
     // 4 Bytes aus transformPdf, nicht die 3 Originalbytes
@@ -109,7 +113,7 @@ describe("generateAndDownloadPdf", () => {
       } as unknown as Blob),
     );
     const error = new Error("Beleg passt nicht");
-    const onError = jest.fn();
+    const onError = vi.fn();
 
     const isDownloaded = await generateAndDownloadPdf(
       PDF_ELEMENT,
@@ -129,7 +133,7 @@ describe("generateAndDownloadPdf", () => {
 
   test("Element aus einer Funktion: wird erst erzeugt, dann gezeichnet", async () => {
     mockToBlob(() => Promise.resolve(new Blob(["%PDF"])));
-    const createElement = jest.fn(async () => PDF_ELEMENT);
+    const createElement = vi.fn(async () => PDF_ELEMENT);
 
     const isDownloaded = await generateAndDownloadPdf(
       createElement,
@@ -143,7 +147,7 @@ describe("generateAndDownloadPdf", () => {
 
   test("Funktion wirft: Sentry, onError, nichts gezeichnet, false", async () => {
     const error = new Error("Durchlauf 1 gescheitert");
-    const onError = jest.fn();
+    const onError = vi.fn();
 
     const isDownloaded = await generateAndDownloadPdf(
       () => Promise.reject(error),
@@ -161,7 +165,7 @@ describe("generateAndDownloadPdf", () => {
 
   test("geworfener Nicht-Error wird zu Error", async () => {
     mockToBlob(() => Promise.reject("kaputt"));
-    const onError = jest.fn();
+    const onError = vi.fn();
 
     await generateAndDownloadPdf(PDF_ELEMENT, "Abrechnung.pdf", onError);
 

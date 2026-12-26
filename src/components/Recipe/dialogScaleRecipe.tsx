@@ -1,18 +1,16 @@
 import React from "react";
 
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  TextField,
-  Switch,
-  Typography,
-  useTheme,
-  Alert,
-  AlertTitle,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Switch from "@mui/material/Switch";
+import Typography from "@mui/material/Typography";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import {useTheme} from "@mui/material/styles";
 import Grid from "@mui/material/Grid";
 
 import {
@@ -99,7 +97,7 @@ export const DialogScaleRecipe = ({
   // Change Ereignis Felder
   // ------------------------------------------ */
   const onChangeField = (
-    event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
+    event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
   ) => {
     setFormFields({
       ...formFields,
@@ -142,8 +140,14 @@ export const DialogScaleRecipe = ({
         {TEXT_DIALOG_TITLE_SCALE_RECIPE}
       </DialogTitle>
       <DialogContent>
-        <Grid container alignItems="center" spacing={1}>
- <Grid size={12} >
+        <Grid
+          container
+          spacing={1}
+          sx={{
+            alignItems: "center",
+          }}
+        >
+          <Grid size={12}>
             <TextField
               margin="dense"
               id="scaledPortions"
@@ -157,21 +161,21 @@ export const DialogScaleRecipe = ({
               slotProps={{htmlInput: {min: 0, max: MAX_SCALABLE_PORTIONS}}}
             />
           </Grid>
- <Grid size={10} >
+          <Grid size={10}>
             <Typography variant="body1">{TEXT_CONVERT_UNITS}</Typography>
           </Grid>
- <Grid size={2} sx={{textAlign: "right"}}>
+          <Grid size={2} sx={{textAlign: "right"}}>
             <Switch
               checked={formFields.convertUnits}
               onChange={onChangeSwitch}
             />
           </Grid>
- <Grid size={12} >
+          <Grid size={12}>
             <Typography variant="body2" color="textSecondary">
               {TEXT_CONVERT_UNITS_EXPLANATION}
             </Typography>
           </Grid>
- <Grid size={12} >
+          <Grid size={12}>
             <Alert severity="info" sx={{marginTop: theme.spacing(1)}}>
               <AlertTitle>{TEXT_INFO_PANEL_TITLE_SCALE}</AlertTitle>
               {TEXT_INFO_PANEL_TEXT_SCALE}
@@ -190,4 +194,3 @@ export const DialogScaleRecipe = ({
     </Dialog>
   );
 };
-

@@ -1,16 +1,14 @@
 import React from "react";
 import {useCustomStyles} from "../../constants/styles";
 
-import {
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  ListItemSecondaryAction,
-  Divider,
-  TextField,
-  Box,
-  Switch,
-} from "@mui/material";
+import ListItem from "@mui/material/ListItem";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import ListItemSecondaryAction from "@mui/material/ListItemSecondaryAction";
+import Divider from "@mui/material/Divider";
+import TextField from "@mui/material/TextField";
+import Box from "@mui/material/Box";
+import Switch from "@mui/material/Switch";
 
 /**
  * Eigenschaften für ein einzelnes Formularelement in einer Liste.
@@ -34,10 +32,10 @@ import {
  * @param maxLength Maximale Zeichenlänge für das Eingabefeld.
  */
 interface FormListItemProps {
-  value?: string | number | Date | JSX.Element | JSX.Element[];
+  value?: string | number | Date | React.JSX.Element | React.JSX.Element[];
   id: string;
   label: string;
-  icon?: JSX.Element;
+  icon?: React.JSX.Element;
   type?: string;
   checked?: boolean;
   multiLine?: boolean;
@@ -49,8 +47,8 @@ interface FormListItemProps {
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   displayAsCode?: boolean;
   withDivider?: boolean;
-  secondaryAction?: JSX.Element;
-  endAdornment?: JSX.Element;
+  secondaryAction?: React.JSX.Element;
+  endAdornment?: React.JSX.Element;
 }
 
 /**
@@ -125,11 +123,11 @@ export const FormListItem = ({
               <ListItemText
                 sx={classes.listItemContent}
                 primary={value}
-                primaryTypographyProps={
-                  displayAsCode
+                slotProps={{
+                  primary: displayAsCode
                     ? {sx: classes.typographyCode}
-                    : undefined
-                }
+                    : undefined,
+                }}
               />
             ) : value instanceof Date ? (
               <ListItemText sx={classes.listItemContent}>

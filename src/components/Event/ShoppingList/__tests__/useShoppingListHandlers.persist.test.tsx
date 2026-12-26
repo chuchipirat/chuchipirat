@@ -11,39 +11,25 @@
  *   als UnhandledRejection aus dem Click-Handler heraus.
  */
 // Polyfill für jsdom (react-router wird transitiv über event.tsx geladen)
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(globalThis, {TextEncoder, TextDecoder});
 
-// @react-pdf/renderer ist ESM-only — useShoppingListHandlers.tsx importiert
-// transitiv davon.
-jest.mock("@react-pdf/renderer", () => ({
-  Document: () => null,
-  Page: () => null,
-  View: () => null,
-  Text: () => null,
-  Link: () => null,
-  Svg: () => null,
-  Path: () => null,
-  Font: {register: jest.fn(), registerEmojiSource: jest.fn()},
-  StyleSheet: {create: (styles: unknown) => styles},
-  pdf: jest.fn(),
-}));
-jest.mock("@react-pdf/types", () => ({}));
-jest.mock("../../../Shared/pdfFontRegistration", () => ({}));
-
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
-  addBreadcrumb: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
+  addBreadcrumb: vi.fn(),
 }));
 
-const customDialogMock = jest.fn();
-jest.mock("../../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../../Shared/customDialogContext"),
+const customDialogMock = vi.fn();
+vi.mock("../../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: customDialogMock}),
 }));
 
 import React from "react";
-import {renderHook, act} from "@testing-library/react";
+import {renderHook, act, waitFor} from "@testing-library/react";
 import * as Sentry from "@sentry/react";
 
 import {useShoppingListHandlers} from "../useShoppingListHandlers";
@@ -72,6 +58,7 @@ const makeShoppingList = (): ShoppingList => {
     departmentName: "Abteilung 0",
     items: [
       {
+        id: "row-a",
         checked: false,
         quantity: 1,
         unit: "kg",
@@ -79,6 +66,7 @@ const makeShoppingList = (): ShoppingList => {
         type: ItemType.custom,
       },
       {
+        id: "row-b",
         checked: false,
         quantity: 2,
         unit: "kg",
@@ -90,7 +78,11 @@ const makeShoppingList = (): ShoppingList => {
   return shoppingList;
 };
 
-type Deferred = {promise: Promise<void>; resolve: () => void; reject: (e: unknown) => void};
+type Deferred = {
+  promise: Promise<void>;
+  resolve: () => void;
+  reject: (e: unknown) => void;
+};
 const defer = (): Deferred => {
   let resolve!: () => void;
   let reject!: (e: unknown) => void;
@@ -102,23 +94,23 @@ const defer = (): Deferred => {
 };
 
 const renderHandlers = (
-  overrides: {saveListItems?: jest.Mock; database?: Record<string, unknown>} = {},
+  overrides: {saveListItems?: Mock; database?: Record<string, unknown>} = {},
 ) => {
   const saveListItems =
-    overrides.saveListItems ?? jest.fn().mockResolvedValue(undefined);
+    overrides.saveListItems ?? vi.fn().mockResolvedValue(undefined);
   const saveInProgressRef: React.MutableRefObject<number> = {current: 0};
   const shoppingList = makeShoppingList();
-  const onShoppingListUpdate = jest.fn();
+  const onShoppingListUpdate = vi.fn();
 
   const mockDatabase = {
     shoppingLists: {
       saveListItems,
-      updateListHeader: jest.fn().mockResolvedValue(undefined),
-      updateItemChecked: jest.fn().mockResolvedValue(undefined),
+      updateListHeader: vi.fn().mockResolvedValue(undefined),
+      updateItemChecked: vi.fn().mockResolvedValue(undefined),
     },
     ...overrides.database,
   } as never;
-  const onDispatchError = jest.fn();
+  const onDispatchError = vi.fn();
 
   const shoppingListCollection = {
     lists: {
@@ -155,13 +147,13 @@ const renderHandlers = (
           Object.values(shoppingList.list).flatMap((department) =>
             department.items.map((entry) => entry.id),
           ),
-        fetchMissingData: jest.fn(),
+        fetchMissingData: vi.fn(),
         onShoppingListUpdate,
-        onShoppingCollectionUpdate: jest.fn(),
-        onDispatchLoading: jest.fn(),
-        onDispatchSetSelectedListItem: jest.fn(),
+        onShoppingCollectionUpdate: vi.fn(),
+        onDispatchLoading: vi.fn(),
+        onDispatchSetSelectedListItem: vi.fn(),
         onDispatchError,
-        onDispatchSnackbar: jest.fn(),
+        onDispatchSnackbar: vi.fn(),
       }),
     {wrapper},
   );
@@ -189,7 +181,7 @@ const openContextMenu = (
 };
 
 describe("useShoppingListHandlers — Kontextmenü-Delete (B3) + Save-Flag (B1a)", () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   test("persistiert die Liste nach dem Löschen einer Position (ohne die gelöschte Zeile)", async () => {
     const {result, saveListItems} = renderHandlers();
@@ -205,16 +197,18 @@ describe("useShoppingListHandlers — Kontextmenü-Delete (B3) + Save-Flag (B1a)
     expect(saveListItems).toHaveBeenCalledTimes(1);
     const [listId, rows] = saveListItems.mock.calls[0];
     expect(listId).toBe(LIST_ID);
-    const names = (rows as {free_text_name?: string}[]).map((r) => r.free_text_name);
+    const names = (rows as {free_text_name?: string}[]).map(
+      (r) => r.free_text_name,
+    );
     expect(names).toContain("Artikel A");
     expect(names).not.toContain("Artikel B");
     expect(Sentry.captureException).not.toHaveBeenCalled();
   });
 
   test("hält saveInProgressRef während des Saves + kurzer Nachlaufzeit oben, danach 0", async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const deferred = defer();
-    const saveListItems = jest.fn().mockReturnValue(deferred.promise);
+    const saveListItems = vi.fn().mockReturnValue(deferred.promise);
     const {result, saveInProgressRef} = renderHandlers({saveListItems});
 
     openContextMenu(result, "btn_0_item-b_kg");
@@ -238,10 +232,10 @@ describe("useShoppingListHandlers — Kontextmenü-Delete (B3) + Save-Flag (B1a)
     expect(saveInProgressRef.current).toBe(1);
 
     act(() => {
-      jest.advanceTimersByTime(400);
+      vi.advanceTimersByTime(400);
     });
     expect(saveInProgressRef.current).toBe(0);
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test("neues Item aus der Vorlagen-Zeile übernimmt deren ID (Fokus-Regression)", async () => {
@@ -313,8 +307,8 @@ describe("useShoppingListHandlers — Kontextmenü-Delete (B3) + Save-Flag (B1a)
   });
 
   test("dekrementiert den Zähler auch bei fehlgeschlagenem Save", async () => {
-    jest.useFakeTimers();
-    const saveListItems = jest.fn().mockRejectedValue(new Error("boom"));
+    vi.useFakeTimers();
+    const saveListItems = vi.fn().mockRejectedValue(new Error("boom"));
     const {result, saveInProgressRef} = renderHandlers({saveListItems});
 
     openContextMenu(result, "btn_0_item-b_kg");
@@ -326,11 +320,123 @@ describe("useShoppingListHandlers — Kontextmenü-Delete (B3) + Save-Flag (B1a)
     });
 
     act(() => {
-      jest.advanceTimersByTime(400);
+      vi.advanceTimersByTime(400);
     });
     expect(saveInProgressRef.current).toBe(0);
     expect(Sentry.captureException).toHaveBeenCalled();
-    jest.useRealTimers();
+    vi.useRealTimers();
+  });
+
+  test("Liste inzwischen gelöscht: Speichern scheitert still, ohne Sentry und ohne Fehleranzeige", async () => {
+    // Fehlerform aus Sentry (CHUCHIPIRAT-JM): andere Köch*in hat die Liste gelöscht
+    const saveListItems = vi.fn().mockRejectedValue({
+      code: "23503",
+      details:
+        'Key (list_id)=(list-1) is not present in table "event_shopping_lists".',
+      hint: null,
+      message:
+        'insert or update on table "event_shopping_list_items" violates foreign key constraint "event_shopping_list_items_list_id_fkey"',
+    });
+    const {result, onDispatchError} = renderHandlers({saveListItems});
+
+    openContextMenu(result, "btn_0_item-b_kg");
+    await act(async () => {
+      await result.current.onContextMenuClick({
+        currentTarget: {dataset: {action: Action.DELETE}},
+      } as never);
+    });
+
+    await waitFor(() => expect(saveListItems).toHaveBeenCalled());
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+    expect(onDispatchError).not.toHaveBeenCalled();
+  });
+});
+
+describe("useShoppingListHandlers — Abhaken einer Position", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  /**
+   * Hakt die Position `item-a` (Abteilung 0, Einheit kg) ab. Die Checkbox
+   * heisst `chk_<Abteilung>_<UID>_<Einheit>`.
+   */
+  const clickCheckboxOfItemA = (result: {
+    current: ReturnType<typeof useShoppingListHandlers>;
+  }) => {
+    act(() => {
+      result.current.onCheckboxClick({
+        target: {name: "chk_0_item-a_kg"},
+      } as never);
+    });
+  };
+
+  test("hält saveInProgressRef nach dem Speichern noch kurz oben, damit das eigene Echo ignoriert wird", async () => {
+    // Das Realtime-Echo des eigenen Abhakens kommt oft erst nach der Antwort
+    // des Servers. Fällt der Zähler sofort auf 0, gilt es als fremde Änderung
+    // und die Position leuchtet auf.
+    vi.useFakeTimers();
+    const deferred = defer();
+    const updateItemChecked = vi.fn().mockReturnValue(deferred.promise);
+    const {result, saveInProgressRef, shoppingList} = renderHandlers({
+      database: {
+        shoppingLists: {
+          saveListItems: vi.fn().mockResolvedValue(undefined),
+          updateListHeader: vi.fn().mockResolvedValue(undefined),
+          updateItemChecked,
+        },
+      },
+    });
+    // Bereits gespeicherte Position: granularer Update-Pfad
+    shoppingList.list[0].items[0].supabaseId = "db-row-a";
+
+    clickCheckboxOfItemA(result);
+
+    expect(updateItemChecked).toHaveBeenCalledWith("db-row-a", true);
+    expect(saveInProgressRef.current).toBe(1);
+
+    await act(async () => {
+      deferred.resolve();
+      await deferred.promise;
+    });
+
+    // Nach der Antwort noch oben (Nachlauf-Fenster für das Echo) …
+    act(() => {
+      vi.advanceTimersByTime(399);
+    });
+    expect(saveInProgressRef.current).toBe(1);
+
+    // … und erst nach 400 ms wieder frei
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(saveInProgressRef.current).toBe(0);
+    vi.useRealTimers();
+  });
+
+  test("zählt auch nach einem Fehler beim Speichern wieder auf 0 herunter", async () => {
+    vi.useFakeTimers();
+    const updateItemChecked = vi.fn().mockRejectedValue(new Error("offline"));
+    const {result, saveInProgressRef, shoppingList} = renderHandlers({
+      database: {
+        shoppingLists: {
+          saveListItems: vi.fn().mockResolvedValue(undefined),
+          updateListHeader: vi.fn().mockResolvedValue(undefined),
+          updateItemChecked,
+        },
+      },
+    });
+    shoppingList.list[0].items[0].supabaseId = "db-row-a";
+
+    clickCheckboxOfItemA(result);
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+
+    expect(saveInProgressRef.current).toBe(0);
+    vi.useRealTimers();
   });
 });
 
@@ -345,21 +451,21 @@ describe("useShoppingListHandlers — Kontextmenü «Herkunft» (CHUCHIPIRAT-FV)
 
   /** Datenbank-Mock, dessen Rezept-Abfragen mit `error` fehlschlagen. */
   const failingRecipeDatabase = (error: unknown) => ({
-    recipes: {getRecipe: jest.fn().mockRejectedValue(error)},
-    recipeIngredients: {getIngredientsForRecipe: jest.fn().mockResolvedValue([])},
-    recipePreparationSteps: {getStepsForRecipe: jest.fn().mockResolvedValue([])},
-    recipeMaterials: {getMaterialsForRecipe: jest.fn().mockResolvedValue([])},
+    recipes: {getRecipe: vi.fn().mockRejectedValue(error)},
+    recipeIngredients: {getIngredientsForRecipe: vi.fn().mockResolvedValue([])},
+    recipePreparationSteps: {getStepsForRecipe: vi.fn().mockResolvedValue([])},
+    recipeMaterials: {getMaterialsForRecipe: vi.fn().mockResolvedValue([])},
   });
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest
-      .spyOn(UsedRecipes, "defineSelectedRecipes")
-      .mockReturnValue([{uid: "recipe-1"}] as never);
+    vi.clearAllMocks();
+    vi.spyOn(UsedRecipes, "defineSelectedRecipes").mockReturnValue([
+      {uid: "recipe-1"},
+    ] as never);
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   test("fängt einen Netzfehler ab, zeigt ihn an und meldet ihn nicht", async () => {
@@ -384,7 +490,10 @@ describe("useShoppingListHandlers — Kontextmenü «Herkunft» (CHUCHIPIRAT-FV)
 
   test("meldet einen echten Fehler beim Rezepte-Laden an Sentry", async () => {
     const {result, onDispatchError} = renderHandlers({
-      database: failingRecipeDatabase({code: "42P01", message: "relation does not exist"}),
+      database: failingRecipeDatabase({
+        code: "42P01",
+        message: "relation does not exist",
+      }),
     });
     openContextMenu(result, "btn_0_item-a_kg");
 

@@ -11,7 +11,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import OverviewEventsPage from "../overviewEvents";
@@ -22,31 +21,31 @@ import {DatabaseContext} from "../../../Database/DatabaseContext";
 // =================================================================== */
 
 /** Mock: Utils — Standardwerte für Testumgebung */
-jest.mock("../../../Shared/utils.class", () => ({
+vi.mock("../../../Shared/utils.class", () => ({
   Utils: {
-    isTestEnvironment: jest.fn(() => false),
-    isDevEnvironment: jest.fn(() => true),
-    isProductionEnvironment: jest.fn(() => false),
-    getEnvironment: jest.fn(() => "DEV"),
-    isUrl: jest.fn(() => false),
-    getDomain: jest.fn(() => ""),
-    sortArray: jest.fn(({array}: {array: unknown[]}) => array),
-    generateUid: jest.fn(() => "mock-uid"),
+    isTestEnvironment: vi.fn(() => false),
+    isDevEnvironment: vi.fn(() => true),
+    isProductionEnvironment: vi.fn(() => false),
+    getEnvironment: vi.fn(() => "DEV"),
+    isUrl: vi.fn(() => false),
+    getDomain: vi.fn(() => ""),
+    sortArray: vi.fn(({array}: {array: unknown[]}) => array),
+    generateUid: vi.fn(() => "mock-uid"),
   },
 }));
 
 /** Mock: useCustomStyles — gibt ein leeres Styles-Objekt zurueck. */
-jest.mock("../../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({})),
+vi.mock("../../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({})),
 }));
 
-const mockNavigate = jest.fn();
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
+const mockNavigate = vi.fn();
+vi.mock("react-router", async () => ({
+  ...(await vi.importActual<typeof import("react-router")>("react-router")),
   useNavigate: () => mockNavigate,
 }));
 
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => ({
     uid: "admin-uid",
     email: "admin@test.ch",
@@ -62,8 +61,37 @@ const mockEventDomains = [
     motto: "Abenteuer",
     location: "Zürich",
     pictureSrc: "",
-    cooks: [{uid: "cook-1", userId: "user-1", displayName: "", motto: "", pictureSrc: ""}, {uid: "cook-2", userId: "user-2", displayName: "", motto: "", pictureSrc: ""}, {uid: "cook-3", userId: "user-3", displayName: "", motto: "", pictureSrc: ""}],
-    dates: [{uid: "date-1", sortOrder: 0, dateFrom: new Date("2025-07-01"), dateTo: new Date("2025-07-05")}],
+    cooks: [
+      {
+        uid: "cook-1",
+        userId: "user-1",
+        displayName: "",
+        motto: "",
+        pictureSrc: "",
+      },
+      {
+        uid: "cook-2",
+        userId: "user-2",
+        displayName: "",
+        motto: "",
+        pictureSrc: "",
+      },
+      {
+        uid: "cook-3",
+        userId: "user-3",
+        displayName: "",
+        motto: "",
+        pictureSrc: "",
+      },
+    ],
+    dates: [
+      {
+        uid: "date-1",
+        sortOrder: 0,
+        dateFrom: new Date("2025-07-01"),
+        dateTo: new Date("2025-07-05"),
+      },
+    ],
     createdAt: new Date("2025-06-01"),
     createdBy: "creator-auth-1",
     updatedAt: new Date("2025-06-01"),
@@ -75,8 +103,30 @@ const mockEventDomains = [
     motto: "Gemütlich",
     location: "Bern",
     pictureSrc: "",
-    cooks: [{uid: "cook-4", userId: "user-4", displayName: "", motto: "", pictureSrc: ""}, {uid: "cook-5", userId: "user-5", displayName: "", motto: "", pictureSrc: ""}],
-    dates: [{uid: "date-2", sortOrder: 0, dateFrom: new Date("2025-10-10"), dateTo: new Date("2025-10-11")}],
+    cooks: [
+      {
+        uid: "cook-4",
+        userId: "user-4",
+        displayName: "",
+        motto: "",
+        pictureSrc: "",
+      },
+      {
+        uid: "cook-5",
+        userId: "user-5",
+        displayName: "",
+        motto: "",
+        pictureSrc: "",
+      },
+    ],
+    dates: [
+      {
+        uid: "date-2",
+        sortOrder: 0,
+        dateFrom: new Date("2025-10-10"),
+        dateTo: new Date("2025-10-11"),
+      },
+    ],
     createdAt: new Date("2025-09-01"),
     createdBy: "creator-auth-2",
     updatedAt: new Date("2025-09-01"),
@@ -85,8 +135,8 @@ const mockEventDomains = [
 ];
 
 /** Mock-Methoden für Repositories. */
-const mockGetAllEventsShort = jest.fn();
-const mockFindDisplayNamesByAuthUids = jest.fn();
+const mockGetAllEventsShort = vi.fn();
+const mockFindDisplayNamesByAuthUids = vi.fn();
 
 /** Mock-DatabaseService (kein admin-Client, RLS via is_admin()). */
 const mockDatabase: any = {
@@ -103,11 +153,11 @@ const renderPage = () =>
   render(
     <DatabaseContext.Provider value={mockDatabase}>
       <OverviewEventsPage />
-    </DatabaseContext.Provider>
+    </DatabaseContext.Provider>,
   );
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetAllEventsShort.mockResolvedValue([...mockEventDomains]);
   mockFindDisplayNamesByAuthUids.mockResolvedValue(
     new Map([
@@ -187,7 +237,9 @@ test("6 – 'Anlass Öffnen' navigiert mit Supabase UUID", async () => {
 
   expect(mockNavigate).toHaveBeenCalledWith(
     expect.stringContaining("550e8400-e29b-41d4-a716-446655440000"),
-    expect.objectContaining({state: expect.objectContaining({action: expect.anything()})}),
+    expect.objectContaining({
+      state: expect.objectContaining({action: expect.anything()}),
+    }),
   );
 });
 
@@ -208,6 +260,22 @@ test("8 – Ansichts-Toggle wechselt zwischen Karten und DataGrid", async () => 
   await waitFor(() => {
     expect(screen.queryByRole("grid")).not.toBeInTheDocument();
   });
+});
+
+test("8b – Listenansicht zeigt die Werkzeugleiste des DataGrids", async () => {
+  // Seit MUI X 8 erscheint die Leiste nur mit `showToolbar`
+  renderPage();
+  await screen.findByText("Sommerlager");
+
+  await userEvent.click(screen.getByRole("button", {name: /listenansicht/i}));
+
+  await waitFor(() => {
+    expect(screen.getByRole("grid")).toBeInTheDocument();
+  });
+  expect(screen.getByRole("toolbar")).toBeInTheDocument();
+  expect(screen.getByRole("button", {name: /spalten/i})).toBeInTheDocument();
+  expect(screen.getByRole("button", {name: /filter/i})).toBeInTheDocument();
+  expect(screen.getByRole("button", {name: /export/i})).toBeInTheDocument();
 });
 
 test("9 – Fehler beim Laden zeigt AlertMessage", async () => {

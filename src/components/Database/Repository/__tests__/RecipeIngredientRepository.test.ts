@@ -15,16 +15,18 @@ import {createSupabaseMock, createQueryMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual("../../../Shared/sessionStorageHandler.class");
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -111,7 +113,9 @@ describe("RecipeIngredientRepository", () => {
   });
 
   test("getCacheConfig() gibt RECIPE_INGREDIENT zurück", () => {
-    expect(repo.getCacheConfig()).toBe(STORAGE_OBJECT_PROPERTY.RECIPE_INGREDIENT);
+    expect(repo.getCacheConfig()).toBe(
+      STORAGE_OBJECT_PROPERTY.RECIPE_INGREDIENT,
+    );
   });
 
   /* ------------------------------------------
@@ -163,7 +167,7 @@ describe("RecipeIngredientRepository", () => {
   // ------------------------------------------ */
   describe("getIngredientsForRecipe()", () => {
     test("Lädt Zutaten sortiert nach sort_order", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [testRow, testSectionRow],
         error: null,
       });
@@ -171,8 +175,13 @@ describe("RecipeIngredientRepository", () => {
       const result = await repo.getIngredientsForRecipe("recipe-uuid-001");
 
       // Liest von der View statt der Basistabelle
-      expect(supabaseMock.client.from).toHaveBeenCalledWith("recipe_ingredients_with_names");
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("recipe_id", "recipe-uuid-001");
+      expect(supabaseMock.client.from).toHaveBeenCalledWith(
+        "recipe_ingredients_with_names",
+      );
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "recipe_id",
+        "recipe-uuid-001",
+      );
       expect(supabaseMock.queryMock.order).toHaveBeenCalledWith("sort_order", {
         ascending: true,
       });
@@ -182,7 +191,7 @@ describe("RecipeIngredientRepository", () => {
     });
 
     test("Gibt leeres Array zurück wenn keine Zutaten vorhanden", async () => {
-      supabaseMock.queryMock.order = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.order = vi.fn().mockResolvedValue({
         data: [],
         error: null,
       });
@@ -202,23 +211,29 @@ describe("RecipeIngredientRepository", () => {
       // 2. batchUpsert (Tabelle) — upsert().select()
       // 3. getIngredientsForRecipe (View) — Reload
       const loadMock1 = createQueryMock();
-      loadMock1.order = jest.fn().mockResolvedValue({data: [], error: null});
+      loadMock1.order = vi.fn().mockResolvedValue({data: [], error: null});
 
       const upsertMock = createQueryMock();
-      upsertMock.select = jest.fn().mockResolvedValue({
+      upsertMock.select = vi.fn().mockResolvedValue({
         data: [testRow],
         error: null,
       });
 
       const loadMock2 = createQueryMock();
-      loadMock2.order = jest.fn().mockResolvedValue({data: [testRow], error: null});
+      loadMock2.order = vi
+        .fn()
+        .mockResolvedValue({data: [testRow], error: null});
 
       supabaseMock.client.from
-        .mockReturnValueOnce(loadMock1)   // 1. getIngredientsForRecipe
-        .mockReturnValueOnce(upsertMock)  // 2. batchUpsert
-        .mockReturnValueOnce(loadMock2);  // 3. getIngredientsForRecipe (Reload)
+        .mockReturnValueOnce(loadMock1) // 1. getIngredientsForRecipe
+        .mockReturnValueOnce(upsertMock) // 2. batchUpsert
+        .mockReturnValueOnce(loadMock2); // 3. getIngredientsForRecipe (Reload)
 
-      const result = await repo.saveAllForRecipe("recipe-uuid-001", [testDomain], authUser);
+      const result = await repo.saveAllForRecipe(
+        "recipe-uuid-001",
+        [testDomain],
+        authUser,
+      );
 
       expect(upsertMock.upsert).toHaveBeenCalledTimes(1);
       const upsertArg = upsertMock.upsert.mock.calls[0][0];
@@ -237,37 +252,40 @@ describe("RecipeIngredientRepository", () => {
       // 3. batchUpsert (Tabelle) — upsert().select()
       // 4. getIngredientsForRecipe (View) — Reload
       const loadMock1 = createQueryMock();
-      loadMock1.order = jest.fn().mockResolvedValue({
+      loadMock1.order = vi.fn().mockResolvedValue({
         data: [{...testRow, id: "ing-uuid-old"}],
         error: null,
       });
 
       const deleteMock = createQueryMock();
-      deleteMock.in = jest.fn().mockResolvedValue({error: null});
+      deleteMock.in = vi.fn().mockResolvedValue({error: null});
 
       const upsertMock = createQueryMock();
-      upsertMock.select = jest.fn().mockResolvedValue({
+      upsertMock.select = vi.fn().mockResolvedValue({
         data: [testRow],
         error: null,
       });
 
       const loadMock2 = createQueryMock();
-      loadMock2.order = jest.fn().mockResolvedValue({data: [testRow], error: null});
+      loadMock2.order = vi
+        .fn()
+        .mockResolvedValue({data: [testRow], error: null});
 
       supabaseMock.client.from
-        .mockReturnValueOnce(loadMock1)   // 1. getIngredientsForRecipe
-        .mockReturnValueOnce(deleteMock)  // 2. batchRemove
-        .mockReturnValueOnce(upsertMock)  // 3. batchUpsert
-        .mockReturnValueOnce(loadMock2);  // 4. getIngredientsForRecipe (Reload)
+        .mockReturnValueOnce(loadMock1) // 1. getIngredientsForRecipe
+        .mockReturnValueOnce(deleteMock) // 2. batchRemove
+        .mockReturnValueOnce(upsertMock) // 3. batchUpsert
+        .mockReturnValueOnce(loadMock2); // 4. getIngredientsForRecipe (Reload)
 
-      const result = await repo.saveAllForRecipe("recipe-uuid-001", [testDomain], authUser);
+      const result = await repo.saveAllForRecipe(
+        "recipe-uuid-001",
+        [testDomain],
+        authUser,
+      );
 
       // batchRemove: delete().in() für die entfernte Zeile
       expect(deleteMock.delete).toHaveBeenCalled();
-      expect(deleteMock.in).toHaveBeenCalledWith(
-        "id",
-        ["ing-uuid-old"],
-      );
+      expect(deleteMock.in).toHaveBeenCalledWith("id", ["ing-uuid-old"]);
       // batchUpsert: ein Aufruf mit allen Zeilen
       expect(upsertMock.upsert).toHaveBeenCalledTimes(1);
       expect(result).toHaveLength(1);

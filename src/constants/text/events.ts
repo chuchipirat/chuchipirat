@@ -64,6 +64,8 @@ export const ERROR_EVENT_MUST_HAVE_MIN_ONE_DATE =
   "Der Anlass muss mindestens eine Zeitscheibe (Von-/Bis-Datum) haben.";
 export const ERROR_FROM_DATE_EMPTY = "Von-Datum darf nicht leer sein";
 export const ERROR_TO_DATE_EMPTY = "Bis-Datum darf nicht leer sein";
+export const ERROR_FROM_DATE_INVALID = "Von-Datum ist ungültig";
+export const ERROR_TO_DATE_INVALID = "Bis-Datum ist ungültig";
 export const ERROR_FROM_DATE_BIGGER_THAN_TO_DATE =
   "Das Von-Datum ist grösser als das Bis-Datum";
 export const ERROR_FORM_VALIDATION =

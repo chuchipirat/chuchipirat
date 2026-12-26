@@ -1,5 +1,9 @@
 import React from "react";
-import {Box, Button, Container, Fade, Typography} from "@mui/material";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Container from "@mui/material/Container";
+import Fade from "@mui/material/Fade";
+import Typography from "@mui/material/Typography";
 import {darken, lighten} from "@mui/system";
 
 import {
@@ -43,7 +47,11 @@ const CtaSectionBase = ({onSignIn, onSignUp}: CtaSectionProps) => {
       <Container maxWidth="sm">
         <Fade in={isVisible} timeout={800}>
           <Box>
-            <Typography variant="h4" component="h2" sx={{fontWeight: 700, mb: 2}}>
+            <Typography
+              variant="h4"
+              component="h2"
+              sx={{fontWeight: 700, mb: 2}}
+            >
               {TEXT_CTA_TITLE}
             </Typography>
             <Typography variant="h6" sx={{mb: 4, opacity: 0.9}}>

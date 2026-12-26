@@ -15,17 +15,15 @@ import React, {useState, useCallback} from "react";
 import {trackEvent} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
 
-import {
-  Stack,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-  Button,
-  Typography,
-  Backdrop,
-  CircularProgress,
-  Alert,
-} from "@mui/material";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import Button from "@mui/material/Button";
+import Typography from "@mui/material/Typography";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Alert from "@mui/material/Alert";
 
 import {supabase} from "../Database/supabaseClient";
 import {useAuthUser} from "../Session/authUserContext";
@@ -242,7 +240,9 @@ const DonationForm = ({
             }
           }}
           multiline
-          rows={2}
+          // minRows statt rows: rows fixiert die Höhe (minRows = maxRows), dann
+          // zeichnet iOS Safari Notch und Text erst nach dem Überlaufen neu
+          minRows={2}
           slotProps={{htmlInput: {maxLength: 200}}}
           helperText={`${message.length}/200`}
           size="small"
@@ -250,7 +250,12 @@ const DonationForm = ({
         />
 
         {/* Spender-Info (read-only) */}
-        <Typography variant="body2" color="text.secondary">
+        <Typography
+          variant="body2"
+          sx={{
+            color: "text.secondary",
+          }}
+        >
           Spender*in: {authUser.publicProfile.displayName} ({authUser.email})
         </Typography>
 

@@ -1,19 +1,28 @@
 import React from "react";
 
 import TextField from "@mui/material/TextField";
+import Autocomplete from "@mui/material/Autocomplete";
 import {
-  Autocomplete,
   AutocompleteChangeReason,
   createFilterOptions,
-} from "@mui/material";
+} from "@mui/material/Autocomplete";
 
 import {IngredientProduct} from "../Recipe/recipe.class";
-import {Product, DietProperties, createEmptyProduct} from "./product.types";
-import {ProductDepartment} from "./product.types";
-import {Unit} from "../Unit/unit.class";
-import {Utils} from "../Shared/utils.class";
-import {ADD, INGREDIENT} from "../../constants/text";
+import {Product, createEmptyProduct} from "./product.types";
+import {
+  ADD as TEXT_ADD,
+  INGREDIENT as TEXT_INGREDIENT,
+  NAME_CHECK_DID_YOU_MEAN as TEXT_NAME_CHECK_DID_YOU_MEAN,
+} from "../../constants/text";
 import {TextFieldSize} from "../../constants/defaultValues";
+import {NameCheckBase} from "./NameCheck/nameCheck.types";
+import {
+  buildDropdownOptions,
+  DropdownGroup,
+  DropdownOption,
+  withoutDropdownGroup,
+} from "./NameCheck/dropdownOptions";
+import {DropdownGroupList} from "./NameCheck/dropdownGroupList";
 
 /**
  * Props fuer die Produkt-Autocomplete-Komponente.
@@ -24,6 +33,7 @@ import {TextFieldSize} from "../../constants/defaultValues";
  * @param label - Optionales Label fuer das Textfeld (Standard: "Zutat").
  * @param allowCreateNewProduct - Ob die Option "Hinzufuegen" angezeigt wird (Standard: true).
  * @param size - Groesse des Textfelds (Standard: medium).
+ * @param checkBase - Prüfung der Seite; mit ihr schlägt das Dropdown bei wenigen Treffern Produkte vor.
  * @param onChange - Callback bei Aenderung der Auswahl.
  */
 interface ProductAutocompleteProps {
@@ -33,6 +43,7 @@ interface ProductAutocompleteProps {
   label?: string;
   allowCreateNewProduct?: boolean;
   size?: TextFieldSize;
+  checkBase?: NameCheckBase | null;
   onChange: (
     event: React.ChangeEvent<HTMLInputElement>,
     newValue: string | Product | null,
@@ -41,23 +52,8 @@ interface ProductAutocompleteProps {
   ) => void;
 }
 
-/**
- * Hilfstyp fuer die Sortierung der gefilterten Produkte.
- */
-interface FilterHelpWithSortRank {
-  uid: string;
-  name: string;
-  department: ProductDepartment;
-  shoppingUnit: Unit["key"];
-  dietProperties: DietProperties;
-  usable: boolean;
-  qaChecked: boolean;
-  qaCheckedAt: string | null;
-  sortRank?: number;
-}
-
 // Filter-Instanz auf Modul-Ebene erstellen (Performance: nicht bei jedem Render)
-const productFilter = createFilterOptions<Product>();
+const productFilter = createFilterOptions<DropdownOption<Product>>();
 
 /**
  * Autocomplete-Feld fuer die Produkt-/Zutatenauswahl.
@@ -70,13 +66,14 @@ const ProductAutocomplete = ({
   componentKey,
   product,
   products,
-  label = INGREDIENT,
+  label = TEXT_INGREDIENT,
   onChange,
   allowCreateNewProduct = true,
   size = TextFieldSize.medium,
+  checkBase,
 }: ProductAutocompleteProps) => {
   return (
-    <Autocomplete
+    <Autocomplete<DropdownOption<Product>, false, false, true>
       id={"product_" + componentKey}
       key={"product_" + componentKey}
       // `product` kann bei einem desynchronisierten Rezept-Editor-State
@@ -88,55 +85,37 @@ const ProductAutocomplete = ({
       onChange={(event, newValue, reason) => {
         onChange(
           event as unknown as React.ChangeEvent<HTMLInputElement>,
-          newValue,
+          newValue && typeof newValue !== "string"
+            ? withoutDropdownGroup(newValue)
+            : newValue,
           reason,
           "product_" + componentKey,
         );
       }}
-      filterOptions={(options, params) => {
-        let filtered = productFilter(options, params) as Product[];
-        if (
-          params.inputValue !== "" &&
-          // Sicherstellen, dass kein Produkt mit gleichem Namen erfasst wird
-          products.find(
-            (existingProduct) =>
-              existingProduct.name.toLowerCase() ===
-              params.inputValue.toLowerCase(),
-          ) === undefined &&
-          !params.inputValue.endsWith(ADD)
-        ) {
-          if (allowCreateNewProduct) {
-            // Hinzufuegen-Moeglichkeit auch als Produkt reinschmuggeln
-            const newProduct = {
-              ...createEmptyProduct(),
-              name: `"${params.inputValue}" ${ADD}`,
-            };
-            filtered.push(newProduct);
-          }
-        }
-        // So sortieren, dass Zutaten, die mit den gleichen Zeichen beginnen
-        // vorher angezeigt werden (Salz vor Erdnuesse, gesalzen)
-        let tempFiltered = filtered.map((entry) => {
-          const sortRank =
-            entry.name
-              .substring(0, params.inputValue.length)
-              .toLowerCase() === params.inputValue.toLowerCase()
-              ? 1
-              : 100;
-
-          return {...entry, sortRank};
-        }) as FilterHelpWithSortRank[];
-
-        tempFiltered = Utils.sortArray({
-          array: tempFiltered,
-          attributeName: "sortRank",
-        });
-        filtered = tempFiltered.map((entry) => {
-          delete entry.sortRank;
-          return entry;
-        });
-        return filtered;
-      }}
+      filterOptions={(options, params) =>
+        buildDropdownOptions({
+          filtered: productFilter(options, params),
+          items: products,
+          inputValue: params.inputValue,
+          checkBase,
+          createAddOption: allowCreateNewProduct
+            ? (inputValue) => ({
+                ...createEmptyProduct(),
+                name: `"${inputValue}" ${TEXT_ADD}`,
+              })
+            : undefined,
+        })
+      }
+      groupBy={(option) =>
+        option.dropdownGroup === DropdownGroup.SUGGESTION
+          ? TEXT_NAME_CHECK_DID_YOU_MEAN
+          : ""
+      }
+      renderGroup={(params) => (
+        <DropdownGroupList key={params.key} group={params.group}>
+          {params.children}
+        </DropdownGroupList>
+      )}
       selectOnFocus
       clearOnBlur
       handleHomeEndKeys
@@ -155,7 +134,7 @@ const ProductAutocomplete = ({
           return option;
         }
 
-        if (option.name.endsWith(ADD)) {
+        if (option.name.endsWith(TEXT_ADD)) {
           const words = option.name.match('".*"');
           if (words && words.length >= 0) {
             return words[0].slice(1, -1);
@@ -164,7 +143,6 @@ const ProductAutocomplete = ({
         return option.name;
       }}
       renderOption={(props, option) => {
-        // eslint-disable-next-line react/prop-types
         const {key, ...optionProps} = props;
         return (
           <li key={key} {...optionProps}>

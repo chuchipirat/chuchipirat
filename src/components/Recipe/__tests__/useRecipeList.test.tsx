@@ -1,6 +1,7 @@
 /**
  * Unit-Tests für den Hook useRecipeList (seitenweise Rezeptliste).
  */
+import type {Mock} from "vitest";
 import React from "react";
 import {renderHook, act} from "@testing-library/react";
 import * as Sentry from "@sentry/react";
@@ -15,24 +16,23 @@ import type {
 import {Diet} from "../../Product/product.types";
 import {INITIAL_SEARCH_SETTINGS, SearchSettings} from "../recipeList.types";
 import {RecipeListCacheEntry} from "../recipeListCache";
-import {
-  buildRecipeListQuery,
-  getRecipeListQueryKey,
-} from "../recipeListUtils";
+import {buildRecipeListQuery, getRecipeListQueryKey} from "../recipeListUtils";
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 /* ===================================================================
 // ======================== Hilfsmittel ===============================
 // =================================================================== */
 
-const mockListRecipeShorts = jest.fn();
+const mockListRecipeShorts = vi.fn();
 const mockDatabase = {
   recipes: {listRecipeShorts: mockListRecipeShorts},
 } as unknown as DatabaseService;
 
 const wrapper = ({children}: {children: React.ReactNode}) => (
-  <DatabaseContext.Provider value={mockDatabase}>{children}</DatabaseContext.Provider>
+  <DatabaseContext.Provider value={mockDatabase}>
+    {children}
+  </DatabaseContext.Provider>
 );
 
 /** Kurzrezept, wie es das Repository liefert. */
@@ -57,9 +57,15 @@ const createDomain = (index: number, name?: string): RecipeShortDomain => ({
 /** Baut eine Seite der Datenbank aus Nummern. */
 const createPage = (
   indices: number[],
-  options: {hasMore?: boolean; total?: number | null; names?: Record<number, string>} = {},
+  options: {
+    hasMore?: boolean;
+    total?: number | null;
+    names?: Record<number, string>;
+  } = {},
 ): RecipeListPage => {
-  const recipes = indices.map((index) => createDomain(index, options.names?.[index]));
+  const recipes = indices.map((index) =>
+    createDomain(index, options.names?.[index]),
+  );
   const last = recipes[recipes.length - 1];
   const hasMore = options.hasMore ?? false;
   return {
@@ -81,7 +87,9 @@ const createDeferred = <T,>() => {
   return {promise, resolve, reject};
 };
 
-const settingsWith = (overrides: Partial<SearchSettings> = {}): SearchSettings => ({
+const settingsWith = (
+  overrides: Partial<SearchSettings> = {},
+): SearchSettings => ({
   ...INITIAL_SEARCH_SETTINGS,
   ...overrides,
 });
@@ -95,7 +103,8 @@ type HookProps = {
 
 const renderList = (initial: HookProps = {searchSettings: settingsWith()}) =>
   renderHook(
-    (props: HookProps) => useRecipeList({userId: "user-1", debounceMs: 300, ...props}),
+    (props: HookProps) =>
+      useRecipeList({userId: "user-1", debounceMs: 300, ...props}),
     {wrapper, initialProps: initial},
   );
 
@@ -109,28 +118,33 @@ const flush = async () => {
 /** Simulierter IntersectionObserver (jsdom kennt keinen). */
 let observers: {
   callback: IntersectionObserverCallback;
-  observe: jest.Mock;
-  disconnect: jest.Mock;
+  observe: Mock;
+  disconnect: Mock;
 }[] = [];
 
 beforeEach(() => {
-  jest.useFakeTimers();
-  jest.clearAllMocks();
+  vi.useFakeTimers();
+  vi.clearAllMocks();
   sessionStorage.clear();
   observers = [];
   (global as unknown as {IntersectionObserver: unknown}).IntersectionObserver =
     class {
-      observe = jest.fn();
-      disconnect = jest.fn();
+      observe = vi.fn();
+      disconnect = vi.fn();
       constructor(callback: IntersectionObserverCallback) {
-        observers.push({callback, observe: this.observe, disconnect: this.disconnect});
+        observers.push({
+          callback,
+          observe: this.observe,
+          disconnect: this.disconnect,
+        });
       }
     };
 });
 
 afterEach(() => {
-  jest.useRealTimers();
-  delete (global as unknown as {IntersectionObserver?: unknown}).IntersectionObserver;
+  vi.useRealTimers();
+  delete (global as unknown as {IntersectionObserver?: unknown})
+    .IntersectionObserver;
 });
 
 /* ===================================================================
@@ -139,7 +153,9 @@ afterEach(() => {
 
 describe("useRecipeList — erste Seite", () => {
   test("lädt beim Start die erste Seite und meldet Gesamtzahl und weitere Seiten", async () => {
-    mockListRecipeShorts.mockResolvedValue(createPage([1, 2, 3], {hasMore: true, total: 57}));
+    mockListRecipeShorts.mockResolvedValue(
+      createPage([1, 2, 3], {hasMore: true, total: 57}),
+    );
     const {result} = renderList();
 
     expect(result.current.isProvisional).toBe(true);
@@ -149,11 +165,18 @@ describe("useRecipeList — erste Seite", () => {
     await flush();
 
     expect(result.current.isProvisional).toBe(false);
-    expect(result.current.recipes.map((recipe) => recipe.uid)).toEqual(["r001", "r002", "r003"]);
+    expect(result.current.recipes.map((recipe) => recipe.uid)).toEqual([
+      "r001",
+      "r002",
+      "r003",
+    ]);
     expect(result.current.total).toBe(57);
     expect(result.current.hasMore).toBe(true);
     expect(mockListRecipeShorts).toHaveBeenCalledTimes(1);
-    expect(mockListRecipeShorts.mock.calls[0][0]).toMatchObject({scope: "all", limit: 24});
+    expect(mockListRecipeShorts.mock.calls[0][0]).toMatchObject({
+      scope: "all",
+      limit: 24,
+    });
     expect(mockListRecipeShorts.mock.calls[0][1]).toBeInstanceOf(AbortSignal);
   });
 
@@ -187,7 +210,10 @@ describe("useRecipeList — erste Seite", () => {
 describe("useRecipeList — enabled", () => {
   test("lädt nichts, solange enabled=false (Schublade geschlossen), und startet beim Aktivieren", async () => {
     mockListRecipeShorts.mockResolvedValue(createPage([1, 2], {total: 2}));
-    const {result, rerender} = renderList({searchSettings: settingsWith(), enabled: false});
+    const {result, rerender} = renderList({
+      searchSettings: settingsWith(),
+      enabled: false,
+    });
     await flush();
     expect(mockListRecipeShorts).not.toHaveBeenCalled();
     expect(result.current.recipes).toEqual([]);
@@ -201,7 +227,10 @@ describe("useRecipeList — enabled", () => {
 
   test("schliessen und wieder öffnen lädt nicht erneut", async () => {
     mockListRecipeShorts.mockResolvedValue(createPage([1], {total: 1}));
-    const {result, rerender} = renderList({searchSettings: settingsWith(), enabled: true});
+    const {result, rerender} = renderList({
+      searchSettings: settingsWith(),
+      enabled: true,
+    });
     await flush();
 
     rerender({searchSettings: settingsWith(), enabled: false});
@@ -215,11 +244,15 @@ describe("useRecipeList — enabled", () => {
 
 describe("useRecipeList — weitere Seiten", () => {
   test("loadMore hängt die nächste Seite an (mit Cursor) und ignoriert Duplikate", async () => {
-    mockListRecipeShorts.mockResolvedValueOnce(createPage([1, 2], {hasMore: true, total: 4}));
+    mockListRecipeShorts.mockResolvedValueOnce(
+      createPage([1, 2], {hasMore: true, total: 4}),
+    );
     const {result} = renderList();
     await flush();
 
-    mockListRecipeShorts.mockResolvedValueOnce(createPage([2, 3, 4], {hasMore: false}));
+    mockListRecipeShorts.mockResolvedValueOnce(
+      createPage([2, 3, 4], {hasMore: false}),
+    );
     act(() => result.current.loadMore());
     await flush();
 
@@ -237,7 +270,9 @@ describe("useRecipeList — weitere Seiten", () => {
   });
 
   test("startet keine zweite Seite, solange eine läuft", async () => {
-    mockListRecipeShorts.mockResolvedValueOnce(createPage([1], {hasMore: true}));
+    mockListRecipeShorts.mockResolvedValueOnce(
+      createPage([1], {hasMore: true}),
+    );
     const {result} = renderList();
     await flush();
 
@@ -254,7 +289,9 @@ describe("useRecipeList — weitere Seiten", () => {
   });
 
   test("nichts zu laden am Ende der Liste", async () => {
-    mockListRecipeShorts.mockResolvedValueOnce(createPage([1], {hasMore: false}));
+    mockListRecipeShorts.mockResolvedValueOnce(
+      createPage([1], {hasMore: false}),
+    );
     const {result} = renderList();
     await flush();
 
@@ -264,7 +301,9 @@ describe("useRecipeList — weitere Seiten", () => {
   });
 
   test("Fehler beim Nachladen wird gemeldet, ein erneutes loadMore versucht es wieder", async () => {
-    mockListRecipeShorts.mockResolvedValueOnce(createPage([1], {hasMore: true}));
+    mockListRecipeShorts.mockResolvedValueOnce(
+      createPage([1], {hasMore: true}),
+    );
     const {result} = renderList();
     await flush();
 
@@ -303,7 +342,9 @@ describe("useRecipeList — Fehlerbehandlung (CHUCHIPIRAT-HZ)", () => {
   });
 
   test("Netzaussetzer beim Nachladen: angezeigt, nicht gemeldet", async () => {
-    mockListRecipeShorts.mockResolvedValueOnce(createPage([1], {hasMore: true}));
+    mockListRecipeShorts.mockResolvedValueOnce(
+      createPage([1], {hasMore: true}),
+    );
     const {result} = renderList();
     await flush();
 
@@ -332,7 +373,9 @@ describe("useRecipeList — Fehlerbehandlung (CHUCHIPIRAT-HZ)", () => {
 
 describe("useRecipeList — Prefetch beim Scrollen", () => {
   test("ein sichtbares Listenende lädt die nächste Seite, ein unsichtbares nicht", async () => {
-    mockListRecipeShorts.mockResolvedValueOnce(createPage([1, 2], {hasMore: true}));
+    mockListRecipeShorts.mockResolvedValueOnce(
+      createPage([1, 2], {hasMore: true}),
+    );
     const {result} = renderList();
     await flush();
 
@@ -340,11 +383,21 @@ describe("useRecipeList — Prefetch beim Scrollen", () => {
     const observer = observers[observers.length - 1];
     expect(observer.observe).toHaveBeenCalled();
 
-    act(() => observer.callback([{isIntersecting: false}] as IntersectionObserverEntry[], {} as IntersectionObserver));
+    act(() =>
+      observer.callback(
+        [{isIntersecting: false}] as IntersectionObserverEntry[],
+        {} as IntersectionObserver,
+      ),
+    );
     expect(mockListRecipeShorts).toHaveBeenCalledTimes(1);
 
     mockListRecipeShorts.mockResolvedValueOnce(createPage([3]));
-    act(() => observer.callback([{isIntersecting: true}] as IntersectionObserverEntry[], {} as IntersectionObserver));
+    act(() =>
+      observer.callback(
+        [{isIntersecting: true}] as IntersectionObserverEntry[],
+        {} as IntersectionObserver,
+      ),
+    );
     await flush();
 
     expect(mockListRecipeShorts).toHaveBeenCalledTimes(2);
@@ -352,13 +405,17 @@ describe("useRecipeList — Prefetch beim Scrollen", () => {
   });
 
   test("beobachtet nach jeder Seite neu (Ende noch sichtbar → gleich weiter)", async () => {
-    mockListRecipeShorts.mockResolvedValueOnce(createPage([1], {hasMore: true}));
+    mockListRecipeShorts.mockResolvedValueOnce(
+      createPage([1], {hasMore: true}),
+    );
     const {result} = renderList();
     await flush();
     act(() => result.current.sentinelRef(document.createElement("div")));
     const before = observers.length;
 
-    mockListRecipeShorts.mockResolvedValueOnce(createPage([2], {hasMore: true}));
+    mockListRecipeShorts.mockResolvedValueOnce(
+      createPage([2], {hasMore: true}),
+    );
     act(() => result.current.loadMore());
     await flush();
 
@@ -366,7 +423,9 @@ describe("useRecipeList — Prefetch beim Scrollen", () => {
   });
 
   test("beobachtet nichts mehr, wenn die Liste zu Ende ist", async () => {
-    mockListRecipeShorts.mockResolvedValueOnce(createPage([1], {hasMore: false}));
+    mockListRecipeShorts.mockResolvedValueOnce(
+      createPage([1], {hasMore: false}),
+    );
     const {result} = renderList();
     await flush();
 
@@ -395,22 +454,32 @@ describe("useRecipeList — Suche und Filter", () => {
     rerender({searchSettings: settingsWith({searchString: "hornli"})});
 
     expect(result.current.isProvisional).toBe(true);
-    expect(result.current.recipes.map((recipe) => recipe.name)).toEqual(["Hörnli und Ghackets"]);
+    expect(result.current.recipes.map((recipe) => recipe.name)).toEqual([
+      "Hörnli und Ghackets",
+    ]);
     expect(result.current.total).toBeNull();
     expect(mockListRecipeShorts).toHaveBeenCalledTimes(1);
 
     mockListRecipeShorts.mockResolvedValueOnce(
-      createPage([1, 9], {total: 2, names: {1: "Hörnli und Ghackets", 9: "Hörnli Auflauf"}}),
+      createPage([1, 9], {
+        total: 2,
+        names: {1: "Hörnli und Ghackets", 9: "Hörnli Auflauf"},
+      }),
     );
     await act(async () => {
-      jest.advanceTimersByTime(300);
+      vi.advanceTimersByTime(300);
     });
     await flush();
 
     expect(mockListRecipeShorts).toHaveBeenCalledTimes(2);
-    expect(mockListRecipeShorts.mock.calls[1][0]).toMatchObject({searchText: "hornli"});
+    expect(mockListRecipeShorts.mock.calls[1][0]).toMatchObject({
+      searchText: "hornli",
+    });
     expect(result.current.isProvisional).toBe(false);
-    expect(result.current.recipes.map((recipe) => recipe.uid)).toEqual(["r001", "r009"]);
+    expect(result.current.recipes.map((recipe) => recipe.uid)).toEqual([
+      "r001",
+      "r009",
+    ]);
     expect(result.current.total).toBe(2);
   });
 
@@ -424,23 +493,27 @@ describe("useRecipeList — Suche und Filter", () => {
 
     rerender({searchSettings: settingsWith({searchString: "sp"})});
     await act(async () => {
-      jest.advanceTimersByTime(300);
+      vi.advanceTimersByTime(300);
     });
     const firstSignal = mockListRecipeShorts.mock.calls[1][1] as AbortSignal;
 
     rerender({searchSettings: settingsWith({searchString: "spa"})});
     await act(async () => {
-      jest.advanceTimersByTime(300);
+      vi.advanceTimersByTime(300);
     });
 
     expect(firstSignal.aborted).toBe(true);
     first.resolve(createPage([7], {total: 1, names: {7: "Spätzli"}}));
     await flush();
-    expect(result.current.recipes.map((recipe) => recipe.name)).not.toContain("Spätzli");
+    expect(result.current.recipes.map((recipe) => recipe.name)).not.toContain(
+      "Spätzli",
+    );
 
     second.resolve(createPage([2], {total: 1, names: {2: "Spaghetti"}}));
     await flush();
-    expect(result.current.recipes.map((recipe) => recipe.name)).toEqual(["Spaghetti"]);
+    expect(result.current.recipes.map((recipe) => recipe.name)).toEqual([
+      "Spaghetti",
+    ]);
     expect(result.current.isProvisional).toBe(false);
   });
 
@@ -451,22 +524,26 @@ describe("useRecipeList — Suche und Filter", () => {
     rerender({searchSettings: settingsWith({diet: Diet.Vegan})});
 
     expect(mockListRecipeShorts).toHaveBeenCalledTimes(2);
-    expect(mockListRecipeShorts.mock.calls[1][0]).toMatchObject({diet: Diet.Vegan});
+    expect(mockListRecipeShorts.mock.calls[1][0]).toMatchObject({
+      diet: Diet.Vegan,
+    });
   });
 
   test("Zurück zu einer früheren Abfrage: sofort da, keine neue Anfrage", async () => {
     const {result, rerender} = await loadInitial();
-    mockListRecipeShorts.mockResolvedValueOnce(createPage([2], {total: 1, names: {2: "Spaghetti"}}));
+    mockListRecipeShorts.mockResolvedValueOnce(
+      createPage([2], {total: 1, names: {2: "Spaghetti"}}),
+    );
     rerender({searchSettings: settingsWith({searchString: "spa"})});
     await act(async () => {
-      jest.advanceTimersByTime(300);
+      vi.advanceTimersByTime(300);
     });
     await flush();
     expect(mockListRecipeShorts).toHaveBeenCalledTimes(2);
 
     rerender({searchSettings: settingsWith({searchString: ""})});
     await act(async () => {
-      jest.advanceTimersByTime(300);
+      vi.advanceTimersByTime(300);
     });
 
     expect(mockListRecipeShorts).toHaveBeenCalledTimes(2);
@@ -490,7 +567,9 @@ describe("useRecipeList — Suche und Filter", () => {
 
 describe("useRecipeList — Zwischenspeicher", () => {
   const initialSettings = settingsWith();
-  const initialKey = getRecipeListQueryKey(buildRecipeListQuery(initialSettings));
+  const initialKey = getRecipeListQueryKey(
+    buildRecipeListQuery(initialSettings),
+  );
 
   const cacheEntry = (queryKey: string): RecipeListCacheEntry => ({
     userId: "user-1",
@@ -552,11 +631,15 @@ describe("useRecipeList — Zwischenspeicher", () => {
   });
 
   test("mit useCache wird der geladene Stand im sessionStorage gemerkt", async () => {
-    mockListRecipeShorts.mockResolvedValueOnce(createPage([1, 2], {hasMore: true, total: 9}));
+    mockListRecipeShorts.mockResolvedValueOnce(
+      createPage([1, 2], {hasMore: true, total: 9}),
+    );
     renderList({searchSettings: initialSettings, useCache: true});
     await flush();
 
-    const stored = JSON.parse(sessionStorage.getItem("recipeListCacheV2") as string);
+    const stored = JSON.parse(
+      sessionStorage.getItem("recipeListCacheV2") as string,
+    );
     expect(stored.queryKey).toBe(initialKey);
     expect(stored.recipes).toHaveLength(2);
     expect(stored.total).toBe(9);

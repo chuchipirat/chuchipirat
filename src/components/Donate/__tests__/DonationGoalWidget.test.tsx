@@ -10,8 +10,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {DonationGoalSection, DonationGoalStats} from "../donation.types";
 
 /* ===================================================================
@@ -19,11 +17,11 @@ import {DonationGoalSection, DonationGoalStats} from "../donation.types";
 // =================================================================== */
 
 /** Mock: getGoalSections und getDonationGoalStats. */
-const mockGetGoalSections = jest.fn();
-const mockGetDonationGoalStats = jest.fn();
+const mockGetGoalSections = vi.fn();
+const mockGetDonationGoalStats = vi.fn();
 
 /** Mock: useDatabase — liefert das donations-Repository. */
-jest.mock("../../Database/DatabaseContext", () => ({
+vi.mock("../../Database/DatabaseContext", () => ({
   useDatabase: () => ({
     donations: {
       getGoalSections: mockGetGoalSections,
@@ -40,8 +38,22 @@ import {DonationGoalWidget} from "../DonationGoalWidget";
 
 /** Beispiel-Abschnitte mit 2 Sektionen. */
 const mockSections: DonationGoalSection[] = [
-  {id: "s1", label: "Server & Betrieb", targetCents: 40000, sortOrder: 1, year: 2026, details: "Server, Domain, E-Mail Service usw."},
-  {id: "s2", label: "Vereinskosten", targetCents: 20000, sortOrder: 2, year: 2026, details: "Administration, Kontoführungsgebühren usw."},
+  {
+    id: "s1",
+    label: "Server & Betrieb",
+    targetCents: 40000,
+    sortOrder: 1,
+    year: 2026,
+    details: "Server, Domain, E-Mail Service usw.",
+  },
+  {
+    id: "s2",
+    label: "Vereinskosten",
+    targetCents: 20000,
+    sortOrder: 2,
+    year: 2026,
+    details: "Administration, Kontoführungsgebühren usw.",
+  },
 ];
 
 /** Statistik: 400 CHF gesammelt, 5 Spender, 8 Spenden. */
@@ -132,9 +144,7 @@ describe("DonationGoalWidget", () => {
       await renderWidget();
 
       await waitFor(() => {
-        expect(
-          screen.getByText(/ehrenamtlich entwickelt/),
-        ).toBeInTheDocument();
+        expect(screen.getByText(/ehrenamtlich entwickelt/)).toBeInTheDocument();
       });
     });
 
@@ -148,9 +158,7 @@ describe("DonationGoalWidget", () => {
         expect(
           screen.getByText(/Server & Betrieb.*CHF 400/),
         ).toBeInTheDocument();
-        expect(
-          screen.getByText(/Vereinskosten.*CHF 200/),
-        ).toBeInTheDocument();
+        expect(screen.getByText(/Vereinskosten.*CHF 200/)).toBeInTheDocument();
       });
     });
 
@@ -195,9 +203,7 @@ describe("DonationGoalWidget", () => {
       await renderWidget();
 
       await waitFor(() => {
-        expect(
-          screen.getByText(/Jahresziel erreicht!/),
-        ).toBeInTheDocument();
+        expect(screen.getByText(/Jahresziel erreicht!/)).toBeInTheDocument();
       });
     });
 

@@ -4,7 +4,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter, useLocation} from "react-router";
 
@@ -29,50 +28,50 @@ import {
 // =================================================================== */
 
 /** Mock: Utils — Standardwerte für Testumgebung */
-jest.mock("../../Shared/utils.class", () => ({
+vi.mock("../../Shared/utils.class", () => ({
   Utils: {
-    isTestEnvironment: jest.fn(() => false),
-    isDevEnvironment: jest.fn(() => true),
-    isProductionEnvironment: jest.fn(() => false),
-    getEnvironment: jest.fn(() => "DEV"),
-    isUrl: jest.fn(() => false),
-    isEmail: jest.fn((email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),
-    getDomain: jest.fn(() => ""),
-    sortArray: jest.fn(({array}: {array: unknown[]}) => array),
-    generateUid: jest.fn(() => "mock-uid"),
+    isTestEnvironment: vi.fn(() => false),
+    isDevEnvironment: vi.fn(() => true),
+    isProductionEnvironment: vi.fn(() => false),
+    getEnvironment: vi.fn(() => "DEV"),
+    isUrl: vi.fn(() => false),
+    isEmail: vi.fn((email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),
+    getDomain: vi.fn(() => ""),
+    sortArray: vi.fn(({array}: {array: unknown[]}) => array),
+    generateUid: vi.fn(() => "mock-uid"),
   },
 }));
 
 /** Mock: useCustomStyles — gibt ein leeres Styles-Objekt zurueck. */
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({})),
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({})),
 }));
 
 /** Mock fuer AuthUser-Context — standardmaessig nicht eingeloggt */
 let mockAuthUser: {uid: string; email: string} | null = null;
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock fuer Sentry */
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 /** Mock fuer den AuthService (database.auth) */
-const mockAuthSignUp = jest.fn();
+const mockAuthSignUp = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
   auth: {
-    signInWithPassword: jest.fn(),
+    signInWithPassword: vi.fn(),
     signUp: mockAuthSignUp,
-    signOut: jest.fn(),
-    resetPassword: jest.fn(),
-    updatePassword: jest.fn(),
-    onAuthStateChange: jest.fn(),
-    getUser: jest.fn(),
-    getSession: jest.fn(),
+    signOut: vi.fn(),
+    resetPassword: vi.fn(),
+    updatePassword: vi.fn(),
+    onAuthStateChange: vi.fn(),
+    getUser: vi.fn(),
+    getSession: vi.fn(),
   },
   users: {},
   globalSettings: {
@@ -84,13 +83,13 @@ const mockDatabase = {
  * Mock: signUp.tsx ruft database.globalSettings.getSettings() auf.
  * Der Mock wird ueber mockDatabase.globalSettings bereitgestellt.
  */
-const mockGetSettings = jest.fn().mockResolvedValue({
+const mockGetSettings = vi.fn().mockResolvedValue({
   maintenanceMode: false,
   allowSignUp: true,
 });
 
 /** Mock: ImageRepository */
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({
       SIGN_IN_HEADER: "test-image.png",
@@ -99,17 +98,17 @@ jest.mock("../../../constants/imageRepository", () => ({
 }));
 
 /** Mock: PasswordStrengthMeter (vereinfacht) */
-jest.mock("../../Shared/passwordStrengthMeter", () => ({
+vi.mock("../../Shared/passwordStrengthMeter", () => ({
   PasswordStrengthMeter: ({password}: {password: string}) => (
     <div data-testid="password-strength">Staerke: {password.length}</div>
   ),
 }));
 
 /** Mock: PrivacyPolicyText und TermOfUseText */
-jest.mock("../../App/privacyPolicy", () => ({
+vi.mock("../../App/privacyPolicy", () => ({
   PrivacyPolicyText: () => <div>Datenschutztext</div>,
 }));
-jest.mock("../../App/termOfUse", () => ({
+vi.mock("../../App/termOfUse", () => ({
   TermOfUseText: () => <div>Nutzungsbedingungstext</div>,
 }));
 
@@ -175,7 +174,7 @@ const fillFormAndSubmit = async () => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockAuthUser = null;
   mockGetSettings.mockResolvedValue({
     maintenanceMode: false,
@@ -348,9 +347,7 @@ describe("SignUpPage", () => {
 
       await userEvent.type(screen.getByLabelText(/e-mail/i), "ungueltig");
 
-      expect(
-        screen.queryByText(/gültige E-Mail/i),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText(/gültige E-Mail/i)).not.toBeInTheDocument();
     });
 
     test("Validierungsfehler wird nach Blur bei ungueltiger E-Mail angezeigt", async () => {
@@ -400,6 +397,41 @@ describe("SignUpPage", () => {
   });
 
   describe("Fehlgeschlagene Registrierung", () => {
+    test("bestehende Adresse: Hinweis erscheint, keine Meldung an Sentry", async () => {
+      // Fehlerform aus Sentry (CHUCHIPIRAT-J3)
+      const error = Object.assign(new Error("User already registered"), {
+        name: "AuthApiError",
+        code: "user_already_exists",
+        status: 422,
+      });
+      mockAuthSignUp.mockRejectedValueOnce(error);
+      renderSignUpPage();
+
+      await fillFormAndSubmit();
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Es besteht bereits ein Account mit dieser Adresse.",
+      );
+      expect(Sentry.captureException).not.toHaveBeenCalled();
+    });
+
+    test("unerwarteter Fehler wird weiterhin an Sentry gemeldet (Gegenprobe)", async () => {
+      mockAuthSignUp.mockRejectedValueOnce(
+        Object.assign(new Error("Database error saving new user"), {
+          name: "AuthApiError",
+          code: "unexpected_failure",
+          status: 500,
+        }),
+      );
+      renderSignUpPage();
+
+      await fillFormAndSubmit();
+
+      await waitFor(() =>
+        expect(Sentry.captureException).toHaveBeenCalledTimes(1),
+      );
+    });
+
     test("Fehlermeldung wird bei API-Fehler angezeigt", async () => {
       const error = new Error("User already exists") as Error & {
         code: string;
@@ -486,13 +518,13 @@ describe("SignUpLink", () => {
 
 describe("DialogTermOfUse", () => {
   test("Dialog zeigt Nutzungsbedingungstext an wenn geoeffnet", () => {
-    render(<DialogTermOfUse open={true} onClose={jest.fn()} />);
+    render(<DialogTermOfUse open={true} onClose={vi.fn()} />);
 
     expect(screen.getByText(/Nutzungsbedingungstext/i)).toBeInTheDocument();
   });
 
   test("Dialog ist nicht sichtbar wenn geschlossen", () => {
-    render(<DialogTermOfUse open={false} onClose={jest.fn()} />);
+    render(<DialogTermOfUse open={false} onClose={vi.fn()} />);
 
     expect(
       screen.queryByText(/Nutzungsbedingungstext/i),
@@ -500,7 +532,7 @@ describe("DialogTermOfUse", () => {
   });
 
   test("Schliessen-Button ruft onClose auf", async () => {
-    const onClose = jest.fn();
+    const onClose = vi.fn();
     render(<DialogTermOfUse open={true} onClose={onClose} />);
 
     await userEvent.click(screen.getByRole("button", {name: /schliessen/i}));
@@ -510,19 +542,19 @@ describe("DialogTermOfUse", () => {
 
 describe("DialogPrivacyPolicy", () => {
   test("Dialog zeigt Datenschutztext an wenn geoeffnet", () => {
-    render(<DialogPrivacyPolicy open={true} onClose={jest.fn()} />);
+    render(<DialogPrivacyPolicy open={true} onClose={vi.fn()} />);
 
     expect(screen.getByText(/Datenschutztext/i)).toBeInTheDocument();
   });
 
   test("Dialog ist nicht sichtbar wenn geschlossen", () => {
-    render(<DialogPrivacyPolicy open={false} onClose={jest.fn()} />);
+    render(<DialogPrivacyPolicy open={false} onClose={vi.fn()} />);
 
     expect(screen.queryByText(/Datenschutztext/i)).not.toBeInTheDocument();
   });
 
   test("Schliessen-Button ruft onClose auf", async () => {
-    const onClose = jest.fn();
+    const onClose = vi.fn();
     render(<DialogPrivacyPolicy open={true} onClose={onClose} />);
 
     await userEvent.click(screen.getByRole("button", {name: /schliessen/i}));

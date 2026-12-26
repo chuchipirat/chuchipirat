@@ -10,13 +10,15 @@
  */
 
 // MUI useTheme mocken
-jest.mock("@mui/material", () => ({
-  ...jest.requireActual("@mui/material"),
+vi.mock("@mui/material/styles", async () => ({
+  ...(await vi.importActual<typeof import("@mui/material/styles")>(
+    "@mui/material/styles",
+  )),
   useTheme: () => ({spacing: (n: number) => `${n * 8}px`}),
 }));
 
 // EventUsedMealRecipe als einfaches div mocken
-jest.mock("../eventUsedMealRecipe", () => ({
+vi.mock("../eventUsedMealRecipe", () => ({
   EventUsedMealRecipe: (props: any) => (
     <div data-testid={`meal-recipe-${props.mealRecipe.uid}`}>
       {props.recipe.name}
@@ -35,10 +37,7 @@ import {
 import Recipe, {RecipeType} from "../../../Recipe/recipe.class";
 import {EventGroupConfiguration} from "../../GroupConfiguration/groupConfiguration.class";
 
-
-const buildMealRecipe = (
-  overrides: Partial<MealRecipe> = {},
-): MealRecipe => ({
+const buildMealRecipe = (overrides: Partial<MealRecipe> = {}): MealRecipe => ({
   uid: "mr-1",
   recipe: {
     recipeUid: "recipe-1",
@@ -58,12 +57,12 @@ const buildMenueCoordinate = (
   date: new Date("2026-03-15"),
   menueName: "Menü 1",
   mealUid: "meal-1",
-  mealType: {uid: "mt-1", name: "Mittagessen", pos: 1},
+  mealType: {uid: "mt-1", name: "Mittagessen"},
   ...overrides,
 });
 
 const buildRecipe = (uid: string, name: string): Recipe =>
-  ({uid, name} as unknown as Recipe);
+  ({uid, name}) as unknown as Recipe;
 
 const buildGroupConfig = (): EventGroupConfiguration =>
   new EventGroupConfiguration();
@@ -89,15 +88,36 @@ const buildMenuplanData = (
     ...overrides,
   }) as unknown as MenuplanData;
 
-
 describe("EventUsedRecipes", () => {
   it("should render recipe cards for valid meal recipes", () => {
-    const mr1 = buildMealRecipe({uid: "mr-1", recipe: {recipeUid: "r-1", name: "Pasta", type: RecipeType.public, createdFromUid: ""}});
-    const mr2 = buildMealRecipe({uid: "mr-2", recipe: {recipeUid: "r-2", name: "Risotto", type: RecipeType.public, createdFromUid: ""}});
+    const mr1 = buildMealRecipe({
+      uid: "mr-1",
+      recipe: {
+        recipeUid: "r-1",
+        name: "Pasta",
+        type: RecipeType.public,
+        createdFromUid: "",
+      },
+    });
+    const mr2 = buildMealRecipe({
+      uid: "mr-2",
+      recipe: {
+        recipeUid: "r-2",
+        name: "Risotto",
+        type: RecipeType.public,
+        createdFromUid: "",
+      },
+    });
 
     const menuplan = buildMenuplanData({
       menues: {
-        "menue-1": {uid: "menue-1", name: "Menü 1", mealRecipeOrder: ["mr-1", "mr-2"], materialOrder: [], productOrder: []},
+        "menue-1": {
+          uid: "menue-1",
+          name: "Menü 1",
+          mealRecipeOrder: ["mr-1", "mr-2"],
+          materialOrder: [],
+          productOrder: [],
+        },
       },
       mealRecipes: {"mr-1": mr1, "mr-2": mr2},
     });
@@ -131,18 +151,29 @@ describe("EventUsedRecipes", () => {
     });
     const mrValid = buildMealRecipe({
       uid: "mr-valid",
-      recipe: {recipeUid: "r-1", name: "Pasta", type: RecipeType.public, createdFromUid: ""},
+      recipe: {
+        recipeUid: "r-1",
+        name: "Pasta",
+        type: RecipeType.public,
+        createdFromUid: "",
+      },
     });
 
     const menuplan = buildMenuplanData({
       menues: {
-        "menue-1": {uid: "menue-1", name: "Menü 1", mealRecipeOrder: ["mr-deleted", "mr-valid"], materialOrder: [], productOrder: []},
+        "menue-1": {
+          uid: "menue-1",
+          name: "Menü 1",
+          mealRecipeOrder: ["mr-deleted", "mr-valid"],
+          materialOrder: [],
+          productOrder: [],
+        },
       },
       mealRecipes: {"mr-deleted": mrDeleted, "mr-valid": mrValid},
     });
     const usedRecipes = {
       "r-1": buildRecipe("r-1", "Pasta"),
-      "deleted": buildRecipe("deleted", "Altes Rezept"),
+      deleted: buildRecipe("deleted", "Altes Rezept"),
     };
 
     render(
@@ -161,12 +192,23 @@ describe("EventUsedRecipes", () => {
   it("should skip recipes not loaded in usedRecipes", () => {
     const mr = buildMealRecipe({
       uid: "mr-1",
-      recipe: {recipeUid: "r-1", name: "Pasta", type: RecipeType.public, createdFromUid: ""},
+      recipe: {
+        recipeUid: "r-1",
+        name: "Pasta",
+        type: RecipeType.public,
+        createdFromUid: "",
+      },
     });
 
     const menuplan = buildMenuplanData({
       menues: {
-        "menue-1": {uid: "menue-1", name: "Menü 1", mealRecipeOrder: ["mr-1"], materialOrder: [], productOrder: []},
+        "menue-1": {
+          uid: "menue-1",
+          name: "Menü 1",
+          mealRecipeOrder: ["mr-1"],
+          materialOrder: [],
+          productOrder: [],
+        },
       },
       mealRecipes: {"mr-1": mr},
     });
@@ -187,7 +229,13 @@ describe("EventUsedRecipes", () => {
   it("should render nothing for empty sortedMenueList", () => {
     const menuplan = buildMenuplanData({
       menues: {
-        "menue-1": {uid: "menue-1", name: "Menü 1", mealRecipeOrder: ["mr-1"], materialOrder: [], productOrder: []},
+        "menue-1": {
+          uid: "menue-1",
+          name: "Menü 1",
+          mealRecipeOrder: ["mr-1"],
+          materialOrder: [],
+          productOrder: [],
+        },
       },
       mealRecipes: {
         "mr-1": buildMealRecipe(),
@@ -207,13 +255,41 @@ describe("EventUsedRecipes", () => {
   });
 
   it("should render recipes from multiple menus in order", () => {
-    const mr1 = buildMealRecipe({uid: "mr-1", recipe: {recipeUid: "r-1", name: "Pasta", type: RecipeType.public, createdFromUid: ""}});
-    const mr2 = buildMealRecipe({uid: "mr-2", recipe: {recipeUid: "r-2", name: "Risotto", type: RecipeType.public, createdFromUid: ""}});
+    const mr1 = buildMealRecipe({
+      uid: "mr-1",
+      recipe: {
+        recipeUid: "r-1",
+        name: "Pasta",
+        type: RecipeType.public,
+        createdFromUid: "",
+      },
+    });
+    const mr2 = buildMealRecipe({
+      uid: "mr-2",
+      recipe: {
+        recipeUid: "r-2",
+        name: "Risotto",
+        type: RecipeType.public,
+        createdFromUid: "",
+      },
+    });
 
     const menuplan = buildMenuplanData({
       menues: {
-        "menue-1": {uid: "menue-1", name: "Menü 1", mealRecipeOrder: ["mr-1"], materialOrder: [], productOrder: []},
-        "menue-2": {uid: "menue-2", name: "Menü 2", mealRecipeOrder: ["mr-2"], materialOrder: [], productOrder: []},
+        "menue-1": {
+          uid: "menue-1",
+          name: "Menü 1",
+          mealRecipeOrder: ["mr-1"],
+          materialOrder: [],
+          productOrder: [],
+        },
+        "menue-2": {
+          uid: "menue-2",
+          name: "Menü 2",
+          mealRecipeOrder: ["mr-2"],
+          materialOrder: [],
+          productOrder: [],
+        },
       },
       mealRecipes: {"mr-1": mr1, "mr-2": mr2},
     });
@@ -240,7 +316,13 @@ describe("EventUsedRecipes", () => {
   it("should handle empty mealRecipeOrder gracefully", () => {
     const menuplan = buildMenuplanData({
       menues: {
-        "menue-1": {uid: "menue-1", name: "Leeres Menü", mealRecipeOrder: [], materialOrder: [], productOrder: []},
+        "menue-1": {
+          uid: "menue-1",
+          name: "Leeres Menü",
+          mealRecipeOrder: [],
+          materialOrder: [],
+          productOrder: [],
+        },
       },
     });
 
@@ -266,7 +348,13 @@ describe("EventUsedRecipes", () => {
 
     const menuplan = buildMenuplanData({
       menues: {
-        "menue-1": {uid: "menue-1", name: "Menü 1", mealRecipeOrder: ["mr-broken"], materialOrder: [], productOrder: []},
+        "menue-1": {
+          uid: "menue-1",
+          name: "Menü 1",
+          mealRecipeOrder: ["mr-broken"],
+          materialOrder: [],
+          productOrder: [],
+        },
       },
       mealRecipes: {"mr-broken": mrNoRecipe},
     });

@@ -9,40 +9,36 @@ import React, {useCallback, useReducer, useState} from "react";
 import {useNavigate} from "react-router";
 import * as Sentry from "@sentry/react";
 
-import {
-  Container,
-  Card,
-  CardContent,
-  CardHeader,
-  Button,
-  Stack,
-  Typography,
-  Chip,
-  LinearProgress,
-  Alert,
-  List,
-  ListItem,
-  ListItemText,
-  IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  CircularProgress,
-  Box,
-  Tooltip,
-  Divider,
-} from "@mui/material";
-import {
-  PlayArrow as PlayArrowIcon,
-  PlaylistPlay as PlaylistPlayIcon,
-  CheckCircle as CheckCircleIcon,
-  Warning as WarningIcon,
-  Info as InfoIcon,
-  Delete as DeleteIcon,
-  DeleteSweep as DeleteSweepIcon,
-  OpenInNew as OpenInNewIcon,
-} from "@mui/icons-material";
+import Container from "@mui/material/Container";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CardHeader from "@mui/material/CardHeader";
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import Chip from "@mui/material/Chip";
+import LinearProgress from "@mui/material/LinearProgress";
+import Alert from "@mui/material/Alert";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemText from "@mui/material/ListItemText";
+import IconButton from "@mui/material/IconButton";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import CircularProgress from "@mui/material/CircularProgress";
+import Box from "@mui/material/Box";
+import Tooltip from "@mui/material/Tooltip";
+import Divider from "@mui/material/Divider";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import PlaylistPlayIcon from "@mui/icons-material/PlaylistPlay";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import WarningIcon from "@mui/icons-material/Warning";
+import InfoIcon from "@mui/icons-material/Info";
+import DeleteIcon from "@mui/icons-material/Delete";
+import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 
 import {
   DATA_INTEGRITY as TEXT_DATA_INTEGRITY,
@@ -300,7 +296,13 @@ const BulkDeleteControls = ({
           : `Alle ${deletableCount} löschen`}
       </Button>
       {check.bulkDelete && skippedCount > 0 && (
-        <Typography variant="caption" color="text.secondary" display="block">
+        <Typography
+          variant="caption"
+          sx={{
+            color: "text.secondary",
+            display: "block",
+          }}
+        >
           {check.bulkDelete.skippedHint(skippedCount)}
         </Typography>
       )}
@@ -558,7 +560,13 @@ const UserDetailDialog = ({
 
       <DialogContent dividers sx={{p: 0}}>
         {state.loading && (
-          <Box display="flex" justifyContent="center" py={4}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              py: 4,
+            }}
+          >
             <CircularProgress />
           </Box>
         )}
@@ -999,14 +1007,20 @@ const DataIntegrityPage = () => {
                                     secondaryAction={
                                       <Stack direction="row" spacing={0.5}>
                                         {check.openInApp && (
-                                          <Tooltip title={check.openInApp.tooltip}>
+                                          <Tooltip
+                                            title={check.openInApp.tooltip}
+                                          >
                                             <IconButton
                                               edge="end"
                                               size="small"
                                               onClick={() =>
                                                 navigate(
                                                   `${check.openInApp!.route}/${itemId}`,
-                                                  {state: {action: Action.VIEW}},
+                                                  {
+                                                    state: {
+                                                      action: Action.VIEW,
+                                                    },
+                                                  },
                                                 )
                                               }
                                             >
@@ -1064,8 +1078,10 @@ const DataIntegrityPage = () => {
                                             <Typography
                                               component="span"
                                               variant="caption"
-                                              color="text.secondary"
-                                              display="block"
+                                              sx={{
+                                                color: "text.secondary",
+                                                display: "block",
+                                              }}
                                             >
                                               {itemDescription}
                                             </Typography>
@@ -1152,7 +1168,13 @@ const DataIntegrityPage = () => {
       {/* Lade-Dialog während Rezeptdaten geladen werden */}
       <Dialog open={recipeDetail.open && recipeDetail.loading} maxWidth="xs">
         <DialogContent>
-          <Box display="flex" justifyContent="center" py={4}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              py: 4,
+            }}
+          >
             <CircularProgress />
           </Box>
         </DialogContent>

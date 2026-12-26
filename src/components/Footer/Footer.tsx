@@ -1,11 +1,13 @@
 import React from "react";
 
-import {Box, Container, IconButton} from "@mui/material";
+import Box from "@mui/material/Box";
+import Container from "@mui/material/Container";
+import IconButton from "@mui/material/IconButton";
 import Divider from "@mui/material/Divider";
 import Grid from "@mui/material/Grid";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import {Instagram as IconInstagram} from "@mui/icons-material";
+import IconInstagram from "@mui/icons-material/Instagram";
 
 import {Link as RouterLink} from "react-router";
 
@@ -66,19 +68,34 @@ const FooterComponent = () => {
   return (
     <footer>
       <Container sx={classes.container}>
-        <Grid container justifyContent="center" alignItems="center" spacing={4}>
+        <Grid
+          container
+          spacing={4}
+          sx={{
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
           <Grid size={2} />
           <Grid size={3}>
             <Divider sx={classes.mediumDivider} />
           </Grid>
-          <Grid size={2} container justifyContent="center">
+          <Grid
+            size={2}
+            container
+            sx={{
+              justifyContent: "center",
+            }}
+          >
             <Box
               component="img"
               src={
                 ImageRepository.getEnvironmentRelatedPicture().VECTOR_LOGO_GREY
               }
               alt=""
-              width="50px"
+              sx={{
+                width: "50px",
+              }}
             />
           </Grid>
           <Grid size={3}>

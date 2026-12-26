@@ -17,34 +17,30 @@
 import React from "react";
 import {useNavigate} from "react-router";
 
-import {
-  Container,
-  Backdrop,
-  CircularProgress,
-  Card,
-  CardActionArea,
-  CardContent,
-  CardMedia,
-  Grid,
-  Chip,
-  Typography,
-  Stack,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Box,
-  List,
-  ToggleButtonGroup,
-  ToggleButton,
-} from "@mui/material";
-import {
-  LocationOn as LocationOnIcon,
-  ViewModule as ViewModuleIcon,
-  ViewList as ViewListIcon,
-} from "@mui/icons-material";
-import {DataGrid, GridColDef, GridToolbar} from "@mui/x-data-grid";
+import Container from "@mui/material/Container";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Card from "@mui/material/Card";
+import CardActionArea from "@mui/material/CardActionArea";
+import CardContent from "@mui/material/CardContent";
+import CardMedia from "@mui/material/CardMedia";
+import Grid from "@mui/material/Grid";
+import Chip from "@mui/material/Chip";
+import Typography from "@mui/material/Typography";
+import Stack from "@mui/material/Stack";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
+import Box from "@mui/material/Box";
+import List from "@mui/material/List";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import ToggleButton from "@mui/material/ToggleButton";
+import LocationOnIcon from "@mui/icons-material/LocationOn";
+import ViewModuleIcon from "@mui/icons-material/ViewModule";
+import ViewListIcon from "@mui/icons-material/ViewList";
+import {DataGrid, GridColDef} from "@mui/x-data-grid";
 import {deDE} from "@mui/x-data-grid/locales";
 import * as Sentry from "@sentry/react";
 
@@ -136,14 +132,16 @@ const domainToOverviewItem = (
   const sortedDates = [...domain.dates].sort(
     (a, b) => a.dateFrom.getTime() - b.dateFrom.getTime(),
   );
-  const startDate = sortedDates.length > 0 ? sortedDates[0].dateFrom : new Date(0);
+  const startDate =
+    sortedDates.length > 0 ? sortedDates[0].dateFrom : new Date(0);
   const endDate = getMaxDate(domain);
 
   // Anzahl Tage: Differenz in Tagen + 1 (inklusiv)
   let numberOfDays = 0;
   if (sortedDates.length > 0) {
     const msPerDay = 1000 * 60 * 60 * 24;
-    numberOfDays = Math.round((endDate.getTime() - startDate.getTime()) / msPerDay) + 1;
+    numberOfDays =
+      Math.round((endDate.getTime() - startDate.getTime()) / msPerDay) + 1;
   }
 
   return {
@@ -286,22 +284,51 @@ const EventCardAdmin = ({event, onClick}: EventCardAdminProps) => {
     <Card sx={{height: "100%", display: "flex", flexDirection: "column"}}>
       <CardActionArea
         onClick={() => onClick(event)}
-        sx={{flexGrow: 1, display: "flex", flexDirection: "column", alignItems: "stretch"}}
+        sx={{
+          flexGrow: 1,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "stretch",
+        }}
       >
         <CardMedia sx={classes.cardMedia} image={imageSrc} title={event.name} />
         <CardContent sx={{pb: "8px !important", flexGrow: 1}}>
-          <Typography variant="subtitle1" fontWeight="bold" noWrap>
+          <Typography
+            variant="subtitle1"
+            noWrap
+            sx={{
+              fontWeight: "bold",
+            }}
+          >
             {event.name}
           </Typography>
           <Chip
             label={event.uid}
             size="small"
-            sx={{fontFamily: "monospace", fontSize: "0.65rem", mb: 0.5, maxWidth: "100%"}}
+            sx={{
+              fontFamily: "monospace",
+              fontSize: "0.65rem",
+              mb: 0.5,
+              maxWidth: "100%",
+            }}
           />
           {event.location && (
-            <Stack direction="row" spacing={0.5} alignItems="center" mt={0.5}>
+            <Stack
+              direction="row"
+              spacing={0.5}
+              sx={{
+                alignItems: "center",
+                mt: 0.5,
+              }}
+            >
               <LocationOnIcon fontSize="small" color="action" />
-              <Typography variant="caption" color="text.secondary" noWrap>
+              <Typography
+                variant="caption"
+                noWrap
+                sx={{
+                  color: "text.secondary",
+                }}
+              >
                 {event.location}
               </Typography>
             </Stack>
@@ -309,18 +336,37 @@ const EventCardAdmin = ({event, onClick}: EventCardAdminProps) => {
           {dateRange && (
             <Typography
               variant="caption"
-              color="text.secondary"
-              display="block"
+              sx={{
+                color: "text.secondary",
+                display: "block",
+              }}
             >
               {dateRange}
             </Typography>
           )}
-          <Stack direction="row" spacing={1} mt={0.5}>
-            <Typography variant="caption" color="text.secondary">
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{
+              mt: 0.5,
+            }}
+          >
+            <Typography
+              variant="caption"
+              sx={{
+                color: "text.secondary",
+              }}
+            >
               {event.noOfCooks} {TEXT_NO_OF_COOKS}
             </Typography>
           </Stack>
-          <Typography variant="caption" color="text.secondary" noWrap>
+          <Typography
+            variant="caption"
+            noWrap
+            sx={{
+              color: "text.secondary",
+            }}
+          >
             {event.createdByName}
           </Typography>
         </CardContent>
@@ -601,7 +647,9 @@ const OverviewEventsPage = () => {
         // Ersteller-Namen auflösen
         const creatorUids = [
           ...new Set(
-            domains.map((d) => d.createdBy).filter((uid): uid is string => !!uid),
+            domains
+              .map((d) => d.createdBy)
+              .filter((uid): uid is string => !!uid),
           ),
         ];
         const nameMap =
@@ -611,7 +659,9 @@ const OverviewEventsPage = () => {
 
         // Domain → flache UI-Struktur (absteigend nach createdAt)
         const items = domains
-          .map((d) => domainToOverviewItem(d, nameMap.get(d.createdBy ?? "") ?? ""))
+          .map((d) =>
+            domainToOverviewItem(d, nameMap.get(d.createdBy ?? "") ?? ""),
+          )
           .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
         dispatch({type: ReducerActions.FETCH_SUCCESS, payload: items});
@@ -705,8 +755,10 @@ const OverviewEventsPage = () => {
               <Stack spacing={1}>
                 <Stack
                   direction="row"
-                  justifyContent="space-between"
-                  alignItems="center"
+                  sx={{
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                  }}
                 >
                   <Box sx={{flexGrow: 1}}>
                     <SearchPanel
@@ -762,7 +814,7 @@ const OverviewEventsPage = () => {
                   onRowClick={(params) =>
                     onCardClick(params.row as EventOverviewItem)
                   }
-                  slots={{toolbar: GridToolbar}}
+                  showToolbar
                 />
               </Box>
             </Box>

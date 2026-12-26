@@ -5,23 +5,19 @@
  * "Nur mit Problemen"-Chip und Produktanzahl.
  */
 import React from "react";
-import {
-  Box,
-  TextField,
-  Select,
-  MenuItem,
-  InputAdornment,
-  IconButton,
-  Chip,
-  Typography,
-  FormControl,
-  InputLabel,
-  SelectChangeEvent,
-} from "@mui/material";
-import {
-  Search as SearchIcon,
-  Clear as ClearIcon,
-} from "@mui/icons-material";
+import Box from "@mui/material/Box";
+import TextField from "@mui/material/TextField";
+import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
+import InputAdornment from "@mui/material/InputAdornment";
+import IconButton from "@mui/material/IconButton";
+import Chip from "@mui/material/Chip";
+import Typography from "@mui/material/Typography";
+import FormControl from "@mui/material/FormControl";
+import InputLabel from "@mui/material/InputLabel";
+import {SelectChangeEvent} from "@mui/material/Select";
+import SearchIcon from "@mui/icons-material/Search";
+import ClearIcon from "@mui/icons-material/Clear";
 import {
   QA_STATUS_ALL,
   QA_STATUS_CHECKED,
@@ -104,19 +100,21 @@ export const ProductsQaFilterBar = ({
           value={searchString}
           onChange={onUpdateSearchString}
           sx={{minWidth: 200, flex: 1, maxWidth: 400}}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon fontSize="small" />
-              </InputAdornment>
-            ),
-            endAdornment: searchString ? (
-              <InputAdornment position="end">
-                <IconButton size="small" onClick={onClearSearchString}>
-                  <ClearIcon fontSize="small" />
-                </IconButton>
-              </InputAdornment>
-            ) : null,
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon fontSize="small" />
+                </InputAdornment>
+              ),
+              endAdornment: searchString ? (
+                <InputAdornment position="end">
+                  <IconButton size="small" onClick={onClearSearchString}>
+                    <ClearIcon fontSize="small" />
+                  </IconButton>
+                </InputAdornment>
+              ) : null,
+            },
           }}
         />
 
@@ -168,7 +166,10 @@ export const ProductsQaFilterBar = ({
       </Box>
 
       {/* Produktanzahl */}
-      <Typography variant="body2" sx={{marginTop: "0.5em", marginBottom: "1em"}}>
+      <Typography
+        variant="body2"
+        sx={{marginTop: "0.5em", marginBottom: "1em"}}
+      >
         {filteredCount === totalCount
           ? `${totalCount} ${TEXT_PRODUCTS}`
           : `${filteredCount} ${TEXT_FROM.toLowerCase()} ${totalCount} ${TEXT_PRODUCTS}`}

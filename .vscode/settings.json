@@ -52,5 +52,35 @@
     "editor.formatOnSave": false,
     "editor.formatOnPaste": false,
     "editor.formatOnType": false
-  }
+  },
+
+  // ── TS/JS: nur geänderte Zeilen formatieren ───────────────────────────
+  // Viele Dateien sind nicht im Prettier-Standard (80 Zeichen) formatiert.
+  // Mit globalem "editor.formatOnSave": true formatierte Prettier beim
+  // Speichern die ganze Datei, der Diff bestand dann zur Hälfte aus
+  // Umbrüchen ohne inhaltliche Änderung. "modificationsIfAvailable" formatiert
+  // nur die selbst geänderten Zeilen (laut Git), der Rest der Datei bleibt, wie
+  // er ist. Neue, noch nicht committete Dateien haben in Git keine Vorlage;
+  // dann formatiert es die ganze Datei ("modifications" täte gar nichts).
+  "[typescript]": {
+    "editor.formatOnSaveMode": "modificationsIfAvailable"
+  },
+  "[typescriptreact]": {
+    "editor.formatOnSaveMode": "modificationsIfAvailable"
+  },
+  "[javascript]": {
+    "editor.formatOnSaveMode": "modificationsIfAvailable"
+  },
+  "[javascriptreact]": {
+    "editor.formatOnSaveMode": "modificationsIfAvailable"
+  },
+
+  // ── Prettier: immer die Version des Projekts ──────────────────────────
+  // Fehlt `prettier` in node_modules, nimmt die Extension still ihre
+  // mitgelieferte Version (Dezember 2026: 3.7.4). Deren Bereichsformatierung
+  // (siehe "modificationsIfAvailable" oben) hängt bei jedem Speichern ein
+  // weiteres «;» an («};;;;»); die festgelegte 3.10.1 tut das nicht. Mit festem
+  // Pfad meldet die Extension einen Fehler, statt still auszuweichen; dann
+  // `npm install` laufen lassen.
+  "prettier.prettierPath": "./node_modules/prettier"
 }
