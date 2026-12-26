@@ -273,7 +273,7 @@ Migrationen:
 - [ ] Zu jedem Prüfskript ein Rückbau-Skript in `checks/`, damit die Kette auch nach dem lokalen
       Anwenden in einer Transaktion neu läuft
 
-UI-Pakete zusätzlich: im Browser auf Desktop und Handy angesehen (`ui-review`).
+UI-Pakete zusätzlich: im Browser auf Desktop, Tablet und Handy angesehen (`ui-review`).
 
 Abschluss jedes Epics:
 

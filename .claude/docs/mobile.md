@@ -1,6 +1,6 @@
 # Mobile: Grundlagen und Prüfkriterien
 
-Gilt für alle UI-Änderungen. Grundlage: Issue #272 und Abschnitt «Responsive Verhalten» im UI Styleguide.
+Gilt für alle UI-Änderungen. Grundlage: Issue #272 und Abschnitt «Responsive Verhalten» im UI Styleguide (liegt im Claude Project, nicht im Repo).
 
 ## Grundsatz
 
@@ -59,7 +59,7 @@ Gesten (Scrollen, Ziehen, Wischen), Tastatur und Zurück-Geste gelten nur auf ec
 | K9 | Hell und Dunkel | beide Modi lesbar sind |
 | K10 | Höhe | nichts hinter Browserleisten oder schwebenden Buttons verschwindet |
 
-Wo sich beim Review etwas besser lösen lässt (z. B. `100vh` oder ein passenderes UI-Element), wird von Fall zu Fall entschieden.
+Wo sich beim Review etwas besser lösen lässt (z. B. ein passenderes UI-Element), wird von Fall zu Fall entschieden. Das gilt auch für bestehendes `100vh`. Neues `100vh` für Höhen auf Mobile wird nicht eingeführt.
 
 Admin-Ansichten (#277): Pflicht sind K1, K2, K6 und K9.
 

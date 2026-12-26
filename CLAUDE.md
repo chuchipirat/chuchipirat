@@ -86,7 +86,7 @@ Details (baseline files, adding new migrations, running locally) live in `supaba
 ## Verification
 
 - After schema changes: run `supabase db reset` and verify migration chain
-- After UI changes: check in browser, test responsive behavior on **desktop and mobile viewports**
+- After UI changes: check in browser, test responsive behavior on **desktop, tablet and mobile viewports**
 - After DAL changes: run related integration tests
 - After RLS changes: test with different user roles
 

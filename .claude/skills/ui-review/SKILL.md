@@ -41,9 +41,9 @@ Mit dem Skill `claude-in-chrome` (bzw. `anthropic-skills:chrome-browser`), App l
 5. Hell- und Dunkelmodus prüfen (folgt der Systemeinstellung). Lässt er sich nicht umschalten, den User darum bitten.
 6. Konsole auf Fehler/Warnungen prüfen (`read_console_messages` mit Muster, z.B. `Error|Warning`).
 
-Gesten (Scrollen, Ziehen, Wischen), Tastatur und Zurück-Geste (K5, K7) lassen sich im verkleinerten Fenster nicht prüfen. Dafür dem User eine kurze Testliste für iPhone und Android geben.
+Gesten (Scrollen, Ziehen, Wischen), Tastatur, Zurück-Geste und Browserleisten (K5, K7, K10) lassen sich im verkleinerten Fenster nicht prüfen. Dafür dem User eine kurze Testliste für iPhone und Android geben.
 
-Ist die Chrome-Erweiterung nicht verbunden: **nicht** behaupten, es sei geprüft. In der Review vermerken: «Browser-Prüfung Desktop + Mobile ausstehend (Chrome-Erweiterung nicht verbunden)».
+Ist die Chrome-Erweiterung nicht verbunden: **nicht** behaupten, es sei geprüft. In der Review vermerken: «Browser-Prüfung Desktop + Tablet + Mobile ausstehend (Chrome-Erweiterung nicht verbunden)».
 
 ## 3. Ergebnis
 
