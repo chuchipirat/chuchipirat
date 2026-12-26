@@ -46,9 +46,6 @@ Numeric TypeScript enums that need conversion to string enums matching PostgreSQ
   3. Optional (nur falls HTTPS je wieder fehlen könnte): `generateUuid()`-Helper mit `crypto.getRandomValues`-Fallback statt direktem `crypto.randomUUID()` — deckt auch iOS < 15.4 ab.
   **Priorität:** mittel · **Komplexität:** klein
 
-- **`userPaymentDetailsCard.tsx:152` — Speicherfehler roh an Sentry** (gefunden bei Story 7.4, 2026-10-25) — `Sentry.captureException(error)` schickt den Supabase-Fehler unverändert. Lehnt ein CHECK-Constraint die Zeile ab, trägt `error.details` sie mit («Failing row contains (…, IBAN)»), also Adresse und IBAN. Praktisch selten, weil vorher `validatePaymentDetails` + `normalize` laufen. Fix wie in `Report/useOwnPaymentDetails.ts`: nur `new Error(toError(error).message)` melden (auch nicht `toError(error)`, das hängt den Rohfehler als `cause` an).
-  **Priorität:** mittel · **Komplexität:** klein
-
 - **`created_by` beim Einfügen in weiteren Tabellen frei wählbar** (Security-Review Tech-Debt, 2026-12-24) — `fix/created-by-on-insert` bindet `created_by` bei `events`, `recipes`, `products`, `materials`, `product_duplicate_dismissals`, `recipe_comments`, `request_comments` und `feeds`. Noch frei: `requests_insert` (bindet nur `author_uid`), `recipe_ratings_insert` (nur `user_id`), `donations_insert_own` (nur `donor_uid`). Wirkung kosmetisch: Die App und die Edge Functions (`notify-request` nutzt `author_uid`) lesen dort `created_by` nicht. Fix: `created_by = (SELECT auth.uid())` in diese drei Policies aufnehmen, Prüfskript wie `.claude/tasks/Tech Debt/checks/created_by_on_insert_check.sql`.
   **Priorität:** tief · **Komplexität:** klein
 
