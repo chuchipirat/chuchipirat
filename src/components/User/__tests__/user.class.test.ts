@@ -8,6 +8,8 @@ import {User, UserFullProfile} from "../user.class";
 import {AuthUser} from "../../Session/authUser.class";
 import {Role} from "../../../constants/roles";
 import {UserPublicProfile} from "../user.public.profile.class";
+import {FieldValidationError} from "../../Shared/fieldValidation.error.class";
+import DatabaseService from "../../Database/DatabaseService";
 
 /* ------------------------------------------
 // imageResize Mock (Canvas ist in jsdom nicht verfügbar)
@@ -23,6 +25,8 @@ vi.mock("../../Shared/imageResize", () => ({
 // ------------------------------------------ */
 const TEXT_NO_USER_WITH_THIS_EMAIL =
   "Wir kennen keine Person mit dieser E-Mail-Adresse. Hat die Person einen Account?";
+const TEXT_EMAIL_LOOKUP_RATE_LIMITED =
+  "Du hast in der letzten Stunde zu viele E-Mail-Adressen gesucht. Versuche es in einer Stunde nochmals.";
 const TEXT_USER_PROFILE_ERROR_DISPLAYNAME_MISSING =
   "Bitte gib einen Anzeigename an.";
 
@@ -194,6 +198,43 @@ describe("getUidByEmail()", () => {
         email: "unknown@test.ch",
       }),
     ).rejects.toThrow(TEXT_NO_USER_WITH_THIS_EMAIL);
+  });
+
+  test("Rate-Limit der Datenbank als Hinweis für die Person melden (CHUCHIPIRAT-JY)", async () => {
+    // Exakte Form aus Sentry: PostgrestError der Funktion find_user_id_by_email
+    mockDatabase.users.findByEmail.mockRejectedValue({
+      code: "P0001",
+      details: null,
+      hint: null,
+      message: "Rate-Limit erreicht. Bitte später erneut versuchen.",
+    });
+
+    const lookup = User.getUidByEmail({
+      database: mockDatabase as unknown as DatabaseService,
+      email: "many@test.ch",
+      eventId: "event-abc",
+    });
+
+    await expect(lookup).rejects.toBeInstanceOf(FieldValidationError);
+    await expect(lookup).rejects.toThrow(TEXT_EMAIL_LOOKUP_RATE_LIMITED);
+  });
+
+  test("andere Fehler der Funktion unverändert weitergeben", async () => {
+    const noPermission = {
+      code: "P0001",
+      details: null,
+      hint: null,
+      message: "Keine Berechtigung für dieses Event.",
+    };
+    mockDatabase.users.findByEmail.mockRejectedValue(noPermission);
+
+    await expect(
+      User.getUidByEmail({
+        database: mockDatabase as unknown as DatabaseService,
+        email: "other@test.ch",
+        eventId: "event-abc",
+      }),
+    ).rejects.toBe(noPermission);
   });
 
   test("DB-Fehler propagieren", async () => {
