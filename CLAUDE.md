@@ -98,6 +98,7 @@ For deeper context, see `.claude/docs/`:
 | --------------------------- | ----------------------------------------------------------------- |
 | `architecture.md`           | Creating new features, understanding the 3-layer pattern          |
 | `conventions.md`            | Email templates, language rules, error logging                    |
+| `mobile.md`                 | Changing UI: mobile top tasks, breakpoints, review criteria       |
 | `database-and-supabase.md`  | Creating/modifying tables, writing Repositories, RLS, enums       |
 | `tech-debt.md`              | Tracking and reviewing convention violations and cleanup tasks    |
 | `testing.md`                | **Every unit/component test**: Vitest setup, mocking, file structure, pitfalls |
