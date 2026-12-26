@@ -5,6 +5,7 @@
  *   (zum Beispiel `toBeInTheDocument`) für alle Tests.
  * - Testing Library erkennt Fake-Timer nur über ein globales `jest`-Objekt.
  * - `structuredClone` muss Objekte aus dem Realm des Tests liefern.
+ * - Ohne Mock trifft keine Media Query zu (`matchMedia` fehlt).
  */
 import "@testing-library/jest-dom/vitest";
 
@@ -17,6 +18,12 @@ Object.assign(globalThis, {
       vi.advanceTimersByTime(milliseconds),
   },
 });
+
+// jsdom wertet Media Queries auf einem festen Bildschirm von 1024 px aus; MUI
+// zeigt damit das Tablet-Layout. Die Tests gehen davon aus, dass keine Media
+// Query zutrifft. Wer eine bestimmte Breite braucht, mockt `matchMedia` im
+// Test und entfernt den Mock danach mit `delete window.matchMedia`.
+Reflect.deleteProperty(window, "matchMedia");
 
 /**
  * Klont einen Wert wie `structuredClone`, erzeugt aber alle Objekte im
