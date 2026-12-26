@@ -123,6 +123,25 @@ import {
 import * as Sentry from "@sentry/react";
 import {CreationOrigin} from "../../Product/CreationLog/creationLog.types";
 
+/** Zahlenformat für Mengen im Einkaufsmodus (max. 2 Nachkommastellen). */
+const QUANTITY_FORMAT = new Intl.NumberFormat("de-CH", {
+  maximumFractionDigits: 2,
+});
+
+/**
+ * Formatiert eine Menge für den Einkaufsmodus. Offene und abgehakte Positionen
+ * nutzen dieselbe Funktion, damit die Menge beim Abhaken nicht umspringt.
+ *
+ * @param quantity Menge der Position.
+ * @returns Formatierte Menge oder leerer Text, wenn keine Menge erfasst ist.
+ * @example
+ * formatItemQuantity(3.254) // "3.25"
+ */
+const formatItemQuantity = (quantity: number): string =>
+  Number.isNaN(quantity) || quantity === 0
+    ? ""
+    : QUANTITY_FORMAT.format(quantity);
+
 enum ReducerActions {
   SHOW_LOADING,
   SET_SELECTED_LIST_ITEM,
@@ -889,21 +908,9 @@ const EventShoppingListList = React.memo(
                             key={"quantity" + item.item.uid + "_" + item.unit}
                             primary={
                               item.checked ? (
-                                <del>
-                                  {Number.isNaN(item.quantity) ||
-                                  item.quantity == 0
-                                    ? ""
-                                    : new Intl.NumberFormat("de-CH", {
-                                        maximumSignificantDigits: 3,
-                                      }).format(item.quantity)}
-                                </del>
-                              ) : Number.isNaN(item.quantity) ||
-                                item.quantity == 0 ? (
-                                ""
+                                <del>{formatItemQuantity(item.quantity)}</del>
                               ) : (
-                                new Intl.NumberFormat("de-CH", {
-                                  maximumSignificantDigits: 2,
-                                }).format(item.quantity)
+                                formatItemQuantity(item.quantity)
                               )
                             }
                             slotProps={{

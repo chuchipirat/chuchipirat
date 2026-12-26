@@ -25,7 +25,7 @@ export const SHOPPINTLIST_ITEM_MOVED_TO_RIGHT_DEPARTMENT = (
   itemName: string,
   departmentName: string,
 ) =>
-  `Der Produkt ${itemName} wurde automatisch in den Abschnitt ${departmentName} verschoben.`;
+  `Das Produkt ${itemName} wurde automatisch in den Abschnitt ${departmentName} verschoben.`;
 export const NEW_LIST = "Neue Liste";
 export const GIVE_THE_NEW_LIST_A_NAME = "Gib dieser Liste einen Namen.";
 export const DRIFT_DETECTED_TITLE = "Menüplan-Änderung erkannt";
