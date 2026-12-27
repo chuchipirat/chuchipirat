@@ -13,17 +13,30 @@ import * as TEXT from "../../constants/text";
 /* ===================================================================
 // ============================= Such Panel ==========================
 // =================================================================== */
+/**
+ * Props für das Suchfeld.
+ *
+ * @param searchString Aktueller Suchtext.
+ * @param onUpdateSearchString Callback bei Textänderung.
+ * @param onClearSearchString Callback zum Leeren des Suchtexts.
+ * @param onSearchFieldBlur Optionaler Callback beim Verlassen des Suchfelds.
+ */
 interface SearchPanelProps {
   searchString: string;
   onUpdateSearchString: (
     event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
   ) => void;
   onClearSearchString: () => void;
+  onSearchFieldBlur?: () => void;
 }
+/**
+ * Suchfeld mit Lupe beziehungsweise Knopf zum Leeren.
+ */
 const SearchPanel = ({
   searchString,
   onUpdateSearchString,
   onClearSearchString,
+  onSearchFieldBlur,
 }: SearchPanelProps) => {
   return (
     <React.Fragment>
@@ -36,6 +49,7 @@ const SearchPanel = ({
           fullWidth={true}
           autoComplete="off"
           onChange={onUpdateSearchString}
+          onBlur={onSearchFieldBlur}
           slotProps={{
             input: {
               endAdornment: (

@@ -38,6 +38,7 @@ import {QaFilterStatus} from "./useProductsQa";
  * @param searchString - Aktueller Suchtext
  * @param onUpdateSearchString - Callback bei Textänderung
  * @param onClearSearchString - Callback zum Leeren des Suchtexts
+ * @param onSearchFieldBlur - Callback beim Verlassen des Suchfelds
  * @param qaFilter - Aktueller QA-Filterstatus
  * @param onQaFilterChange - Callback bei QA-Filteränderung
  * @param departmentFilter - UID der gefilterten Abteilung (leer = alle)
@@ -54,6 +55,7 @@ interface ProductsQaFilterBarProps {
     event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
   ) => void;
   onClearSearchString: () => void;
+  onSearchFieldBlur: () => void;
   qaFilter: QaFilterStatus;
   onQaFilterChange: (status: QaFilterStatus) => void;
   departmentFilter: string;
@@ -72,6 +74,7 @@ export const ProductsQaFilterBar = ({
   searchString,
   onUpdateSearchString,
   onClearSearchString,
+  onSearchFieldBlur,
   qaFilter,
   onQaFilterChange,
   departmentFilter,
@@ -99,6 +102,7 @@ export const ProductsQaFilterBar = ({
           placeholder="Suche..."
           value={searchString}
           onChange={onUpdateSearchString}
+          onBlur={onSearchFieldBlur}
           sx={{minWidth: 200, flex: 1, maxWidth: 400}}
           slotProps={{
             input: {

@@ -10,7 +10,13 @@ import {TextEncoder, TextDecoder} from "util";
 Object.assign(globalThis, {TextEncoder, TextDecoder});
 
 import React from "react";
-import {render, screen, waitFor, within} from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -29,6 +35,15 @@ const mockAuthUser = {
 };
 vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
+}));
+
+/** Mock: trackEvent — zeichnet gesendete Analytics-Events auf */
+const mockTrackEvent = vi.fn();
+vi.mock("../../Analytics/analyticsService", async () => ({
+  ...(await vi.importActual<typeof import("../../Analytics/analyticsService")>(
+    "../../Analytics/analyticsService",
+  )),
+  trackEvent: (...args: unknown[]) => mockTrackEvent(...args),
 }));
 
 /** Mock: ImageRepository */
@@ -108,6 +123,23 @@ beforeEach(() => {
 });
 
 describe("MaterialPage", () => {
+  describe("Erfolglose Suche (Analytics)", () => {
+    test("meldet den Begriff beim Verlassen des Suchfelds, nicht beim Tippen", async () => {
+      renderMaterialPage();
+      await screen.findByText("Teller");
+
+      const searchField = screen.getByPlaceholderText("Suche...");
+      fireEvent.change(searchField, {target: {value: "xy"}});
+      fireEvent.change(searchField, {target: {value: "xyz"}});
+      expect(mockTrackEvent).not.toHaveBeenCalled();
+
+      fireEvent.blur(searchField);
+      expect(mockTrackEvent.mock.calls).toEqual([
+        ["search_no_results", {source: "material", searchTerm: "xyz"}],
+      ]);
+    });
+  });
+
   describe("Initialer Zustand", () => {
     test("Seitentitel wird angezeigt", async () => {
       renderMaterialPage();

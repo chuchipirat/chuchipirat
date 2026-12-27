@@ -49,6 +49,7 @@ export type MaterialTypeFilter = "" | "none" | "consumable" | "usage";
  * @param searchString - Aktueller Suchtext
  * @param onUpdateSearchString - Callback bei Textänderung
  * @param onClearSearchString - Callback zum Leeren des Suchtexts
+ * @param onSearchFieldBlur - Callback beim Verlassen des Suchfelds
  * @param materialTypeFilter - Aktueller Materialtyp-Filter
  * @param onMaterialTypeFilterChange - Callback bei Materialtyp-Filteränderung
  * @param qaFilter - Aktueller QA-Filterstatus
@@ -64,6 +65,7 @@ interface MaterialsQaFilterBarProps {
     event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
   ) => void;
   onClearSearchString: () => void;
+  onSearchFieldBlur: () => void;
   materialTypeFilter: MaterialTypeFilter;
   onMaterialTypeFilterChange: (filter: MaterialTypeFilter) => void;
   qaFilter: QaFilterStatus;
@@ -81,6 +83,7 @@ export const MaterialsQaFilterBar = ({
   searchString,
   onUpdateSearchString,
   onClearSearchString,
+  onSearchFieldBlur,
   materialTypeFilter,
   onMaterialTypeFilterChange,
   qaFilter,
@@ -107,6 +110,7 @@ export const MaterialsQaFilterBar = ({
           placeholder="Suche..."
           value={searchString}
           onChange={onUpdateSearchString}
+          onBlur={onSearchFieldBlur}
           sx={{minWidth: 200, flex: 1, maxWidth: 400}}
           slotProps={{
             input: {
