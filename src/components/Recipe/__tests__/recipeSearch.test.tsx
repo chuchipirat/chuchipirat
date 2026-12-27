@@ -333,7 +333,7 @@ describe("RecipeSearch — Suche und Filter", () => {
     mockListRecipeShorts.mockResolvedValueOnce(createPage([], {total: 0}));
     typeSearch("xyz");
     await act(async () => {
-      vi.advanceTimersByTime(700);
+      vi.advanceTimersByTime(3000);
     });
     await flush();
 
@@ -363,7 +363,7 @@ describe("RecipeSearch — Suche und Filter", () => {
     mockListRecipeShorts.mockResolvedValueOnce(createPage([], {total: 0}));
     typeSearch("qrs");
     await act(async () => {
-      vi.advanceTimersByTime(700);
+      vi.advanceTimersByTime(3000);
     });
     await flush();
 
@@ -371,6 +371,269 @@ describe("RecipeSearch — Suche und Filter", () => {
       screen.getByText("Kein passendes Rezept gefunden"),
     ).toBeInTheDocument();
     expect(noResultCalls()).toHaveLength(0);
+  });
+});
+
+describe("RecipeSearch — Suchverhalten (Analytics)", () => {
+  /** Wartezeit, nach der eine Suche als abgeschlossen gilt. */
+  const SETTLED_MS = 1500;
+
+  const callsOf = (eventName: string) =>
+    mockTrackEvent.mock.calls
+      .filter(([event]) => event === eventName)
+      .map(([, eventData]) => eventData);
+  const searchCalls = () => callsOf(AnalyticsEvent.RECIPE_SEARCH);
+  const selectedCalls = () =>
+    callsOf(AnalyticsEvent.RECIPE_SEARCH_RESULT_SELECTED);
+
+  const advance = async (milliseconds: number) => {
+    await act(async () => {
+      vi.advanceTimersByTime(milliseconds);
+    });
+    await flush();
+  };
+
+  const clickButton = (name: string) =>
+    fireEvent.click(screen.getByRole("button", {name}));
+
+  const clickCard = (uid = "r001") =>
+    fireEvent.click(document.getElementById(`recipeCardActionArea_${uid}`)!);
+
+  beforeEach(() => {
+    mockListRecipeShorts.mockReset();
+    mockListRecipeShorts.mockResolvedValue(createPage([1], {total: 1}));
+  });
+
+  test("meldet eine Textsuche mit Treffern einmal, mit dem zuletzt getippten Begriff", async () => {
+    renderSearch();
+    await flush();
+
+    typeSearch("Rez");
+    await advance(SETTLED_MS - 100);
+    typeSearch("Rezept");
+    await advance(SETTLED_MS - 100);
+    expect(searchCalls()).toHaveLength(0);
+
+    await advance(100);
+    expect(searchCalls()).toEqual([
+      {
+        source: "recipe",
+        searchMode: "text",
+        searchTerm: "rezept",
+        resultCount: "1-5",
+      },
+    ]);
+
+    await advance(SETTLED_MS * 2);
+    expect(searchCalls()).toHaveLength(1);
+  });
+
+  test("meldet eine reine Filtersuche mit den gewählten Werten", async () => {
+    renderSearch();
+    await flush();
+
+    clickButton("Erweiterte Suche");
+    clickButton("Vegan");
+    clickButton("Gluten");
+    await advance(SETTLED_MS);
+
+    expect(searchCalls()).toEqual([
+      {
+        source: "recipe",
+        searchMode: "filter",
+        filters: "diet,allergens",
+        diet: "vegan",
+        glutenFree: true,
+        resultCount: "1-5",
+      },
+    ]);
+  });
+
+  test("meldet Text und Filter zusammen", async () => {
+    renderSearch();
+    await flush();
+
+    clickButton("Erweiterte Suche");
+    clickButton("Laktose");
+    typeSearch("rezept");
+    await advance(SETTLED_MS);
+
+    expect(searchCalls()).toEqual([
+      expect.objectContaining({
+        searchMode: "text_and_filter",
+        searchTerm: "rezept",
+        lactoseFree: true,
+      }),
+    ]);
+  });
+
+  test("meldet nichts ohne Suche, auch nicht beim Aufklappen der erweiterten Suche", async () => {
+    renderSearch();
+    await flush();
+    clickButton("Erweiterte Suche");
+    await advance(SETTLED_MS);
+
+    expect(searchCalls()).toHaveLength(0);
+  });
+
+  test("wartet auf die Antwort der Datenbank", async () => {
+    renderSearch();
+    await flush();
+
+    let resolvePage: (page: RecipeListPage) => void = () => undefined;
+    mockListRecipeShorts.mockReturnValueOnce(
+      new Promise<RecipeListPage>((resolve) => {
+        resolvePage = resolve;
+      }),
+    );
+    typeSearch("rezept");
+    await advance(SETTLED_MS);
+    expect(searchCalls()).toHaveLength(0);
+
+    await act(async () => resolvePage(createPage([1], {total: 30})));
+    expect(searchCalls()).toEqual([
+      expect.objectContaining({resultCount: "25+"}),
+    ]);
+  });
+
+  test("meldet nichts, wenn das Laden scheitert", async () => {
+    renderSearch();
+    await flush();
+
+    mockListRecipeShorts.mockRejectedValueOnce(new Error("offline"));
+    typeSearch("rezept");
+    await advance(SETTLED_MS);
+
+    expect(searchCalls()).toHaveLength(0);
+  });
+
+  test("meldet dieselbe Suche nach Nachladen, Neuladen und Aufklappen nicht erneut", async () => {
+    const view = renderSearch({reloadToken: 0});
+    await flush();
+    mockListRecipeShorts.mockResolvedValueOnce(
+      createPage([1], {total: 2, hasMore: true}),
+    );
+    typeSearch("rezept");
+    await advance(SETTLED_MS);
+    expect(searchCalls()).toHaveLength(1);
+
+    clickButton("Mehr Rezepte laden");
+    await advance(SETTLED_MS);
+    clickButton("Erweiterte Suche");
+    await advance(SETTLED_MS);
+    const callsBeforeReload = mockListRecipeShorts.mock.calls.length;
+    view.rerender(
+      <DatabaseContext.Provider value={mockDatabase}>
+        <RecipeSearch
+          onNewClick={vi.fn()}
+          onCardClick={vi.fn()}
+          authUser={authUser}
+          reloadToken={1}
+        />
+      </DatabaseContext.Provider>,
+    );
+    await advance(SETTLED_MS);
+
+    expect(mockListRecipeShorts.mock.calls.length).toBeGreaterThan(
+      callsBeforeReload,
+    );
+    expect(searchCalls()).toHaveLength(1);
+  });
+
+  test("meldet eine erfolglose Suche zusätzlich als Suche mit 0 Treffern", async () => {
+    renderSearch();
+    await flush();
+    mockListRecipeShorts.mockResolvedValueOnce(createPage([], {total: 0}));
+    typeSearch("xyz");
+    // Verlassen, bevor die Datenbank geantwortet hat
+    fireEvent.blur(screen.getByLabelText("Suchbegriff"));
+    await advance(SETTLED_MS);
+
+    expect(callsOf(AnalyticsEvent.SEARCH_NO_RESULTS)).toEqual([
+      {source: "recipe", searchTerm: "xyz"},
+    ]);
+    expect(searchCalls()).toEqual([
+      expect.objectContaining({resultCount: "0"}),
+    ]);
+  });
+
+  test("Rückkehr mit wiederhergestellter Suche ist keine neue Suche, eine Änderung danach schon", async () => {
+    const searchSettings = {...INITIAL_SEARCH_SETTINGS, searchString: "cache"};
+    saveRecipeListCache({
+      userId: "user-1",
+      queryKey: getRecipeListQueryKey(buildRecipeListQuery(searchSettings)),
+      searchSettings,
+      recipes: [domainToRecipeShort(createDomain(1, "Cache-Rezept"))],
+      cursor: null,
+      hasMore: false,
+      total: 1,
+    });
+    renderSearch();
+    await advance(SETTLED_MS);
+    expect(searchCalls()).toHaveLength(0);
+
+    typeSearch("rezept");
+    await advance(SETTLED_MS);
+    expect(searchCalls()).toHaveLength(1);
+  });
+
+  test("Öffnen vor Ablauf der Wartezeit meldet zuerst die Suche, danach nichts mehr", async () => {
+    renderSearch();
+    await flush();
+    typeSearch("rezept");
+    // Vor der Antwort der Datenbank ist die Trefferzahl noch nicht bekannt
+    clickCard();
+
+    expect(mockTrackEvent.mock.calls).toEqual([
+      [
+        AnalyticsEvent.RECIPE_SEARCH,
+        {
+          source: "recipe",
+          searchMode: "text",
+          searchTerm: "rezept",
+          resultCount: "unknown",
+        },
+      ],
+      [
+        AnalyticsEvent.RECIPE_SEARCH_RESULT_SELECTED,
+        {source: "recipe", searchMode: "text", action: "open"},
+      ],
+    ]);
+
+    await advance(SETTLED_MS);
+    expect(searchCalls()).toHaveLength(1);
+  });
+
+  test("Öffnen ohne Suche meldet nur die Wahl", async () => {
+    renderSearch();
+    await flush();
+    clickCard();
+
+    expect(searchCalls()).toHaveLength(0);
+    expect(selectedCalls()).toEqual([
+      {source: "recipe", searchMode: "none", action: "open"},
+    ]);
+  });
+
+  test("Schublade: unterscheidet Öffnen und Hinzufügen", async () => {
+    renderSearch({
+      embeddedMode: true,
+      eventUid: "event-1",
+      onFabButtonClick: vi.fn(),
+    });
+    await flush();
+    typeSearch("rezept");
+    await advance(SETTLED_MS);
+    clickCard();
+    clickButton("add");
+
+    expect(searchCalls()).toEqual([
+      expect.objectContaining({source: "recipe_drawer"}),
+    ]);
+    expect(selectedCalls()).toEqual([
+      {source: "recipe_drawer", searchMode: "text", action: "open"},
+      {source: "recipe_drawer", searchMode: "text", action: "select"},
+    ]);
   });
 });
 
