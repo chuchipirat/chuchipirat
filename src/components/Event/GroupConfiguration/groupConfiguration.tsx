@@ -198,6 +198,17 @@ const groupConfigurationReducer = (
   }
 };
 
+/**
+ * Liefert die IDs aller Diäten und Unverträglichkeiten einer Konfiguration.
+ *
+ * @param groupConfig Gruppenkonfiguration.
+ * @returns IDs beider Dimensionen.
+ */
+const getGroupIds = (groupConfig: EventGroupConfiguration): string[] => [
+  ...groupConfig.diets.order,
+  ...groupConfig.intolerances.order,
+];
+
 /** Props für die Gruppenkonfiguration-Seite. */
 interface EventGroupConfigurationPageProps {
   /** Authentifizierter Benutzer. */
@@ -252,6 +263,37 @@ const EventGroupConfigurationPage = ({
   const [showUpdateConfigButtons, setShowUpdateConfigButtons] =
     React.useState(false);
 
+  // Gruppen, die das Formular aus der Datenbank kennt. Nur diese darf ein
+  // Speichern löschen, wenn sie im Formular fehlen.
+  const knownGroupIds = React.useRef<string[]>([]);
+
+  /** Übernimmt einen Stand aus der Datenbank ins Formular. */
+  const loadGroupConfig = (loadedGroupConfig: EventGroupConfiguration) => {
+    knownGroupIds.current = getGroupIds(loadedGroupConfig);
+    dispatch({
+      type: ReducerActions.UPDATE_GROUP_CONFIG,
+      payload: structuredClone(loadedGroupConfig),
+    });
+  };
+
+  /**
+   * Speichert den Stand des Formulars.
+   *
+   * @throws Fehler der Datenbank; die bekannten Gruppen bleiben dann gleich,
+   *   damit ein zweiter Versuch entfernte Gruppen ebenfalls löscht.
+   */
+  const persistGroupConfig = async () => {
+    await database.eventGroupConfig.saveGroupConfig(
+      database.eventGroupConfig.groupConfigUiToDomain(
+        state.groupConfig,
+        event.uid,
+      ),
+      authUser,
+      knownGroupIds.current,
+    );
+    knownGroupIds.current = getGroupIds(state.groupConfig);
+  };
+
   // Einmalige Initialisierung beim Mounten
   React.useEffect(() => {
     if (!state.groupConfig.uid) {
@@ -260,10 +302,7 @@ const EventGroupConfigurationPage = ({
         payload: {field: "uid", value: event.uid},
       });
       if (groupConfiguration) {
-        dispatch({
-          type: ReducerActions.UPDATE_GROUP_CONFIG,
-          payload: structuredClone(groupConfiguration),
-        });
+        loadGroupConfig(groupConfiguration);
       }
     }
   }, []);
@@ -274,10 +313,7 @@ const EventGroupConfigurationPage = ({
       groupConfiguration &&
       state.groupConfig.lastChange.date < groupConfiguration.lastChange.date
     ) {
-      dispatch({
-        type: ReducerActions.UPDATE_GROUP_CONFIG,
-        payload: structuredClone(groupConfiguration),
-      });
+      loadGroupConfig(groupConfiguration);
     }
   }, [groupConfiguration]);
 
@@ -295,12 +331,8 @@ const EventGroupConfigurationPage = ({
   // ------------------------------------------ */
   const saveEvent = async (mouseEvent: React.MouseEvent<HTMLButtonElement>) => {
     if (!deferSave) {
-      const gcDomain = database.eventGroupConfig.groupConfigUiToDomain(
-        state.groupConfig,
-        event.uid,
-      );
       try {
-        await database.eventGroupConfig.saveGroupConfig(gcDomain, authUser);
+        await persistGroupConfig();
       } catch (error) {
         // Ohne catch lief der Fehler als UnhandledRejection aus dem
         // Click-Handler, und der Nutzer bekam keine Rückmeldung (CHUCHIPIRAT-FV).
@@ -334,10 +366,7 @@ const EventGroupConfigurationPage = ({
     }
   };
   const onDiscardChanges = () => {
-    dispatch({
-      type: ReducerActions.UPDATE_GROUP_CONFIG,
-      payload: structuredClone(groupConfiguration as EventGroupConfiguration),
-    });
+    loadGroupConfig(groupConfiguration as EventGroupConfiguration);
   };
   const onRecalculatePortions = async () => {
     if (!onGroupConfigurationUpdate) {
@@ -345,11 +374,7 @@ const EventGroupConfigurationPage = ({
     }
 
     try {
-      const gcDomain = database.eventGroupConfig.groupConfigUiToDomain(
-        state.groupConfig,
-        event.uid,
-      );
-      await database.eventGroupConfig.saveGroupConfig(gcDomain, authUser);
+      await persistGroupConfig();
 
       // Neue Mengen hochgeben, damit der Menüplan neu berechnet wird
       onGroupConfigurationUpdate(state.groupConfig);

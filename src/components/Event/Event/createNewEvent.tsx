@@ -400,6 +400,7 @@ const CreateEventPage = () => {
     await database.eventGroupConfig.saveGroupConfig(
       groupConfigDomain,
       authUser,
+      [],
     );
 
     // 7. Menüplan initialisieren
