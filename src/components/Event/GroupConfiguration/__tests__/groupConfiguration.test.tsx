@@ -47,12 +47,14 @@ vi.mock("../../../../constants/styles", () => ({
 
 vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
+const mockCustomDialog = vi.hoisted(() => vi.fn());
+
 /** Mock: useCustomDialog */
 vi.mock("../../../Shared/customDialogContext", async () => ({
   ...(await vi.importActual<
     typeof import("../../../Shared/customDialogContext")
   >("../../../Shared/customDialogContext")),
-  useCustomDialog: () => ({customDialog: vi.fn()}),
+  useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
 /** Mock-DatabaseService — in diesen Tests nicht angesprochen */
@@ -337,5 +339,35 @@ describe("EventGroupConfigurationPage — bestätigte Zustände bleiben unverän
     fireEvent.change(portionsInput, {target: {value: "4"}});
 
     expect(confirmedGroupConfig).toEqual(snapshotBefore);
+  });
+});
+
+describe("EventGroupConfigurationPage — welche Gruppen beim Speichern löschbar sind", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  test("nennt nach dem ersten Speichern auch die neu gespeicherte Gruppe", async () => {
+    mockDatabase.eventGroupConfig.saveGroupConfig.mockResolvedValue(undefined);
+    mockDatabase.eventGroupConfig.groupConfigUiToDomain.mockReturnValue({});
+    const groupConfiguration = createMinimalGroupConfig();
+    const onConfirm = {buttonText: "Speichern", onClick: vi.fn()};
+    renderPage(groupConfiguration, onConfirm);
+    const saveButton = screen.getByRole("button", {name: "Speichern"});
+    const getKnownIds = (callIndex: number): string[] =>
+      mockDatabase.eventGroupConfig.saveGroupConfig.mock.calls[callIndex][2];
+
+    mockCustomDialog.mockResolvedValueOnce({valid: true, input: "Vegan"});
+    fireEvent.click(screen.getByRole("button", {name: "Diät hinzufügen"}));
+    await screen.findByText("Vegan");
+    fireEvent.click(saveButton);
+    await waitFor(() => expect(onConfirm.onClick).toHaveBeenCalledTimes(1));
+    fireEvent.click(saveButton);
+    await waitFor(() => expect(onConfirm.onClick).toHaveBeenCalledTimes(2));
+
+    const newDietId = lastConfirmedGroupConfig(onConfirm.onClick).diets
+      .order[1];
+    expect([...getKnownIds(0)].sort()).toEqual(["diet-1", "intol-1"]);
+    expect([...getKnownIds(1)].sort()).toEqual(
+      ["diet-1", "intol-1", newDietId].sort(),
+    );
   });
 });
