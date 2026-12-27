@@ -16,6 +16,8 @@ export const AnalyticsEvent = {
   RECIPE_VARIANT_CREATED: "recipe_variant_created",
   RECIPE_SCALED: "recipe_scaled",
   RECIPE_FILTER_APPLIED: "recipe_filter_applied",
+  RECIPE_SEARCH: "recipe_search",
+  RECIPE_SEARCH_RESULT_SELECTED: "recipe_search_result_selected",
   RECIPE_COMMENT_CREATED: "recipe_comment_created",
   RECIPE_RATING_SET: "recipe_rating_set",
   RECIPE_TYPE_CHANGED: "recipe_type_changed",

@@ -119,16 +119,13 @@ import {ReducerActions} from "./useProductsQa";
 import {confirmItemDeletion} from "./Deletion/confirmItemDeletion";
 import {trackEvent, getAnalyticsRole} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
-import {useDebouncedValue} from "../../hooks/useDebouncedValue";
+import {useNoResultsTracking} from "../Analytics/useNoResultsTracking";
 import {
   fromGridRowSelection,
   toGridRowSelection,
 } from "../Shared/dataGridSelection";
 import {CreationOrigin} from "./CreationLog/creationLog.types";
 import {DialogRenameAliases} from "./Rename/dialogRenameAliases";
-
-/** Verzögerung bevor eine erfolglose Suche als Analytics-Event getrackt wird. */
-const SEARCH_ANALYTICS_DEBOUNCE_MS = 600;
 
 const PRODUCT_POPUP_VALUES = {
   productName: "",
@@ -734,19 +731,11 @@ const ProductsTable = ({
   /* ------------------------------------------
   // Analytics: Erfolglose Suchen tracken
   // ------------------------------------------ */
-  const debouncedSearchString = useDebouncedValue(
+  const {onSearchFieldBlur} = useNoResultsTracking({
     searchString,
-    SEARCH_ANALYTICS_DEBOUNCE_MS,
-  );
-
-  React.useEffect(() => {
-    if (!debouncedSearchString.trim() || filteredProducts.length > 0) return;
-
-    trackEvent(AnalyticsEvent.SEARCH_NO_RESULTS, {
-      source: "product",
-      searchTerm: debouncedSearchString,
-    });
-  }, [debouncedSearchString, filteredProducts.length]);
+    hasNoResults: filteredProducts.length === 0,
+    source: "product",
+  });
 
   /* ------------------------------------------
   // DataGrid Spalten
@@ -1204,6 +1193,7 @@ const ProductsTable = ({
         searchString={searchString}
         onUpdateSearchString={updateSearchString}
         onClearSearchString={clearSearchString}
+        onSearchFieldBlur={onSearchFieldBlur}
         qaFilter={qaFilter}
         onQaFilterChange={setQaFilter}
         departmentFilter={departmentFilter}

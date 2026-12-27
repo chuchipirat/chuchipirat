@@ -79,7 +79,7 @@ const PrivacyPolicyPage = () => {
 const PrivacyPolicyText = () => {
   return (
     <>
-      <Typography>Stand: 8. November 2026</Typography>
+      <Typography>Stand: 27. Dezember 2026</Typography>
 
       <Box component="ol" sx={customStyles.customOrderedList}>
         <Box component="li" sx={customStyles.listItem}>
@@ -232,7 +232,8 @@ const PrivacyPolicyText = () => {
           Webanalyse-Lösung. Umami wird auf eigenen Servern von Hetzner in der
           EU (Deutschland) betrieben. Es werden keine Cookies gesetzt und keine
           personenbezogenen Daten an Dritte übermittelt. Die erhobenen Daten
-          dienen ausschliesslich der anonymen Nutzungsanalyse.
+          dienen ausschliesslich der anonymen Nutzungsanalyse. Dazu gehören auch
+          Suchbegriffe und gewählte Filter, zum Beispiel bei der Rezeptsuche.
         </Box>
         <Box component="li" sx={customStyles.listItem}>
           <strong>Nutzung von Supabase</strong>

@@ -80,7 +80,13 @@ describe("PrivacyPolicyText", () => {
     );
   });
 
+  test("informiert darüber, dass Umami auch Suchbegriffe und Filter erfasst", () => {
+    expect(
+      screen.getByText(/Die Webapp chuchipirat verwendet Umami/),
+    ).toHaveTextContent(/Dazu gehören auch Suchbegriffe und gewählte Filter/);
+  });
+
   test("enthält aktuelles Stand-Datum", () => {
-    expect(screen.getByText("Stand: 8. November 2026")).toBeInTheDocument();
+    expect(screen.getByText("Stand: 27. Dezember 2026")).toBeInTheDocument();
   });
 });

@@ -9,7 +9,7 @@ import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
-import {render, screen, waitFor} from "@testing-library/react";
+import {fireEvent, render, screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -39,6 +39,15 @@ vi.mock("../../Shared/customDialogContext", async () => ({
     "../../Shared/customDialogContext",
   )),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
+}));
+
+/** Mock: trackEvent — zeichnet gesendete Analytics-Events auf */
+const mockTrackEvent = vi.fn();
+vi.mock("../../Analytics/analyticsService", async () => ({
+  ...(await vi.importActual<typeof import("../../Analytics/analyticsService")>(
+    "../../Analytics/analyticsService",
+  )),
+  trackEvent: (...args: unknown[]) => mockTrackEvent(...args),
 }));
 
 /** Mock: ImageRepository */
@@ -172,6 +181,23 @@ beforeEach(() => {
 });
 
 describe("ProductsPage", () => {
+  describe("Erfolglose Suche (Analytics)", () => {
+    test("meldet den Begriff beim Verlassen des Suchfelds, nicht beim Tippen", async () => {
+      renderProductsPage();
+      await screen.findByText("Tomaten");
+
+      const searchField = screen.getByPlaceholderText("Suche...");
+      fireEvent.change(searchField, {target: {value: "xy"}});
+      fireEvent.change(searchField, {target: {value: "xyz"}});
+      expect(mockTrackEvent).not.toHaveBeenCalled();
+
+      fireEvent.blur(searchField);
+      expect(mockTrackEvent.mock.calls).toEqual([
+        ["search_no_results", {source: "product", searchTerm: "xyz"}],
+      ]);
+    });
+  });
+
   describe("Initialer Zustand", () => {
     test("Seitentitel wird angezeigt", async () => {
       renderProductsPage();
