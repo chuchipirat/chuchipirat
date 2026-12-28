@@ -26,6 +26,7 @@ import {
 } from "../../../Shared/utils/currencyUtils";
 
 import DeleteIcon from "@mui/icons-material/Delete";
+import {useDiscardGuard} from "../../../../hooks/useDiscardGuard";
 
 /**
  * Eingabezustand des Budget-Dialogs. Der Betrag bleibt als Text, damit
@@ -74,6 +75,24 @@ const budgetToFormState = (
         icon: budget.icon,
       }
     : INITIAL_FORM_STATE;
+
+/**
+ * Vergleicht das Formular mit seinen Startwerten, Feld für Feld. Neue Felder
+ * sind so automatisch dabei.
+ *
+ * @param formState Aktuelle Eingaben.
+ * @param initialFormState Werte beim Öffnen.
+ * @returns `true`, wenn sich mindestens ein Feld unterscheidet.
+ */
+const hasFormChanged = (
+  formState: BudgetDetailDialogState,
+  initialFormState: BudgetDetailDialogState,
+): boolean => {
+  const fields = Object.keys(
+    initialFormState,
+  ) as (keyof BudgetDetailDialogState)[];
+  return fields.some((key) => formState[key] !== initialFormState[key]);
+};
 
 /**
  * Props des Budget-Dialogs.
@@ -138,6 +157,15 @@ export const BudgetDetailDialog: React.FC<BudgetDetailDialogProps> = ({
     onClose();
   };
 
+  const hasUnsavedChanges = hasFormChanged(
+    formState,
+    budgetToFormState(budget),
+  );
+  const {requestClose} = useDiscardGuard({
+    hasUnsavedChanges,
+    onClose: handleClose,
+  });
+
   /** Validiert die Eingaben und meldet sie je nach Modus an `onEdit`/`onCreate`. */
   const handleSave = () => {
     setTouched(true);
@@ -177,7 +205,12 @@ export const BudgetDetailDialog: React.FC<BudgetDetailDialogProps> = ({
     formState.icon != null;
 
   return (
-    <ResponsiveDialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
+    <ResponsiveDialog
+      open={open}
+      onClose={requestClose}
+      fullWidth
+      maxWidth="sm"
+    >
       <DialogTitle>{budget ? TEXT.BUDGET : TEXT.NEW_BUDGET}</DialogTitle>
       <DialogContent>
         <TextField
@@ -290,7 +323,7 @@ export const BudgetDetailDialog: React.FC<BudgetDetailDialogProps> = ({
           </React.Fragment>
         )}
 
-        <Button variant="outlined" onClick={handleClose}>
+        <Button variant="outlined" onClick={requestClose}>
           {TEXT.CANCEL}
         </Button>
         <Button variant="contained" onClick={handleSave}>

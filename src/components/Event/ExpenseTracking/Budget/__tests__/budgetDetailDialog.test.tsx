@@ -15,8 +15,11 @@ import {
   resetViewportWidth,
 } from "../../../../../test/__mocks__/viewport.mock";
 import {installOverlayHistory} from "../../../../Navigation/overlayHistory";
+import {CustomDialog} from "../../../../Shared/customDialog";
+import {CustomDialogContextProvider} from "../../../../Shared/customDialogContext";
+import * as TEXT from "../../../../../constants/text";
 import {BudgetDetailDialog} from "../budgetDetailDialog";
-import {BudgetIcon} from "../budget.types";
+import {BudgetDomain, BudgetIcon} from "../budget.types";
 
 describe("Budget Details Tests", () => {
   test("zeigt Validierungsfehler bei leerem Formular", () => {
@@ -229,5 +232,100 @@ describe("BudgetDetailDialog: Handy und Zurück", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onCreate).not.toHaveBeenCalled();
     expect(window.location.pathname).toBe("/page");
+  });
+});
+
+describe("BudgetDetailDialog: Rückfrage vor dem Verwerfen", () => {
+  const renderDialog = (budget: BudgetDomain | null) => {
+    const callbacks = {
+      onClose: vi.fn(),
+      onCreate: vi.fn(),
+      onEdit: vi.fn(),
+      onDelete: vi.fn(),
+    };
+    render(
+      <CustomDialogContextProvider>
+        <>
+          <BudgetDetailDialog open budget={budget} {...callbacks} />
+          <CustomDialog />
+        </>
+      </CustomDialogContextProvider>,
+    );
+    return callbacks;
+  };
+
+  const changeField = (label: string, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), {target: {value}});
+
+  const clickButton = (name: string) =>
+    fireEvent.click(screen.getByRole("button", {name}));
+
+  const queryQuestion = () =>
+    screen.queryByRole("dialog", {name: TEXT.UNSAVED_CHANGES});
+
+  test.each([
+    {name: "neues Budget", budget: null},
+    {name: "bestehendes Budget", budget: mockBudget},
+  ])("$name: unverändert schliesst «Abbrechen» sofort", ({budget}) => {
+    const {onClose} = renderDialog(budget);
+
+    clickButton("Abbrechen");
+
+    expect(queryQuestion()).not.toBeInTheDocument();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([
+    {field: "Name", change: () => changeField("Name", "Transport")},
+    {field: "Betrag", change: () => changeField("Betrag", "99")},
+    {
+      field: "Art",
+      change: () => fireEvent.click(screen.getByLabelText("Pro Person & Tag")),
+    },
+    {
+      field: "Icon",
+      change: () => fireEvent.click(screen.getByLabelText("transport")),
+    },
+  ])("fragt nach, wenn «$field» geändert ist", ({change}) => {
+    const {onClose} = renderDialog(mockBudget);
+    change();
+
+    clickButton("Abbrechen");
+
+    expect(queryQuestion()).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  test("zurückgeändert fragt es nicht", () => {
+    const {onClose} = renderDialog(mockBudget);
+    changeField("Name", "Transport");
+    changeField("Name", mockBudget.name);
+
+    clickButton("Abbrechen");
+
+    expect(queryQuestion()).not.toBeInTheDocument();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  test("Speichern fragt nie", () => {
+    const {onClose, onEdit} = renderDialog(mockBudget);
+    changeField("Name", "Transport");
+
+    clickButton("Speichern");
+
+    expect(queryQuestion()).not.toBeInTheDocument();
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  test("Löschen fragt nicht nach den Änderungen", () => {
+    const {onClose, onDelete} = renderDialog(mockBudget);
+    changeField("Name", "Transport");
+
+    clickButton("Löschen");
+
+    expect(queryQuestion()).not.toBeInTheDocument();
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
