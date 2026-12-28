@@ -2,17 +2,19 @@
  * Lässt «Zurück» im Browser den obersten Dialog schliessen, statt die Seite zu
  * verlassen.
  *
- * Jeder offene Dialog (oder jede Schublade) hat einen eigenen Eintrag im
- * Browserverlauf, mit gleicher Adresse und den Daten des Routers. Die Einträge
- * folgen der Liste `overlays`: Fehlt einer, kommt er dazu, ist einer zu viel,
- * wird er entfernt.
+ * Alle offenen Dialoge und Schubladen teilen sich einen Eintrag im
+ * Browserverlauf, mit gleicher Adresse und den Daten des Routers. Bleibt nach
+ * «Zurück» ein Dialog offen, wird dieser Eintrag mit «Vorwärts» zurückgeholt und
+ * nicht neu angelegt: Chrome überspringt bei «Zurück» alle Einträge der App,
+ * sobald einer ohne Klick oder Taste entstanden ist.
  *
  * Bewusst ohne React und Router-Hooks, weil `CustomDialog` ausserhalb des
  * Routers liegt.
  *
  * Bekannte Grenze: Wird wenige Millisekunden nach dem Schliessen navigiert,
  * holt das laufende Entfernen die alte Adresse zurück. Direkt nacheinander
- * (`close(); navigate();`) ist kein Problem.
+ * (`close(); navigate();`) ist kein Problem. Öffnet sich ein Dialog ohne Klick
+ * oder Taste, kann Chrome seinen Eintrag überspringen.
  */
 
 /**
@@ -28,15 +30,16 @@ type Overlay = {
 const overlays: Overlay[] = [];
 /** Ob ein Abgleich mit dem Verlauf bereits geplant ist. */
 let isSyncScheduled = false;
-/** Ob der Browser gerade Einträge entfernt, die wir nicht mehr brauchen. */
-let isRemovingEntries = false;
+/** Ob sich der Browser gerade in unserem Auftrag im Verlauf bewegt. */
+let isMovingInHistory = false;
 /** Seite, zu der die offenen Dialoge gehören (`idx` des Routers). */
 let pageIndex: number | undefined;
+/** Ob unser Eintrag nach «Zurück» direkt vor der aktuellen Stelle liegt. */
+let canRestoreEntry = false;
 
-/** Anzahl Dialog-Einträge bis zur aktuellen Stelle im Verlauf. */
-const getEntryDepth = (): number => {
-  const state = window.history.state as {overlayDepth?: number} | null;
-  return state?.overlayDepth ?? 0;
+/** Ob die aktuelle Stelle im Verlauf der Eintrag für offene Dialoge ist. */
+const hasOverlayEntry = (): boolean => {
+  return window.history.state?.isOverlay ?? false;
 };
 
 /** Nummer der Seite, die der Router in jeden Eintrag schreibt. */
@@ -44,27 +47,42 @@ const getPageIndex = (): number | undefined => {
   return window.history.state?.idx;
 };
 
-/** Gleicht die Einträge im Verlauf mit den offenen Dialogen ab. */
+/**
+ * Bewegt den Browser im Verlauf. Das geschieht verzögert, `handlePopState`
+ * erkennt am Merker, dass die Bewegung von uns kommt.
+ *
+ * @param steps Anzahl Schritte, negativ für zurück.
+ */
+const moveInHistory = (steps: number) => {
+  isMovingInHistory = true;
+  window.history.go(steps);
+};
+
+/** Sorgt dafür, dass es genau dann einen Eintrag gibt, wenn ein Dialog offen ist. */
 const syncHistory = (): void => {
   isSyncScheduled = false;
 
   // Der Browser ist noch unterwegs, `history.state` zeigt den alten Stand.
   // Danach folgt ein weiterer Abgleich
-  if (isRemovingEntries) return;
+  if (isMovingInHistory) return;
+
+  // Nach einem Seitenwechsel führt «Vorwärts» nicht mehr zu unserem Eintrag
+  const isRestorable = canRestoreEntry && pageIndex === getPageIndex();
+  canRestoreEntry = false;
   pageIndex = getPageIndex();
-  const surplus = getEntryDepth() - overlays.length;
+  const needsEntry = overlays.length > 0;
 
-  if (surplus > 0) {
-    isRemovingEntries = true;
-    window.history.go(-surplus);
-    return;
-  }
+  if (hasOverlayEntry() === needsEntry) return;
 
-  while (getEntryDepth() < overlays.length) {
-    window.history.pushState(
-      {...window.history.state, overlayDepth: getEntryDepth() + 1},
-      "",
-    );
+  if (!needsEntry) {
+    // Kein Dialog mehr offen, aber der Eintrag ist noch da: entfernen
+    moveInHistory(-1);
+  } else if (isRestorable) {
+    // Dialog ist nach «Zurück» noch offen: den bestehenden Eintrag zurückholen
+    moveInHistory(1);
+  } else {
+    // Dialog wurde gerade geöffnet: neuen Eintrag anlegen
+    window.history.pushState({...window.history.state, isOverlay: true}, "");
   }
 };
 
@@ -86,13 +104,13 @@ const scheduleSync = (): void => {
  * @param event Ereignis des Browsers.
  */
 const handlePopState = (event: PopStateEvent): void => {
-  const wasRemovingEntries = isRemovingEntries;
-  isRemovingEntries = false;
+  const wasMovingInHistory = isMovingInHistory;
+  isMovingInHistory = false;
 
   // Bleibt der Dialog offen (zum Beispiel wegen einer Rückfrage), bekommt er so
   // seinen Eintrag zurück
   scheduleSync();
-  if (wasRemovingEntries) {
+  if (wasMovingInHistory) {
     event.stopImmediatePropagation();
     return;
   }
@@ -102,10 +120,10 @@ const handlePopState = (event: PopStateEvent): void => {
 
   // Der Router darf nichts merken, sonst laufen Effekte mit `location` nochmals
   event.stopImmediatePropagation();
-  // Bei «Vorwärts» wird die Tiefe grösser, dann schliesst nichts
-  if (getEntryDepth() < overlays.length) {
-    overlays.at(-1)?.onBack();
-  }
+  // Der verlassene Eintrag liegt jetzt direkt vor uns. Bleibt ein Dialog offen,
+  // holt ihn der Abgleich zurück
+  canRestoreEntry = true;
+  overlays.at(-1)?.onBack();
 };
 
 /**

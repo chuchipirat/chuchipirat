@@ -131,6 +131,44 @@ describe("overlayHistory: Dialog bleibt nach Zurück offen", () => {
     expect(window.location.pathname).toBe("/page");
     expect(routerListener).not.toHaveBeenCalled();
   });
+
+  test("erscheint dabei eine Rückfrage, entsteht kein neuer Eintrag", async () => {
+    // Chrome überspringt bei «Zurück» alle Einträge der App, sobald einer ohne
+    // Klick oder Taste entstanden ist. jsdom kennt diese Regel nicht, darum
+    // prüft der Test, dass nach «Zurück» nichts Neues entsteht
+    let question: ReturnType<typeof openDialog> | undefined;
+    openOverlays.push(
+      registerOverlay(() => {
+        question = openDialog();
+      }),
+    );
+    await settleHistory();
+    const pushState = vi.spyOn(window.history, "pushState");
+
+    await pressBack();
+    expect(question?.onBack).not.toHaveBeenCalled();
+    await pressBack();
+    expect(question?.onBack).toHaveBeenCalledTimes(1);
+    await pressBack();
+
+    expect(pushState).not.toHaveBeenCalled();
+    expect(window.location.pathname).toBe("/page");
+    pushState.mockRestore();
+  });
+
+  test("wechselt er dabei die Seite, gilt Zurück auch dort zuerst ihm", async () => {
+    const onBack = vi.fn(() => navigateTo("/next"));
+    openOverlays.push(registerOverlay(onBack));
+    await settleHistory();
+
+    await pressBack();
+    expect(window.location.pathname).toBe("/next");
+
+    onBack.mockImplementation(() => undefined);
+    await pressBack();
+    expect(onBack).toHaveBeenCalledTimes(2);
+    expect(window.location.pathname).toBe("/next");
+  });
 });
 
 describe("overlayHistory: Schliessen per Button", () => {
@@ -302,6 +340,19 @@ describe("overlayHistory: Navigation", () => {
 
     await pressBack();
     expect(window.location.pathname).toBe("/before");
+  });
+
+  test("ein Dialog nach der Rückkehr auf die Seite bleibt auf dieser Seite", async () => {
+    openDialog();
+    await settleHistory();
+    await pressBack();
+    navigateTo("/next");
+    await pressBack();
+
+    openDialog();
+    await settleHistory();
+
+    expect(window.location.pathname).toBe("/page");
   });
 
   test("Vorwärts lässt einen offenen Dialog offen", async () => {
