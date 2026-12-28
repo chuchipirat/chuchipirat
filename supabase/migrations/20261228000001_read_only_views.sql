@@ -6,8 +6,9 @@
 -- SELECT. Über die Default-Privileges von Supabase kamen aber auch INSERT,
 -- UPDATE und DELETE dazu. Diese Migration gleicht die Rechte der Absicht an.
 --
--- service_role bleibt unverändert, anon hat seit
--- 20261226000001_revoke_anon_privileges.sql keine Rechte auf diese Views.
+-- anon verliert alle Rechte auf die Views: Vor der Anmeldung braucht die App
+-- keine davon. service_role bleibt unverändert. Die Migration hängt von keiner
+-- anderen ab und darf darum vor früher datierten laufen.
 -- =============================================================================
 
 REVOKE ALL ON
@@ -21,7 +22,7 @@ REVOKE ALL ON
   public.request_comments_view,
   public.requests_view,
   public.user_profiles
-FROM authenticated;
+FROM anon, authenticated;
 
 GRANT SELECT ON
   public.donations_view,
