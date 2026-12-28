@@ -17,6 +17,7 @@ import DatabaseService from "./components/Database/DatabaseService";
 import {ErrorPage} from "./components/500/500";
 import {Utils} from "./components/Shared/utils.class";
 import {initAnalytics} from "./components/Analytics/analyticsService";
+import {installOverlayHistory} from "./components/Navigation/overlayHistory";
 import {isChunkLoadError} from "./utils/errorUtils";
 import {buildSentryOptions} from "./sentryOptions";
 import {LocalizationProvider} from "@mui/x-date-pickers";
@@ -34,6 +35,9 @@ Sentry.init(
 
 // Umami Analytics initialisieren (cookie-freies, datenschutzkonformes Tracking)
 initAnalytics();
+
+// Muss vor dem Router zuhören, damit «Zurück» zuerst offene Dialoge schliesst
+installOverlayHistory();
 
 const CHUNK_RELOAD_ATTEMPTED_KEY = "chunkReloadAttempted";
 
