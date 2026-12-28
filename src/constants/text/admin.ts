@@ -148,16 +148,14 @@ export const CRON_JOBS_NO_DETAILS = "Keine Details vorhanden";
 // Deploy-Check
 export const DEPLOY_READINESS = "Deploy-Check";
 export const DEPLOY_READINESS_DESCRIPTION =
-  "Laufende Lager und letzte Aktivität vor einem Deploy prüfen";
-export const DEPLOY_READINESS_RUNNING_EVENTS = "Laufende Lager";
-export const DEPLOY_READINESS_RUNNING_EVENTS_TODAY = "Lager heute";
-export const DEPLOY_READINESS_NO_RUNNING_EVENTS =
-  "Heute läuft kein Lager.";
+  "Laufende Anlässe und letzte Aktivität vor einem Deploy prüfen";
+export const DEPLOY_READINESS_RUNNING_EVENTS = "Laufende Anlässe";
+export const DEPLOY_READINESS_RUNNING_EVENTS_TODAY = "Anlässe heute";
+export const DEPLOY_READINESS_NO_RUNNING_EVENTS = "Heute läuft kein Anlass.";
 export const DEPLOY_READINESS_RECENT_ACTIVITY = "Letzte Aktivität (24 h)";
 export const DEPLOY_READINESS_ACTIVE_NOW = "Aktiv in den letzten 15 Minuten";
 export const DEPLOY_READINESS_NO_ACTIVITY =
   "In den letzten 24 Stunden wurde nichts geändert.";
-export const DEPLOY_READINESS_REFRESH = "Aktualisieren";
 export const DEPLOY_READINESS_LAST_REFRESH = "Zuletzt aktualisiert";
 export const DEPLOY_READINESS_HINT =
   "Sichtbar sind nur Änderungen (inkl. Anlegen). Wer nur liest, sowie gelöschte Daten erscheinen hier nicht.";

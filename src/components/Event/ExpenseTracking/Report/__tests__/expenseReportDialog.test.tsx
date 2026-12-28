@@ -10,6 +10,10 @@
 import type {Mock} from "vitest";
 import React from "react";
 import {act, fireEvent, render, screen, within} from "@testing-library/react";
+import {
+  mockViewportWidth,
+  resetViewportWidth,
+} from "../../../../../test/__mocks__/viewport.mock";
 import {UserPaymentDetailsDomain} from "../../../../User/userPaymentDetails.types";
 import {Cook} from "../../../Event/event.class";
 import {ExpenseDomain, ExpensePayeeType} from "../../Expense/expense.types";
@@ -721,38 +725,19 @@ describe("ExpenseReportDialog: Rückerstattung an", () => {
 });
 
 describe("ExpenseReportDialog: Handy", () => {
-  /**
-   * Simuliert eine schmale Anzeige: `useMediaQuery` fragt `matchMedia`, das
-   * jsdom nicht kennt.
-   *
-   * @param isNarrow - Ob die Abfrage zutrifft.
-   */
-  const mockScreenWidth = (isNarrow: boolean) => {
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: isNarrow,
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
-  };
-
   afterEach(() => {
-    delete (window as {matchMedia?: unknown}).matchMedia;
+    resetViewportWidth();
   });
 
   test("schmale Anzeige: Dialog als Vollbild", () => {
-    mockScreenWidth(true);
+    mockViewportWidth(390);
     render(<ExpenseReportDialog {...makeProps()} />);
 
     expect(document.querySelector(".MuiDialog-paperFullScreen")).not.toBeNull();
   });
 
   test("breite Anzeige: kein Vollbild", () => {
-    mockScreenWidth(false);
+    mockViewportWidth(1280);
     render(<ExpenseReportDialog {...makeProps()} />);
 
     expect(document.querySelector(".MuiDialog-paperFullScreen")).toBeNull();

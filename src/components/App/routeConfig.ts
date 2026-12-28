@@ -111,8 +111,10 @@ const DataIntegrity = lazy(
   () => import("../Admin/DataIntegrity/dataIntegrity")
 );
 const CronJobs = lazy(() => import("../Admin/CronJobs/cronJobs"));
-const DeployReadiness = lazy(
-  () => import("../Admin/DeployReadiness/deployReadiness"),
+const DeployReadiness = lazy(() =>
+  import("../Admin/DeployReadiness/deployReadiness").then((module) => ({
+    default: module.DeployReadinessPage,
+  })),
 );
 const ProductMatchingStatistics = lazy(() =>
   import("../Admin/ProductMatching/productMatchingStatistics").then(

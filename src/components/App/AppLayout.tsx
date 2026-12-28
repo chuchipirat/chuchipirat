@@ -1,12 +1,11 @@
 import {useLocation} from "react-router";
-import useMediaQuery from "@mui/material/useMediaQuery";
-import {useTheme} from "@mui/material/styles";
 
 import {GoBackFab} from "../Navigation/GoBackFab";
 import {Footer} from "../Footer/Footer";
 import {FeedbackFab} from "./FeedbackFab";
 import {routeConfig} from "./routeConfig";
 import type {RouteLayout} from "./routeConfig";
+import {useIsMobile} from "../../hooks/useIsMobile";
 
 /**
  * Prüft, ob der aktuelle Pfad zu einer Route-Definition passt.
@@ -55,11 +54,10 @@ const useRouteLayout = (): RouteLayout | undefined => {
  * @returns GoBackFab oder `null`.
  */
 const ConditionalGoBackFab = () => {
-  const theme = useTheme();
-  const isMobileViewport = useMediaQuery(theme.breakpoints.down("sm"));
+  const isMobile = useIsMobile();
   const layout = useRouteLayout();
 
-  if (!isMobileViewport || !layout?.showGoBackFab) return null;
+  if (!isMobile || !layout?.showGoBackFab) return null;
   return <GoBackFab />;
 };
 

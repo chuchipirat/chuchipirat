@@ -14,7 +14,6 @@ import * as Sentry from "@sentry/react";
 import {trackEvent} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
 import {useTheme} from "@mui/material/styles";
-import useMediaQuery from "@mui/material/useMediaQuery";
 
 import Recipe, {
   Ingredient,
@@ -165,6 +164,7 @@ import {
 import {CreationOrigin} from "../Product/CreationLog/creationLog.types";
 import {useNameCheckContext} from "../Product/NameCheck/useNameCheckContext";
 import {NameCheckBase} from "../Product/NameCheck/nameCheck.types";
+import {useIsMobile} from "../../hooks/useIsMobile";
 /* ===================================================================
 // ======================== globale Funktionen =======================
 // =================================================================== */
@@ -2339,8 +2339,7 @@ const RecipeIngredients = ({
   onPositionMoreClick,
 }: RecipeIngredientsProps) => {
   const classes = useCustomStyles();
-  const theme = useTheme();
-  const breakpointIsXs = useMediaQuery(theme.breakpoints.down("sm"));
+  const isMobile = useIsMobile();
 
   const [gridSize, setGridSize] = useState(GRIDSIZE_COLUMNS.ScaleFactorOff);
   const [showScaleFactors, setShowScaleFactors] = useState(false);
@@ -2528,7 +2527,7 @@ const RecipeIngredients = ({
                       onChangeIngredient={onChangeIngredient}
                       onPositionMoreClick={onPositionMoreClick}
                     />
-                    {breakpointIsXs && <Divider variant="middle" />}
+                    {isMobile && <Divider variant="middle" />}
                   </React.Fragment>
                 );
               })}
@@ -2734,7 +2733,7 @@ const IngredientPosition = ({
   const classes = useCustomStyles();
 
   const theme = useTheme();
-  const breakpointIsXs = useMediaQuery(theme.breakpoints.down("sm"));
+  const isMobile = useIsMobile();
 
   return (
     <ListItemText>
@@ -2745,7 +2744,7 @@ const IngredientPosition = ({
           alignItems: "center",
         }}
       >
-        {!breakpointIsXs && (
+        {!isMobile && (
           <Grid
             size={{xs: gridSize.pos.xs, sm: gridSize.pos.sm}}
             key={"ingredient_pos_grid_" + ingredient.uid}
@@ -3672,7 +3671,8 @@ const SectionPosition = ({
 }: SectionPositionProps) => {
   const classes = useCustomStyles();
   const theme = useTheme();
-  const breakpointIsXs = useMediaQuery(theme.breakpoints.down("sm"));
+  const isMobile = useIsMobile();
+
   return (
     <React.Fragment>
       <ListItemText>
@@ -3684,7 +3684,7 @@ const SectionPosition = ({
           }}
         >
           {index !== 1 && <Grid size={12} sx={{marginTop: "0.5em"}} />}
-          {!breakpointIsXs && (
+          {!isMobile && (
             <Grid
               size={{xs: 1, sm: 1}}
               key={"section_pos_grid_" + section.uid}
@@ -3693,7 +3693,7 @@ const SectionPosition = ({
           )}
 
           <Grid
-            size={{xs: breakpointIsXs ? 12 : 11, sm: breakpointIsXs ? 12 : 11}}
+            size={{xs: isMobile ? 12 : 11, sm: isMobile ? 12 : 11}}
             key={"section_name_grid_" + section.uid}
             // Sonst crasht das Feld in den Secondary-Action-Button
             sx={{paddingRight: theme.spacing(2)}}

@@ -16,6 +16,7 @@ vi.mock("../../Shared/RichTextEditor", () => ({
 import React from "react";
 import * as Sentry from "@sentry/react";
 import {render, screen, waitFor, fireEvent} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
 import {HomePage} from "../Home";
@@ -463,6 +464,18 @@ describe("HomePage", () => {
       await waitFor(() => {
         expect(screen.getByRole("alert")).toBeInTheDocument();
       });
+    });
+
+    test("vergangene Events beginnen links, auch in der letzten Reihe", async () => {
+      renderHomePage();
+      await userEvent.click(
+        await screen.findByText("Zeige vergangene Anlässe (1)"),
+      );
+
+      const cardGrid = (await screen.findByText("Winterlager 2024")).closest(
+        ".MuiGrid-container",
+      );
+      expect(cardGrid).toHaveStyle({justifyContent: "flex-start"});
     });
 
     test("zeigt ein Event, dessen letzter Tag heute ist, als aktuell (nicht vergangen)", async () => {

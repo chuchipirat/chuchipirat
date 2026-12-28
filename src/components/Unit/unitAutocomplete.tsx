@@ -1,22 +1,16 @@
 import React from "react";
-import {useTheme} from "@mui/material/styles";
-
-import useMediaQuery from "@mui/material/useMediaQuery";
 
 import TextField from "@mui/material/TextField";
 import Autocomplete from "@mui/material/Autocomplete";
 
 import {Unit} from "./unit.class";
 
-import {
-  FIELD_UNIT,
-  ABBREVIATION_UNIT,
-  ERROR_NO_OPTIONS,
-} from "../../constants/text";
+import * as TEXT from "../../constants/text";
 import {AutocompleteChangeReason} from "@mui/material/Autocomplete";
 import {TextFieldSize} from "../../constants/defaultValues";
+import {useIsMobile} from "../../hooks/useIsMobile";
 
-interface UnitAutocompleteProps {
+type UnitAutocompleteProps = {
   componentKey?: string;
   unitKey: Unit["key"];
   units: Unit[];
@@ -27,7 +21,7 @@ interface UnitAutocompleteProps {
     objectId: string,
   ) => void;
   size?: TextFieldSize;
-}
+};
 // ===================================================================== */
 /**
  * Autocomplete-Feld zur Auswahl einer Einheit.
@@ -48,8 +42,7 @@ const UnitAutocomplete = ({
   onChange,
   size = TextFieldSize.medium,
 }: UnitAutocompleteProps) => {
-  const theme = useTheme();
-  const breakpointIsXs = useMediaQuery(theme.breakpoints.down("sm"));
+  const isMobile = useIsMobile();
 
   return (
     <Autocomplete
@@ -69,7 +62,7 @@ const UnitAutocomplete = ({
         }
         return option.name;
       }}
-      noOptionsText={ERROR_NO_OPTIONS}
+      noOptionsText={TEXT.ERROR_NO_OPTIONS}
       onChange={(event, newValue, action) => {
         onChange(
           event as unknown as React.ChangeEvent<HTMLInputElement>,
@@ -83,7 +76,7 @@ const UnitAutocomplete = ({
         <TextField
           {...params}
           size={size}
-          label={breakpointIsXs ? ABBREVIATION_UNIT : FIELD_UNIT}
+          label={isMobile ? TEXT.ABBREVIATION_UNIT : TEXT.FIELD_UNIT}
         />
       )}
     />

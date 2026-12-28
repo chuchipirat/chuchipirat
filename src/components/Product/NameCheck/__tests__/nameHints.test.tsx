@@ -10,6 +10,10 @@ import React from "react";
 import {render, screen, within} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import {
+  mockViewportWidth,
+  resetViewportWidth,
+} from "../../../../test/__mocks__/viewport.mock";
 import {NameHints, NameHintsProps} from "../nameHints";
 import {NameHint, NameHintKind} from "../../Matching/nameHint.types";
 import {
@@ -568,27 +572,8 @@ describe("NameHints: Zubereitung", () => {
 // Handy und Desktop
 // ===================================================================== */
 describe("NameHints: Handy", () => {
-  /**
-   * Simuliert eine schmale Anzeige: `useMediaQuery` fragt `matchMedia`, das
-   * jsdom nicht kennt.
-   *
-   * @param isNarrow - Ob die Abfrage zutrifft.
-   */
-  const mockScreenWidth = (isNarrow: boolean) => {
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: isNarrow,
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
-  };
-
   afterEach(() => {
-    delete (window as {matchMedia?: unknown}).matchMedia;
+    resetViewportWidth();
   });
 
   const threeHints = () => [
@@ -598,7 +583,7 @@ describe("NameHints: Handy", () => {
   ];
 
   test("erster Hinweis offen, weitere nur mit Titel", () => {
-    mockScreenWidth(true);
+    mockViewportWidth(390);
     renderHints({hints: threeHints()});
 
     expect(
@@ -612,7 +597,7 @@ describe("NameHints: Handy", () => {
   });
 
   test("eingeklappter Titel ist ein Button mit aria-expanded; Klick klappt auf", async () => {
-    mockScreenWidth(true);
+    mockViewportWidth(390);
     renderHints({hints: threeHints()});
 
     const toggle = screen.getByRole("button", {name: DETAIL_TITLE});
@@ -627,7 +612,7 @@ describe("NameHints: Handy", () => {
   });
 
   test("erneuter Klick klappt wieder ein", async () => {
-    mockScreenWidth(true);
+    mockViewportWidth(390);
     renderHints({hints: threeHints()});
 
     const toggle = screen.getByRole("button", {name: DETAIL_TITLE});
@@ -638,7 +623,7 @@ describe("NameHints: Handy", () => {
   });
 
   test("eingeklappt zeigt keine Aktionen", () => {
-    mockScreenWidth(true);
+    mockViewportWidth(390);
     renderHints({
       hints: [hint(NameHintKind.BRAND, {word: "Coop"}), detailHint()],
     });
@@ -649,7 +634,7 @@ describe("NameHints: Handy", () => {
   });
 
   test("blockierender Hinweis ist nie eingeklappt, auch nicht an zweiter Stelle", () => {
-    mockScreenWidth(true);
+    mockViewportWidth(390);
     renderHints({
       enteredName: "zimt",
       hints: [detailHint(), exactHint("Zimt")],
@@ -666,7 +651,7 @@ describe("NameHints: Handy", () => {
   test("aufgeklappt bleibt aufgeklappt, wenn ein Hinweis davor wegfällt", async () => {
     // Beim Tippen ändert sich die Liste; der Zustand hängt an der Art, nicht
     // an der Stelle
-    mockScreenWidth(true);
+    mockViewportWidth(390);
     const {rerender, props} = renderHints({hints: threeHints()});
 
     await userEvent.click(
@@ -683,7 +668,7 @@ describe("NameHints: Handy", () => {
   });
 
   test("Desktop: alle Hinweise offen, keine Klapp-Buttons", () => {
-    mockScreenWidth(false);
+    mockViewportWidth(1280);
     renderHints({hints: threeHints()});
 
     expect(screen.getByText(DETAIL_TEXT)).toBeInTheDocument();

@@ -1,5 +1,4 @@
 import React, {SyntheticEvent} from "react";
-import {useTheme} from "@mui/material/styles";
 import {useNavigate, useLocation} from "react-router";
 import * as Sentry from "@sentry/react";
 
@@ -15,7 +14,6 @@ import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import Divider from "@mui/material/Divider";
-import useMediaQuery from "@mui/material/useMediaQuery";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
 import ListItemButton from "@mui/material/ListItemButton";
@@ -32,30 +30,7 @@ import AddIcon from "@mui/icons-material/Add";
 import {PageTitle} from "../Shared/pageTitle";
 import {AlertMessage} from "../Shared/AlertMessage";
 
-import {
-  PAGE_TITLE_HOME as TEXT_PAGE_TITLE_HOME,
-  PAGE_SUBTITLE_HOME as TEXT_PAGE_SUBTITLE_HOME,
-  CREATE_EVENT as TEXT_CREATE_EVENT,
-  EVENT_SHOW_PAST_EVENTS as TEXT_EVENT_SHOW_PAST_EVENTS,
-  EVENT_PAST_EVENTS as TEXT_EVENT_PAST_EVENTS,
-  EVENT_COUNTDOWN_TODAY as TEXT_EVENT_COUNTDOWN_TODAY,
-  EVENT_COUNTDOWN_TOMORROW as TEXT_EVENT_COUNTDOWN_TOMORROW,
-  EVENT_COUNTDOWN_IN_DAYS as TEXT_EVENT_COUNTDOWN_IN_DAYS,
-  EVENT_DAY_OF_TOTAL as TEXT_EVENT_DAY_OF_TOTAL,
-  EVENT_ONGOING_TITLE as TEXT_EVENT_ONGOING_TITLE,
-  NEWEST_RECIPES as TEXT_NEWEST_RECIPES,
-  ALERT_TITLE_WAIT_A_MINUTE as TEXT_ALERT_TITLE_WAIT_A_MINUTE,
-  FEED as TEXT_FEED,
-  FEED_SHOW_MORE as TEXT_FEED_SHOW_MORE,
-  STATS as TEXT_STATS,
-  APP_NAME as TEXT_APP_NAME,
-  HOME_EMPTY_EVENTS as TEXT_HOME_EMPTY_EVENTS,
-  HOME_EMPTY_RECIPES as TEXT_HOME_EMPTY_RECIPES,
-  HOME_EMPTY_FEED as TEXT_HOME_EMPTY_FEED,
-  PLANED_RECIPES as TEXT_PLANED_RECIPES,
-  SHOPPING_LIST as TEXT_SHOPPING_LIST,
-  MATERIAL_LIST as TEXT_MATERIAL_LIST,
-} from "../../constants/text";
+import * as TEXT from "../../constants/text";
 import {
   EVENT,
   CREATE_NEW_EVENT,
@@ -501,9 +476,9 @@ interface HomeHeaderProps {
 const HomeHeader = ({authUser}: HomeHeaderProps) => {
   return (
     <PageTitle
-      title={TEXT_PAGE_TITLE_HOME(authUser.publicProfile.displayName)}
-      subTitle={TEXT_PAGE_SUBTITLE_HOME}
-      windowTitle={`${TEXT_APP_NAME} | Home`}
+      title={TEXT.PAGE_TITLE_HOME(authUser.publicProfile.displayName)}
+      subTitle={TEXT.PAGE_SUBTITLE_HOME}
+      windowTitle={`${TEXT.APP_NAME} | Home`}
     />
   );
 };
@@ -536,9 +511,9 @@ interface HomeNextEventsProps {
  * @returns Formatierter Countdown-Text ("Heute", "Morgen" oder "In X Tagen").
  */
 function getCountdownLabel(daysUntil: number): string {
-  if (daysUntil <= 0) return TEXT_EVENT_COUNTDOWN_TODAY;
-  if (daysUntil === 1) return TEXT_EVENT_COUNTDOWN_TOMORROW;
-  return TEXT_EVENT_COUNTDOWN_IN_DAYS(daysUntil);
+  if (daysUntil <= 0) return TEXT.EVENT_COUNTDOWN_TODAY;
+  if (daysUntil === 1) return TEXT.EVENT_COUNTDOWN_TOMORROW;
+  return TEXT.EVENT_COUNTDOWN_IN_DAYS(daysUntil);
 }
 
 /**
@@ -867,7 +842,7 @@ const HomeOngoingEventSection = React.memo(
     return (
       <Grid size={12}>
         <Typography variant="h6" component="h2" align="center">
-          {TEXT_EVENT_ONGOING_TITLE}
+          {TEXT.EVENT_ONGOING_TITLE}
         </Typography>
         <Typography
           variant="body2"
@@ -877,7 +852,7 @@ const HomeOngoingEventSection = React.memo(
             mb: 1.5,
           }}
         >
-          {`${event.name} · ${TEXT_EVENT_DAY_OF_TOTAL(dayNumber, totalDays)}`}
+          {`${event.name} · ${TEXT.EVENT_DAY_OF_TOTAL(dayNumber, totalDays)}`}
         </Typography>
         {data.mealGroups.map((group) => (
           <Box key={"ongoingMealType_" + group.mealTypeName} sx={{mb: 2}}>
@@ -990,7 +965,7 @@ const EventCardWithLifecycle = React.memo(
         const totalDays =
           daysBetween(activeSlice.dateFrom, activeSlice.dateTo) + 1;
         const dayNumber = daysBetween(activeSlice.dateFrom, new Date()) + 1;
-        return TEXT_EVENT_DAY_OF_TOTAL(dayNumber, totalDays);
+        return TEXT.EVENT_DAY_OF_TOTAL(dayNumber, totalDays);
       }
       if (nearestStartDate) {
         return getCountdownLabel(daysBetween(new Date(), nearestStartDate));
@@ -1089,19 +1064,19 @@ const EventCardWithLifecycle = React.memo(
       showReadinessChecklist && readiness
         ? [
             {
-              label: TEXT_PLANED_RECIPES,
+              label: TEXT.PLANED_RECIPES,
               ready: readiness.usedRecipes,
               onNavigate: () =>
                 navigate(`${EVENT}/${event.uid}?tab=usedrecipes`),
             },
             {
-              label: TEXT_SHOPPING_LIST,
+              label: TEXT.SHOPPING_LIST,
               ready: readiness.shoppingList,
               onNavigate: () =>
                 navigate(`${EVENT}/${event.uid}?tab=shoppinglist`),
             },
             {
-              label: TEXT_MATERIAL_LIST,
+              label: TEXT.MATERIAL_LIST,
               ready: readiness.materialList,
               onNavigate: () =>
                 navigate(`${EVENT}/${event.uid}?tab=materiallist`),
@@ -1142,7 +1117,7 @@ const HomeNextEvents = React.memo(
         {error && (
           <AlertMessage
             error={error}
-            messageTitle={TEXT_ALERT_TITLE_WAIT_A_MINUTE}
+            messageTitle={TEXT.ALERT_TITLE_WAIT_A_MINUTE}
           />
         )}
         <Grid
@@ -1164,7 +1139,7 @@ const HomeNextEvents = React.memo(
                 color="textSecondary"
                 sx={{mb: "1rem"}}
               >
-                {TEXT_HOME_EMPTY_EVENTS}
+                {TEXT.HOME_EMPTY_EVENTS}
               </Typography>
             </Grid>
           )}
@@ -1208,7 +1183,7 @@ const HomeNextEvents = React.memo(
                     color: "text.secondary",
                   }}
                 >
-                  {TEXT_CREATE_EVENT}
+                  {TEXT.CREATE_EVENT}
                 </Typography>
               </CardActionArea>
             </Card>
@@ -1247,19 +1222,6 @@ const HomePassedEvents = React.memo(
     onShowPassedEvents,
   }: HomePassedEventsProps) => {
     const classes = useCustomStyles();
-    const theme = useTheme();
-
-    const breakpointIsXs = useMediaQuery(theme.breakpoints.down("sm"));
-    const breakpointIsSm = useMediaQuery(theme.breakpoints.down("md"));
-
-    // Korrekte Berechnung: fehlende Plätze = columns - remainder
-    const rowFiller = React.useMemo(() => {
-      if (breakpointIsXs) return [];
-      const columns = breakpointIsSm ? 2 : 3;
-      const remainder = events.length % columns;
-      if (remainder === 0) return [];
-      return [...Array(columns - remainder).keys()];
-    }, [breakpointIsXs, breakpointIsSm, events.length]);
 
     return (
       <React.Fragment>
@@ -1267,7 +1229,7 @@ const HomePassedEvents = React.memo(
           container
           spacing={2}
           sx={{
-            justifyContent: "center",
+            justifyContent: "flex-start",
           }}
         >
           {!showPassedEvents ? (
@@ -1277,7 +1239,7 @@ const HomePassedEvents = React.memo(
                 sx={classes.button}
                 onClick={onShowPassedEvents}
               >
-                {TEXT_EVENT_SHOW_PAST_EVENTS(events.length)}
+                {TEXT.EVENT_SHOW_PAST_EVENTS(events.length)}
               </Button>
             </Grid>
           ) : (
@@ -1288,7 +1250,7 @@ const HomePassedEvents = React.memo(
                 color="textSecondary"
                 sx={{mt: "1rem"}}
               >
-                {TEXT_EVENT_PAST_EVENTS}
+                {TEXT.EVENT_PAST_EVENTS}
               </Typography>
             </Grid>
           )}
@@ -1304,13 +1266,6 @@ const HomePassedEvents = React.memo(
                   key={"eventCard_" + event.uid}
                 />
               </Grid>
-            ))}
-          {showPassedEvents &&
-            rowFiller.map((number) => (
-              <Grid
-                size={{xs: 12, sm: 6, md: 4, lg: 3}}
-                key={"gridRowFiller_" + number}
-              />
             ))}
         </Grid>
       </React.Fragment>
@@ -1357,14 +1312,14 @@ const HomeNewestRecipes = React.memo(
             variant="h5"
             component="h2"
           >
-            {TEXT_NEWEST_RECIPES}
+            {TEXT.NEWEST_RECIPES}
           </Typography>
         </Grid>
         {error && (
           <Grid size={12}>
             <AlertMessage
               error={error}
-              messageTitle={TEXT_ALERT_TITLE_WAIT_A_MINUTE}
+              messageTitle={TEXT.ALERT_TITLE_WAIT_A_MINUTE}
             />
           </Grid>
         )}
@@ -1377,7 +1332,7 @@ const HomeNewestRecipes = React.memo(
         {!isLoadingRecipes && recipes.length === 0 && !error && (
           <Grid size={12}>
             <Typography align="center" color="textSecondary">
-              {TEXT_HOME_EMPTY_RECIPES}
+              {TEXT.HOME_EMPTY_RECIPES}
             </Typography>
           </Grid>
         )}
@@ -1475,7 +1430,7 @@ const HomeFeed = React.memo(
             variant="h5"
             component="h2"
           >
-            {TEXT_FEED}
+            {TEXT.FEED}
           </Typography>
         </Grid>
         <Grid size={12}>
@@ -1493,7 +1448,7 @@ const HomeFeed = React.memo(
               {!isLoadingFeed && feed.length === 0 && (
                 <ListItem>
                   <ListItemText
-                    primary={TEXT_HOME_EMPTY_FEED}
+                    primary={TEXT.HOME_EMPTY_FEED}
                     sx={{textAlign: "center"}}
                   />
                 </ListItem>
@@ -1551,7 +1506,7 @@ const HomeFeed = React.memo(
                 sx={classes.button}
                 onClick={onToggleFeedExpanded}
               >
-                {TEXT_FEED_SHOW_MORE(
+                {TEXT.FEED_SHOW_MORE(
                   feed.length - DEFAULT_VALUES_FEEDS_DISPLAY_COLLAPSED,
                 )}
               </Button>
@@ -1643,7 +1598,7 @@ const HomeStats = React.memo(({stats, isLoadingStats}: HomeStatsProps) => {
           variant="h5"
           component="h2"
         >
-          {TEXT_STATS}
+          {TEXT.STATS}
         </Typography>
       </Grid>
       <Grid size={12}>

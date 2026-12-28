@@ -23,17 +23,7 @@ import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
 import ListItemText from "@mui/material/ListItemText";
 import Typography from "@mui/material/Typography";
-import useMediaQuery from "@mui/material/useMediaQuery";
-import {useTheme} from "@mui/material/styles";
-import {
-  NAME_CHECK_USE as TEXT_NAME_CHECK_USE,
-  NAME_CHECK_DETAIL_REPLACE as TEXT_NAME_CHECK_DETAIL_REPLACE,
-  NAME_CHECK_PREPARING as TEXT_NAME_CHECK_PREPARING,
-  NAME_CHECK_USE_NAMED as TEXT_NAME_CHECK_USE_NAMED,
-  NAME_CHECK_SHOW_LESS as TEXT_NAME_CHECK_SHOW_LESS,
-  NAME_CHECK_SHOW_MORE as TEXT_NAME_CHECK_SHOW_MORE,
-  NAME_CHECK_PROPERTY_CONFLICT_TEXT,
-} from "../../../constants/text";
+import * as TEXT from "../../../constants/text";
 import {visibleHints} from "./nameHintDisplay";
 import {hintText, hintTitle} from "./nameHintTexts";
 import ExpandLessOutlined from "@mui/icons-material/ExpandLessOutlined";
@@ -41,6 +31,7 @@ import ExpandMoreOutlined from "@mui/icons-material/ExpandMoreOutlined";
 import {useCustomStyles} from "../../../constants/styles";
 import {DietProperties} from "../product.types";
 import {findPropertyConflict} from "./propertyConflict";
+import {useIsMobile} from "../../../hooks/useIsMobile";
 
 /**
  * Arten, die genau einen Vorschlag direkt als Button «{Name} verwenden»
@@ -120,18 +111,17 @@ export const NameHints = ({
   onReplaceName,
   onResolveProperty,
 }: NameHintsProps) => {
-  const theme = useTheme();
   const classes = useCustomStyles();
-  // Hier `useMediaQuery` statt Breakpoint im CSS: Auf dem Handy ändert sich das
+  // Hier `useIsMobile` statt Breakpoint im CSS: Auf dem Handy ändert sich das
   // Verhalten (einklappen, Button mit aria-expanded), nicht nur das Aussehen
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"), {noSsr: true});
+  const isMobile = useIsMobile();
 
   return (
     <Box aria-live="polite" sx={classes.nameCheckHints}>
       {isPreparing ? (
         <Box sx={classes.nameCheckPreparing}>
           <CircularProgress size={16} />
-          <Typography>{TEXT_NAME_CHECK_PREPARING}</Typography>
+          <Typography>{TEXT.NAME_CHECK_PREPARING}</Typography>
         </Box>
       ) : (
         visibleHints(hints, target).map((hint, index) => (
@@ -207,7 +197,10 @@ const NameHintCard = ({
       : null;
 
   const cardText = conflict
-    ? NAME_CHECK_PROPERTY_CONFLICT_TEXT(hint.word ?? "", conflict.currentLabel)
+    ? TEXT.NAME_CHECK_PROPERTY_CONFLICT_TEXT(
+        hint.word ?? "",
+        conflict.currentLabel,
+      )
     : hintText(hint, target, enteredName);
 
   return (
@@ -283,7 +276,7 @@ const HintActions = ({
         onClick={() => onReplaceName(replacementName)}
         sx={classes.nameCheckAction}
       >
-        {TEXT_NAME_CHECK_DETAIL_REPLACE(replacementName)}
+        {TEXT.NAME_CHECK_DETAIL_REPLACE(replacementName)}
       </Button>
     );
   }
@@ -302,7 +295,7 @@ const HintActions = ({
         onClick={() => onUseSuggestion(onlySuggestion.candidate)}
         sx={classes.nameCheckAction}
       >
-        {TEXT_NAME_CHECK_USE_NAMED(onlySuggestion.candidate.name)}
+        {TEXT.NAME_CHECK_USE_NAMED(onlySuggestion.candidate.name)}
       </Button>
     );
   }
@@ -357,10 +350,10 @@ const SuggestionList = ({
             />
             <Button
               onClick={() => onUseSuggestion(suggestion.candidate)}
-              aria-label={TEXT_NAME_CHECK_USE_NAMED(suggestion.candidate.name)}
+              aria-label={TEXT.NAME_CHECK_USE_NAMED(suggestion.candidate.name)}
               sx={classes.nameCheckUseButton}
             >
-              {TEXT_NAME_CHECK_USE}
+              {TEXT.NAME_CHECK_USE}
             </Button>
           </ListItem>
         ))}
@@ -371,8 +364,8 @@ const SuggestionList = ({
           aria-expanded={isExpanded}
         >
           {isExpanded
-            ? TEXT_NAME_CHECK_SHOW_LESS
-            : TEXT_NAME_CHECK_SHOW_MORE(hiddenCount)}
+            ? TEXT.NAME_CHECK_SHOW_LESS
+            : TEXT.NAME_CHECK_SHOW_MORE(hiddenCount)}
         </Button>
       )}
     </>

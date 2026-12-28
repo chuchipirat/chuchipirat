@@ -1,4 +1,4 @@
-import React from "react";
+import React, {useState, useRef} from "react";
 import Grid from "@mui/material/Grid";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
@@ -21,6 +21,7 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 import {useTheme} from "@mui/material/styles";
 import {useCustomStyles} from "../../constants/styles";
+import {useIsMobile} from "../../hooks/useIsMobile";
 
 /**
  * Konfiguration für einen einzelnen Button in der ButtonRow.
@@ -35,7 +36,7 @@ import {useCustomStyles} from "../../constants/styles";
  * @param visible Ob der Button sichtbar ist.
  * @param startIcon Optionales Icon links vom Label.
  */
-export interface CustomButton {
+export type CustomButton = {
   id: string;
   label: string;
   hero: boolean;
@@ -45,13 +46,20 @@ export interface CustomButton {
   disabled?: boolean;
   visible: boolean;
   startIcon?: React.JSX.Element;
-}
+};
 
-interface ButtonRowProps {
+/**
+ * Props der ButtonRow.
+ *
+ * @param buttons Hauptbuttons.
+ * @param buttonGroup Optionale zusammengehörende Buttons.
+ * @param splitButtons Optionale Split-Buttons (Haupt-Aktion + Dropdown).
+ */
+type ButtonRowProps = {
   buttons: CustomButton[];
   buttonGroup?: CustomButton[];
   splitButtons?: CustomButton[];
-}
+};
 
 /* ===================================================================
 // ============================= Button Row ==========================
@@ -72,10 +80,9 @@ const ButtonRow = ({buttons, buttonGroup, splitButtons}: ButtonRowProps) => {
   /* ------------------------------------------
   // Split-Button
   // ------------------------------------------ */
-  const [splitButtonMenuOpen, setSplitButtonMenuOpen] = React.useState(false);
-  const splitButtonAnchor = React.useRef<HTMLDivElement>(null);
-  const [selectedSplitButtonIndex, setSelectedSplitButtonIndex] =
-    React.useState(0);
+  const [splitButtonMenuOpen, setSplitButtonMenuOpen] = useState(false);
+  const splitButtonAnchor = useRef<HTMLDivElement>(null);
+  const [selectedSplitButtonIndex, setSelectedSplitButtonIndex] = useState(0);
 
   const handleSplitButtonClick = () => {
     if (splitButtons) {
@@ -108,8 +115,9 @@ const ButtonRow = ({buttons, buttonGroup, splitButtons}: ButtonRowProps) => {
   /* ------------------------------------------
   // Vert-More Icon-Button
   // ------------------------------------------ */
-  const [vertMoreAnchor, setVertMoreAnchor] =
-    React.useState<null | HTMLElement>(null);
+  const [vertMoreAnchor, setVertMoreAnchor] = useState<null | HTMLElement>(
+    null,
+  );
 
   const handleVertMoreClick = (event: React.MouseEvent<HTMLElement>) => {
     setVertMoreAnchor(event.currentTarget);
@@ -123,12 +131,12 @@ const ButtonRow = ({buttons, buttonGroup, splitButtons}: ButtonRowProps) => {
   };
 
   // Bestimme, wie viele Buttons sichtbar bleiben und welche ins Overflow wandern
-  const isXSBreakPoint = useMediaQuery(theme.breakpoints.down("sm"));
+  const isMobile = useIsMobile();
   const isSMBreakPoint = useMediaQuery(theme.breakpoints.down("md"));
   const isMdBreakPoint = useMediaQuery(theme.breakpoints.down("lg"));
 
   let noOfVisibleButtons: number;
-  if (isXSBreakPoint && buttons.length > 1) {
+  if (isMobile && buttons.length > 1) {
     noOfVisibleButtons = 2;
   } else if (isSMBreakPoint && buttons.length > 3) {
     noOfVisibleButtons = 3;

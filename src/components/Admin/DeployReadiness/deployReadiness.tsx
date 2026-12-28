@@ -2,7 +2,7 @@
  * DeployReadinessPage — Admin-Seite «Deploy-Check».
  *
  * Beantwortet vor einem Deploy zwei getrennte Fragen:
- * 1. Läuft heute ein Lager? (heute liegt in einem Zeitfenster des Anlasses)
+ * 1. Läuft heute ein Anlass? (heute liegt in einem Zeitfenster des Anlasses)
  * 2. Arbeitet gerade jemand in der App? (letzte Schreibzugriffe, wer/wo/wann)
  *
  * Die Seite zeigt nur Daten an, das Urteil «sicher zu deployen» trifft der Admin.
@@ -23,34 +23,12 @@ import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import useMediaQuery from "@mui/material/useMediaQuery";
 import {useTheme} from "@mui/material/styles";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import {DataGrid, GridColDef} from "@mui/x-data-grid";
 import {deDE} from "@mui/x-data-grid/locales";
 
-import {
-  DEPLOY_READINESS as TEXT_DEPLOY_READINESS,
-  DEPLOY_READINESS_DESCRIPTION as TEXT_DEPLOY_READINESS_DESCRIPTION,
-  DEPLOY_READINESS_RUNNING_EVENTS as TEXT_RUNNING_EVENTS,
-  DEPLOY_READINESS_RUNNING_EVENTS_TODAY as TEXT_RUNNING_EVENTS_TODAY,
-  DEPLOY_READINESS_NO_RUNNING_EVENTS as TEXT_NO_RUNNING_EVENTS,
-  DEPLOY_READINESS_RECENT_ACTIVITY as TEXT_RECENT_ACTIVITY,
-  DEPLOY_READINESS_ACTIVE_NOW as TEXT_ACTIVE_NOW,
-  DEPLOY_READINESS_NO_ACTIVITY as TEXT_NO_ACTIVITY,
-  DEPLOY_READINESS_REFRESH as TEXT_REFRESH,
-  DEPLOY_READINESS_LAST_REFRESH as TEXT_LAST_REFRESH,
-  DEPLOY_READINESS_HINT as TEXT_HINT,
-  DEPLOY_READINESS_COLUMN_PERSON as TEXT_COLUMN_PERSON,
-  DEPLOY_READINESS_COLUMN_AREA as TEXT_COLUMN_AREA,
-  DEPLOY_READINESS_COLUMN_OBJECT as TEXT_COLUMN_OBJECT,
-  DEPLOY_READINESS_COLUMN_LAST_ACTIVITY as TEXT_COLUMN_LAST_ACTIVITY,
-  DEPLOY_READINESS_AREA_EVENT as TEXT_AREA_EVENT,
-  DEPLOY_READINESS_AREA_RECIPE as TEXT_AREA_RECIPE,
-  DEPLOY_READINESS_AREA_MASTERDATA as TEXT_AREA_MASTERDATA,
-  DEPLOY_READINESS_AREA_REQUEST as TEXT_AREA_REQUEST,
-  ALERT_TITLE_UUPS as TEXT_ALERT_TITLE_UUPS,
-} from "../../../constants/text";
+import * as TEXT from "../../../constants/text";
 import {EVENT as ROUTE_EVENT} from "../../../constants/routes";
 import {Action} from "../../../constants/actions";
 
@@ -76,6 +54,7 @@ import {
   getMinutesAgo,
   isActiveNow,
 } from "./deployReadinessUtils";
+import {useIsMobile} from "../../../hooks/useIsMobile";
 
 /* ===================================================================
 // ======================== Konstanten ================================
@@ -83,10 +62,10 @@ import {
 
 /** Anzeigetexte je Aktivitätsbereich. */
 const AREA_LABELS: Record<ActivityArea, string> = {
-  event: TEXT_AREA_EVENT,
-  recipe: TEXT_AREA_RECIPE,
-  masterdata: TEXT_AREA_MASTERDATA,
-  request: TEXT_AREA_REQUEST,
+  event: TEXT.DEPLOY_READINESS_AREA_EVENT,
+  recipe: TEXT.DEPLOY_READINESS_AREA_RECIPE,
+  masterdata: TEXT.DEPLOY_READINESS_AREA_MASTERDATA,
+  request: TEXT.DEPLOY_READINESS_AREA_REQUEST,
 };
 
 /** Zeitfenster der Aktivitätsliste in Minuten (24 Stunden). */
@@ -196,14 +175,18 @@ type RunningEventsProps = {
 };
 
 /**
- * Liste der Lager, die heute laufen. Klick öffnet den Anlass.
+ * Liste der Anlässe, die heute laufen. Klick öffnet den Anlass.
  *
- * @param events Laufende Lager.
- * @param onOpenEvent Wird beim Klick auf ein Lager aufgerufen.
+ * @param events Laufende Anlässe.
+ * @param onOpenEvent Wird beim Klick auf einen Anlass aufgerufen.
  */
 const RunningEvents = ({events, onOpenEvent}: RunningEventsProps) => {
   if (events.length === 0) {
-    return <Alert severity="success">{TEXT_NO_RUNNING_EVENTS}</Alert>;
+    return (
+      <Alert severity="success">
+        {TEXT.DEPLOY_READINESS_NO_RUNNING_EVENTS}
+      </Alert>
+    );
   }
   return (
     <Stack spacing={1}>
@@ -249,7 +232,9 @@ const ActivityList = ({activities, now, isMobile}: ActivityListProps) => {
   const highlightColor = theme.palette.error.light;
 
   if (activities.length === 0) {
-    return <Alert severity="success">{TEXT_NO_ACTIVITY}</Alert>;
+    return (
+      <Alert severity="success">{TEXT.DEPLOY_READINESS_NO_ACTIVITY}</Alert>
+    );
   }
 
   if (isMobile) {
@@ -287,25 +272,25 @@ const ActivityList = ({activities, now, isMobile}: ActivityListProps) => {
   const columns: GridColDef<RecentActivityDomain>[] = [
     {
       field: "userName",
-      headerName: TEXT_COLUMN_PERSON,
+      headerName: TEXT.DEPLOY_READINESS_COLUMN_PERSON,
       flex: 1,
       minWidth: 140,
     },
     {
       field: "area",
-      headerName: TEXT_COLUMN_AREA,
+      headerName: TEXT.DEPLOY_READINESS_COLUMN_AREA,
       width: 130,
       valueFormatter: (value: ActivityArea) => AREA_LABELS[value] ?? value,
     },
     {
       field: "objectName",
-      headerName: TEXT_COLUMN_OBJECT,
+      headerName: TEXT.DEPLOY_READINESS_COLUMN_OBJECT,
       flex: 2,
       minWidth: 200,
     },
     {
       field: "lastActivityAt",
-      headerName: TEXT_COLUMN_LAST_ACTIVITY,
+      headerName: TEXT.DEPLOY_READINESS_COLUMN_LAST_ACTIVITY,
       width: 180,
       renderCell: (params) => (
         <Tooltip title={params.row.lastActivityAt.toLocaleString("de-CH")}>
@@ -351,15 +336,14 @@ const getActivityRowId = (activity: RecentActivityDomain): string =>
 // =================================================================== */
 
 /**
- * Admin-Seite «Deploy-Check»: laufende Lager und letzte Aktivität.
+ * Admin-Seite «Deploy-Check»: laufende Anlässe und letzte Aktivität.
  * Aktualisiert sich automatisch alle 30 Sekunden.
  */
-const DeployReadinessPage = () => {
+export const DeployReadinessPage = () => {
   const database = useDatabase();
   const classes = useCustomStyles();
   const navigate = useNavigate();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const isMobile = useIsMobile();
   const [state, dispatch] = useReducer(deployReadinessReducer, initialState);
 
   /**
@@ -414,8 +398,8 @@ const DeployReadinessPage = () => {
   return (
     <>
       <PageTitle
-        title={TEXT_DEPLOY_READINESS}
-        subTitle={TEXT_DEPLOY_READINESS_DESCRIPTION}
+        title={TEXT.DEPLOY_READINESS}
+        subTitle={TEXT.DEPLOY_READINESS_DESCRIPTION}
         breadcrumbs={[SYSTEM_BREADCRUMB]}
       />
       <Container sx={classes.container} component="main" maxWidth="xl">
@@ -427,17 +411,17 @@ const DeployReadinessPage = () => {
           {state.error && (
             <AlertMessage
               error={state.error}
-              messageTitle={TEXT_ALERT_TITLE_UUPS}
+              messageTitle={TEXT.ALERT_TITLE_UUPS}
             />
           )}
 
           <Box sx={{display: "flex", flexWrap: "wrap", gap: 2}}>
             <SummaryCard
-              label={TEXT_RUNNING_EVENTS_TODAY}
+              label={TEXT.DEPLOY_READINESS_RUNNING_EVENTS_TODAY}
               value={state.runningEvents.length}
             />
             <SummaryCard
-              label={`${TEXT_ACTIVE_NOW} (${ACTIVE_NOW_MINUTES} Min.)`}
+              label={`${TEXT.DEPLOY_READINESS_ACTIVE_NOW} (${ACTIVE_NOW_MINUTES} Min.)`}
               value={countActivePeople(state.activities, now)}
             />
           </Box>
@@ -457,7 +441,7 @@ const DeployReadinessPage = () => {
               disabled={state.isLoading}
               onClick={() => fetchData(false)}
             >
-              {TEXT_REFRESH}
+              {TEXT.REFRESH}
             </Button>
             {state.fetchedAt && (
               <Typography
@@ -466,7 +450,7 @@ const DeployReadinessPage = () => {
                   color: "text.secondary",
                 }}
               >
-                {TEXT_LAST_REFRESH}:{" "}
+                {TEXT.DEPLOY_READINESS_LAST_REFRESH}:{" "}
                 {state.fetchedAt.toLocaleTimeString("de-CH")}
               </Typography>
             )}
@@ -474,7 +458,7 @@ const DeployReadinessPage = () => {
 
           <Stack spacing={1}>
             <Typography variant="h5" component="h2">
-              {TEXT_RUNNING_EVENTS}
+              {TEXT.DEPLOY_READINESS_RUNNING_EVENTS}
             </Typography>
             <RunningEvents
               events={state.runningEvents}
@@ -484,7 +468,7 @@ const DeployReadinessPage = () => {
 
           <Stack spacing={1}>
             <Typography variant="h5" component="h2">
-              {TEXT_RECENT_ACTIVITY}
+              {TEXT.DEPLOY_READINESS_RECENT_ACTIVITY}
             </Typography>
             <ActivityList
               activities={state.activities}
@@ -497,7 +481,7 @@ const DeployReadinessPage = () => {
                 color: "text.secondary",
               }}
             >
-              {TEXT_HINT}
+              {TEXT.DEPLOY_READINESS_HINT}
             </Typography>
           </Stack>
         </Stack>
@@ -505,5 +489,3 @@ const DeployReadinessPage = () => {
     </>
   );
 };
-
-export default DeployReadinessPage;

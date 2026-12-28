@@ -2,7 +2,6 @@ import React, {useState, useEffect, useContext, useRef} from "react";
 import * as Sentry from "@sentry/react";
 
 import Box from "@mui/material/Box";
-import useMediaQuery from "@mui/material/useMediaQuery";
 import {useTheme} from "@mui/material/styles";
 
 import {Utils} from "../../Shared/utils.class";
@@ -25,11 +24,7 @@ import {DialogMenuplanPdfOptions} from "./dialogMenuplanPdfOptions";
 
 import {MenuplanSettings} from "./menuplan.constants";
 import type {MenuplanPageProps} from "./menuplan.page.types";
-import {
-  DIALOG_CHOOSE_MENUES_TITLE as TEXT_DIALOG_CHOOSE_MENUES_TITLE,
-  DIALOG_CHOOSE_MEALS_TITLE as TEXT_DIALOG_CHOOSE_MEALS_TITLE,
-  ALERT_TITLE_WAIT_A_MINUTE as TEXT_ALERT_TITLE_WAIT_A_MINUTE,
-} from "../../../constants/text";
+import * as TEXT from "../../../constants/text";
 import {AlertMessage} from "../../Shared/AlertMessage";
 
 // Barrel re-exports für Abwärtskompatibilität externer Consumer
@@ -50,6 +45,7 @@ import {RecipeDrawer} from "../../Recipe/RecipeDrawer";
 import {useMenuplanDialogs} from "./useMenuplanDialogs";
 import {useMenuplanDragDrop} from "./useMenuplanDragDrop";
 import {useMenuplanHandlers} from "./useMenuplanHandlers";
+import {useIsMobile} from "../../../hooks/useIsMobile";
 const MenuplanPage = ({
   menuplan,
   groupConfiguration,
@@ -70,7 +66,7 @@ const MenuplanPage = ({
   const {customDialog} = useCustomDialog();
   const navigationValuesContext = useContext(NavigationValuesContext);
 
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const isMobile = useIsMobile();
   const userDidChangeDnD = useRef(false);
 
   const [menuplanSettings, setMenuPlanSettings] = useState<MenuplanSettings>({
@@ -239,7 +235,7 @@ const MenuplanPage = ({
       {error && (
         <AlertMessage
           error={error}
-          messageTitle={TEXT_ALERT_TITLE_WAIT_A_MINUTE}
+          messageTitle={TEXT.ALERT_TITLE_WAIT_A_MINUTE}
         />
       )}
       {/* Sticky header — scrolls horizontally via JS sync */}
@@ -341,7 +337,7 @@ const MenuplanPage = ({
       {/* Dialog Menüwahl */}
       <DialogSelectMenues
         open={dialogSelectMenueData.open}
-        title={TEXT_DIALOG_CHOOSE_MENUES_TITLE}
+        title={TEXT.DIALOG_CHOOSE_MENUES_TITLE}
         dates={menuplan.dates}
         mealTypes={menuplan.mealTypes}
         meals={menuplan.meals}
@@ -354,7 +350,7 @@ const MenuplanPage = ({
       {/* Dialog Mahlzeit-Auswahl */}
       <DialogSelectMeals
         open={dialogSelectMealData.open}
-        title={TEXT_DIALOG_CHOOSE_MEALS_TITLE}
+        title={TEXT.DIALOG_CHOOSE_MEALS_TITLE}
         dates={menuplan.dates}
         mealTypes={menuplan.mealTypes}
         meals={menuplan.meals}

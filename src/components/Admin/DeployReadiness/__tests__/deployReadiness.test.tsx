@@ -1,7 +1,7 @@
 /**
  * Unit-Tests für die Deploy-Check-Seite (DeployReadinessPage).
  *
- * Prüft die zwei getrennten Fragen: laufende Lager heute und Personen,
+ * Prüft die zwei getrennten Fragen: laufende Anlässe heute und Personen,
  * die gerade arbeiten — inklusive Leerzuständen, Navigation und Auto-Refresh.
  */
 // Polyfill für jsdom (react-router benötigt TextEncoder/TextDecoder)
@@ -14,7 +14,11 @@ import {render, screen, waitFor, act} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
-import DeployReadinessPage from "../deployReadiness";
+import {
+  mockViewportWidth,
+  resetViewportWidth,
+} from "../../../../test/__mocks__/viewport.mock";
+import {DeployReadinessPage} from "../deployReadiness";
 import {DatabaseContext} from "../../../Database/DatabaseContext";
 import {DatabaseService} from "../../../Database/DatabaseService";
 import {
@@ -68,19 +72,6 @@ const renderPage = () =>
     </MemoryRouter>,
   );
 
-/** Simuliert ein Handy-Viewport, damit die Kartenansicht gerendert wird. */
-const mockMobileViewport = () => {
-  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches: true,
-    media: query,
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  }));
-};
-
 const runningEvent: RunningEventDomain = {
   eventId: "event-1",
   name: "Sommerlager Wolfstufe",
@@ -105,9 +96,14 @@ const createActivity = (
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mockMobileViewport();
+  // Handybreite, damit die Kartenansicht gerendert wird
+  mockViewportWidth(390);
   mockGetRunningEvents.mockResolvedValue([]);
   mockGetRecentActivity.mockResolvedValue([]);
+});
+
+afterEach(() => {
+  resetViewportWidth();
 });
 
 /* ===================================================================
@@ -124,14 +120,14 @@ describe("DeployReadinessPage", () => {
   test("zeigt Leerzustände, wenn nichts läuft und niemand arbeitet", async () => {
     renderPage();
     expect(
-      await screen.findByText("Heute läuft kein Lager."),
+      await screen.findByText("Heute läuft kein Anlass."),
     ).toBeInTheDocument();
     expect(
       screen.getByText("In den letzten 24 Stunden wurde nichts geändert."),
     ).toBeInTheDocument();
   });
 
-  test("zeigt laufendes Lager und öffnet es per Klick", async () => {
+  test("zeigt laufenden Anlass und öffnet ihn per Klick", async () => {
     mockGetRunningEvents.mockResolvedValue([runningEvent]);
     renderPage();
 
