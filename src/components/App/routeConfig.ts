@@ -14,101 +14,125 @@ import {PublicProfilePage} from "../User/publicProfile";
 
 // Lazy loaded
 const PasswordChange = lazy(() =>
-  import("../PasswordChange/passwordChange").then((module) => ({default: module.PasswordChangePage}))
+  import("../PasswordChange/passwordChange").then((module) => ({
+    default: module.PasswordChangePage,
+  })),
 );
 const Units = lazy(() =>
-  import("../Unit/units").then((module) => ({default: module.UnitsPage}))
+  import("../Unit/units").then((module) => ({default: module.UnitsPage})),
 );
 const UnitConversion = lazy(() =>
-  import("../Unit/unitConversion").then((module) => ({default: module.UnitConversionPage}))
+  import("../Unit/unitConversion").then((module) => ({
+    default: module.UnitConversionPage,
+  })),
 );
 const Products = lazy(() =>
-  import("../Product/products").then((module) => ({default: module.ProductsPage}))
+  import("../Product/products").then((module) => ({
+    default: module.ProductsPage,
+  })),
 );
 const Materials = lazy(() =>
-  import("../Material/materials").then((module) => ({default: module.MaterialPage}))
+  import("../Material/materials").then((module) => ({
+    default: module.MaterialPage,
+  })),
 );
 const Departments = lazy(() =>
-  import("../Department/departments").then((module) => ({default: module.DepartmentsPage}))
+  import("../Department/departments").then((module) => ({
+    default: module.DepartmentsPage,
+  })),
 );
 const RequestOverview = lazy(() =>
-  import("../Request/requestOverview").then((module) => ({default: module.RequestOverviewPage}))
+  import("../Request/requestOverview").then((module) => ({
+    default: module.RequestOverviewPage,
+  })),
 );
 const HomePage = lazy(() =>
-  import("../Home/Home").then((module) => ({default: module.HomePage}))
+  import("../Home/Home").then((module) => ({default: module.HomePage})),
 );
 const UserProfile = lazy(() =>
-  import("../User/userProfile").then((module) => ({default: module.UserProfilePage}))
+  import("../User/userProfile").then((module) => ({
+    default: module.UserProfilePage,
+  })),
 );
 const PrivacyPolicyPage = lazy(() =>
-  import("./privacyPolicy").then((module) => ({default: module.PrivacyPolicyPage}))
+  import("./privacyPolicy").then((module) => ({
+    default: module.PrivacyPolicyPage,
+  })),
 );
 const TermOfUsePage = lazy(() =>
-  import("./termOfUse").then((module) => ({default: module.TermOfUsePage}))
+  import("./termOfUse").then((module) => ({default: module.TermOfUsePage})),
 );
 const ImpressumPage = lazy(() =>
-  import("./impressum").then((module) => ({default: module.ImpressumPage}))
+  import("./impressum").then((module) => ({default: module.ImpressumPage})),
 );
 const Event = lazy(() =>
-  import("../Event/Event/event").then((module) => ({default: module.EventPage}))
+  import("../Event/Event/event").then((module) => ({
+    default: module.EventPage,
+  })),
 );
 const Events = lazy(() =>
-  import("../Event/Event/events").then((module) => ({default: module.EventsPage}))
+  import("../Event/Event/events").then((module) => ({
+    default: module.EventsPage,
+  })),
 );
 const Recipe = lazy(() =>
-  import("../Recipe/recipe").then((module) => ({default: module.RecipePage}))
+  import("../Recipe/recipe").then((module) => ({default: module.RecipePage})),
 );
 const CreateNewEvent = lazy(() =>
-  import("../Event/Event/createNewEvent").then((module) => ({default: module.CreateEventPage}))
+  import("../Event/Event/createNewEvent").then((module) => ({
+    default: module.CreateEventPage,
+  })),
 );
 const Recipes = lazy(() =>
-  import("../Recipe/recipes").then((module) => ({default: module.RecipesPage}))
+  import("../Recipe/recipes").then((module) => ({default: module.RecipesPage})),
 );
 const Donate = lazy(() =>
-  import("../Donate/DonatePage").then((module) => ({default: module.DonatePage}))
+  import("../Donate/DonatePage").then((module) => ({
+    default: module.DonatePage,
+  })),
 );
 const DonateResult = lazy(() =>
-  import("../Donate/DonationResult").then((module) => ({default: module.DonationResultPage}))
+  import("../Donate/DonationResult").then((module) => ({
+    default: module.DonationResultPage,
+  })),
 );
 const AuthServiceHandler = lazy(() =>
-  import("../AuthServiceHandler/authServiceHandler").then((module) => ({default: module.AuthServiceHandlerPage}))
+  import("../AuthServiceHandler/authServiceHandler").then((module) => ({
+    default: module.AuthServiceHandlerPage,
+  })),
 );
 const PasswordReset = lazy(() =>
   import("../AuthServiceHandler/passwordReset").then((module) => ({
     default: module.PasswordResetPage,
-  }))
+  })),
 );
 const System = lazy(() => import("../Admin/system"));
 const GlobalSettings = lazy(
-  () => import("../Admin/GlobalSettings/globalSettings")
+  () => import("../Admin/GlobalSettings/globalSettings"),
 );
 const SystemMessageOverview = lazy(
-  () => import("../Admin/SystemMessage/systemMessageOverview")
+  () => import("../Admin/SystemMessage/systemMessageOverview"),
 );
 const SystemMessage = lazy(
-  () => import("../Admin/SystemMessage/systemMessage")
+  () => import("../Admin/SystemMessage/systemMessage"),
 );
 const WhereUsed = lazy(() => import("../Admin/whereUsed"));
 const MergeItems = lazy(() => import("../Admin/mergeItems"));
 const ConvertItem = lazy(() => import("../Admin/convertItem"));
-const OverviewRecipes = lazy(
-  () => import("../Admin/Overview/overviewRecipes")
-);
-const OverviewEvents = lazy(
-  () => import("../Admin/Overview/overviewEvents")
-);
+const OverviewRecipes = lazy(() => import("../Admin/Overview/overviewRecipes"));
+const OverviewEvents = lazy(() => import("../Admin/Overview/overviewEvents"));
 const OverviewUsers = lazy(() => import("../Admin/Overview/overviewUsers"));
 const OverviewMailbox = lazy(() => import("../Admin/overviewMailbox"));
 const OverviewFeeds = lazy(() => import("../Admin/Overview/overviewFeeds"));
 const OverviewDonations = lazy(() =>
-  import("../Admin/Overview/overviewDonations").then((module) => ({default: module.OverviewDonationsPage}))
+  import("../Admin/Overview/overviewDonations").then((module) => ({
+    default: module.OverviewDonationsPage,
+  })),
 );
-const ActivateSupportUser = lazy(
-  () => import("../Admin/activateSupportUser")
-);
+const ActivateSupportUser = lazy(() => import("../Admin/activateSupportUser"));
 const MailConsole = lazy(() => import("../Admin/mailConsole"));
 const DataIntegrity = lazy(
-  () => import("../Admin/DataIntegrity/dataIntegrity")
+  () => import("../Admin/DataIntegrity/dataIntegrity"),
 );
 const CronJobs = lazy(() => import("../Admin/CronJobs/cronJobs"));
 const DeployReadiness = lazy(() =>
@@ -122,12 +146,14 @@ const ProductMatchingStatistics = lazy(() =>
   ),
 );
 const DonationGoals = lazy(() =>
-  import("../Admin/DonationGoals/donationGoals").then((module) => ({default: module.DonationGoalsPage}))
+  import("../Admin/DonationGoals/donationGoals").then((module) => ({
+    default: module.DonationGoalsPage,
+  })),
 );
 const MealTypeCutoffTimes = lazy(() =>
   import("../Admin/MealTypeCutoffTimes/mealTypeCutoffTimes").then((module) => ({
     default: module.MealTypeCutoffTimesPage,
-  }))
+  })),
 );
 
 /* ===================================================================
@@ -526,7 +552,6 @@ const routeConfig: RouteDefinition[] = [
     guard: isCommunityLeader,
     layout: {showGoBackFab: true, showFooter: true},
   },
-
 ];
 
 export {routeConfig};
