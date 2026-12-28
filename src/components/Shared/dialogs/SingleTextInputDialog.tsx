@@ -1,14 +1,13 @@
-import React from "react";
-import Dialog from "@mui/material/Dialog";
+import React, {useState} from "react";
+import {ResponsiveDialog} from "./responsiveDialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
-import {useTheme} from "@mui/material/styles";
 
-interface SingleTextInputDialogProps {
+type SingleTextInputDialogProps = {
   visible: boolean;
   title: string;
   text: string | React.JSX.Element;
@@ -19,7 +18,7 @@ interface SingleTextInputDialogProps {
   textInputMultiline?: boolean;
   onConfirm: (input: string) => void;
   onCancel: (input: string) => void;
-}
+};
 
 /**
  * Dialog mit einem einzelnen Textfeld für Benutzereingaben.
@@ -47,15 +46,7 @@ export const SingleTextInputDialog = ({
   onConfirm,
   onCancel,
 }: SingleTextInputDialogProps) => {
-  const theme = useTheme();
-  const [userInput, setUserInput] = React.useState("");
-
-  // Initialwert setzen wenn Dialog geöffnet wird
-  React.useEffect(() => {
-    if (initialValue) {
-      setUserInput(initialValue);
-    }
-  }, [initialValue]);
+  const [userInput, setUserInput] = useState(initialValue ?? "");
 
   const handleConfirm = () => {
     onConfirm(userInput);
@@ -72,10 +63,17 @@ export const SingleTextInputDialog = ({
   };
 
   return (
-    <Dialog open={visible} maxWidth="xs" fullWidth>
-      {title !== "" && <DialogTitle id="dialogTitle">{title}</DialogTitle>}
+    <ResponsiveDialog
+      open={visible}
+      mobileLayout="window"
+      maxWidth="xs"
+      closeOn="buttonsOnly"
+      onClose={handleCancel}
+      fullWidth
+    >
+      {title !== "" && <DialogTitle>{title}</DialogTitle>}
       <DialogContent>
-        <Typography sx={{marginBottom: theme.spacing(1)}}>{text}</Typography>
+        <Typography sx={{marginBottom: 1}}>{text}</Typography>
         <TextField
           fullWidth
           autoFocus
@@ -100,6 +98,6 @@ export const SingleTextInputDialog = ({
           {buttonTextConfirm}
         </Button>
       </DialogActions>
-    </Dialog>
+    </ResponsiveDialog>
   );
 };

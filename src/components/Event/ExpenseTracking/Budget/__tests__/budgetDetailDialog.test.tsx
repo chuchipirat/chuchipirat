@@ -1,10 +1,20 @@
 import {fireEvent, render, screen} from "@testing-library/react";
+import {dialogClasses} from "@mui/material/Dialog";
 import {budget as mockBudget} from "../__mocks__/budget.mock";
 import {
   PLEASE_PROVIDE_AMOUNT as TEXT_PLEASE_PROVIDE_AMOUNT,
   PLEASE_PROVIDE_ICON as TEXT_PLEASE_PROVIDE_ICON,
   PLEASE_PROVIDE_NAME as TEXT_PLEASE_PROVIDE_NAME,
 } from "../../../../../constants/text/expenseTracking";
+import {
+  pressBack,
+  settleHistory,
+} from "../../../../../test/__mocks__/browserHistory.mock";
+import {
+  mockViewportWidth,
+  resetViewportWidth,
+} from "../../../../../test/__mocks__/viewport.mock";
+import {installOverlayHistory} from "../../../../Navigation/overlayHistory";
 import {BudgetDetailDialog} from "../budgetDetailDialog";
 import {BudgetIcon} from "../budget.types";
 
@@ -162,5 +172,62 @@ describe("Budget Details Tests", () => {
     expect(onCreate).not.toHaveBeenCalled();
     expect(onEdit).not.toHaveBeenCalled();
     expect(onDelete).toHaveBeenCalledWith(expect.objectContaining(mockBudget));
+  });
+});
+
+describe("BudgetDetailDialog: Handy und Zurück", () => {
+  const renderDialog = () => {
+    const onClose = vi.fn();
+    const onCreate = vi.fn();
+    render(
+      <BudgetDetailDialog
+        open
+        onClose={onClose}
+        onCreate={onCreate}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        budget={null}
+      />,
+    );
+    return {onClose, onCreate};
+  };
+
+  beforeAll(() => {
+    installOverlayHistory();
+  });
+
+  beforeEach(() => {
+    window.history.pushState({idx: 1}, "", "/before");
+    window.history.pushState({idx: 2}, "", "/page");
+  });
+
+  afterEach(async () => {
+    resetViewportWidth();
+    await settleHistory();
+  });
+
+  test.each([
+    {width: 390, isFullScreen: true},
+    {width: 1280, isFullScreen: false},
+  ])("bei $width px Vollbild: $isFullScreen", ({width, isFullScreen}) => {
+    mockViewportWidth(width);
+    renderDialog();
+
+    expect(
+      screen
+        .getByRole("dialog")
+        .classList.contains(dialogClasses.paperFullScreen),
+    ).toBe(isFullScreen);
+  });
+
+  test("Zurück schliesst den Dialog, ohne zu speichern", async () => {
+    const {onClose, onCreate} = renderDialog();
+    await settleHistory();
+
+    await pressBack();
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onCreate).not.toHaveBeenCalled();
+    expect(window.location.pathname).toBe("/page");
   });
 });

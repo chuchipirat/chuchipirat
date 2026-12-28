@@ -1,5 +1,5 @@
 import React from "react";
-import {fireEvent, render, screen} from "@testing-library/react";
+import {act, fireEvent, render, screen} from "@testing-library/react";
 import {ConfirmSecureDialog} from "../ConfirmSecureDialog";
 
 /* ===================================================================
@@ -55,5 +55,39 @@ describe("ConfirmSecureDialog — Validierung der Eingabe", () => {
     expect(
       screen.queryByText("Die Eingabe stimmt nicht überein"),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("ConfirmSecureDialog — Löschen freigeben", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** Wartet länger als die kurze Pause vor der Freigabe. */
+  const waitForRelease = () => act(() => vi.advanceTimersByTime(1000));
+
+  test("gibt den Button nach der richtigen Eingabe frei", () => {
+    const confirmationInput = renderConfirmSecureDialog();
+    const deleteButton = screen.getByRole("button", {name: "Löschen"});
+
+    fireEvent.change(confirmationInput, {target: {value: "Anlass 1"}});
+    expect(deleteButton).toBeDisabled();
+
+    waitForRelease();
+    expect(deleteButton).toBeEnabled();
+  });
+
+  test("bleibt gesperrt, wenn während der Pause weitergetippt wird", () => {
+    const confirmationInput = renderConfirmSecureDialog();
+
+    fireEvent.change(confirmationInput, {target: {value: "Anlass 1"}});
+    fireEvent.change(confirmationInput, {target: {value: "Anlass 12"}});
+    waitForRelease();
+
+    expect(screen.getByRole("button", {name: "Löschen"})).toBeDisabled();
   });
 });

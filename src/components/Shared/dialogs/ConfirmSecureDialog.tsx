@@ -1,5 +1,5 @@
-import React from "react";
-import Dialog from "@mui/material/Dialog";
+import React, {useEffect, useRef, useState} from "react";
+import {ResponsiveDialog} from "./responsiveDialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
@@ -9,12 +9,9 @@ import TextField from "@mui/material/TextField";
 import Box from "@mui/material/Box";
 import WarningIcon from "@mui/icons-material/Warning";
 import {useCustomStyles} from "../../../constants/styles";
-import {
-  DIALOG_DELETION_CONFIRMATION_STRING_DOES_NOT_MATCH as TEXT_DIALOG_DELETION_CONFIRMATION_STRING_DOES_NOT_MATCH,
-  REQUIRED as TEXT_REQUIRED,
-} from "../../../constants/text";
+import * as TEXT from "../../../constants/text";
 
-interface ConfirmSecureDialogProps {
+type ConfirmSecureDialogProps = {
   visible: boolean;
   title: string;
   subtitle: string;
@@ -24,7 +21,7 @@ interface ConfirmSecureDialogProps {
   confirmationString?: string;
   onConfirm: () => void;
   onCancel: () => void;
-}
+};
 
 /**
  * Sicherer Lösch-Dialog — der Benutzer muss einen Bestätigungstext eingeben,
@@ -53,27 +50,27 @@ export const ConfirmSecureDialog = ({
 }: ConfirmSecureDialogProps) => {
   const classes = useCustomStyles();
 
-  const [inputValue, setInputValue] = React.useState("");
-  const [inputMatches, setInputMatches] = React.useState(false);
-  const [validation, setValidation] = React.useState({
+  const [inputValue, setInputValue] = useState("");
+  const [inputMatches, setInputMatches] = useState(false);
+  const [validation, setValidation] = useState({
     hasError: false,
     errorText: "",
   });
 
   // Ref für setTimeout-Cleanup
-  const matchTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
+  const matchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  React.useEffect(() => {
-    return () => {
-      if (matchTimeoutRef.current !== null) {
-        clearTimeout(matchTimeoutRef.current);
-      }
-    };
-  }, []);
+  /** Stoppt die Freigabe des Löschens, zum Beispiel weil weitergetippt wurde. */
+  const clearMatchTimeout = (): void => {
+    if (matchTimeoutRef.current !== null) {
+      clearTimeout(matchTimeoutRef.current);
+    }
+  };
+
+  useEffect(() => clearMatchTimeout, []);
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    clearMatchTimeout();
     const value = event.target.value;
     setInputValue(value);
     setInputMatches(false);
@@ -86,11 +83,11 @@ export const ConfirmSecureDialog = ({
     }
 
     if (!value) {
-      setValidation({hasError: true, errorText: TEXT_REQUIRED});
+      setValidation({hasError: true, errorText: TEXT.REQUIRED});
     } else if (value !== confirmationString) {
       setValidation({
         hasError: true,
-        errorText: TEXT_DIALOG_DELETION_CONFIRMATION_STRING_DOES_NOT_MATCH,
+        errorText: TEXT.DIALOG_DELETION_CONFIRMATION_STRING_DOES_NOT_MATCH,
       });
     } else {
       setValidation({hasError: false, errorText: ""});
@@ -114,15 +111,12 @@ export const ConfirmSecureDialog = ({
   };
 
   return (
-    <Dialog
+    <ResponsiveDialog
       open={visible}
       onClose={handleCancel}
-      aria-labelledby="confirm-dialog"
+      mobileLayout="window"
     >
-      <DialogTitle
-        id="dialogDeletionConfirmation"
-        sx={classes.dialogDeletionConfirmationTitle}
-      >
+      <DialogTitle sx={classes.dialogDeletionConfirmationTitle}>
         <Box
           component="div"
           style={{
@@ -167,6 +161,6 @@ export const ConfirmSecureDialog = ({
           {buttonTextConfirm}
         </Button>
       </DialogActions>
-    </Dialog>
+    </ResponsiveDialog>
   );
 };

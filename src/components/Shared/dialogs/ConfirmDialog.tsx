@@ -1,12 +1,12 @@
 import React from "react";
-import Dialog from "@mui/material/Dialog";
+import {ResponsiveDialog} from "./responsiveDialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import Button from "@mui/material/Button";
 
-interface ConfirmDialogProps {
+type ConfirmDialogProps = {
   visible: boolean;
   title: string;
   text: string | React.JSX.Element;
@@ -16,7 +16,7 @@ interface ConfirmDialogProps {
   hideCancel?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
-}
+};
 
 /**
  * Einfacher Bestätigungsdialog mit Bestätigen/Abbrechen-Buttons.
@@ -44,16 +44,15 @@ export const ConfirmDialog = ({
   onCancel,
 }: ConfirmDialogProps) => {
   return (
-    <Dialog
+    <ResponsiveDialog
       open={visible}
-      onClose={(_event, reason) => reason !== "backdropClick" && onCancel()}
-      aria-labelledby="confirm-dialog"
+      mobileLayout="window"
+      closeOn="escape"
+      onClose={onCancel}
     >
-      <DialogTitle id="confirm-dialog-title">{title}</DialogTitle>
+      <DialogTitle>{title}</DialogTitle>
       <DialogContent>
-        <DialogContentText id="alert-dialog-description">
-          {text}
-        </DialogContentText>
+        <DialogContentText>{text}</DialogContentText>
       </DialogContent>
       <DialogActions>
         {!hideCancel && (
@@ -70,6 +69,6 @@ export const ConfirmDialog = ({
           {buttonTextConfirm}
         </Button>
       </DialogActions>
-    </Dialog>
+    </ResponsiveDialog>
   );
 };

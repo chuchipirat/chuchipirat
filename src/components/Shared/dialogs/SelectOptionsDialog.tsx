@@ -1,19 +1,18 @@
 import React from "react";
-import Dialog from "@mui/material/Dialog";
+import {ResponsiveDialog} from "./responsiveDialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
-import Button from "@mui/material/Button";
-import {ButtonOwnProps} from "@mui/material/Button";
+import Button, {ButtonOwnProps} from "@mui/material/Button";
 
-interface SelectOption {
+type SelectOption = {
   key: number | string;
   text: string;
   variant?: ButtonOwnProps["variant"];
-}
+};
 
-interface SelectOptionsDialogProps {
+type SelectOptionsDialogProps = {
   visible: boolean;
   title: string;
   text: string | React.JSX.Element;
@@ -21,7 +20,7 @@ interface SelectOptionsDialogProps {
   options: SelectOption[];
   onSelect: (key: number | string) => void;
   onCancel: () => void;
-}
+};
 
 /**
  * Auswahl-Dialog — zeigt mehrere Optionen als Buttons an.
@@ -44,12 +43,10 @@ export const SelectOptionsDialog = ({
   onCancel,
 }: SelectOptionsDialogProps) => {
   return (
-    <Dialog open={visible} onClose={onCancel} aria-labelledby="confirm-dialog">
-      <DialogTitle id="confirm-dialog-title">{title}</DialogTitle>
+    <ResponsiveDialog open={visible} mobileLayout="window" onClose={onCancel}>
+      <DialogTitle>{title}</DialogTitle>
       <DialogContent>
-        <DialogContentText id="alert-dialog-description">
-          {text}
-        </DialogContentText>
+        <DialogContentText>{text}</DialogContentText>
       </DialogContent>
       <DialogActions>
         <Button onClick={onCancel} color="primary">
@@ -66,6 +63,6 @@ export const SelectOptionsDialog = ({
           </Button>
         ))}
       </DialogActions>
-    </Dialog>
+    </ResponsiveDialog>
   );
 };

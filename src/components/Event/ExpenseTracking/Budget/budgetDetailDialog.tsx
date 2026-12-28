@@ -1,9 +1,9 @@
-import React, {useState} from "react";
+import React, {useState, useEffect} from "react";
 
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
-import Dialog from "@mui/material/Dialog";
+import {ResponsiveDialog} from "../../../Shared/dialogs/responsiveDialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
@@ -14,25 +14,7 @@ import Radio from "@mui/material/Radio";
 import MenuItem from "@mui/material/MenuItem";
 import FormLabel from "@mui/material/FormLabel";
 import ButtonBase from "@mui/material/ButtonBase";
-import useMediaQuery from "@mui/material/useMediaQuery";
-import {useTheme} from "@mui/material/styles";
-import {
-  BUDGET_TYPE_FIXED_AMOUNT as TEXT_BUDGET_TYPE_FIXED_AMOUNT,
-  BUDGET_TYPE_PER_PERSON_PER_DAY as TEXT_BUDGET_TYPE_PER_PERSON_PER_DAY,
-  NEW_BUDGET as TEXT_NEW_BUDGET,
-  BUDGET_NAME as TEXT_BUDGET_NAME,
-  PLEASE_PROVIDE_NAME as TEXT_PLEASE_PROVIDE_NAME,
-  PLEASE_PROVIDE_AMOUNT as TEXT_PLEASE_PROVIDE_AMOUNT,
-  CURRENCY as TEXT_CURRENCY,
-  BUDGET_ICON as TEXT_BUDGET_ICON,
-  PLEASE_PROVIDE_ICON as TEXT_PLEASE_PROVIDE_ICON,
-  BUDGET_TYPE as TEXT_BUDGET_TYPE,
-  BUDGET as TEXT_BUDGET,
-  CANCEL as TEXT_CANCEL,
-  SAVE as TEXT_SAVE,
-  DELETE as TEXT_DELETE,
-  AMOUNT as TEXT_AMOUNT,
-} from "../../../../constants/text";
+import * as TEXT from "../../../../constants/text";
 
 import {BudgetDomain, BudgetIcon, BudgetType} from "./budget.types";
 import {BUDGET_ICON_MAP} from "./budgetIcons";
@@ -73,6 +55,27 @@ const INITIAL_FORM_STATE: BudgetDetailDialogState = {
 };
 
 /**
+ * Wandelt ein Budget in den Eingabezustand des Formulars um.
+ *
+ * @param budget Bestehendes Budget; `null` ergibt ein leeres Formular.
+ * @returns Vorbelegter oder leerer Eingabezustand.
+ */
+const budgetToFormState = (
+  budget: BudgetDomain | null,
+): BudgetDetailDialogState =>
+  budget
+    ? {
+        name: budget.name,
+        budgetType: budget.budgetType,
+        amount: budget.amountInCents
+          ? (budget.amountInCents / 100).toFixed(2)
+          : "",
+        currency: budget.currency,
+        icon: budget.icon,
+      }
+    : INITIAL_FORM_STATE;
+
+/**
  * Props des Budget-Dialogs.
  *
  * @param open - Ob der Dialog sichtbar ist.
@@ -82,7 +85,7 @@ const INITIAL_FORM_STATE: BudgetDetailDialogState = {
  * @param onEdit - Wird beim Speichern eines bestehenden Budgets aufgerufen.
  * @param onDelete - Wird beim Klick auf «Löschen» aufgerufen (nur im Bearbeiten-Modus).
  */
-interface BudgetDetailDialogProps {
+type BudgetDetailDialogProps = {
   open: boolean;
   budget: BudgetDomain | null;
   onClose: () => void;
@@ -92,7 +95,7 @@ interface BudgetDetailDialogProps {
     budget: BudgetDetailDialogState,
   ) => void;
   onDelete: (budget: BudgetDomain) => void;
-}
+};
 
 /**
  * Dialog zum Anlegen und Bearbeiten eines Budgets. Ist `budget` gesetzt,
@@ -111,29 +114,8 @@ export const BudgetDetailDialog: React.FC<BudgetDetailDialogProps> = ({
   onEdit,
   onDelete,
 }) => {
-  // Form-State erstellen
-  const budgetToFormState = (
-    budget: BudgetDomain | null,
-  ): BudgetDetailDialogState =>
-    budget
-      ? {
-          name: budget.name,
-          budgetType: budget.budgetType,
-          amount: budget.amountInCents
-            ? (budget.amountInCents / 100).toFixed(2)
-            : "",
-          currency: budget.currency,
-          icon: budget.icon,
-        }
-      : INITIAL_FORM_STATE;
-
   const classes = useCustomStyles();
-  // Auf kleinen Bildschirmen im Vollbild: mehr Platz für das Formular, und
-  // die Tastatur verdeckt nicht den halben Dialog (Muster wie
-  // userPaymentDetailsDialog.tsx)
-  const theme = useTheme();
-  const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
-  const [touched, setTouched] = React.useState(false);
+  const [touched, setTouched] = useState(false);
   const [formState, setFormState] = useState<BudgetDetailDialogState>(
     budgetToFormState(budget),
   );
@@ -143,7 +125,7 @@ export const BudgetDetailDialog: React.FC<BudgetDetailDialogProps> = ({
   // beim ersten Rendern, der Dialog bleibt aber dauerhaft gemountet. Ohne
   // diesen Effekt blieben Werte eines früheren Budgets stehen.
   // ------------------------------------------ */
-  React.useEffect(() => {
+  useEffect(() => {
     if (!open) return;
     setFormState(budgetToFormState(budget));
     setTouched(false);
@@ -195,31 +177,25 @@ export const BudgetDetailDialog: React.FC<BudgetDetailDialogProps> = ({
     formState.icon != null;
 
   return (
-    <Dialog
-      open={open}
-      onClose={handleClose}
-      fullWidth
-      maxWidth="sm"
-      fullScreen={fullScreen}
-    >
-      <DialogTitle>{budget ? TEXT_BUDGET : TEXT_NEW_BUDGET}</DialogTitle>
+    <ResponsiveDialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
+      <DialogTitle>{budget ? TEXT.BUDGET : TEXT.NEW_BUDGET}</DialogTitle>
       <DialogContent>
         <TextField
           autoFocus
           fullWidth
-          label={TEXT_BUDGET_NAME}
+          label={TEXT.BUDGET_NAME}
           value={formState.name}
           onChange={(event) => updateField("name", event.target.value)}
           error={touched && formState.name.trim().length === 0}
           helperText={
             touched && formState.name.trim().length === 0
-              ? TEXT_PLEASE_PROVIDE_NAME
+              ? TEXT.PLEASE_PROVIDE_NAME
               : undefined
           }
           sx={classes.formControl}
           margin="normal"
         />
-        <FormLabel>{TEXT_BUDGET_TYPE}</FormLabel>
+        <FormLabel>{TEXT.BUDGET_TYPE}</FormLabel>
 
         <RadioGroup
           value={formState.budgetType}
@@ -230,24 +206,24 @@ export const BudgetDetailDialog: React.FC<BudgetDetailDialogProps> = ({
           <FormControlLabel
             value={BudgetType.FIXED_AMOUNT}
             control={<Radio />}
-            label={TEXT_BUDGET_TYPE_FIXED_AMOUNT}
+            label={TEXT.BUDGET_TYPE_FIXED_AMOUNT}
           />
           <FormControlLabel
             value={BudgetType.PER_PERSON_PER_DAY}
             control={<Radio />}
-            label={TEXT_BUDGET_TYPE_PER_PERSON_PER_DAY}
+            label={TEXT.BUDGET_TYPE_PER_PERSON_PER_DAY}
           />
         </RadioGroup>
 
         <Box sx={classes.budgetFormAmountRow}>
           <TextField
-            label={TEXT_AMOUNT}
+            label={TEXT.AMOUNT}
             value={formState.amount}
             onChange={(event) => updateField("amount", event.target.value)}
             error={touched && (amountInCents == null || amountInCents <= 0)}
             helperText={
               touched && (amountInCents == null || amountInCents <= 0)
-                ? TEXT_PLEASE_PROVIDE_AMOUNT
+                ? TEXT.PLEASE_PROVIDE_AMOUNT
                 : undefined
             }
             margin="normal"
@@ -256,7 +232,7 @@ export const BudgetDetailDialog: React.FC<BudgetDetailDialogProps> = ({
           />
           <TextField
             select
-            label={TEXT_CURRENCY}
+            label={TEXT.CURRENCY}
             value={formState.currency}
             onChange={(event) => updateField("currency", event.target.value)}
             margin="normal"
@@ -271,7 +247,7 @@ export const BudgetDetailDialog: React.FC<BudgetDetailDialogProps> = ({
         </Box>
 
         <Typography variant="body2" sx={classes.formControl}>
-          {TEXT_BUDGET_ICON}
+          {TEXT.BUDGET_ICON}
         </Typography>
         <Box sx={classes.budgetIconPickerGrid}>
           {Object.values(BudgetIcon).map((iconOption) => {
@@ -295,7 +271,7 @@ export const BudgetDetailDialog: React.FC<BudgetDetailDialogProps> = ({
         </Box>
         {touched && formState.icon == null && (
           <Typography variant="caption" color="error">
-            {TEXT_PLEASE_PROVIDE_ICON}
+            {TEXT.PLEASE_PROVIDE_ICON}
           </Typography>
         )}
       </DialogContent>
@@ -308,19 +284,19 @@ export const BudgetDetailDialog: React.FC<BudgetDetailDialogProps> = ({
               startIcon={<DeleteIcon />}
               onClick={handleDelete}
             >
-              {TEXT_DELETE}
+              {TEXT.DELETE}
             </Button>
-            <Box sx={{flex: 1}} />{" "}
+            <Box sx={{flex: 1}} />
           </React.Fragment>
         )}
 
         <Button variant="outlined" onClick={handleClose}>
-          {TEXT_CANCEL}
+          {TEXT.CANCEL}
         </Button>
         <Button variant="contained" onClick={handleSave}>
-          {TEXT_SAVE}
+          {TEXT.SAVE}
         </Button>
       </DialogActions>
-    </Dialog>
+    </ResponsiveDialog>
   );
 };
