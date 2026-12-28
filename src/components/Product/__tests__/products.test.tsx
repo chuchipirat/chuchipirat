@@ -59,8 +59,11 @@ vi.mock("../../../constants/imageRepository", () => ({
 
 /** Mock: @mui/x-data-grid — DataGrid rendert nicht korrekt in jsdom */
 vi.mock("@mui/x-data-grid", () => ({
-  DataGrid: ({rows, columns: _columns}: any) => (
-    <div data-testid="mock-data-grid">
+  DataGrid: ({rows, columnVisibilityModel}: any) => (
+    <div
+      data-testid="mock-data-grid"
+      data-uid-visible={String(columnVisibilityModel?.uid)}
+    >
       {rows?.map((row: any) => (
         <div key={row.uid} data-testid={`row-${row.uid}`}>
           {row.name}
@@ -195,6 +198,40 @@ describe("ProductsPage", () => {
       expect(mockTrackEvent.mock.calls).toEqual([
         ["search_no_results", {source: "product", searchTerm: "xyz"}],
       ]);
+    });
+  });
+
+  describe("UID", () => {
+    const FIRST_UID = "3f2a9c41-7d5e-4b7a-9c1d-0e8f6a2b4c5d";
+    const SECOND_UID = "b81d04e7-1c2f-4f60-8a3b-5d9c7e6f1a20";
+
+    beforeEach(() => {
+      mockGetAllProducts.mockResolvedValue([
+        {...mockProducts[0], uid: FIRST_UID},
+        {...mockProducts[1], uid: SECOND_UID},
+      ]);
+    });
+
+    test("die Spalte ist sichtbar", async () => {
+      renderProductsPage();
+      await screen.findByText("Tomaten");
+
+      expect(screen.getByTestId("mock-data-grid")).toHaveAttribute(
+        "data-uid-visible",
+        "true",
+      );
+    });
+
+    test("die Suche nach einer UID zeigt nur diesen Eintrag", async () => {
+      renderProductsPage();
+      await screen.findByText("Tomaten");
+
+      fireEvent.change(screen.getByPlaceholderText("Suche..."), {
+        target: {value: SECOND_UID},
+      });
+
+      expect(await screen.findByText("Milch")).toBeInTheDocument();
+      expect(screen.queryByText("Tomaten")).not.toBeInTheDocument();
     });
   });
 

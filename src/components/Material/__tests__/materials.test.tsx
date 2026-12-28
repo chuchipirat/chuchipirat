@@ -140,6 +140,40 @@ describe("MaterialPage", () => {
     });
   });
 
+  describe("UID", () => {
+    const FIRST_UID = "3f2a9c41-7d5e-4b7a-9c1d-0e8f6a2b4c5d";
+    const SECOND_UID = "b81d04e7-1c2f-4f60-8a3b-5d9c7e6f1a20";
+
+    beforeEach(() => {
+      mockGetAllMaterials.mockResolvedValue([
+        {...mockMaterials[0], uid: FIRST_UID},
+        {...mockMaterials[1], uid: SECOND_UID},
+      ]);
+    });
+
+    test("die Spalte ist sichtbar", async () => {
+      renderMaterialPage();
+      await screen.findByText("Teller");
+
+      expect(
+        screen.getByRole("columnheader", {name: "UID"}),
+      ).toBeInTheDocument();
+      expect(screen.getByText(FIRST_UID)).toBeInTheDocument();
+    });
+
+    test("die Suche nach einer UID zeigt nur diesen Eintrag", async () => {
+      renderMaterialPage();
+      await screen.findByText("Teller");
+
+      fireEvent.change(screen.getByPlaceholderText("Suche..."), {
+        target: {value: SECOND_UID},
+      });
+
+      expect(await screen.findByText("Servietten")).toBeInTheDocument();
+      expect(screen.queryByText("Teller")).not.toBeInTheDocument();
+    });
+  });
+
   describe("Initialer Zustand", () => {
     test("Seitentitel wird angezeigt", async () => {
       renderMaterialPage();
