@@ -33,7 +33,6 @@ import {
   BUTTON_SAVE as TEXT_BUTTON_SAVE,
   BUTTON_CANCEL as TEXT_BUTTON_CANCEL,
   ALERT_TITLE_UUPS as TEXT_ALERT_TITLE_UUPS,
-  UID as TEXT_UID,
   FIELD_PRODUCT as TEXT_FIELD_PRODUCT,
   MATERIAL_TYPE as TEXT_MATERIAL_TYPE,
   MATERIAL_TYPE_CONSUMABLE as TEXT_MATERIAL_TYPE_CONSUMABLE,
@@ -107,6 +106,11 @@ import {
   fromGridRowSelection,
   toGridRowSelection,
 } from "../Shared/dataGridSelection";
+import {
+  UID_COLUMN,
+  matchesUid,
+  useUidColumnVisibility,
+} from "../Shared/uidColumn";
 import {CreationOrigin} from "../Product/CreationLog/creationLog.types";
 
 /* ===================================================================
@@ -926,6 +930,7 @@ const MaterialsTable = ({
     React.useState<HTMLElement | null>(null);
   const [contextMenuMaterialUid, setContextMenuMaterialUid] =
     React.useState("");
+  const uidColumnVisibility = useUidColumnVisibility();
   const [paginationModel, setPaginationModel] = React.useState({
     page: 0,
     pageSize: 100,
@@ -1001,8 +1006,10 @@ const MaterialsTable = ({
 
     if (searchString) {
       const lower = searchString.toLowerCase();
-      result = result.filter((material) =>
-        material.name.toLowerCase().includes(lower),
+      result = result.filter(
+        (material) =>
+          material.name.toLowerCase().includes(lower) ||
+          matchesUid(material.uid, searchString),
       );
     }
 
@@ -1083,12 +1090,7 @@ const MaterialsTable = ({
           </IconButton>
         ),
       },
-      {
-        field: "uid",
-        headerName: TEXT_UID,
-        editable: false,
-        width: 200,
-      },
+      UID_COLUMN,
       {
         field: "name",
         headerName: TEXT_FIELD_PRODUCT,
@@ -1285,7 +1287,7 @@ const MaterialsTable = ({
         <DataGrid
           rows={filteredMaterialsUi}
           columns={dataGridColumns}
-          columnVisibilityModel={{uid: false}}
+          {...uidColumnVisibility}
           getRowId={(row) => row.uid}
           pagination
           checkboxSelection={editMode}

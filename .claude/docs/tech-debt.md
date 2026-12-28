@@ -389,6 +389,9 @@ Dateien mit >1'000 LOC, die in kleinere Einheiten aufgeteilt werden sollten. Än
 - **`pdfFontRegistration.ts` — Roboto kursiv nur in Gewicht 100** — Kursiv ist nur als «thin» registriert und druckt sehr schwach. Die Abrechnung (Story 7.5) zeigt Kommentare darum grau statt kursiv. Für echte Kursivschrift Roboto Italic 400 registrieren (gleiche Quelle wie die übrigen Schnitte).
   **Priorität:** tief · **Komplexität:** klein
 
+- **UID-Spalten ohne Code-Schrift** (`overviewEvents.tsx`, `overviewFeeds.tsx`, `overviewUsers.tsx`) — `cellClassName` erhält mit `classes.typographyCode` ein Style-Objekt statt eines Klassennamens; im DOM steht die Klasse `[object Object]`, die Schrift ändert sich nicht. Auf `UID_COLUMN` aus `Shared/uidColumn.tsx` umstellen, wie bei Produkten und Materialien.
+  **Priorität:** tief · **Komplexität:** klein
+
 _(Claude Code: append entries here for anything that doesn't fit the categories above. If a pattern repeats, create a new category.)_
 
 ## Tests (nach Vitest-Umstellung)

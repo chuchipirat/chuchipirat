@@ -28,7 +28,6 @@ import {
   EDIT as TEXT_EDIT,
   SAVE as TEXT_SAVE,
   CANCEL as TEXT_CANCEL,
-  UID as TEXT_UID,
   SHOPPING_UNIT as TEXT_SHOPPING_UNIT,
   HAS_LACTOSE as TEXT_HAS_LACTOSE,
   HAS_GLUTEN as TEXT_HAS_GLUTEN,
@@ -124,6 +123,11 @@ import {
   fromGridRowSelection,
   toGridRowSelection,
 } from "../Shared/dataGridSelection";
+import {
+  UID_COLUMN,
+  matchesUid,
+  useUidColumnVisibility,
+} from "../Shared/uidColumn";
 import {CreationOrigin} from "./CreationLog/creationLog.types";
 import {DialogRenameAliases} from "./Rename/dialogRenameAliases";
 
@@ -624,6 +628,7 @@ const ProductsTable = ({
   const [contextMenuAnchorElement, setContextMenuAnchorElement] =
     React.useState<HTMLElement | null>(null);
   const [contextMenuProductUid, setContextMenuProductUid] = React.useState("");
+  const uidColumnVisibility = useUidColumnVisibility();
   const [paginationModel, setPaginationModel] = React.useState({
     page: 0,
     pageSize: 100,
@@ -681,7 +686,8 @@ const ProductsTable = ({
         (product) =>
           product.name.toLowerCase().includes(lower) ||
           product.department?.name?.toLowerCase().includes(lower) ||
-          product.shoppingUnit?.toLowerCase().includes(lower),
+          product.shoppingUnit?.toLowerCase().includes(lower) ||
+          matchesUid(product.uid, searchString),
       );
     }
 
@@ -740,8 +746,8 @@ const ProductsTable = ({
   /* ------------------------------------------
   // DataGrid Spalten
   // ------------------------------------------ */
-  const dataGridColumns: GridColDef[] = React.useMemo(
-    () => [
+  const dataGridColumns = React.useMemo(
+    (): GridColDef[] => [
       {
         field: "open",
         headerName: TEXT_OPEN,
@@ -762,13 +768,7 @@ const ProductsTable = ({
           );
         },
       },
-      {
-        field: "uid",
-        headerName: TEXT_UID,
-        editable: false,
-        width: 200,
-        cellClassName: () => `super-app ${classes.typographyCode}`,
-      },
+      UID_COLUMN,
       {
         field: "name",
         headerName: TEXT_NAME,
@@ -1220,7 +1220,7 @@ const ProductsTable = ({
         <DataGrid
           rows={filteredProductsUi}
           columns={dataGridColumns}
-          columnVisibilityModel={{uid: false}}
+          {...uidColumnVisibility}
           getRowId={(row) => row.uid}
           pagination
           checkboxSelection={editMode}
