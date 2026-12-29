@@ -1106,7 +1106,10 @@ describe("HomePage", () => {
       renderHomePage();
 
       await waitFor(() => {
-        expect(Sentry.captureException).toHaveBeenCalledWith(testError);
+        expect(Sentry.captureException).toHaveBeenCalledWith(
+          testError,
+          undefined,
+        );
       });
     });
 
@@ -1117,7 +1120,10 @@ describe("HomePage", () => {
       renderHomePage();
 
       await waitFor(() => {
-        expect(Sentry.captureException).toHaveBeenCalledWith(testError);
+        expect(Sentry.captureException).toHaveBeenCalledWith(
+          testError,
+          undefined,
+        );
       });
     });
 
@@ -1128,7 +1134,10 @@ describe("HomePage", () => {
       renderHomePage();
 
       await waitFor(() => {
-        expect(Sentry.captureException).toHaveBeenCalledWith(testError);
+        expect(Sentry.captureException).toHaveBeenCalledWith(
+          testError,
+          undefined,
+        );
       });
     });
 

@@ -41,7 +41,10 @@ export enum ReducerActions {
  */
 export type DispatchAction =
   | {type: ReducerActions.EVENTS_FETCH_INIT}
-  | {type: ReducerActions.EVENTS_FETCH_SUCCESS; payload: {actual: EventDomain[]; passed: EventDomain[]}}
+  | {
+      type: ReducerActions.EVENTS_FETCH_SUCCESS;
+      payload: {actual: EventDomain[]; passed: EventDomain[]};
+    }
   | {type: ReducerActions.EVENTS_FETCH_ERROR; payload: Error}
   | {type: ReducerActions.NEWEST_RECIPES_FETCH_INIT}
   | {type: ReducerActions.NEWEST_RECIPES_FETCH_SUCCESS; payload: FeedDomain[]}
@@ -54,7 +57,10 @@ export type DispatchAction =
   | {type: ReducerActions.STATS_FETCH_ERROR; payload: Error}
   | {type: ReducerActions.TOGGLE_PASSED_EVENTS}
   | {type: ReducerActions.TOGGLE_FEED_EXPANDED}
-  | {type: ReducerActions.SYSTEM_MESSAGE_FETCH_SUCCESS; payload: SystemMessageDomain[]}
+  | {
+      type: ReducerActions.SYSTEM_MESSAGE_FETCH_SUCCESS;
+      payload: SystemMessageDomain[];
+    }
   | {type: ReducerActions.SNACKBAR_SET; payload: SnackbarState}
   | {type: ReducerActions.SNACKBAR_CLOSE};
 
@@ -145,7 +151,11 @@ export const homeReducer = (state: State, action: DispatchAction): State => {
     case ReducerActions.NEWEST_RECIPES_FETCH_SUCCESS:
       return {...state, isLoadingNewestRecipes: false, recipes: action.payload};
     case ReducerActions.NEWEST_RECIPES_FETCH_ERROR:
-      return {...state, isLoadingNewestRecipes: false, recipesError: action.payload};
+      return {
+        ...state,
+        isLoadingNewestRecipes: false,
+        recipesError: action.payload,
+      };
     case ReducerActions.FEED_FETCH_INIT:
       return {...state, isLoadingFeed: true, feedError: null};
     case ReducerActions.FEED_FETCH_SUCCESS:

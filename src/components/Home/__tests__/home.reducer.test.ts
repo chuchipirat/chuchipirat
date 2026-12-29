@@ -10,7 +10,7 @@ import {
   ReducerActions,
   DispatchAction,
   State,
-} from "../homeReducer";
+} from "../home.reducer";
 import {SNACKBAR_INITIAL_STATE_VALUES} from "../../Shared/customSnackbar";
 
 /* ===================================================================
@@ -57,7 +57,9 @@ describe("homeReducer", () => {
   describe("Events", () => {
     test("EVENTS_FETCH_INIT setzt isLoadingEvents und loescht Fehler", () => {
       const state = stateWith({eventsError: new Error("alt")});
-      const result = homeReducer(state, {type: ReducerActions.EVENTS_FETCH_INIT});
+      const result = homeReducer(state, {
+        type: ReducerActions.EVENTS_FETCH_INIT,
+      });
 
       expect(result.isLoadingEvents).toBe(true);
       expect(result.eventsError).toBeNull();
@@ -98,7 +100,9 @@ describe("homeReducer", () => {
   describe("Neueste Rezepte", () => {
     test("NEWEST_RECIPES_FETCH_INIT setzt isLoadingNewestRecipes", () => {
       const state = stateWith({recipesError: new Error("alt")});
-      const result = homeReducer(state, {type: ReducerActions.NEWEST_RECIPES_FETCH_INIT});
+      const result = homeReducer(state, {
+        type: ReducerActions.NEWEST_RECIPES_FETCH_INIT,
+      });
 
       expect(result.isLoadingNewestRecipes).toBe(true);
       expect(result.recipesError).toBeNull();
@@ -176,7 +180,9 @@ describe("homeReducer", () => {
   describe("Stats", () => {
     test("STATS_FETCH_INIT setzt isLoadingStats", () => {
       const state = stateWith({statsError: new Error("alt")});
-      const result = homeReducer(state, {type: ReducerActions.STATS_FETCH_INIT});
+      const result = homeReducer(state, {
+        type: ReducerActions.STATS_FETCH_INIT,
+      });
 
       expect(result.isLoadingStats).toBe(true);
       expect(result.statsError).toBeNull();
@@ -214,13 +220,17 @@ describe("homeReducer", () => {
   // ------------------------------------------ */
   describe("TOGGLE_PASSED_EVENTS", () => {
     test("toggelt showPassedEvents von false auf true", () => {
-      const result = homeReducer(initialState, {type: ReducerActions.TOGGLE_PASSED_EVENTS});
+      const result = homeReducer(initialState, {
+        type: ReducerActions.TOGGLE_PASSED_EVENTS,
+      });
       expect(result.showPassedEvents).toBe(true);
     });
 
     test("toggelt showPassedEvents von true auf false", () => {
       const state = stateWith({showPassedEvents: true});
-      const result = homeReducer(state, {type: ReducerActions.TOGGLE_PASSED_EVENTS});
+      const result = homeReducer(state, {
+        type: ReducerActions.TOGGLE_PASSED_EVENTS,
+      });
       expect(result.showPassedEvents).toBe(false);
     });
   });
@@ -264,7 +274,11 @@ describe("homeReducer", () => {
 
   describe("Snackbar", () => {
     test("SNACKBAR_SET setzt Snackbar-Daten", () => {
-      const snackbar = {open: true, message: "Gespeichert", severity: "success" as const};
+      const snackbar = {
+        open: true,
+        message: "Gespeichert",
+        severity: "success" as const,
+      };
       const result = homeReducer(initialState, {
         type: ReducerActions.SNACKBAR_SET,
         payload: snackbar,
@@ -286,7 +300,9 @@ describe("homeReducer", () => {
   // ------------------------------------------ */
   describe("Exhaustive Check", () => {
     test("wirft bei unbekanntem ActionType", () => {
-      const unknownAction = {type: "UNKNOWN_ACTION"} as unknown as DispatchAction;
+      const unknownAction = {
+        type: "UNKNOWN_ACTION",
+      } as unknown as DispatchAction;
       expect(() => homeReducer(initialState, unknownAction)).toThrow(
         /Unbekannter ActionType/,
       );

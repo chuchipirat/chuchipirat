@@ -1,6 +1,11 @@
-import React, {SyntheticEvent} from "react";
+import {
+  type MouseEvent,
+  SyntheticEvent,
+  useCallback,
+  useContext,
+  useEffect,
+} from "react";
 import {useNavigate, useLocation} from "react-router";
-import * as Sentry from "@sentry/react";
 
 import {trackEvent} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
@@ -21,77 +26,59 @@ import {
   USER_PUBLIC_PROFILE,
 } from "../../constants/routes";
 
-import {
-  getMaxDate,
-  getNearestUpcomingStartDate,
-} from "../Database/Repository/EventRepository";
-import {
-  isMissingSessionError,
-  isTransientNetworkError,
-  toError,
-} from "../../utils/errorUtils";
-
 import {useAuthUser} from "../Session/authUserContext";
-import AuthUser from "../Session/authUser.class";
 import {FeedType} from "../Shared/feed.class";
 import {Action} from "../../constants/actions";
 import {RecipeType} from "../Recipe/recipe.class";
-import {Role} from "../../constants/roles";
-import {
-  FEEDS_DISPLAY as DEFAULT_VALUES_FEEDS_DISPLAY,
-  RECIPE_DISPLAY as DEFAULT_RECIPE_DISPLAY,
-} from "../../constants/defaultValues";
 import {
   NavigationValuesContext,
   NavigationObject,
 } from "../Navigation/navigationContext";
 import {CustomSnackbar} from "../Shared/customSnackbar";
-import {useDatabase} from "../Database/DatabaseContext";
 import {AlertSystemMessage} from "../Admin/SystemMessage/systemMessage";
 import {useCustomStyles} from "../../constants/styles";
-import {ReducerActions, homeReducer, initialState} from "./homeReducer";
+import {ReducerActions} from "./home.reducer";
 import {HomeFeed} from "./homeFeed";
 import {HomeNewestRecipes} from "./homeNewestRecipes";
 import {HomeStats} from "./homeStats";
 import {HomeNextEvents} from "./homeNextEvents";
 import {HomePassedEvents} from "./homePassedEvents";
 import {HomeOngoingEvent} from "./homeOngoingEvent";
-
-/* ===================================================================
-// =============================== Page ==============================
-// =================================================================== */
+import {useHomeData} from "./useHomeData";
 
 /**
- * Startseite nach dem Login. Lädt Events, Rezepte, Feed, Statistik
- * und Systemmeldungen parallel und zeigt sie in einem 2-Spalten-Layout an.
+ * Startseite nach dem Login.
+ *
+ * Ordnet die Abschnitte an und führt zu Anlässen, Rezepten und Profilen. Die Daten
+ * lädt `useHomeData`, jeder Abschnitt liegt in einer eigenen Datei.
  */
 export const HomePage = () => {
-  const database = useDatabase();
   const authUser = useAuthUser();
+  const {state, dispatch} = useHomeData(authUser);
+
   const location = useLocation();
 
   const classes = useCustomStyles();
   const navigate = useNavigate();
 
-  const navigationValuesContext = React.useContext(NavigationValuesContext);
-  const [state, dispatch] = React.useReducer(homeReducer, initialState);
+  const navigationValuesContext = useContext(NavigationValuesContext);
 
   /* ------------------------------------------
   // Snackbar aus location.state (z.B. nach Anlass löschen)
   // ------------------------------------------ */
-  React.useEffect(() => {
+  useEffect(() => {
     if (location.state?.["snackbar"] && !state.snackbar.open) {
       dispatch({
         type: ReducerActions.SNACKBAR_SET,
         payload: location.state["snackbar"],
       });
     }
-  }, [location.state]);
+  }, [location.state, dispatch]);
 
   /* ------------------------------------------
   // Navigation-Handler
   // ------------------------------------------ */
-  React.useEffect(() => {
+  useEffect(() => {
     navigationValuesContext?.setNavigationValues({
       action: Action.NONE,
       object: NavigationObject.home,
@@ -100,168 +87,27 @@ export const HomePage = () => {
   }, []);
 
   /* ------------------------------------------
-  // Daten aus der DB lesen
-  // ------------------------------------------ */
-
-  // Events: einmal laden, clientseitig in aktuell/vergangen aufteilen
-  React.useEffect(() => {
-    if (!authUser) return;
-    dispatch({type: ReducerActions.EVENTS_FETCH_INIT});
-
-    database.events
-      .getAllEventsForUser(authUser.uid)
-      .then((result) => {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const actual = result
-          .filter((event) => getMaxDate(event) >= today)
-          .sort(
-            (a, b) =>
-              (getNearestUpcomingStartDate(a, today)?.getTime() ?? Infinity) -
-              (getNearestUpcomingStartDate(b, today)?.getTime() ?? Infinity),
-          );
-        const passed = result.filter((event) => getMaxDate(event) < today);
-        dispatch({
-          type: ReducerActions.EVENTS_FETCH_SUCCESS,
-          payload: {actual, passed},
-        });
-      })
-      .catch((error) => {
-        // Vorübergehende Netzfehler (z.B. Mobilgerät kurz offline) sind
-        // erwartbar — dem Nutzer trotzdem anzeigen, aber nicht an Sentry melden.
-        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
-          Sentry.captureException(toError(error));
-        }
-        dispatch({
-          type: ReducerActions.EVENTS_FETCH_ERROR,
-          payload: toError(error),
-        });
-      });
-  }, [authUser]);
-
-  // Neueste publizierte Rezepte
-  React.useEffect(() => {
-    if (!authUser) return;
-    dispatch({type: ReducerActions.NEWEST_RECIPES_FETCH_INIT});
-
-    database.feeds
-      .getNewestFeeds(
-        DEFAULT_RECIPE_DISPLAY,
-        Role.basic,
-        FeedType.recipePublished,
-      )
-      .then((result) => {
-        dispatch({
-          type: ReducerActions.NEWEST_RECIPES_FETCH_SUCCESS,
-          payload: result,
-        });
-      })
-      .catch((error) => {
-        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
-          Sentry.captureException(toError(error));
-        }
-        dispatch({
-          type: ReducerActions.NEWEST_RECIPES_FETCH_ERROR,
-          payload: toError(error),
-        });
-      });
-  }, [authUser]);
-
-  // Feed-Einträge
-  React.useEffect(() => {
-    if (!authUser) return;
-    dispatch({type: ReducerActions.FEED_FETCH_INIT});
-
-    database.feeds
-      .getNewestFeeds(DEFAULT_VALUES_FEEDS_DISPLAY, Role.basic)
-      .then((result) => {
-        dispatch({
-          type: ReducerActions.FEED_FETCH_SUCCESS,
-          payload: result,
-        });
-      })
-      .catch((error) => {
-        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
-          Sentry.captureException(toError(error));
-        }
-        dispatch({
-          type: ReducerActions.FEED_FETCH_ERROR,
-          payload: toError(error),
-        });
-      });
-  }, [authUser]);
-
-  // Statistik
-  React.useEffect(() => {
-    if (!authUser) return;
-    dispatch({type: ReducerActions.STATS_FETCH_INIT});
-
-    database.stats
-      .getStats()
-      .then((result) => {
-        dispatch({
-          type: ReducerActions.STATS_FETCH_SUCCESS,
-          payload: result,
-        });
-      })
-      .catch((error) => {
-        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
-          Sentry.captureException(toError(error));
-        }
-        dispatch({
-          type: ReducerActions.STATS_FETCH_ERROR,
-          payload: toError(error),
-        });
-      });
-  }, [authUser]);
-
-  // Systemmeldungen
-  React.useEffect(() => {
-    if (!authUser) return;
-
-    database.systemMessages
-      .getValidMessages()
-      .then((result) => {
-        const withText = result.filter((msg) => msg.text);
-        if (withText.length > 0) {
-          dispatch({
-            type: ReducerActions.SYSTEM_MESSAGE_FETCH_SUCCESS,
-            payload: withText,
-          });
-        }
-      })
-      .catch((error) => {
-        // Systemmeldungen sind rein informativ (Banner) — kein Fehlerzustand
-        // in der UI, daher wie ein Hintergrund-Poll behandelt: transiente
-        // Netzfehler verschlucken, echte Fehler melden.
-        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
-          Sentry.captureException(toError(error));
-        }
-      });
-  }, [authUser]);
-
-  /* ------------------------------------------
   // Vergangene Anlässe anzeigen/ausblenden
   // ------------------------------------------ */
-  const onShowPassedEvents = React.useCallback(() => {
+  const onShowPassedEvents = useCallback(() => {
     dispatch({type: ReducerActions.TOGGLE_PASSED_EVENTS});
-  }, []);
+  }, [dispatch]);
 
   /* ------------------------------------------
   // Feed-Einträge ein-/ausklappen
   // ------------------------------------------ */
-  const onToggleFeedExpanded = React.useCallback(() => {
+  const onToggleFeedExpanded = useCallback(() => {
     if (!state.showFeedExpanded) {
       trackEvent(AnalyticsEvent.HOME_FEED_SHOW_MORE);
     }
     dispatch({type: ReducerActions.TOGGLE_FEED_EXPANDED});
-  }, [state.showFeedExpanded]);
+  }, [state.showFeedExpanded, dispatch]);
 
   /* ------------------------------------------
   // Objekte öffnen
   // ------------------------------------------ */
-  const onEventClick = React.useCallback(
-    (raisedEvent: React.MouseEvent<HTMLButtonElement>) => {
+  const onEventClick = useCallback(
+    (raisedEvent: MouseEvent<HTMLButtonElement>) => {
       const uid = raisedEvent.currentTarget.dataset.eventUid;
       const event =
         state.events.find((event) => event.uid === uid) ??
@@ -279,12 +125,12 @@ export const HomePage = () => {
     [state.events, state.passedEvents, navigate],
   );
 
-  const onCreateNewEvent = React.useCallback(() => {
-    navigate(`${CREATE_NEW_EVENT}`);
+  const onCreateNewEvent = useCallback(() => {
+    navigate(CREATE_NEW_EVENT);
   }, [navigate]);
 
-  const onRecipeClick = React.useCallback(
-    (clickEvent: React.MouseEvent<HTMLButtonElement>) => {
+  const onRecipeClick = useCallback(
+    (clickEvent: MouseEvent<HTMLButtonElement>) => {
       const recipeUid = clickEvent.currentTarget.dataset.recipeUid;
       const recipe = state.recipes.find(
         (recipe) => recipe.sourceObject.uid === recipeUid,
@@ -307,8 +153,8 @@ export const HomePage = () => {
     [state.recipes, navigate],
   );
 
-  const onFeedEntryClick = React.useCallback(
-    (clickEvent: React.MouseEvent<HTMLElement>) => {
+  const onFeedEntryClick = useCallback(
+    (clickEvent: MouseEvent<HTMLElement>) => {
       const feedUid = clickEvent.currentTarget.dataset.feedUid;
       const feedEntry = state.feed.find(
         (feedEntry) => feedEntry.uid === feedUid,
@@ -339,7 +185,7 @@ export const HomePage = () => {
   /* ------------------------------------------
   // Snackbar schliessen
   // ------------------------------------------ */
-  const handleSnackbarClose = React.useCallback(
+  const handleSnackbarClose = useCallback(
     (
       _event: globalThis.Event | SyntheticEvent<Element, globalThis.Event>,
       reason: SnackbarCloseReason,
@@ -347,15 +193,20 @@ export const HomePage = () => {
       if (reason === "clickaway") return;
       dispatch({type: ReducerActions.SNACKBAR_CLOSE});
     },
-    [],
+    [dispatch],
   );
+
   if (!authUser) {
     return null;
   }
 
   return (
-    <React.Fragment>
-      <HomeHeader authUser={authUser} />
+    <>
+      <PageTitle
+        title={TEXT.PAGE_TITLE_HOME(authUser.publicProfile.displayName)}
+        subTitle={TEXT.PAGE_SUBTITLE_HOME}
+        windowTitle={`${TEXT.APP_NAME} | Home`}
+      />
       <Container sx={classes.container} component="main" maxWidth="xl">
         <Grid
           container
@@ -364,9 +215,9 @@ export const HomePage = () => {
             justifyContent: "center",
           }}
         >
-          {state.systemMessages.map((msg) => (
-            <Grid size={12} key={`systemMessage_${msg.uid}`}>
-              <AlertSystemMessage systemMessage={msg} />
+          {state.systemMessages.map((systemMessage) => (
+            <Grid size={12} key={`systemMessage_${systemMessage.uid}`}>
+              <AlertSystemMessage systemMessage={systemMessage} />
             </Grid>
           ))}
           <HomeOngoingEvent events={state.events} />
@@ -421,28 +272,6 @@ export const HomePage = () => {
         snackbarOpen={state.snackbar.open}
         handleClose={handleSnackbarClose}
       />
-    </React.Fragment>
-  );
-};
-
-/* ===================================================================
-// ============================= Header ==============================
-// =================================================================== */
-
-/**
- * Kopfbereich der Startseite mit Begrüssung und Untertitel.
- *
- * @param authUser - Der angemeldete Benutzer
- */
-interface HomeHeaderProps {
-  authUser: AuthUser;
-}
-const HomeHeader = ({authUser}: HomeHeaderProps) => {
-  return (
-    <PageTitle
-      title={TEXT.PAGE_TITLE_HOME(authUser.publicProfile.displayName)}
-      subTitle={TEXT.PAGE_SUBTITLE_HOME}
-      windowTitle={`${TEXT.APP_NAME} | Home`}
-    />
+    </>
   );
 };
