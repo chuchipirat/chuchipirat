@@ -63,3 +63,24 @@ export function formatDisplayDate(date: Date): string {
     year: "numeric",
   });
 }
+
+/**
+ * Zählt die Kalendertage zwischen zwei Daten. Die Uhrzeit spielt keine Rolle.
+ *
+ * Gerundet wird wegen der Zeitumstellung: Ein Tag hat dann 23 oder 25 Stunden.
+ *
+ * @param from - Startdatum.
+ * @param to - Zieldatum.
+ * @returns Anzahl Tage, negativ, wenn das Ziel vor dem Start liegt.
+ * @example
+ * daysBetween(new Date(2026, 6, 6, 23, 59), new Date(2026, 6, 7, 0, 1)) // 1
+ */
+export function daysBetween(from: Date, to: Date): number {
+  const fromMidnight = new Date(from);
+  fromMidnight.setHours(0, 0, 0, 0);
+  const toMidnight = new Date(to);
+  toMidnight.setHours(0, 0, 0, 0);
+  return Math.round(
+    (toMidnight.getTime() - fromMidnight.getTime()) / 86_400_000,
+  );
+}
