@@ -84,10 +84,12 @@ export const NAVIGATION_USE_ORIGINAL_COLOR_SCHEME =
 // Statistik
 // ===================================================================== */
 export const STATS = "Statistik";
+export const STATS_SHOW_ALL = "Alle Zahlen anzeigen";
+export const STATS_SHOW_LESS = "Weniger anzeigen";
 export const STATS_GROUP_PLATFORM = "Plattform";
 export const STATS_GROUP_RECIPES = "Rezepte";
 export const STATS_GROUP_EVENTS = "Anlässe";
-export const STATS_GROUP_AVERAGES = "⌀ Durchschnitt pro Anlass";
+export const STATS_GROUP_AVERAGES = "Durchschnitt pro Anlass";
 export const HOME_EMPTY_EVENTS =
   "Noch keine Anlässe vorhanden. Erstelle deinen ersten Anlass!";
 export const HOME_NO_CURRENT_EVENTS = "Zurzeit steht kein Anlass an.";

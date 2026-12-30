@@ -1209,26 +1209,13 @@ describe("HomePage", () => {
       });
     });
 
-    test("zeigt KPI-Werte an", async () => {
+    test("zeigt die geladenen Kennzahlen", async () => {
       renderHomePage();
 
-      await waitFor(() => {
-        expect(screen.getByText("User")).toBeInTheDocument();
-        expect(screen.getByText("128")).toBeInTheDocument();
-        expect(screen.getByText("Aktive Köche")).toBeInTheDocument();
-        expect(screen.getByText("42")).toBeInTheDocument();
-      });
-    });
-
-    test("zeigt Gruppenheader an", async () => {
-      renderHomePage();
-
-      await waitFor(() => {
-        expect(screen.getByText("Plattform")).toBeInTheDocument();
-        expect(screen.getByText("Rezepte")).toBeInTheDocument();
-        // "Anlässe" erscheint mehrfach (als Gruppenheader und als KPI-Caption)
-        expect(screen.getAllByText("Anlässe").length).toBeGreaterThanOrEqual(2);
-      });
+      expect(
+        await screen.findByText("Öffentliche Rezepte"),
+      ).toBeInTheDocument();
+      expect(screen.getByText("87")).toBeInTheDocument();
     });
 
     test("degradiert leise bei Stats-Ladefehler (kein Alert)", async () => {

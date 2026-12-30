@@ -2,7 +2,7 @@ import {memo, type MouseEvent} from "react";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 import Card from "@mui/material/Card";
-import CardHeader from "@mui/material/CardHeader";
+import CardContent from "@mui/material/CardContent";
 import CardActionArea from "@mui/material/CardActionArea";
 import Box from "@mui/material/Box";
 
@@ -15,6 +15,9 @@ import {AlertMessage} from "../Shared/AlertMessage";
 import {RecipeCardLoading} from "../Recipe/recipeCard";
 import {RECIPE_DISPLAY as DEFAULT_RECIPE_DISPLAY} from "../../constants/defaultValues";
 import {ImageWithPlaceholder} from "../Shared/imageWithPlaceholder";
+
+/** Breite im Raster, für Karten und Platzhalter gleich, damit beim Laden nichts springt. */
+const RECIPE_GRID_SIZE = 6;
 
 /**
  * Props des Abschnitts mit den neuesten Rezepten.
@@ -68,7 +71,10 @@ export const HomeNewestRecipes = memo(
         )}
         {isLoadingRecipes &&
           [...Array(DEFAULT_RECIPE_DISPLAY).keys()].map((index) => (
-            <Grid size={{xs: 6, lg: 12}} key={"emptyRecipeGrid_" + index}>
+            <Grid
+              size={{xs: RECIPE_GRID_SIZE}}
+              key={"emptyRecipeGrid_" + index}
+            >
               <RecipeCardLoading key={"emptyRecipeCard_" + index} />
             </Grid>
           ))}
@@ -80,7 +86,7 @@ export const HomeNewestRecipes = memo(
           </Grid>
         )}
         {recipes.map((recipe) => (
-          <Grid size={{xs: 12, md: 6}} key={"recipeGrid_" + recipe.uid}>
+          <Grid size={{xs: RECIPE_GRID_SIZE}} key={"recipeGrid_" + recipe.uid}>
             <Card sx={classes.card} key={"recipeCard_" + recipe.uid}>
               <CardActionArea
                 data-recipe-uid={recipe.sourceObject.uid}
@@ -104,7 +110,15 @@ export const HomeNewestRecipes = memo(
                       title={recipe.sourceObject.name}
                     />
                   </Box>
-                  <CardHeader title={recipe.sourceObject.name} />
+                  <CardContent sx={{p: 1.5}}>
+                    <Typography
+                      variant="subtitle1"
+                      component="h3"
+                      sx={{overflowWrap: "anywhere"}}
+                    >
+                      {recipe.sourceObject.name}
+                    </Typography>
+                  </CardContent>
                 </Box>
               </CardActionArea>
             </Card>

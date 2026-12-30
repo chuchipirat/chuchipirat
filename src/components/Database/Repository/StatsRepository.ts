@@ -61,22 +61,40 @@ interface KpiMeta {
 const KPI_META: Record<string, KpiMeta> = {
   noUsers: {caption: "User", group: TEXT_STATS_GROUP_PLATFORM},
   noCooks: {caption: "Aktive Köche", group: TEXT_STATS_GROUP_PLATFORM},
-  noRecipesPublic: {caption: "Öffentliche Rezepte", group: TEXT_STATS_GROUP_RECIPES},
-  noRecipesPrivate: {caption: "Private Rezepte", group: TEXT_STATS_GROUP_RECIPES},
-  noRecipesVariants: {caption: "Anlassvarianten", group: TEXT_STATS_GROUP_RECIPES},
+  noRecipesPublic: {
+    caption: "Öffentliche Rezepte",
+    group: TEXT_STATS_GROUP_RECIPES,
+  },
+  noRecipesPrivate: {
+    caption: "Private Rezepte",
+    group: TEXT_STATS_GROUP_RECIPES,
+  },
+  noRecipesVariants: {
+    caption: "Anlassvarianten",
+    group: TEXT_STATS_GROUP_RECIPES,
+  },
   noRatings: {caption: "Bewertungen", group: TEXT_STATS_GROUP_RECIPES},
   noComments: {caption: "Kommentare", group: TEXT_STATS_GROUP_RECIPES},
   noEvents: {caption: "Anlässe", group: TEXT_STATS_GROUP_EVENTS},
-  noParticipants: {caption: "Bekochte Personen", group: TEXT_STATS_GROUP_EVENTS},
-  noPlanedDays: {caption: "Geplante Anlasstage", group: TEXT_STATS_GROUP_EVENTS},
+  noParticipants: {
+    caption: "Bekochte Personen",
+    group: TEXT_STATS_GROUP_EVENTS,
+  },
+  noPlanedDays: {
+    caption: "Geplante Anlasstage",
+    group: TEXT_STATS_GROUP_EVENTS,
+  },
   noPortions: {caption: "Geplante Portionen", group: TEXT_STATS_GROUP_EVENTS},
   noShoppingLists: {caption: "Einkaufslisten", group: TEXT_STATS_GROUP_EVENTS},
   noMaterialLists: {caption: "Materiallisten", group: TEXT_STATS_GROUP_EVENTS},
-  avgEventDuration: {caption: "Dauer (Tage)", group: TEXT_STATS_GROUP_AVERAGES},
+  avgEventDuration: {caption: "Tage", group: TEXT_STATS_GROUP_AVERAGES},
   avgCooksPerEvent: {caption: "Köche", group: TEXT_STATS_GROUP_AVERAGES},
   avgRecipesPerEvent: {caption: "Rezepte", group: TEXT_STATS_GROUP_AVERAGES},
   avgPortionsPerEvent: {caption: "Portionen", group: TEXT_STATS_GROUP_AVERAGES},
-  avgShoppingListItems: {caption: "Einkaufsartikel", group: TEXT_STATS_GROUP_AVERAGES},
+  avgShoppingListItems: {
+    caption: "Einkaufsartikel",
+    group: TEXT_STATS_GROUP_AVERAGES,
+  },
 };
 
 /** Reihenfolge der Gruppen für die Anzeige. */
