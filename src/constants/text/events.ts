@@ -93,6 +93,8 @@ export const THANK_YOU_1000 = "Merci 1000";
 // Anlass kopieren
 // ===================================================================== */
 export const COPY_EVENT = "Anlass kopieren";
+export const EVENT_CARD_OPTIONS = (eventName: string) =>
+  `Optionen für ${eventName}`;
 export const COPY_EVENT_DEFAULT_NAME = (eventName: string) =>
   `Kopie von ${eventName}`;
 export const COPY_EVENT_TIMESLICE_LABEL = (

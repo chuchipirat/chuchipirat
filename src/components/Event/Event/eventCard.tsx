@@ -1,4 +1,4 @@
-import React from "react";
+import {type MouseEvent, useState} from "react";
 
 import Typography from "@mui/material/Typography";
 import Card from "@mui/material/Card";
@@ -20,22 +20,26 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 
 import {useCustomStyles} from "../../../constants/styles";
 import {parseLocalDate} from "../../../utils/dateUtils";
-import {EVENT_READINESS_CHECKLIST_TITLE as TEXT_READINESS_CHECKLIST_TITLE} from "../../../constants/text";
+import * as TEXT from "../../../constants/text";
 import {ImageWithPlaceholder} from "../../Shared/imageWithPlaceholder";
+import {
+  EventCardLayout,
+  getEventCardStyles,
+} from "../../../constants/styles/eventCard.styles";
 
 /**
  * Minimale Datumsangabe fuer die EventCard-Anzeige.
  * Kompatibel mit EventDateDomain (dateFrom/dateTo) und EventDate (from/to).
  */
-interface CardDateEntry {
+type CardDateEntry = {
   dateFrom?: Date;
   dateTo?: Date;
   from?: Date;
   to?: Date;
-}
+};
 
 /**
- * Minimales Interface fuer die EventCard-Daten.
+ * Minimaler Type fuer die EventCard-Daten.
  * Wird sowohl von EventDomain als auch von der alten Event-Klasse erfuellt.
  *
  * @param uid - Eindeutige ID des Events
@@ -44,22 +48,22 @@ interface CardDateEntry {
  * @param pictureSrc - URL des Event-Bilds
  * @param dates - Zeitscheiben (optional, fuer Datumsanzeige)
  */
-export interface EventCardData {
+export type EventCardData = {
   uid: string;
   name: string;
   motto: string;
   pictureSrc: string;
   dates?: CardDateEntry[];
-}
+};
 
 /**
  * Countdown-Badge für die EventCard des nächsten bevorstehenden Anlasses.
  *
  * @param label - Countdown-/Status-Text (z.B. "Heute", "Morgen", "In 5 Tagen", "Tag 2 von 5").
  */
-interface EventCardCountdown {
+type EventCardCountdown = {
   label: string;
-}
+};
 
 /**
  * Wettervorhersage für einen einzelnen Tag, zur Anzeige im Subheader der Karte.
@@ -69,12 +73,12 @@ interface EventCardCountdown {
  * @param tempMax - Maximaltemperatur in Grad Celsius.
  * @param tempMin - Minimaltemperatur in Grad Celsius.
  */
-export interface EventCardWeatherDay {
+export type EventCardWeatherDay = {
   date: string;
   iconLabel: string;
   tempMax: number;
   tempMin: number;
-}
+};
 
 /**
  * Ein Eintrag der Bereitschafts-Checkliste (Menuplan/Einkaufsliste/Materialliste).
@@ -83,15 +87,15 @@ export interface EventCardWeatherDay {
  * @param ready - Ob die Liste für die aktuelle Zeitscheibe bereits existiert.
  * @param onNavigate - Callback beim Klick — navigiert zum passenden Tab des Anlasses.
  */
-export interface EventCardReadinessItem {
+export type EventCardReadinessItem = {
   label: string;
   ready: boolean;
   onNavigate: () => void;
-}
+};
 
-interface EventCardProps {
+type EventCardProps = {
   event: EventCardData;
-  onCardClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  onCardClick: (event: MouseEvent<HTMLButtonElement>) => void;
   /** Optionaler Callback zum Kopieren des Events. Zeigt das Kontextmenü nur wenn gesetzt. */
   onCopyClick?: (event: EventCardData) => void;
   /** Optionaler Countdown-Badge, nur für den nächsten bevorstehenden bzw. laufenden Anlass. */
@@ -100,12 +104,14 @@ interface EventCardProps {
   weatherDays?: EventCardWeatherDay[];
   /** Optionale Bereitschafts-Checkliste, angezeigt im Subheader (nur bevorstehende Anlässe, nahe am Start). */
   readiness?: EventCardReadinessItem[];
-}
+  /** Anordnung von Bild und Text, ohne Angabe eine Karte. */
+  layout?: EventCardLayout;
+};
 
-const formatDay = (d: Date) =>
-  `${d.getDate().toString().padStart(2, "0")}.${(d.getMonth() + 1).toString().padStart(2, "0")}.`;
+const formatDay = (date: Date) =>
+  `${date.getDate().toString().padStart(2, "0")}.${(date.getMonth() + 1).toString().padStart(2, "0")}.`;
 
-const formatFull = (d: Date) => `${formatDay(d)}${d.getFullYear()}`;
+const formatFull = (date: Date) => `${formatDay(date)}${date.getFullYear()}`;
 
 /**
  * Formatiert eine einzelne Zeitscheibe als lesbaren Datumsstring.
@@ -134,10 +140,10 @@ function formatDateRanges(dates?: CardDateEntry[]): string[] {
   if (!dates || dates.length === 0) return [];
 
   return dates
-    .map((d) => {
+    .map((dateSlice) => {
       // Kompatibel mit EventDateDomain (dateFrom/dateTo) und EventDate (from/to)
-      const from = d.dateFrom ?? d.from;
-      const to = d.dateTo ?? d.to;
+      const from = dateSlice.dateFrom ?? dateSlice.from;
+      const to = dateSlice.dateTo ?? dateSlice.to;
       if (!from || !to) return "";
       return formatSingleRange(from, to);
     })
@@ -166,6 +172,7 @@ function formatWeekdayShort(dateStr: string): string {
  * @param countdown - Optionaler Countdown-Badge für den nächsten bevorstehenden bzw. laufenden Anlass
  * @param weatherDays - Optionale Mehrtages-Wettervorhersage
  * @param readiness - Optionale Bereitschafts-Checkliste
+ * @param layout - Anordnung von Bild und Text, ohne Angabe eine Karte
  * @returns JSX-Element
  */
 const EventCard = ({
@@ -175,23 +182,14 @@ const EventCard = ({
   countdown,
   weatherDays,
   readiness,
+  layout = "card",
 }: EventCardProps) => {
   const classes = useCustomStyles();
-  const [hover, setHover] = React.useState(false);
-  const [menuAnchor, setMenuAnchor] = React.useState<null | HTMLElement>(null);
-
-  /* ------------------------------------------
-  // Hover
-  // ------------------------------------------ */
-  const handleHover = () => {
-    setHover(true);
-  };
-  const handleMouseOut = () => {
-    setHover(false);
-  };
+  const styles = getEventCardStyles(layout);
+  const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
 
   /** Kontextmenü öffnen — stopPropagation verhindert Navigation. */
-  const handleMenuOpen = (clickEvent: React.MouseEvent<HTMLButtonElement>) => {
+  const handleMenuOpen = (clickEvent: MouseEvent<HTMLButtonElement>) => {
     clickEvent.stopPropagation();
     clickEvent.preventDefault();
     setMenuAnchor(clickEvent.currentTarget);
@@ -212,9 +210,10 @@ const EventCard = ({
 
   return (
     <Card
-      sx={classes.card}
-      onMouseOver={handleHover}
-      onMouseOut={handleMouseOut}
+      sx={{
+        ...classes.card,
+        "&:hover .MuiCardMedia-root": {transform: "scale(1.05)"},
+      }}
       key={"eventcard_" + event.uid}
     >
       {/* Kontextmenü-Button — nur sichtbar wenn onCopyClick übergeben */}
@@ -222,12 +221,12 @@ const EventCard = ({
         <IconButton
           size="small"
           onClick={handleMenuOpen}
+          aria-label={TEXT.EVENT_CARD_OPTIONS(event.name)}
           sx={{
             position: "absolute",
             top: 4,
             right: 4,
             zIndex: 1,
-            // backgroundColor: "rgba(255,255,255,0.7)",
             "&:hover": {backgroundColor: "rgba(255,255,255,0.9)"},
           }}
         >
@@ -245,51 +244,51 @@ const EventCard = ({
             <ListItemIcon>
               <ContentCopyIcon fontSize="small" />
             </ListItemIcon>
-            <ListItemText>Anlass kopieren</ListItemText>
+            <ListItemText>{TEXT.COPY_EVENT}</ListItemText>
           </MenuItem>
         </Menu>
-      )}
-      {/* Countdown-/Status-Badge — nur für den nächsten bevorstehenden bzw. laufenden Anlass */}
-      {countdown && (
-        <Chip
-          size="small"
-          color="primary"
-          label={countdown.label}
-          sx={{position: "absolute", top: 8, left: 8, zIndex: 1}}
-        />
       )}
       <CardActionArea
         data-event-uid={event.uid}
         onClick={onCardClick}
         style={{height: "100%"}}
       >
-        <Box component="div" sx={classes.card}>
-          <div style={{overflow: "hidden"}}>
+        <Box
+          component="div"
+          sx={{...classes.card, ...styles.content}}
+          data-testid="eventCardContent"
+        >
+          {/* Countdown-/Status-Badge — nur für den nächsten bevorstehenden bzw. laufenden Anlass */}
+          {countdown && (
+            <Chip
+              size="small"
+              color="primary"
+              label={countdown.label}
+              sx={styles.countdown}
+              data-testid="eventCardCountdown"
+            />
+          )}
+          <Box sx={styles.media}>
             <ImageWithPlaceholder
-              sx={{
-                aspectRatio: "16 / 9",
-                objectFit: "contain",
-                objectPosition: "center",
-                transform: hover ? "scale(1.05)" : "scale(1)",
-                transition: "0.5s ease",
-              }}
+              sx={styles.image}
               src={event.pictureSrc}
               alt={event.name}
               title={event.name}
             />
-          </div>
+          </Box>
           <CardHeader
             title={event.name}
+            sx={styles.header}
             subheader={
-              <React.Fragment>
+              <>
                 <Typography variant="body2" color="textSecondary">
                   {event.motto}
                 </Typography>
-                {dateLines.map((line, i) => (
+                {dateLines.map((line, counter) => (
                   <Typography
                     variant="caption"
                     color="textSecondary"
-                    key={i}
+                    key={counter}
                     sx={{
                       display: "block",
                     }}
@@ -314,7 +313,7 @@ const EventCard = ({
                       .join("   ")}
                   </Typography>
                 )}
-              </React.Fragment>
+              </>
             }
           />
         </Box>
@@ -330,12 +329,12 @@ const EventCard = ({
               color: "text.secondary",
             }}
           >
-            {TEXT_READINESS_CHECKLIST_TITLE}
+            {TEXT.EVENT_READINESS_CHECKLIST_TITLE}
           </Typography>
           <List dense disablePadding>
-            {readiness.map((item, i) => (
+            {readiness.map((item, counter) => (
               <ListItemButton
-                key={i}
+                key={counter}
                 onClick={item.onNavigate}
                 dense
                 disableGutters
@@ -366,22 +365,35 @@ const EventCard = ({
     </Card>
   );
 };
-const EventCardLoading = () => {
+
+/**
+ * Platzhalter in der Form der {@link EventCard}, solange die Anlässe laden.
+ *
+ * @param layout - Gleiche Anordnung wie die Karten, die danach erscheinen.
+ * @returns JSX-Element
+ */
+const EventCardLoading = ({
+  layout = "card",
+}: Pick<EventCardProps, "layout">) => {
   const classes = useCustomStyles();
+  const styles = getEventCardStyles(layout);
 
   return (
     <Card sx={classes.card}>
-      {/* Card Media */}
-      <Skeleton animation="wave" variant="rectangular" sx={classes.cardMedia} />
-
-      <CardHeader
-        sx={classes.cardContent}
-        title={
-          <Typography gutterBottom={true} variant="h5" component="h2">
-            <Skeleton />
-          </Typography>
-        }
-      ></CardHeader>
+      <Box
+        sx={{...classes.card, ...styles.content}}
+        data-testid="eventCardContent"
+      >
+        <Box sx={styles.media}>
+          <Skeleton
+            animation="wave"
+            variant="rectangular"
+            height="auto"
+            sx={styles.image}
+          />
+        </Box>
+        <CardHeader sx={styles.header} title={<Skeleton />} />
+      </Box>
     </Card>
   );
 };

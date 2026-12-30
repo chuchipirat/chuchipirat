@@ -6,7 +6,8 @@
  */
 import React from "react";
 import {render, screen, fireEvent} from "@testing-library/react";
-import {EventCard, EventCardData} from "../eventCard";
+import {getStyleAtWidth} from "../../../../test/responsiveStyle";
+import {EventCard, EventCardData, EventCardLoading} from "../eventCard";
 
 /** Mock: ImageRepository */
 vi.mock("../../../../constants/imageRepository", () => ({
@@ -40,6 +41,111 @@ describe("EventCard", () => {
     fireEvent.error(image);
 
     expect(image).toHaveAttribute("src", "test-placeholder.png");
+  });
+
+  test("kopiert den Anlass über das Kontextmenü, ohne ihn zu öffnen", () => {
+    const onCopyClick = vi.fn();
+    const onCardClick = vi.fn();
+    render(
+      <EventCard
+        event={mockEvent}
+        onCardClick={onCardClick}
+        onCopyClick={onCopyClick}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {name: "Optionen für Sommerlager 2027"}),
+    );
+    fireEvent.click(screen.getByRole("menuitem", {name: "Anlass kopieren"}));
+
+    expect(onCopyClick).toHaveBeenCalledWith(mockEvent);
+    expect(onCardClick).not.toHaveBeenCalled();
+  });
+
+  describe("layout", () => {
+    const MOBILE = 390;
+    const TABLET = 600;
+    const DESKTOP = 1440;
+
+    /** Liest die Anordnung von Bild und Text bei einer Fensterbreite. */
+    const getDirection = (width: number) =>
+      getStyleAtWidth(
+        screen.getByTestId("eventCardContent"),
+        "flex-direction",
+        width,
+      );
+
+    test.each([
+      {layout: undefined, mobile: "column", desktop: "column"},
+      {layout: "card" as const, mobile: "column", desktop: "column"},
+      {layout: "row" as const, mobile: "row", desktop: "row"},
+      {layout: "rowOnMobile" as const, mobile: "row", desktop: "column"},
+    ])(
+      "layout $layout: mobil $mobile, Desktop $desktop",
+      ({layout, mobile, desktop}) => {
+        render(
+          <EventCard event={mockEvent} onCardClick={vi.fn()} layout={layout} />,
+        );
+
+        expect(getDirection(MOBILE)).toBe(mobile);
+        expect(getDirection(TABLET)).toBe(desktop);
+        expect(getDirection(DESKTOP)).toBe(desktop);
+      },
+    );
+
+    test("die Zeile hat dieselben Inhalte wie die Karte, genau einmal", () => {
+      const onCardClick = vi.fn();
+      render(
+        <EventCard
+          event={mockEvent}
+          onCardClick={onCardClick}
+          layout="rowOnMobile"
+          countdown={{label: "In 5 Tagen"}}
+          weatherDays={[
+            {date: "2026-08-03", iconLabel: "☀️", tempMax: 22.4, tempMin: 12.1},
+          ]}
+          readiness={[
+            {label: "Einkaufsliste", ready: false, onNavigate: vi.fn()},
+          ]}
+        />,
+      );
+
+      expect(screen.getAllByRole("img")).toHaveLength(1);
+      expect(screen.getAllByText(mockEvent.name)).toHaveLength(1);
+      expect(screen.getAllByText("In 5 Tagen")).toHaveLength(1);
+      expect(screen.getAllByText(/☀️ 22°\/12°/)).toHaveLength(1);
+      expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+
+      fireEvent.click(screen.getByText(mockEvent.name));
+      expect(onCardClick).toHaveBeenCalledTimes(1);
+    });
+
+    test("der Countdown verdeckt in der Zeile das kleine Bild nicht", () => {
+      render(
+        <EventCard
+          event={mockEvent}
+          onCardClick={vi.fn()}
+          layout="rowOnMobile"
+          countdown={{label: "In 5 Tagen"}}
+        />,
+      );
+      const countdown = screen.getByTestId("eventCardCountdown");
+
+      expect(getStyleAtWidth(countdown, "position", MOBILE)).toBe("static");
+      expect(getStyleAtWidth(countdown, "position", DESKTOP)).toBe("absolute");
+    });
+
+    test("der Platzhalter beim Laden hat dieselbe Anordnung", () => {
+      const {container} = render(<EventCardLoading layout="rowOnMobile" />);
+      const image = container.querySelector(".MuiSkeleton-rectangular")!;
+
+      expect(getDirection(MOBILE)).toBe("row");
+      expect(getDirection(DESKTOP)).toBe("column");
+      // Ohne Seitenverhältnis hat der Platzhalter des Bilds keine Höhe
+      expect(getStyleAtWidth(image, "aspect-ratio", MOBILE)).toBe("1 / 1");
+      expect(getStyleAtWidth(image, "aspect-ratio", DESKTOP)).toBe("16 / 9");
+    });
   });
 
   describe("countdown", () => {

@@ -70,7 +70,7 @@ export const HomeNextEvents = memo(
         >
           {isLoadingEvents && (
             <Grid size={{xs: 12, sm: 6, md: 4, lg: 3}}>
-              <EventCardLoading key={"loadingEventCard"} />
+              <EventCardLoading key={"loadingEventCard"} layout="rowOnMobile" />
             </Grid>
           )}
           {!isLoadingEvents && events.length === 0 && !error && (

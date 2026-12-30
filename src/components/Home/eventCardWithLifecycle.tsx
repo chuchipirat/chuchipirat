@@ -193,6 +193,7 @@ export const EventCardWithLifecycle = memo(
         countdown={countdownLabel ? {label: countdownLabel} : undefined}
         weatherDays={weatherDays}
         readiness={readinessItems}
+        layout="rowOnMobile"
       />
     );
   },
