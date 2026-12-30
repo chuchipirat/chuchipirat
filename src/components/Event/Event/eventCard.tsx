@@ -2,7 +2,6 @@ import React from "react";
 
 import Typography from "@mui/material/Typography";
 import Card from "@mui/material/Card";
-import CardMedia from "@mui/material/CardMedia";
 import CardHeader from "@mui/material/CardHeader";
 import CardActionArea from "@mui/material/CardActionArea";
 import Box from "@mui/material/Box";
@@ -19,10 +18,10 @@ import Checkbox from "@mui/material/Checkbox";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 
-import {ImageRepository} from "../../../constants/imageRepository";
 import {useCustomStyles} from "../../../constants/styles";
 import {parseLocalDate} from "../../../utils/dateUtils";
 import {EVENT_READINESS_CHECKLIST_TITLE as TEXT_READINESS_CHECKLIST_TITLE} from "../../../constants/text";
+import {ImageWithPlaceholder} from "../../Shared/imageWithPlaceholder";
 
 /**
  * Minimale Datumsangabe fuer die EventCard-Anzeige.
@@ -266,9 +265,7 @@ const EventCard = ({
       >
         <Box component="div" sx={classes.card}>
           <div style={{overflow: "hidden"}}>
-            <CardMedia
-              component="img"
-              loading="lazy"
+            <ImageWithPlaceholder
               sx={{
                 aspectRatio: "16 / 9",
                 objectFit: "contain",
@@ -276,12 +273,7 @@ const EventCard = ({
                 transform: hover ? "scale(1.05)" : "scale(1)",
                 transition: "0.5s ease",
               }}
-              image={
-                event.pictureSrc
-                  ? event.pictureSrc
-                  : ImageRepository.getEnvironmentRelatedPicture()
-                      .CARD_PLACEHOLDER_MEDIA
-              }
+              src={event.pictureSrc}
               alt={event.name}
               title={event.name}
             />

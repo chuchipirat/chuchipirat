@@ -9,7 +9,7 @@ import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
-import {render, screen} from "@testing-library/react";
+import {fireEvent, render, screen} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import {RecipeCard, RecipeCardLoading} from "../recipeCard";
@@ -77,14 +77,19 @@ describe("RecipeCard", () => {
     // Rezeptname im CardHeader
     expect(screen.getByText("Älplermagronen")).toBeInTheDocument();
 
-    // CardMedia rendert ein img-Element mit dem Rezeptbild
-    const cardMedia = document.querySelector(`img[title="Älplermagronen"]`);
-    if (cardMedia) {
-      expect(cardMedia).toHaveAttribute("src", mockRecipe.pictureSrc);
-    } else {
-      // MUI CardMedia kann auch als div mit background-image rendern
-      expect(screen.getByText("Älplermagronen")).toBeInTheDocument();
-    }
+    expect(screen.getByRole("img", {name: "Älplermagronen"})).toHaveAttribute(
+      "src",
+      mockRecipe.pictureSrc,
+    );
+  });
+
+  test("zeigt den Platzhalter, wenn sich das Bild nicht laden lässt", () => {
+    render(<RecipeCard {...baseProps} />);
+
+    const image = screen.getByRole("img", {name: "Älplermagronen"});
+    fireEvent.error(image);
+
+    expect(image).toHaveAttribute("src", "/placeholder.jpg");
   });
 
   /* ------------------------------------------

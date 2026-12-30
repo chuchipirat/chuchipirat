@@ -5,7 +5,6 @@ import Divider from "@mui/material/Divider";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import CardActionArea from "@mui/material/CardActionArea";
-import CardMedia from "@mui/material/CardMedia";
 import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
 
@@ -34,10 +33,10 @@ import {RecipeType} from "../Recipe/recipe.class";
 import {captureUnexpectedError} from "../../utils/errorUtils";
 import {createEmptyMenuplan} from "../Event/Menuplan/menuplanService";
 import {getDayOfEventLabel} from "./eventCountdown";
-import {ImageRepository} from "../../constants/imageRepository";
 import {generatePlanedPortionsText} from "../Event/Menuplan/menuplan.constants";
 
 import {EVENT} from "../../constants/routes";
+import {ImageWithPlaceholder} from "../Shared/imageWithPlaceholder";
 
 /**
  * Geladene Daten der Sektion eines laufenden Anlasses.
@@ -268,15 +267,9 @@ const HomeOngoingEventSection = memo(
                 >
                   <Card sx={classes.card}>
                     <CardActionArea onClick={() => onRecipeClick(recipe)}>
-                      <CardMedia
-                        component="img"
-                        loading="lazy"
+                      <ImageWithPlaceholder
                         sx={{aspectRatio: "16 / 9", objectFit: "cover"}}
-                        image={
-                          recipe.pictureSrc ||
-                          ImageRepository.getEnvironmentRelatedPicture()
-                            .CARD_PLACEHOLDER_MEDIA
-                        }
+                        src={recipe.pictureSrc}
                         alt={recipe.recipeName}
                       />
                       <CardContent sx={{p: 1, "&:last-child": {pb: 1}}}>

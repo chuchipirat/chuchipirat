@@ -14,7 +14,7 @@ import {FeedDomain} from "../Database/Repository/FeedRepository";
 import {AlertMessage} from "../Shared/AlertMessage";
 import {RecipeCardLoading} from "../Recipe/recipeCard";
 import {RECIPE_DISPLAY as DEFAULT_RECIPE_DISPLAY} from "../../constants/defaultValues";
-import {ImageRepository} from "../../constants/imageRepository";
+import {ImageWithPlaceholder} from "../Shared/imageWithPlaceholder";
 
 /**
  * Props des Abschnitts mit den neuesten Rezepten.
@@ -34,8 +34,7 @@ type HomeNewestRecipesProps = {
 /**
  * Abschnitt «Die neusten Rezepte» mit einer Karte pro Rezept.
  *
- * Das Bild vergrössert sich beim Überfahren der Karte per CSS. Der Selektor sucht
- * die Klasse `MuiCardMedia-root`, darum trägt die `Box` mit dem Bild diesen Namen.
+ * Das Bild vergrössert sich beim Überfahren der Karte per CSS.
  */
 export const HomeNewestRecipes = memo(
   ({recipes, isLoadingRecipes, error, onCardClick}: HomeNewestRecipesProps) => {
@@ -95,18 +94,11 @@ export const HomeNewestRecipes = memo(
               >
                 <Box component={"div"} sx={classes.card}>
                   <Box sx={{overflow: "hidden"}}>
-                    <Box
-                      className="MuiCardMedia-root"
+                    <ImageWithPlaceholder
+                      src={recipe.sourceObject.pictureSrc}
+                      alt={recipe.sourceObject.name}
                       sx={{
-                        ...classes.cardMedia,
-                        backgroundImage: `url(${
-                          recipe.sourceObject.pictureSrc
-                            ? recipe.sourceObject.pictureSrc
-                            : ImageRepository.getEnvironmentRelatedPicture()
-                                .CARD_PLACEHOLDER_MEDIA
-                        })`,
-                        backgroundSize: "cover",
-                        backgroundPosition: "center",
+                        aspectRatio: "16 / 9",
                         transition: "transform 0.5s ease",
                       }}
                       title={recipe.sourceObject.name}

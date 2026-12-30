@@ -783,6 +783,27 @@ describe("HomePage", () => {
       );
     });
 
+    test("zeigt den Platzhalter, wenn sich das Bild eines Rezepts nicht laden lässt", async () => {
+      mockGetAllEventsForUser.mockResolvedValue([createOngoingEvent()]);
+      mockGetMenuplanForUi.mockResolvedValue(
+        buildTodaysMenuplan({mealTypeName: "Zmittag", recipeName: "Rösti"}),
+      );
+      mockGetCutoffTimes.mockResolvedValue([]);
+      mockGetRecipesByIds.mockResolvedValue(
+        new Map([
+          ["recipe-1", {pictureSrc: "/weg.jpg", recipeType: RecipeType.public}],
+        ]),
+      );
+
+      renderHomePage();
+
+      const image = await screen.findByRole("img", {name: "Rösti"});
+      expect(image).toHaveAttribute("src", "/weg.jpg");
+      fireEvent.error(image);
+
+      expect(image).toHaveAttribute("src", "test-placeholder.png");
+    });
+
     test("zeigt einen Trenner nach dem Abschnitt, wenn er sichtbar ist", async () => {
       mockGetAllEventsForUser.mockResolvedValue([createOngoingEvent()]);
       mockGetMenuplanForUi.mockResolvedValue(
@@ -875,6 +896,28 @@ describe("HomePage", () => {
       await waitFor(() => {
         expect(screen.getByText("Spaghetti Bolognese")).toBeInTheDocument();
       });
+    });
+
+    test("zeigt den Platzhalter, wenn sich das Rezeptbild nicht laden lässt", async () => {
+      mockGetNewestFeeds.mockResolvedValue([
+        {
+          ...mockRecipeFeed,
+          sourceObject: {
+            ...mockRecipeFeed.sourceObject,
+            pictureSrc: "/weg.jpg",
+          },
+        },
+      ]);
+
+      renderHomePage();
+
+      const image = await screen.findByRole("img", {
+        name: "Spaghetti Bolognese",
+      });
+      expect(image).toHaveAttribute("src", "/weg.jpg");
+      fireEvent.error(image);
+
+      expect(image).toHaveAttribute("src", "test-placeholder.png");
     });
 
     test("zeigt Leerstandsmeldung wenn keine Rezepte", async () => {

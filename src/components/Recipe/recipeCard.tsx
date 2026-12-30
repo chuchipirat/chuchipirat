@@ -1,9 +1,8 @@
-import React from "react";
+import type {JSX, MouseEvent} from "react";
 import {useCustomStyles} from "../../constants/styles";
 
 import Typography from "@mui/material/Typography";
 import Card from "@mui/material/Card";
-import CardMedia from "@mui/material/CardMedia";
 import CardHeader from "@mui/material/CardHeader";
 import CardContent from "@mui/material/CardContent";
 import CardActions from "@mui/material/CardActions";
@@ -19,15 +18,7 @@ import AddIcon from "@mui/icons-material/Add";
 import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutlined";
 
 import {RecipeShort} from "./recipe.types";
-import {ImageRepository} from "../../constants/imageRepository";
-import {OnRecipeCardClickProps} from "./recipes";
-import {
-  DIET_TYPES as TEXT_DIET_TYPES,
-  ALLERGENS_FREE_TYPES as TEXT_ALLERGENS_FREE_TYPES,
-  VOTE as TEXT_VOTE,
-  VOTES as TEXT_VOTES,
-  VARIANT as TEXT_VARIANT,
-} from "../../constants/text";
+import * as TEXT from "../../constants/text";
 
 import {Utils} from "../Shared/utils.class";
 import {
@@ -36,38 +27,30 @@ import {
   SELECTABLE_ALLERGENS,
 } from "../Product/product.types";
 import {RecipeType} from "./recipe.class";
-// ===================================================================== */
-/**
- * Aktionen in der Recipe Card
- * @param key - ID/KEY des Button
- * @param name - Anzeigetext des Button
- * @param onClick - Funktion die ausgeführt wird.
- */
-export interface RecipeCardActions {
-  key: string;
-  name: string;
-  onClick: ({event, recipe}: OnRecipeCardClickProps) => void;
-}
+import {ImageWithPlaceholder} from "../Shared/imageWithPlaceholder";
 
 // ===================================================================== */
 /**
- * Parameter für Rezeptkarte
- * @param recipe - Kurzinformationen zu Rezept
- * @param cardActions -  Allfällige Aktionen auf der Karte
- * @param ribbon: Informationen zum Ribbon
- * @param fabButton: FAB-Button, als JSX
+ * Eigenschaften von {@link RecipeCard}.
+ *
+ * @param recipe Kurzinformationen zum Rezept.
+ * @param onCardClick Wird beim Klick auf die Karte aufgerufen.
+ * @param ribbon Band in der Ecke der Karte.
+ * @param fabButtonIcon Symbol des runden Knopfs, sonst ein Plus.
+ * @param onFabButtonClick Wird beim Klick auf den runden Knopf aufgerufen. Fehlt es, fehlt der Knopf.
  */
-interface RecipeCardProps {
+type RecipeCardProps = {
   recipe: RecipeShort;
-  onCardClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  onCardClick: (event: MouseEvent<HTMLButtonElement>) => void;
   ribbon?: CardRibbonProps;
-  fabButtonIcon?: React.JSX.Element;
-  onFabButtonClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
-}
+  fabButtonIcon?: JSX.Element;
+  onFabButtonClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+};
 // ===================================================================== */
 /**
  * Rezept-Karte zur Anzeige eines Kurz-Rezepts mit Bild, Titel, Bewertungen
  * und optionalem Ribbon sowie FAB-Button. Wird im Rezeptübersichtsraster verwendet.
+ * Das Bild vergrössert sich beim Überfahren der Karte per CSS.
  *
  * @param props - Eigenschaften gemäss RecipeCardProps.
  * @returns JSX-Element der Rezeptkarte.
@@ -81,19 +64,17 @@ export const RecipeCard = ({
 }: RecipeCardProps) => {
   const classes = useCustomStyles();
 
-  const [hover, setHover] = React.useState(false);
-
   const createInfoLine = (dietProperties: DietProperties) => {
     let infoLine = "";
 
     if (dietProperties.diet != Diet.Meat) {
-      infoLine = addTextEntry(infoLine, TEXT_DIET_TYPES[dietProperties.diet]);
+      infoLine = addTextEntry(infoLine, TEXT.DIET_TYPES[dietProperties.diet]);
     }
 
     SELECTABLE_ALLERGENS.filter(
       (allergen) => !dietProperties.allergens.includes(allergen),
     ).forEach((allergen) => {
-      infoLine = addTextEntry(infoLine, TEXT_ALLERGENS_FREE_TYPES[allergen]);
+      infoLine = addTextEntry(infoLine, TEXT.ALLERGENS_FREE_TYPES[allergen]);
     });
 
     return infoLine;
@@ -102,19 +83,9 @@ export const RecipeCard = ({
     return existingText ? existingText + ", " + textToAdd : textToAdd;
   };
   /* ------------------------------------------
-  // Hover
-  // ------------------------------------------ */
-  const handleHover = () => {
-    setHover(true);
-  };
-
-  const handleMouseOut = () => {
-    setHover(false);
-  };
-  /* ------------------------------------------
   // Fab-Button Handling
   // ------------------------------------------ */
-  const onFabButtonClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const onFabButtonClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (!onFabButtonClickSuper) {
       return;
     }
@@ -126,9 +97,10 @@ export const RecipeCard = ({
 
   return (
     <Card
-      sx={classes.card}
-      onMouseOver={handleHover}
-      onMouseOut={handleMouseOut}
+      sx={{
+        ...classes.card,
+        "&:hover .MuiCardMedia-root": {transform: "scale(1.05)"},
+      }}
     >
       <CardActionArea
         id={"recipeCardActionArea_" + recipe.uid}
@@ -144,20 +116,12 @@ export const RecipeCard = ({
                 tooltip={ribbon.tooltip}
               />
             )}
-            <CardMedia
-              component="img"
-              loading="lazy"
+            <ImageWithPlaceholder
               sx={{
                 aspectRatio: "16 / 9",
-                transform: hover ? "scale(1.05)" : "scale(1)",
-                transition: "0.5s ease",
+                transition: "transform 0.5s ease",
               }}
-              image={
-                recipe.pictureSrc
-                  ? recipe.pictureSrc
-                  : ImageRepository.getEnvironmentRelatedPicture()
-                      .CARD_PLACEHOLDER_MEDIA
-              }
+              src={recipe.pictureSrc}
               alt={recipe.name}
               title={recipe.name}
             />
@@ -169,7 +133,7 @@ export const RecipeCard = ({
                 <span>
                   <Typography variant="subtitle1" color="textSecondary">
                     {recipe.type === RecipeType.variant
-                      ? ` [${TEXT_VARIANT}: ${recipe.variantName}]`
+                      ? ` [${TEXT.VARIANT}: ${recipe.variantName}]`
                       : ``}
                   </Typography>
                 </span>
@@ -216,7 +180,7 @@ export const RecipeCard = ({
                   sx={{marginLeft: "0.5rem"}}
                 >
                   {`${recipe.rating.noRatings} ${
-                    recipe.rating.noRatings === 1 ? TEXT_VOTE : TEXT_VOTES
+                    recipe.rating.noRatings === 1 ? TEXT.VOTE : TEXT.VOTES
                   }`}
                 </Typography>
               </Box>
@@ -274,15 +238,15 @@ const RecipeCardLoading = () => {
  * @param icon - MUI-Icon, dass auf dem Ribon angezeigt wird
  * @param tooltip - Text, der als Tooltip angezeigt wird.
  */
-export interface CardRibbonProps {
+export type CardRibbonProps = {
   cssProperty: string;
-  icon: React.JSX.Element;
+  icon: JSX.Element;
   tooltip?: string;
-}
+};
 /**
  * Ribon auf der Karte
  * @param Object - Siehe CardRibbonProps
- * @returns React.JSX.Element
+ * @returns JSX-Element des Bands.
  */
 export const CardRibbon = ({cssProperty, icon, tooltip}: CardRibbonProps) => {
   return (

@@ -27,6 +27,21 @@ const mockEvent: EventCardData = {
 };
 
 describe("EventCard", () => {
+  test("zeigt den Platzhalter, wenn sich das Bild nicht laden lässt", () => {
+    render(
+      <EventCard
+        event={{...mockEvent, pictureSrc: "/weg.jpg"}}
+        onCardClick={vi.fn()}
+      />,
+    );
+    const image = screen.getByRole("img", {name: mockEvent.name});
+    expect(image).toHaveAttribute("src", "/weg.jpg");
+
+    fireEvent.error(image);
+
+    expect(image).toHaveAttribute("src", "test-placeholder.png");
+  });
+
   describe("countdown", () => {
     test("rendert kein Countdown-Badge ohne countdown-Prop", () => {
       render(<EventCard event={mockEvent} onCardClick={vi.fn()} />);
