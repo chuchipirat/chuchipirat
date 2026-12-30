@@ -1,3 +1,7 @@
+/**
+ * Daten für die Karte des laufenden Anlasses: Menüplan, Rezeptbilder und Gruppen.
+ * Was davon heute noch ansteht, entscheidet `todaysMealGroups.ts`.
+ */
 import {useEffect, useState} from "react";
 import {useDatabase} from "../Database/DatabaseContext";
 import {EventGroupConfiguration} from "../Event/GroupConfiguration/groupConfiguration.class";

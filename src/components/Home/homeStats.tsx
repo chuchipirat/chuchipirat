@@ -1,3 +1,9 @@
+/**
+ * Abschnitt «Statistik» der Startseite: drei Kennzahlen, die übrigen zum
+ * Aufklappen.
+ *
+ * Reine Anzeige: Die Kennzahlen lädt `useHomeData`.
+ */
 import {memo, useState} from "react";
 
 import Skeleton from "@mui/material/Skeleton";

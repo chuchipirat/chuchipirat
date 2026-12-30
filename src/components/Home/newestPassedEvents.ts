@@ -1,3 +1,6 @@
+/**
+ * Auswahl der vergangenen Anlässe für die Startseite.
+ */
 import {EventDomain, getMaxDate} from "../Database/Repository/EventRepository";
 
 /**

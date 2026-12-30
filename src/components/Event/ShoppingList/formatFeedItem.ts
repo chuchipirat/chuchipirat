@@ -1,3 +1,7 @@
+/**
+ * Text zu einem Artikel im Feed-Eintrag, der beim Erstellen einer Einkaufsliste
+ * entsteht.
+ */
 import {formatItemQuantity} from "./formatItemQuantity";
 import {ShoppingListItem} from "./shoppingList.class";
 

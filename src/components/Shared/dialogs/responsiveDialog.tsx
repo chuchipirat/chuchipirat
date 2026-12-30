@@ -1,3 +1,7 @@
+/**
+ * Grundlage für Dialoge, anstelle des MUI-Dialogs. Neue Dialoge bauen darauf auf,
+ * damit Vollbild und Schliessen überall gleich funktionieren.
+ */
 import Dialog, {DialogProps} from "@mui/material/Dialog";
 import {useIsMobile} from "../../../hooks/useIsMobile";
 import {useCloseOnBack} from "../../../hooks/useCloseOnBack";

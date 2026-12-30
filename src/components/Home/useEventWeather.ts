@@ -1,3 +1,7 @@
+/**
+ * Wetter zu einem Anlass, gemeinsam verwendet vom laufenden und von den
+ * bevorstehenden Anlässen. Die Abfrage selbst steht in `openMeteo.ts`.
+ */
 import {useEffect, useState} from "react";
 import {EventDateDomain} from "../Database/Repository/EventRepository";
 import {getEventWeatherRange, WeatherForecastDay} from "./openMeteo";

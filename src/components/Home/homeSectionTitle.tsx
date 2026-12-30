@@ -1,3 +1,6 @@
+/**
+ * Gemeinsamer Titel für die Abschnitte der Startseite.
+ */
 import {ReactNode} from "react";
 import Typography from "@mui/material/Typography";
 

@@ -1,3 +1,8 @@
+/**
+ * Abschnitt «Die neusten Rezepte» der Startseite.
+ *
+ * Reine Anzeige: Die Rezepte lädt `useHomeData`.
+ */
 import {memo, type MouseEvent} from "react";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";

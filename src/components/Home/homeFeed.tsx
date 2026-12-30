@@ -1,3 +1,8 @@
+/**
+ * Abschnitt «Feed» der Startseite.
+ *
+ * Reine Anzeige: Laden und Aufklappen steuert `Home.tsx`.
+ */
 import {Fragment, memo, type MouseEvent} from "react";
 
 import Grid from "@mui/material/Grid";

@@ -1,3 +1,7 @@
+/**
+ * Verbindet die `EventCard` mit den Daten, die nur bevorstehende Anlässe auf der
+ * Startseite brauchen: Countdown, Wetter und Stand der drei Listen.
+ */
 import {memo, type MouseEvent, useEffect, useState} from "react";
 
 import {

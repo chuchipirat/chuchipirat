@@ -1,3 +1,7 @@
+/**
+ * Texte, die einen Anlass zeitlich einordnen: wie lange er noch entfernt ist oder
+ * der wievielte Tag gerade läuft.
+ */
 import * as TEXT from "../../constants/text";
 import {daysBetween} from "../../utils/dateUtils";
 import {EventDateDomain} from "../Database/Repository/EventRepository";

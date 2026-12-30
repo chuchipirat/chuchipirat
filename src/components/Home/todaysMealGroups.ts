@@ -1,3 +1,8 @@
+/**
+ * Ermittelt aus dem Menüplan, was heute noch gekocht wird.
+ *
+ * Reine Funktionen ohne Datenbankzugriff, das Laden übernimmt `useTodaysMeals`.
+ */
 import {formatLocalDate} from "../../utils/dateUtils";
 import {MealTypeCutoffDomain} from "../Database/Repository/MenuplanRepository";
 import {MenuplanData, PortionPlan} from "../Event/Menuplan/menuplan.types";

@@ -1,3 +1,7 @@
+/**
+ * Abschnitt «Vergangene Anlässe» der Startseite. Er zeigt nur eine Auswahl, alle
+ * Anlässe stehen auf der Übersicht.
+ */
 import {memo, type MouseEvent} from "react";
 
 import Grid from "@mui/material/Grid";

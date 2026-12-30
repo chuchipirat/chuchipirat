@@ -1,3 +1,6 @@
+/**
+ * Schutz vor verlorenen Eingaben in Formularen und Dialogen.
+ */
 import {
   DialogType,
   useCustomDialog,

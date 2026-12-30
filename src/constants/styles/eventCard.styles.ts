@@ -1,4 +1,8 @@
 /**
+ * Styles der Anlass-Karte (`eventCard.tsx`) in ihren drei Anordnungen.
+ */
+
+/**
  * Anordnung der Anlass-Karte: Bild über dem Text (`card`), kleines Bild neben dem
  * Text (`row`) oder Zeile unter 600 px und Karte darüber (`rowOnMobile`).
  */

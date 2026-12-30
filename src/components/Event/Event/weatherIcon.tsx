@@ -1,3 +1,7 @@
+/**
+ * Wettersymbole mit ihren Namen. Nur hier steht, welches Symbol zu welchem
+ * Wetterzustand gehört.
+ */
 import SvgIcon from "@mui/material/SvgIcon";
 
 import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";

@@ -1,3 +1,7 @@
+/**
+ * Daten der Startseite. Hier steht alles, was `Home.tsx` beim Öffnen lädt; Wetter,
+ * Mahlzeiten und Stand der Listen laden die Karten selbst.
+ */
 import {Dispatch, useEffect, useReducer} from "react";
 
 import AuthUser from "../Session/authUser.class";

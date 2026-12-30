@@ -1,3 +1,9 @@
+/**
+ * Wetterstreifen eines Anlasses, verwendet in der Karte des laufenden Anlasses und
+ * auf den Karten der bevorstehenden Anlässe.
+ *
+ * Reine Anzeige: Die Vorhersage kommt fertig geladen aus `useEventWeather`.
+ */
 import Box from "@mui/material/Box";
 import {parseLocalDate} from "../../../utils/dateUtils";
 import Typography from "@mui/material/Typography";

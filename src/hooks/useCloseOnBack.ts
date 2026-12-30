@@ -1,3 +1,9 @@
+/**
+ * Verbindet Dialoge und Schubladen mit dem Zurück-Button des Browsers. Den Verlauf
+ * selbst verwaltet `overlayHistory.ts`.
+ *
+ * Dialoge mit `ResponsiveDialog` haben das schon eingebaut.
+ */
 import {useEffect, useEffectEvent} from "react";
 import {registerOverlay} from "../components/Navigation/overlayHistory";
 

@@ -1,3 +1,7 @@
+/**
+ * Abschnitt «Bevorstehend» der Startseite, samt den Texten für Leute ohne
+ * anstehenden Anlass. Den laufenden Anlass zeigt `homeOngoingEvent.tsx`.
+ */
 import {memo, type MouseEvent} from "react";
 
 import Grid from "@mui/material/Grid";

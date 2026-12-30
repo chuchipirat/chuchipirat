@@ -85,6 +85,12 @@ Do the split as a pure move (`git mv` + updated imports, no behaviour change) in
 - **Topic first, role second** (`synonymForm.tsx`, `synonymListItem.tsx`, `useSynonymForm.ts`), so related files sit next to each other in the explorer. The established `dialog<Thing>.tsx` for dialogs stays.
 - **Only these dot suffixes**, each with a fixed meaning: `.class.ts` (domain service), `.types.ts`, `.reducer.ts`, `.styles.ts`, `.mock.ts` (in `__mocks__/`), `.test.ts` / `.test.tsx` (in `__tests__/`). No other dots in file names (`menuplan.menucard.tsx` → `menuCard.tsx`).
 
+### File header
+
+Every new source file starts with a short German `/** … */` comment above the imports: what the file is for, where it is used, and what it leaves to other files. It does not repeat the JSDoc of the component or function below. Example: `src/components/Product/NameCheck/nameHints.tsx`.
+
+Existing files without a header get one when you work on them.
+
 ### Where styles live
 
 - Styles used in one component stay in its `sx`, or as a constant above the component.

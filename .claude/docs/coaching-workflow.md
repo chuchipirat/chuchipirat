@@ -89,7 +89,8 @@ in die Dropbox; erst danach wird er in `.claude/tasks/` gelöscht.
    Befunde nach **Muss** / **Kann** trennen. Jeder Befund nennt das **Prinzip dahinter** (warum
    es so besser ist, was sonst passiert), damit es beim nächsten Mal ohne Review sitzt. Das Review
    ist der wichtigste Lernteil für den Nutzer: gründlich und präzise, nicht nur «sieht gut aus».
-   Danach schreibt Claude die JSDoc (Deutsch) direkt in die Dateien, ohne Nachfrage.
+   Danach schreibt Claude die JSDoc (Deutsch) direkt in die Dateien, ohne Nachfrage, bei neuen
+   Dateien auch den Kopfkommentar über den Importen (`architecture.md`, «File header»).
 5. **Fixes:** Nutzer wendet die Muss-Fixes an, Claude prüft nur die Fixes.
 6. **Commit erst danach:** ein Commit pro Paket (conventional commit, Deutsch), keine
    «Fix Review Findings»-Nachträge. Claude committet nur auf Aufforderung.
@@ -127,6 +128,7 @@ Allgemein, jedes Paket:
       Methoden mit «Save without Formatting» (`⌘K S`) speichern, sonst formatiert Prettier die
       ganze Klasse
 - [ ] Untracked Dateien im Repo: gezielt `git add <pfade>`, nicht `git add -A`
+- [ ] Jede neue Datei beginnt mit einem Kopfkommentar, wofür sie da ist
 - [ ] Dateinamen == Hauptexport; JSDoc-`@example` zeigt existierende Methodennamen
 - [ ] Editor formatiert beim Speichern mit Prettier (nicht dem TypeScript-Formatter); nach dem
       Speichern `tsc` laufen lassen, bevor es weitergeht. `;;` oder `};` ohne `;` im Diff

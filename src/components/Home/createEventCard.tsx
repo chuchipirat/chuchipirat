@@ -1,3 +1,7 @@
+/**
+ * Karte «Anlass erstellen» auf der Startseite, neben oder anstelle der
+ * bevorstehenden Anlässe.
+ */
 import {MouseEvent} from "react";
 import Card from "@mui/material/Card";
 import CardActionArea from "@mui/material/CardActionArea";

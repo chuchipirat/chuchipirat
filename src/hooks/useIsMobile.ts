@@ -1,3 +1,6 @@
+/**
+ * Gemeinsame Abfrage für «mobil», damit Komponenten die Breite nicht selbst prüfen.
+ */
 import {useTheme} from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 

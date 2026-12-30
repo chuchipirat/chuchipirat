@@ -1,3 +1,10 @@
+/**
+ * Karte zuoberst auf der Startseite, solange ein Anlass läuft: Was wird heute noch
+ * gekocht, und wie wird das Wetter?
+ *
+ * Mahlzeiten und Wetter lädt die Karte selbst, damit die Startseite nicht darauf
+ * wartet.
+ */
 import {memo, MouseEvent} from "react";
 
 import Grid from "@mui/material/Grid";

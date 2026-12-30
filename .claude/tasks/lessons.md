@@ -276,3 +276,11 @@ Der Nutzer antwortete auf meinen Vorschlag `buildReminderGreeting` mit «No» un
 - **Autosquash-Basis:** Die erste Runde ab `2a6d5ca1~1` übersah den `fixup!` auf ein älteres Epic-5-Commit. **Regel:** Basis = ältestes Ziel aller `fixup!`-Commits `~1`, danach `grep fixup!` im Log; vorher sagen, wenn dabei Commits eines früheren Epics neu geschrieben werden.
 - **Review nach dem Flug:** Formatter-Reste und gelöschte Warum-Kommentare waren schon committet; `format:changed:check` fand sie nicht mehr. **Regel:** Beim Review eines ganzen Epics `prettier --check` über alle Dateien seit der Basis und den Diff gegen die Referenz auch auf gelöschte Kommentare lesen.
 - **Abweichende Abläufe zur Entscheidung stellen:** Tab «Aliasse» speichert sofort, die Geschwister-Tabs über den Entwurf; als «Kann später» abgehakt, der Nutzer wollte es gleich. **Regel:** Weicht ein Tab oder Dialog im Ablauf von seinen Geschwistern ab, die Abweichung ausdrücklich zur Entscheidung stellen.
+
+## 2026-12-30: Every new file gets a header comment
+
+**What happened**: The files of Product Matching start with a comment saying what the file is for. In the mobile epic I wrote only the JSDoc of functions, so 24 new files had no header. The habit was never written down as a rule.
+
+**Rule**: Every new source file starts with a short German comment above the imports (purpose, where used, what it leaves to others). Written at the review together with the JSDoc. See `architecture.md`, «File header».
+
+**How to apply**: At each review, check the first line of new files: `git ls-files -o --exclude-standard src`. When a habit proves itself in a feature, write it into the docs at the end.

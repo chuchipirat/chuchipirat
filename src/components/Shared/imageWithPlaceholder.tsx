@@ -1,3 +1,7 @@
+/**
+ * Gemeinsames Bild für Karten und Listen, das auch bei fehlender oder defekter
+ * Adresse etwas zeigt.
+ */
 import CardMedia, {CardMediaProps} from "@mui/material/CardMedia";
 import {useState} from "react";
 import {ImageRepository} from "../../constants/imageRepository";
