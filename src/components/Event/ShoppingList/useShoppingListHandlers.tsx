@@ -65,28 +65,7 @@ import {
   MaterialItem,
   ProductItem,
 } from "./itemAutocomplete";
-import {
-  NEW_LIST as TEXT_NEW_LIST,
-  GIVE_THE_NEW_SHOPPINGLIST_A_NAME,
-  NAME as TEXT_NAME,
-  DELETE as TEXT_DELETE,
-  ERROR_NO_RECIPES_FOUND as TEXT_ERROR_NO_RECIPES_FOUND,
-  ARTICLE_ALREADY_ADDED as TEXT_ARTICLE_ALREADY_ADDED,
-  ARTICLE_ALREADY_IN_LIST as TEXT_ARTICLE_ALREADY_IN_LIST,
-  REPLACE as TEXT_REPLACE,
-  SUM as TEXT_SUM,
-  ADD_OR_REPLACE_ARTICLE,
-  KEEP_MANUALLY_ADDED_PRODUCTS as TEXT_KEEP_MANUALLY_ADDED_PRODUCTS,
-  MANUALLY_ADDED_PRODUCTS as TEXT_MANUALLY_ADDED_PRODUCTS,
-  KEEP_MANUALLY_EDITED_PRODUCTS as TEXT_KEEP_MANUALLY_EDITED_PRODUCTS,
-  MANUALLY_EDITED_PRODUCTS as TEXT_MANUALLY_EDITED_PRODUCTS,
-  CHECKED_ITEMS as TEXT_CHECKED_ITEMS,
-  CHECKED_ITEMS_EXPLANATION as TEXT_CHECKED_ITEMS_EXPLANATION,
-  KEEP as TEXT_KEEP,
-  SHOPPING_LIST as TEXT_SHOPPING_LIST,
-  ERROR_NO_PRODUCTS_FOUND as TEXT_ERROR_NO_PRODUCTS_FOUND,
-  SHOPPINTLIST_ITEM_MOVED_TO_RIGHT_DEPARTMENT as TEXT_SHOPPINTLIST_ITEM_MOVED_TO_RIGHT_DEPARTMENT,
-} from "../../../constants/text";
+import * as TEXT from "../../../constants/text";
 import {useDatabase} from "../../Database/DatabaseContext";
 import {FeedType} from "../../Shared/feed.class";
 import {postActivityFeed} from "../../Shared/feedActivity";
@@ -97,14 +76,15 @@ import {UsedRecipes} from "../UsedRecipes/usedRecipes.class";
 import {AutocompleteChangeReason} from "@mui/material/Autocomplete";
 import {trackEvent} from "../../Analytics/analyticsService";
 import {AnalyticsEvent} from "../../Analytics/analyticsEvents";
+import {formatFeedItem} from "./formatFeedItem";
 
-export interface ContextMenuSelectedItemProps {
+export type ContextMenuSelectedItemProps = {
   anchor: HTMLElement | null;
   departmentKey: Department["pos"];
   productUid: Product["uid"];
   itemType: ItemType;
   unit: Unit["key"];
-}
+};
 
 export const CONTEXT_MENU_SELECTED_ITEM_INITIAL_STATE: ContextMenuSelectedItemProps =
   {
@@ -166,11 +146,11 @@ export const TRACE_ITEM_DIALOG_INITIAL_VALUES = {
   sortedMenues: [] as MenueCoordinates[],
 };
 
-export interface OnDialogAddItemOk {
+export type OnDialogAddItemOk = {
   item: ProductItem | MaterialItem;
   quantity: number;
   unit: Unit["key"];
-}
+};
 
 export type ItemChange =
   | {
@@ -198,7 +178,7 @@ enum AddItemAction {
   ADD,
 }
 
-interface UseShoppingListHandlersProps {
+type UseShoppingListHandlersProps = {
   authUser: AuthUser;
   event: Event;
   menuplan: MenuplanData;
@@ -234,7 +214,7 @@ interface UseShoppingListHandlersProps {
   onDispatchSetSelectedListItem: (uid: string) => void;
   onDispatchError: (error: Error) => void;
   onDispatchSnackbar: (severity: AlertColor, message: string) => void;
-}
+};
 
 /**
  * Prüft, ob eine Einkaufsliste manuell bearbeitete Artikel enthält.
@@ -371,16 +351,16 @@ const handleDuplicateItem = async ({
 }): Promise<SingleTextInputResult> => {
   return (await customDialog({
     dialogType: DialogType.SelectOptions,
-    title: TEXT_ARTICLE_ALREADY_ADDED,
-    text: ADD_OR_REPLACE_ARTICLE(
+    title: TEXT.ARTICLE_ALREADY_ADDED,
+    text: TEXT.ADD_OR_REPLACE_ARTICLE(
       newItem.item.name,
       newItem.unit,
       newItem.quantity.toString(),
       existingItem.quantity.toString(),
     ),
     options: [
-      {key: AddItemAction.REPLACE, text: TEXT_REPLACE},
-      {key: AddItemAction.ADD, text: TEXT_SUM},
+      {key: AddItemAction.REPLACE, text: TEXT.REPLACE},
+      {key: AddItemAction.ADD, text: TEXT.SUM},
     ],
   })) as SingleTextInputResult;
 };
@@ -665,11 +645,11 @@ const useShoppingListHandlers = ({
       ) {
         const userInput = (await customDialog({
           dialogType: DialogType.SelectOptions,
-          title: TEXT_MANUALLY_ADDED_PRODUCTS,
-          text: TEXT_KEEP_MANUALLY_ADDED_PRODUCTS(TEXT_SHOPPING_LIST),
+          title: TEXT.MANUALLY_ADDED_PRODUCTS,
+          text: TEXT.KEEP_MANUALLY_ADDED_PRODUCTS(TEXT.SHOPPING_LIST),
           options: [
-            {key: Action.DELETE, text: TEXT_DELETE},
-            {key: Action.KEEP, text: TEXT_KEEP},
+            {key: Action.DELETE, text: TEXT.DELETE},
+            {key: Action.KEEP, text: TEXT.KEEP},
           ],
         })) as SingleTextInputResult;
 
@@ -684,11 +664,11 @@ const useShoppingListHandlers = ({
       if (shoppingList && hasManuallyEditedItems(shoppingList)) {
         const userInput = (await customDialog({
           dialogType: DialogType.SelectOptions,
-          title: TEXT_MANUALLY_EDITED_PRODUCTS,
-          text: TEXT_KEEP_MANUALLY_EDITED_PRODUCTS(TEXT_SHOPPING_LIST),
+          title: TEXT.MANUALLY_EDITED_PRODUCTS,
+          text: TEXT.KEEP_MANUALLY_EDITED_PRODUCTS(TEXT.SHOPPING_LIST),
           options: [
-            {key: Action.DELETE, text: TEXT_DELETE},
-            {key: Action.KEEP, text: TEXT_KEEP},
+            {key: Action.DELETE, text: TEXT.DELETE},
+            {key: Action.KEEP, text: TEXT.KEEP},
           ],
         })) as SingleTextInputResult;
 
@@ -701,11 +681,11 @@ const useShoppingListHandlers = ({
       if (Object.values(checkedItems).length > 0) {
         const userInput = (await customDialog({
           dialogType: DialogType.SelectOptions,
-          title: TEXT_CHECKED_ITEMS,
-          text: TEXT_CHECKED_ITEMS_EXPLANATION(TEXT_SHOPPING_LIST),
+          title: TEXT.CHECKED_ITEMS,
+          text: TEXT.CHECKED_ITEMS_EXPLANATION(TEXT.SHOPPING_LIST),
           options: [
-            {key: Action.DELETE, text: TEXT_DELETE},
-            {key: Action.KEEP, text: TEXT_KEEP, variant: "contained"},
+            {key: Action.DELETE, text: TEXT.DELETE},
+            {key: Action.KEEP, text: TEXT.KEEP, variant: "contained"},
           ],
         })) as SingleTextInputResult;
 
@@ -870,8 +850,8 @@ const useShoppingListHandlers = ({
 
       const userInput = (await customDialog({
         dialogType: DialogType.SingleTextInput,
-        title: TEXT_NEW_LIST,
-        text: GIVE_THE_NEW_SHOPPINGLIST_A_NAME,
+        title: TEXT.NEW_LIST,
+        text: TEXT.GIVE_THE_NEW_SHOPPINGLIST_A_NAME,
         singleTextInputProperties: {
           initialValue:
             dialogSelectMenueData.operationType === OperationType.Update
@@ -879,7 +859,7 @@ const useShoppingListHandlers = ({
                   dialogSelectMenueData.selectedListUid
                 ].properties.name
               : "",
-          textInputLabel: TEXT_NAME,
+          textInputLabel: TEXT.NAME,
         },
       })) as SingleTextInputResult;
 
@@ -955,9 +935,7 @@ const useShoppingListHandlers = ({
             if (nonEmptyItems.length > 0) {
               const randomItem =
                 nonEmptyItems[Math.floor(Math.random() * nonEmptyItems.length)];
-              const itemText = randomItem.unit
-                ? `${randomItem.quantity} ${randomItem.unit} ${randomItem.item.name}`
-                : `${randomItem.quantity} ${randomItem.item.name}`;
+              const itemText = formatFeedItem(randomItem);
               const remaining = nonEmptyItems.length - 1;
 
               postActivityFeed({
@@ -995,9 +973,9 @@ const useShoppingListHandlers = ({
             });
           } catch (error) {
             if (
-              (error as Error).toString().includes(TEXT_ERROR_NO_RECIPES_FOUND)
+              (error as Error).toString().includes(TEXT.ERROR_NO_RECIPES_FOUND)
             ) {
-              onDispatchSnackbar("info", TEXT_ERROR_NO_RECIPES_FOUND);
+              onDispatchSnackbar("info", TEXT.ERROR_NO_RECIPES_FOUND);
             } else if (error instanceof FieldValidationError) {
               // z.B. "Die Auswahl beinhaltet keine Artikel." — Nutzer-Hinweis,
               // nicht an Sentry melden (vgl. ShoppingList.createNewList).
@@ -1455,16 +1433,16 @@ const useShoppingListHandlers = ({
         if (shoppingListItem && quantity > 0) {
           userInput = (await customDialog({
             dialogType: DialogType.SelectOptions,
-            title: TEXT_ARTICLE_ALREADY_ADDED,
-            text: ADD_OR_REPLACE_ARTICLE(
+            title: TEXT.ARTICLE_ALREADY_ADDED,
+            text: TEXT.ADD_OR_REPLACE_ARTICLE(
               shoppingListItem.item.name,
               unit,
               quantity.toString(),
               shoppingListItem.quantity.toString(),
             ),
             options: [
-              {key: AddItemAction.REPLACE, text: TEXT_REPLACE},
-              {key: AddItemAction.ADD, text: TEXT_SUM},
+              {key: AddItemAction.REPLACE, text: TEXT.REPLACE},
+              {key: AddItemAction.ADD, text: TEXT.SUM},
             ],
           })) as SingleTextInputResult;
 
@@ -1493,7 +1471,7 @@ const useShoppingListHandlers = ({
         } else if (shoppingListItem) {
           onDispatchSnackbar(
             "info",
-            TEXT_ARTICLE_ALREADY_IN_LIST(shoppingListItem.item.name),
+            TEXT.ARTICLE_ALREADY_IN_LIST(shoppingListItem.item.name),
           );
 
           setContextMenuSelectedItem(CONTEXT_MENU_SELECTED_ITEM_INITIAL_STATE);
@@ -1625,7 +1603,7 @@ const useShoppingListHandlers = ({
   // ------------------------------------------ */
   const onGeneratePrintVersion = React.useCallback(() => {
     if (!selectedListItem || !shoppingListCollection.lists[selectedListItem]) {
-      onDispatchError(new Error(TEXT_ERROR_NO_PRODUCTS_FOUND));
+      onDispatchError(new Error(TEXT.ERROR_NO_PRODUCTS_FOUND));
       return;
     }
 
@@ -1859,7 +1837,7 @@ const useShoppingListHandlers = ({
 
               onDispatchSnackbar(
                 "info",
-                TEXT_ARTICLE_ALREADY_IN_LIST(
+                TEXT.ARTICLE_ALREADY_IN_LIST(
                   existingShoppingListItem.item.name,
                 ),
               );
@@ -1979,7 +1957,7 @@ const useShoppingListHandlers = ({
       if (itemMovedToRightDepartment) {
         onDispatchSnackbar(
           "info",
-          TEXT_SHOPPINTLIST_ITEM_MOVED_TO_RIGHT_DEPARTMENT(
+          TEXT.SHOPPINTLIST_ITEM_MOVED_TO_RIGHT_DEPARTMENT(
             item.item.name,
             department?.name as string,
           ),
