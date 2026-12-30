@@ -32,7 +32,7 @@ import {HomeSectionTitle} from "./homeSectionTitle";
  * @param isLoadingFeed - Zeigt Platzhalter statt der Einträge.
  * @param onListEntryClick - Klick auf einen Eintrag. Die UID steht im Attribut `data-feed-uid`.
  * @param showFeedExpanded - Ob alle Einträge sichtbar sind.
- * @param onToggleFeedExpanded - Klick auf «Zeige weitere Einträge».
+ * @param onToggleFeedExpanded - Klick auf «Weitere Einträge anzeigen».
  */
 type HomeFeedProps = {
   feed: FeedDomain[];

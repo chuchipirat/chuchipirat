@@ -103,7 +103,12 @@ describe("EventCard", () => {
           layout="rowOnMobile"
           countdown={{label: "In 5 Tagen"}}
           weatherDays={[
-            {date: "2026-08-03", iconLabel: "☀️", tempMax: 22.4, tempMin: 12.1},
+            {
+              date: "2026-08-03",
+              condition: "sunny",
+              tempMax: 22.4,
+              tempMin: 12.1,
+            },
           ]}
           readiness={[
             {label: "Einkaufsliste", ready: false, onNavigate: vi.fn()},
@@ -111,10 +116,12 @@ describe("EventCard", () => {
         />,
       );
 
-      expect(screen.getAllByRole("img")).toHaveLength(1);
+      // Das Bild des Anlasses und das Wettersymbol
+      expect(screen.getAllByRole("img")).toHaveLength(2);
+      expect(screen.getAllByRole("img", {name: "Sonnig"})).toHaveLength(1);
       expect(screen.getAllByText(mockEvent.name)).toHaveLength(1);
       expect(screen.getAllByText("In 5 Tagen")).toHaveLength(1);
-      expect(screen.getAllByText(/☀️ 22°\/12°/)).toHaveLength(1);
+      expect(screen.getAllByText("22°/12°")).toHaveLength(1);
       expect(screen.getAllByRole("checkbox")).toHaveLength(1);
 
       fireEvent.click(screen.getByText(mockEvent.name));
@@ -188,14 +195,24 @@ describe("EventCard", () => {
           event={mockEvent}
           onCardClick={vi.fn()}
           weatherDays={[
-            {date: "2026-08-03", iconLabel: "☀️", tempMax: 22.4, tempMin: 12.1},
-            {date: "2026-08-04", iconLabel: "🌧️", tempMax: 15.2, tempMin: 8.3},
+            {
+              date: "2026-08-03",
+              condition: "sunny",
+              tempMax: 22.4,
+              tempMin: 12.1,
+            },
+            {
+              date: "2026-08-04",
+              condition: "rain",
+              tempMax: 15.2,
+              tempMin: 8.3,
+            },
           ]}
         />,
       );
 
-      expect(screen.getByText(/☀️ 22°\/12°/)).toBeInTheDocument();
-      expect(screen.getByText(/🌧️ 15°\/8°/)).toBeInTheDocument();
+      expect(screen.getByText("22°/12°")).toBeInTheDocument();
+      expect(screen.getByText("15°/8°")).toBeInTheDocument();
     });
   });
 

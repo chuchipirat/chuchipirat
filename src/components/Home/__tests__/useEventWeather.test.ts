@@ -22,7 +22,7 @@ const secondSlice = {...firstSlice, uid: "slice-2"};
 
 const sunnyDay: WeatherForecastDay = {
   date: "2026-08-03",
-  iconLabel: "☀️",
+  condition: "sunny",
   tempMax: 22,
   tempMin: 12,
 };
@@ -69,7 +69,7 @@ describe("useEventWeather", () => {
 
     rerender({dateSlice: secondSlice});
     await waitFor(() => expect(result.current).toEqual([sunnyDay]));
-    await act(async () => resolveFirst([{...sunnyDay, iconLabel: "🌧️"}]));
+    await act(async () => resolveFirst([{...sunnyDay, condition: "rain"}]));
 
     expect(result.current).toEqual([sunnyDay]);
   });

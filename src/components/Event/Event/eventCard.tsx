@@ -25,7 +25,8 @@ import {
   EventCardLayout,
   getEventCardStyles,
 } from "../../../constants/styles/eventCard.styles";
-import {EventWeather, EventWeatherDay} from "./eventWeather";
+import {EventWeather} from "./eventWeather";
+import {WeatherForecastDay} from "../../Home/openMeteo";
 
 /**
  * Minimale Datumsangabe fuer die EventCard-Anzeige.
@@ -86,7 +87,7 @@ type EventCardProps = {
   /** Optionaler Countdown-Badge, nur für den nächsten bevorstehenden bzw. laufenden Anlass. */
   countdown?: EventCardCountdown;
   /** Optionale Mehrtages-Wettervorhersage, angezeigt im Subheader unterhalb des Datumsbereichs. */
-  weatherDays?: EventWeatherDay[];
+  weatherDays?: WeatherForecastDay[];
   /** Optionale Bereitschafts-Checkliste, angezeigt im Subheader (nur bevorstehende Anlässe, nahe am Start). */
   readiness?: EventCardReadinessItem[];
   /** Anordnung von Bild und Text, ohne Angabe eine Karte. */

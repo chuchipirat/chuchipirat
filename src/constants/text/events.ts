@@ -23,6 +23,18 @@ export const EVENT_ONGOING_MEAL = (mealTypeName: string) =>
   `Heute noch: ${mealTypeName}`;
 export const EVENT_ONGOING_NOTHING_LEFT =
   "Heute steht nichts mehr auf dem Menüplan.";
+
+export const WEATHER_CONDITIONS = {
+  sunny: "Sonnig",
+  partlyCloudy: "Teilweise bewölkt",
+  cloudy: "Bewölkt",
+  fog: "Nebel",
+  rain: "Regen",
+  snow: "Schnee",
+  thunderstorm: "Gewitter",
+  unknown: "Wetter unbekannt",
+};
+
 export const EVENT_READINESS_CHECKLIST_TITLE = "Checkliste";
 export const EVENT_FUTURE_EVENTS = "Deine bevorstehende Anlässe";
 export const EVENT_NO_FUTURE_EVENTS =

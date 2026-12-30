@@ -134,12 +134,12 @@ describe("getEventWeatherRange", () => {
     const result = await getEventWeatherRange("Kandersteg", start, end);
 
     expect(result).toEqual([
-      {date: "2026-08-01", iconLabel: "🌤️", tempMax: 18.4, tempMin: 7.2},
-      {date: "2026-08-02", iconLabel: "🌧️", tempMax: 15.1, tempMin: 6.5},
+      {date: "2026-08-01", condition: "sunny", tempMax: 18.4, tempMin: 7.2},
+      {date: "2026-08-02", condition: "rain", tempMax: 15.1, tempMin: 6.5},
     ]);
   });
 
-  test("faellt auf das Fallback-Icon zurueck bei unbekanntem Wettercode", async () => {
+  test("meldet bei einem unbekannten Wettercode unbekanntes Wetter", async () => {
     mockFetchResponses([
       {ok: true, json: {results: [{latitude: 46.5, longitude: 7.6}]}},
       {
@@ -159,8 +159,40 @@ describe("getEventWeatherRange", () => {
     const result = await getEventWeatherRange("Kandersteg", start, end);
 
     expect(result).toEqual([
-      {date: "2026-08-01", iconLabel: "🌡️", tempMax: 10, tempMin: 2},
+      {date: "2026-08-01", condition: "unknown", tempMax: 10, tempMin: 2},
     ]);
+  });
+
+  test.each([
+    ["sunny", [0, 1]],
+    ["partlyCloudy", [2]],
+    ["cloudy", [3]],
+    ["fog", [45, 48]],
+    ["rain", [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82]],
+    ["snow", [71, 73, 75, 77, 85, 86]],
+    ["thunderstorm", [95, 96, 99]],
+  ])("erkennt %s an den Wettercodes %j", async (condition, codes) => {
+    mockFetchResponses([
+      {ok: true, json: {results: [{latitude: 46.5, longitude: 7.6}]}},
+      {
+        ok: true,
+        json: {
+          daily: {
+            time: codes.map((code) => `Tag mit Code ${code}`),
+            weathercode: codes,
+            temperature_2m_max: codes.map(() => 10),
+            temperature_2m_min: codes.map(() => 2),
+          },
+        },
+      },
+    ]);
+
+    const {start, end} = nearFutureRange();
+    const result = await getEventWeatherRange("Kandersteg", start, end);
+
+    expect(result.map((day) => day.condition)).toEqual(
+      codes.map(() => condition),
+    );
   });
 
   test("gibt ein leeres Array zurueck bei unvollstaendiger Forecast-Antwort", async () => {

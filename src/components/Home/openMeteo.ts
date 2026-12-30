@@ -12,50 +12,66 @@
 
 import {formatLocalDate} from "../../utils/dateUtils";
 
+/** Wetterzustand eines Tages, unabhängig davon, wie er angezeigt wird. */
+export type WeatherCondition =
+  | "sunny"
+  | "partlyCloudy"
+  | "cloudy"
+  | "fog"
+  | "rain"
+  | "snow"
+  | "thunderstorm"
+  | "unknown";
+
 /**
  * Wettervorhersage für einen einzelnen Tag innerhalb eines Zeitraums.
  *
  * @param date - Datum dieses Vorhersagetages ("YYYY-MM-DD", lokal).
- * @param iconLabel - Emoji-Symbol für den Wetterzustand (aus WMO-Code abgeleitet).
+ * @param condition - Wetterzustand, aus dem WMO-Code abgeleitet.
  * @param tempMax - Maximaltemperatur in Grad Celsius.
  * @param tempMin - Minimaltemperatur in Grad Celsius.
  */
-export interface WeatherForecastDay {
+export type WeatherForecastDay = {
   date: string;
-  iconLabel: string;
+  condition: WeatherCondition;
   tempMax: number;
   tempMin: number;
-}
+};
 
 /**
- * Mapping von WMO-Wettercodes (Open-Meteo `weathercode`) auf ein
- * repräsentatives Emoji. Nicht erschöpfend — unbekannte Codes fallen auf
- * {@link WMO_FALLBACK_ICON} zurück.
+ * Wetterzustand pro WMO-Wettercode (`weathercode` von Open-Meteo). Codes, die
+ * hier fehlen, gelten als `unknown`.
  */
-const WMO_WEATHER_CODES: Record<number, string> = {
-  0: "☀️",
-  1: "🌤️",
-  2: "⛅",
-  3: "☁️",
-  45: "🌫️",
-  48: "🌫️",
-  51: "🌦️",
-  53: "🌦️",
-  55: "🌦️",
-  61: "🌧️",
-  63: "🌧️",
-  65: "🌧️",
-  71: "🌨️",
-  73: "🌨️",
-  75: "🌨️",
-  80: "🌦️",
-  81: "🌧️",
-  82: "⛈️",
-  95: "⛈️",
-  96: "⛈️",
-  99: "⛈️",
+const WMO_WEATHER_CODES: Record<number, WeatherCondition> = {
+  0: "sunny",
+  1: "sunny",
+  2: "partlyCloudy",
+  3: "cloudy",
+  45: "fog",
+  48: "fog",
+  51: "rain",
+  53: "rain",
+  55: "rain",
+  56: "rain",
+  57: "rain",
+  61: "rain",
+  63: "rain",
+  65: "rain",
+  66: "rain",
+  67: "rain",
+  71: "snow",
+  73: "snow",
+  75: "snow",
+  77: "snow",
+  80: "rain",
+  81: "rain",
+  82: "rain",
+  85: "snow",
+  86: "snow",
+  95: "thunderstorm",
+  96: "thunderstorm",
+  99: "thunderstorm",
 };
-const WMO_FALLBACK_ICON = "🌡️";
 
 /**
  * Prüft, ob ein Datum innerhalb des Vorhersagezeitraums von Open-Meteo liegt.
@@ -69,9 +85,7 @@ export function isWithinForecastRange(
   date: Date,
   today: Date = new Date(),
 ): boolean {
-  const diffDays = Math.round(
-    (date.getTime() - today.getTime()) / 86_400_000,
-  );
+  const diffDays = Math.round((date.getTime() - today.getTime()) / 86_400_000);
   return diffDays >= 0 && diffDays <= 16;
 }
 
@@ -142,12 +156,16 @@ async function fetchForecastRange(
         const code = codes[index];
         const tempMax = tempsMax[index];
         const tempMin = tempsMin[index];
-        if (code === undefined || tempMax === undefined || tempMin === undefined) {
+        if (
+          code === undefined ||
+          tempMax === undefined ||
+          tempMin === undefined
+        ) {
           return null;
         }
         return {
           date,
-          iconLabel: WMO_WEATHER_CODES[code] ?? WMO_FALLBACK_ICON,
+          condition: WMO_WEATHER_CODES[code] ?? "unknown",
           tempMax,
           tempMin,
         };
@@ -194,5 +212,10 @@ export async function getEventWeatherRange(
   const coords = await geocodeLocation(location);
   if (!coords) return [];
 
-  return fetchForecastRange(coords.lat, coords.lng, effectiveStart, effectiveEnd);
+  return fetchForecastRange(
+    coords.lat,
+    coords.lng,
+    effectiveStart,
+    effectiveEnd,
+  );
 }

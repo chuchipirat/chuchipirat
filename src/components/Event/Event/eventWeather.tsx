@@ -1,12 +1,13 @@
 import Box from "@mui/material/Box";
 import {parseLocalDate} from "../../../utils/dateUtils";
 import Typography from "@mui/material/Typography";
+import {WeatherForecastDay} from "../../Home/openMeteo";
+import {WeatherIcon} from "./weatherIcon";
 
 /** Tage dicht hintereinander, jeder auf einer Zeile. */
 const COMPACT = {
   container: {columnGap: 1.5, mt: 0.75},
-  day: {whiteSpace: "nowrap"},
-  separator: " ",
+  day: {display: "flex", alignItems: "center", gap: 0.5, whiteSpace: "nowrap"},
 };
 
 /** Tage über die ganze Breite verteilt, mit einer Linie darüber. */
@@ -19,23 +20,12 @@ const SPREAD = {
     borderTop: 1,
     borderColor: "divider",
   },
-  day: {whiteSpace: "pre-line", textAlign: "center"},
-  separator: "\n",
-};
-
-/**
- * Wettervorhersage für einen einzelnen Tag.
- *
- * @param date - Datum dieses Vorhersagetages ("YYYY-MM-DD", lokal).
- * @param iconLabel - Emoji-Symbol für den Wetterzustand.
- * @param tempMax - Maximaltemperatur in Grad Celsius.
- * @param tempMin - Minimaltemperatur in Grad Celsius.
- */
-export type EventWeatherDay = {
-  date: string;
-  iconLabel: string;
-  tempMax: number;
-  tempMin: number;
+  day: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: 0.5,
+  },
 };
 
 /**
@@ -57,7 +47,7 @@ function formatWeekdayShort(dateStr: string): string {
  * @param spread - Verteilt die Tage über die ganze Breite, statt sie dicht zu reihen.
  */
 type EventWeatherProps = {
-  days: EventWeatherDay[];
+  days: WeatherForecastDay[];
   spread?: boolean;
 };
 
@@ -88,11 +78,9 @@ export const EventWeather = ({days, spread = false}: EventWeatherProps) => {
           color="textSecondary"
           sx={styles.day}
         >
-          {[
-            formatWeekdayShort(day.date),
-            day.iconLabel,
-            `${Math.round(day.tempMax)}°/${Math.round(day.tempMin)}°`,
-          ].join(styles.separator)}
+          <span>{formatWeekdayShort(day.date)}</span>
+          <WeatherIcon condition={day.condition} />
+          <span>{`${Math.round(day.tempMax)}°/${Math.round(day.tempMin)}°`}</span>
         </Typography>
       ))}
     </Box>

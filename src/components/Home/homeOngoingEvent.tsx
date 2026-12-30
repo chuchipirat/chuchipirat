@@ -158,7 +158,7 @@ export const HomeOngoingEvent = memo(
                 {group.recipes.map((recipe) => (
                   <Grid
                     key={"ongoingRecipe_" + recipe.mealPlanRecipeUid}
-                    size={{xs: 12, sm: 6}}
+                    size={{xs: 12, sm: group.recipes.length === 1 ? 12 : 6}}
                   >
                     <OngoingRecipeRow
                       recipe={recipe}

@@ -903,6 +903,46 @@ describe("HomePage", () => {
       });
     });
 
+    test("gibt einem einzelnen Rezept die ganze Breite", async () => {
+      mockGetAllEventsForUser.mockResolvedValue([createOngoingEvent()]);
+      mockGetMenuplanForUi.mockResolvedValue(
+        buildTodaysMenuplan({mealTypeName: "Zmittag", recipeName: "Rösti"}),
+      );
+
+      renderHomePage();
+
+      const recipeField = (await screen.findByText("Rösti")).closest(
+        ".MuiGrid-root",
+      );
+      expect(recipeField).toHaveClass("MuiGrid-grid-xs-12");
+      expect(recipeField).not.toHaveClass("MuiGrid-grid-sm-6");
+    });
+
+    test("zeigt zwei Rezepte einer Mahlzeit ab 600 px nebeneinander", async () => {
+      const menuplan = buildTodaysMenuplan({
+        mealTypeName: "Zmittag",
+        recipeName: "Rösti",
+      });
+      const firstRecipe = menuplan.mealRecipes["mr-1"];
+      menuplan.mealRecipes["mr-2"] = {
+        ...firstRecipe,
+        uid: "mr-2",
+        recipe: {...firstRecipe.recipe, recipeUid: "recipe-2", name: "Salat"},
+      };
+      menuplan.menues["menue-1"].mealRecipeOrder.push("mr-2");
+      mockGetAllEventsForUser.mockResolvedValue([createOngoingEvent()]);
+      mockGetMenuplanForUi.mockResolvedValue(menuplan);
+
+      renderHomePage();
+
+      for (const recipeName of ["Rösti", "Salat"]) {
+        const recipeField = (await screen.findByText(recipeName)).closest(
+          ".MuiGrid-root",
+        );
+        expect(recipeField).toHaveClass("MuiGrid-grid-sm-6");
+      }
+    });
+
     test("meldet einen Netzaussetzer beim Laden des Menuplans nicht an Sentry", async () => {
       mockGetAllEventsForUser.mockResolvedValue([createOngoingEvent()]);
       mockGetMenuplanForUi.mockRejectedValue(
@@ -1015,12 +1055,12 @@ describe("HomePage", () => {
         {...createOngoingEvent(), location: "Bern"},
       ]);
       mockGetEventWeatherRange.mockResolvedValue([
-        {date: "2026-08-03", iconLabel: "☀️", tempMax: 22.4, tempMin: 12.1},
+        {date: "2026-08-03", condition: "sunny", tempMax: 22.4, tempMin: 12.1},
       ]);
 
       renderHomePage();
 
-      expect(await screen.findAllByText(/☀️ 22°\/12°/)).toHaveLength(1);
+      expect(await screen.findAllByText("22°/12°")).toHaveLength(1);
     });
 
     test("zeigt eine eigene Sektion pro gleichzeitig laufendem Anlass", async () => {
@@ -1192,7 +1232,7 @@ describe("HomePage", () => {
       expect(screen.queryByText("Feed-Eintrag 5")).not.toBeInTheDocument();
       expect(screen.queryByText("Feed-Eintrag 6")).not.toBeInTheDocument();
 
-      const showMoreButton = screen.getByText("Zeige weitere Einträge (2)");
+      const showMoreButton = screen.getByText("Weitere Einträge anzeigen (2)");
       expect(showMoreButton).toBeInTheDocument();
 
       fireEvent.click(showMoreButton);
@@ -1202,7 +1242,7 @@ describe("HomePage", () => {
         expect(screen.getByText("Feed-Eintrag 6")).toBeInTheDocument();
       });
       expect(
-        screen.queryByText(/Zeige weitere Einträge/),
+        screen.queryByText(/Weitere Einträge anzeigen/),
       ).not.toBeInTheDocument();
     });
 
@@ -1224,7 +1264,7 @@ describe("HomePage", () => {
         expect(screen.getByText("Feed-Eintrag 0")).toBeInTheDocument();
       });
       expect(
-        screen.queryByText(/Zeige weitere Einträge/),
+        screen.queryByText(/Weitere Einträge anzeigen/),
       ).not.toBeInTheDocument();
     });
 
@@ -1246,7 +1286,7 @@ describe("HomePage", () => {
         expect(screen.getByText("Feed-Eintrag 0")).toBeInTheDocument();
       });
 
-      const showMoreButton = screen.getByText("Zeige weitere Einträge (2)");
+      const showMoreButton = screen.getByText("Weitere Einträge anzeigen (2)");
       fireEvent.click(showMoreButton);
 
       expect(mockTrackEvent).toHaveBeenCalledWith(
