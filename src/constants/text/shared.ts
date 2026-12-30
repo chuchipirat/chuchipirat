@@ -90,6 +90,7 @@ export const STATS_GROUP_EVENTS = "Anlässe";
 export const STATS_GROUP_AVERAGES = "⌀ Durchschnitt pro Anlass";
 export const HOME_EMPTY_EVENTS =
   "Noch keine Anlässe vorhanden. Erstelle deinen ersten Anlass!";
+export const HOME_NO_CURRENT_EVENTS = "Zurzeit steht kein Anlass an.";
 export const HOME_EMPTY_RECIPES = "Noch keine Rezepte publiziert.";
 export const HOME_EMPTY_FEED =
   "Noch keine Aktivitäten. Erstelle einen Anlass oder publiziere ein Rezept, um loszulegen.";

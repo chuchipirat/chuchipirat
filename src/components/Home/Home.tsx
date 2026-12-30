@@ -89,13 +89,6 @@ export const HomePage = () => {
   }, []);
 
   /* ------------------------------------------
-  // Vergangene Anlässe anzeigen/ausblenden
-  // ------------------------------------------ */
-  const onShowPassedEvents = useCallback(() => {
-    dispatch({type: ReducerActions.TOGGLE_PASSED_EVENTS});
-  }, [dispatch]);
-
-  /* ------------------------------------------
   // Feed-Einträge ein-/ausklappen
   // ------------------------------------------ */
   const onToggleFeedExpanded = useCallback(() => {
@@ -249,6 +242,7 @@ export const HomePage = () => {
               events={upcomingEvents}
               hasOngoingEvent={ongoingEvents.length > 0}
               isLoadingEvents={state.isLoadingEvents}
+              hasPassedEvents={state.passedEvents.length > 0}
               error={state.eventsError}
               onCardClick={onEventClick}
               onCreateNewEvent={onCreateNewEvent}
@@ -257,9 +251,7 @@ export const HomePage = () => {
           <Grid size={12}>
             <HomePassedEvents
               events={state.passedEvents}
-              showPassedEvents={state.showPassedEvents}
               onCardClick={onEventClick}
-              onShowPassedEvents={onShowPassedEvents}
             />
           </Grid>
           <Grid size={12}>

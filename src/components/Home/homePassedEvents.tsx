@@ -1,86 +1,64 @@
 import {memo, type MouseEvent} from "react";
 
 import Grid from "@mui/material/Grid";
-import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
 
-import {useCustomStyles} from "../../constants/styles";
+import {Link as RouterLink} from "react-router";
+
 import * as TEXT from "../../constants/text";
 
 import {EventDomain} from "../Database/Repository/EventRepository";
 import {EventCard} from "../Event/Event/eventCard";
+import {EVENTS} from "../../constants/routes";
+import {getNewestPassedEvents} from "./newestPassedEvents";
+
+/** Anzahl vergangener Anlässe auf der Startseite. */
+const PASSED_EVENTS_DISPLAY = 3;
 
 /**
  * Props des Abschnitts mit den vergangenen Anlässen.
  *
  * @param events - Vergangene Anlässe.
  * @param onCardClick - Klick auf die Karte eines Anlasses.
- * @param showPassedEvents - Ob die Karten sichtbar sind.
- * @param onShowPassedEvents - Klick auf den Knopf zum Aufklappen.
  */
 type HomePassedEventsProps = {
   events: EventDomain[];
   onCardClick: (event: MouseEvent<HTMLButtonElement>) => void;
-  showPassedEvents: boolean;
-  onShowPassedEvents: () => void;
 };
 
 /**
- * Vergangene Anlässe. Zuerst ist nur ein Knopf mit der Anzahl sichtbar, danach
- * ersetzen ihn der Titel und die Karten.
+ * Die neuesten vergangenen Anlässe als Zeilen, darunter der Weg zur Übersicht mit
+ * allen Anlässen. Ohne vergangene Anlässe entfällt der ganze Abschnitt.
  */
 export const HomePassedEvents = memo(
-  ({
-    events,
-    onCardClick,
-    showPassedEvents,
-    onShowPassedEvents,
-  }: HomePassedEventsProps) => {
-    const classes = useCustomStyles();
+  ({events, onCardClick}: HomePassedEventsProps) => {
+    if (events.length === 0) return null;
+
+    const passedEvents = getNewestPassedEvents(events, PASSED_EVENTS_DISPLAY);
 
     return (
-      <Grid
-        container
-        spacing={2}
-        sx={{
-          justifyContent: "flex-start",
-        }}
-      >
-        {!showPassedEvents ? (
-          <Grid size={12} sx={classes.centerCenter}>
-            <Button
-              color="primary"
-              sx={classes.button}
-              onClick={onShowPassedEvents}
-            >
-              {TEXT.EVENT_SHOW_PAST_EVENTS(events.length)}
-            </Button>
+      <Grid container spacing={2}>
+        <Grid size={12}>
+          <Typography variant="h6" component="h2">
+            {TEXT.HOME_PAST_EVENTS}
+          </Typography>
+        </Grid>
+        {passedEvents.map((event) => (
+          <Grid size={{xs: 12, sm: 6, md: 4}} key={"passedEvent_" + event.uid}>
+            <EventCard
+              event={event}
+              onCardClick={onCardClick}
+              layout="row"
+              key={"eventCard_" + event.uid}
+            />
           </Grid>
-        ) : (
-          <Grid size={12} sx={classes.centerCenter}>
-            <Typography
-              variant="h5"
-              align="center"
-              color="textSecondary"
-              sx={{mt: "1rem"}}
-            >
-              {TEXT.EVENT_PAST_EVENTS}
-            </Typography>
-          </Grid>
-        )}
-        {showPassedEvents &&
-          events.map((event) => (
-            <Grid
-              size={{xs: 12, sm: 6, md: 4, lg: 3}}
-              key={"eventGrid_" + event.uid}
-            >
-              <EventCard
-                event={event}
-                onCardClick={onCardClick}
-                key={"eventCard_" + event.uid}
-              />
-            </Grid>
-          ))}
+        ))}
+        <Grid size={12} sx={{textAlign: "center"}}>
+          <Button component={RouterLink} to={EVENTS}>
+            {TEXT.HOME_SHOW_ALL_EVENTS}
+          </Button>
+        </Grid>
       </Grid>
     );
   },

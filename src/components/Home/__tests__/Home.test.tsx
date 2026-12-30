@@ -35,6 +35,7 @@ import {
 import {EventGroupConfiguration} from "../../Event/GroupConfiguration/groupConfiguration.class";
 import {RecipeType} from "../../Recipe/recipe.class";
 import {formatLocalDate} from "../../../utils/dateUtils";
+import {getStyleAtWidth} from "../../../test/responsiveStyle";
 
 /* ===================================================================
 // ======================== Mock-Setup ================================
@@ -217,6 +218,14 @@ const mockPastEvent = createTestEvent({
   ],
 });
 
+/** Erzeugt einen vergangenen Anlass, der am angegebenen Tag endet. */
+const createPastEvent = (name: string, endDate: Date): EventDomain =>
+  createTestEvent({
+    uid: name,
+    name,
+    dates: [{uid: name, sortOrder: 0, dateFrom: endDate, dateTo: endDate}],
+  });
+
 const mockRecipeFeed: FeedDomain = {
   uid: "feed-recipe-1",
   feedType: FeedType.recipePublished,
@@ -379,6 +388,67 @@ describe("HomePage", () => {
       expect(screen.getByText("Anlass erstellen")).toBeInTheDocument();
     });
 
+    test("setzt den Titel «Bevorstehend» über bevorstehende Anlässe", async () => {
+      renderHomePage();
+
+      await screen.findByText("Sommerlager 2027");
+      expect(
+        screen.getByRole("heading", {name: "Bevorstehend"}),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText("Zurzeit steht kein Anlass an."),
+      ).not.toBeInTheDocument();
+    });
+
+    test("sagt bei nur vergangenen Anlässen, dass zurzeit keiner ansteht", async () => {
+      mockGetAllEventsForUser.mockResolvedValue([mockPastEvent]);
+      renderHomePage();
+
+      expect(
+        await screen.findByText("Zurzeit steht kein Anlass an."),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText(/Noch keine Anlässe vorhanden/),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText("Bevorstehend")).not.toBeInTheDocument();
+      expect(screen.getAllByText("Anlass erstellen")).toHaveLength(1);
+    });
+
+    test("behauptet bei einem Ladefehler nicht, dass Anlässe fehlen", async () => {
+      mockGetAllEventsForUser.mockRejectedValue(new Error("Events DB Fehler"));
+      renderHomePage();
+
+      await screen.findByRole("alert");
+      expect(
+        screen.queryByText(/Noch keine Anlässe vorhanden/),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("Zurzeit steht kein Anlass an."),
+      ).not.toBeInTheDocument();
+    });
+
+    test("zeigt «Anlass erstellen» mobil niedrig und ab 600 px als hohe Karte", async () => {
+      renderHomePage();
+
+      await screen.findByText("Sommerlager 2027");
+      const createCard = screen
+        .getByText("Anlass erstellen")
+        .closest(".MuiCard-root")!;
+      expect(getStyleAtWidth(createCard, "min-height", 390)).toBe("56px");
+      expect(getStyleAtWidth(createCard, "min-height", 600)).toBe("200px");
+    });
+
+    test("zeigt «Anlass erstellen» ohne jeden Anlass auch mobil gross", async () => {
+      mockGetAllEventsForUser.mockResolvedValue([]);
+      renderHomePage();
+
+      await screen.findByText(/Noch keine Anlässe vorhanden/);
+      const createCard = screen
+        .getByText("Anlass erstellen")
+        .closest(".MuiCard-root")!;
+      expect(getStyleAtWidth(createCard, "min-height", 390)).toBe("200px");
+    });
+
     test("zeigt Countdown-Badge beim naechsten bevorstehenden Event", async () => {
       renderHomePage();
 
@@ -438,31 +508,65 @@ describe("HomePage", () => {
       expect(screen.queryByText(/In \d+ Tagen/)).not.toBeInTheDocument();
     });
 
-    test("zeigt Button 'Zeige vergangene Anlässe' mit Anzahl", async () => {
+    test("zeigt die drei neuesten vergangenen Anlässe ohne Klick, den neuesten zuerst", async () => {
+      mockGetAllEventsForUser.mockResolvedValue([
+        createPastEvent("Anlass Mai", new Date(2025, 4, 10)),
+        createPastEvent("Anlass Januar", new Date(2025, 0, 10)),
+        createPastEvent("Anlass Juli", new Date(2025, 6, 10)),
+        createPastEvent("Anlass März", new Date(2025, 2, 10)),
+      ]);
       renderHomePage();
 
-      await waitFor(() => {
-        expect(
-          screen.getByText("Zeige vergangene Anlässe (1)"),
-        ).toBeInTheDocument();
-      });
+      await screen.findByText("Anlass Juli");
+      expect(
+        screen
+          .getAllByText(/^Anlass (Januar|März|Mai|Juli)$/)
+          .map((name) => name.textContent),
+      ).toEqual(["Anlass Juli", "Anlass Mai", "Anlass März"]);
     });
 
-    test("zeigt vergangene Events nach Klick auf Toggle", async () => {
+    test("führt mit «Alle Anlässe anzeigen» zur Übersicht der Anlässe", async () => {
       renderHomePage();
 
-      // Warten bis Events geladen
-      await waitFor(() => {
-        expect(screen.getByText("Sommerlager 2027")).toBeInTheDocument();
-      });
+      expect(
+        await screen.findByRole("link", {name: "Alle Anlässe anzeigen"}),
+      ).toHaveAttribute("href", "/events");
+      expect(screen.getByText("Vergangene Anlässe")).toBeInTheDocument();
+    });
 
-      // Auf "Zeige vergangene Anlaesse" klicken
-      const toggleButton = screen.getByText("Zeige vergangene Anlässe (1)");
-      fireEvent.click(toggleButton);
+    test("öffnet einen vergangenen Anlass beim Klick", async () => {
+      renderHomePage();
 
-      await waitFor(() => {
-        expect(screen.getByText("Winterlager 2024")).toBeInTheDocument();
-      });
+      await userEvent.click(await screen.findByText("Winterlager 2024"));
+
+      expect(mockNavigate).toHaveBeenCalledWith(
+        "/event/evt-past-1",
+        expect.objectContaining({
+          state: expect.objectContaining({event: mockPastEvent}),
+        }),
+      );
+    });
+
+    test("zeigt vergangene Anlässe auf jeder Breite als Zeile", async () => {
+      renderHomePage();
+
+      const card = (await screen.findByText("Winterlager 2024")).closest(
+        ".MuiCard-root",
+      )!;
+      const image = card.querySelector("img")!;
+      expect(getStyleAtWidth(image, "aspect-ratio", 390)).toBe("1 / 1");
+      expect(getStyleAtWidth(image, "aspect-ratio", 1440)).toBe("1 / 1");
+    });
+
+    test("lässt den Abschnitt weg, wenn es keine vergangenen Anlässe gibt", async () => {
+      mockGetAllEventsForUser.mockResolvedValue([mockFutureEvent]);
+      renderHomePage();
+
+      await screen.findByText("Sommerlager 2027");
+      expect(screen.queryByText("Vergangene Anlässe")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("Alle Anlässe anzeigen"),
+      ).not.toBeInTheDocument();
     });
 
     test("zeigt Fehlermeldung bei Events-Ladefehler", async () => {
@@ -472,18 +576,6 @@ describe("HomePage", () => {
       await waitFor(() => {
         expect(screen.getByRole("alert")).toBeInTheDocument();
       });
-    });
-
-    test("vergangene Events beginnen links, auch in der letzten Reihe", async () => {
-      renderHomePage();
-      await userEvent.click(
-        await screen.findByText("Zeige vergangene Anlässe (1)"),
-      );
-
-      const cardGrid = (await screen.findByText("Winterlager 2024")).closest(
-        ".MuiGrid-container",
-      );
-      expect(cardGrid).toHaveStyle({justifyContent: "flex-start"});
     });
 
     test("zeigt ein Event, dessen letzter Tag heute ist, als aktuell (nicht vergangen)", async () => {
@@ -508,10 +600,7 @@ describe("HomePage", () => {
       await waitFor(() => {
         expect(screen.getByText("Endet Heute Lager")).toBeInTheDocument();
       });
-      // Darf nicht unter "vergangene Anlässe" gezaehlt werden
-      expect(
-        screen.getByText("Zeige vergangene Anlässe (0)"),
-      ).toBeInTheDocument();
+      expect(screen.queryByText("Vergangene Anlässe")).not.toBeInTheDocument();
     });
   });
 
@@ -840,6 +929,10 @@ describe("HomePage", () => {
       await screen.findByText("Laufendes Lager");
       expect(
         screen.queryByText(/Noch keine Anlässe vorhanden/),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText("Bevorstehend")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("Zurzeit steht kein Anlass an."),
       ).not.toBeInTheDocument();
       expect(screen.getByText("Anlass erstellen")).toBeInTheDocument();
     });

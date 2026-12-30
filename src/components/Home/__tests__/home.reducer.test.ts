@@ -33,7 +33,6 @@ describe("homeReducer", () => {
     test("hat korrekte Standardwerte", () => {
       expect(initialState.events).toEqual([]);
       expect(initialState.passedEvents).toEqual([]);
-      expect(initialState.showPassedEvents).toBe(false);
       expect(initialState.showFeedExpanded).toBe(false);
       expect(initialState.recipes).toEqual([]);
       expect(initialState.feed).toEqual([]);
@@ -218,23 +217,6 @@ describe("homeReducer", () => {
   /* ------------------------------------------
   // Toggle / System Messages / Snackbar
   // ------------------------------------------ */
-  describe("TOGGLE_PASSED_EVENTS", () => {
-    test("toggelt showPassedEvents von false auf true", () => {
-      const result = homeReducer(initialState, {
-        type: ReducerActions.TOGGLE_PASSED_EVENTS,
-      });
-      expect(result.showPassedEvents).toBe(true);
-    });
-
-    test("toggelt showPassedEvents von true auf false", () => {
-      const state = stateWith({showPassedEvents: true});
-      const result = homeReducer(state, {
-        type: ReducerActions.TOGGLE_PASSED_EVENTS,
-      });
-      expect(result.showPassedEvents).toBe(false);
-    });
-  });
-
   describe("TOGGLE_FEED_EXPANDED", () => {
     test("toggelt showFeedExpanded von false auf true", () => {
       const result = homeReducer(initialState, {
@@ -257,7 +239,7 @@ describe("homeReducer", () => {
         type: ReducerActions.TOGGLE_FEED_EXPANDED,
       });
       expect(result.feed).toBe(state.feed);
-      expect(result.showPassedEvents).toBe(state.showPassedEvents);
+      expect(result.passedEvents).toBe(state.passedEvents);
     });
   });
 
@@ -316,7 +298,6 @@ describe("homeReducer", () => {
     test("verwendet String-Werte (nicht numerisch)", () => {
       expect(ReducerActions.EVENTS_FETCH_INIT).toBe("EVENTS_FETCH_INIT");
       expect(ReducerActions.SNACKBAR_CLOSE).toBe("SNACKBAR_CLOSE");
-      expect(ReducerActions.TOGGLE_PASSED_EVENTS).toBe("TOGGLE_PASSED_EVENTS");
       expect(ReducerActions.TOGGLE_FEED_EXPANDED).toBe("TOGGLE_FEED_EXPANDED");
     });
   });

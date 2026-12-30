@@ -9,8 +9,9 @@ export const CREATE_YOUR_EVENT = "Erstelle deinen Anlass";
 export const WHAT_ARE_YOU_UP_TO = "Was hast du vor?";
 export const EVENT_SAVE_SUCCESS = (eventName: string) =>
   `Event «${eventName}» wurde gespeichert.`;
-export const EVENT_SHOW_PAST_EVENTS = (count: number) =>
-  `Zeige vergangene Anlässe (${count})`;
+export const HOME_UPCOMING_EVENTS = "Bevorstehend";
+export const HOME_PAST_EVENTS = "Vergangene Anlässe";
+export const HOME_SHOW_ALL_EVENTS = "Alle Anlässe anzeigen";
 export const EVENT_PAST_EVENTS = "Deine vergangenen Anlässe";
 export const EVENT_COUNTDOWN_TODAY = "Heute";
 export const EVENT_COUNTDOWN_TOMORROW = "Morgen";
