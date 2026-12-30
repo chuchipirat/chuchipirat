@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
 } from "react";
 import {useNavigate, useLocation} from "react-router";
 
@@ -45,6 +46,7 @@ import {HomeNextEvents} from "./homeNextEvents";
 import {HomePassedEvents} from "./homePassedEvents";
 import {HomeOngoingEvent} from "./homeOngoingEvent";
 import {useHomeData} from "./useHomeData";
+import {getEventLifecycleStatus} from "../Database/Repository/EventRepository";
 
 /**
  * Startseite nach dem Login.
@@ -196,6 +198,23 @@ export const HomePage = () => {
     [dispatch],
   );
 
+  const ongoingEvents = useMemo(
+    () =>
+      state.events.filter(
+        (event) => getEventLifecycleStatus(event) === "ongoing",
+      ),
+
+    [state.events],
+  );
+  const upcomingEvents = useMemo(
+    () =>
+      state.events.filter(
+        (event) => getEventLifecycleStatus(event) === "upcoming",
+      ),
+
+    [state.events],
+  );
+
   if (!authUser) {
     return null;
   }
@@ -220,10 +239,15 @@ export const HomePage = () => {
               <AlertSystemMessage systemMessage={systemMessage} />
             </Grid>
           ))}
-          <HomeOngoingEvent events={state.events} />
+          {ongoingEvents.map((event) => (
+            <Grid size={12} key={"ongoingEvent_" + event.uid}>
+              <HomeOngoingEvent event={event} onCardClick={onEventClick} />
+            </Grid>
+          ))}
           <Grid size={12}>
             <HomeNextEvents
-              events={state.events}
+              events={upcomingEvents}
+              hasOngoingEvent={ongoingEvents.length > 0}
               isLoadingEvents={state.isLoadingEvents}
               error={state.eventsError}
               onCardClick={onEventClick}

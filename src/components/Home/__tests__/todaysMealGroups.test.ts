@@ -7,6 +7,7 @@ import {createEmptyMenuplan} from "../../Event/Menuplan/menuplanService";
 import {RecipeType} from "../../Recipe/recipe.class";
 import {
   buildTodaysMealGroups,
+  getTodaysRecipeUids,
   isMealTypeStillRelevant,
 } from "../todaysMealGroups";
 
@@ -85,6 +86,38 @@ function buildMenuplan(
   });
   return menuplan;
 }
+
+describe("getTodaysRecipeUids", () => {
+  test("nennt jedes Rezept von heute genau einmal", () => {
+    const menuplan = buildMenuplan(
+      [
+        {mealTypeName: "Zmorge", recipeName: "Zopf", recipeUid: "zopf"},
+        {mealTypeName: "Znacht", recipeName: "Rösti", recipeUid: "roesti"},
+        {mealTypeName: "Znacht", recipeName: "Zopf", recipeUid: "zopf"},
+      ],
+      ["Zmorge", "Znacht"],
+    );
+
+    expect(getTodaysRecipeUids(menuplan, NOON)).toEqual(["zopf", "roesti"]);
+  });
+
+  test("lässt andere Tage und gelöschte Rezepte weg", () => {
+    const menuplan = buildMenuplan(
+      [
+        {
+          mealTypeName: "Znacht",
+          recipeName: "Morgen",
+          recipeUid: "tomorrow",
+          date: "2026-07-07",
+        },
+        {mealTypeName: "Znacht", recipeName: "Gelöscht", recipeUid: ""},
+      ],
+      ["Znacht"],
+    );
+
+    expect(getTodaysRecipeUids(menuplan, NOON)).toEqual([]);
+  });
+});
 
 describe("isMealTypeStillRelevant", () => {
   test("vor der Grenzzeit ist die Mahlzeit relevant", () => {

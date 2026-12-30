@@ -109,3 +109,31 @@ export function buildTodaysMealGroups(
     .sort((mealA, mealB) => mealA.sortIndex - mealB.sortIndex)
     .map(({mealTypeName, recipes}) => ({mealTypeName, recipes}));
 }
+
+/**
+ * Sammelt die Rezepte, die heute im Menüplan stehen, um ihre Bilder zu laden.
+ * Gelöschte Rezepte fehlen.
+ *
+ * @param menuplan - Der vollständige Menuplan des Events.
+ * @param now - Referenzzeitpunkt für das Datum (Standard: jetzt).
+ * @returns UID jedes Rezepts, auch bei mehrfacher Einplanung nur einmal.
+ * @example
+ * await database.recipes.getRecipesByIds(getTodaysRecipeUids(menuplan));
+ */
+export function getTodaysRecipeUids(
+  menuplan: MenuplanData,
+  now: Date = new Date(),
+): string[] {
+  const todayString = formatLocalDate(now);
+
+  const recipeUids = Object.values(menuplan.meals)
+    .filter((meal) => meal.date === todayString)
+    .flatMap((meal) => meal.menuOrder)
+    .flatMap((menuUid) => menuplan.menues[menuUid]?.mealRecipeOrder ?? [])
+    .map(
+      (mealRecipeUid) => menuplan.mealRecipes[mealRecipeUid]?.recipe.recipeUid,
+    )
+    .filter((recipeUid) => Boolean(recipeUid));
+
+  return [...new Set(recipeUids)];
+}

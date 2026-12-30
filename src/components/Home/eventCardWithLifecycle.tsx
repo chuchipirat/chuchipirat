@@ -2,20 +2,18 @@ import {memo, type MouseEvent, useEffect, useState} from "react";
 
 import {
   EventDomain,
-  getActiveDateSlice,
-  getEventLifecycleStatus,
   getNearestUpcomingDateSlice,
 } from "../Database/Repository/EventRepository";
 import {useDatabase} from "../Database/DatabaseContext";
 import {useNavigate} from "react-router";
-import {getEventWeatherRange, WeatherForecastDay} from "./openMeteo";
 import {daysBetween} from "../../utils/dateUtils";
-import {getCountdownLabel, getDayOfEventLabel} from "./eventCountdown";
+import {getCountdownLabel} from "./eventCountdown";
 import {captureUnexpectedError} from "../../utils/errorUtils";
 import {EventCard, EventCardReadinessItem} from "../Event/Event/eventCard";
 
 import * as TEXT from "../../constants/text";
 import {EVENT} from "../../constants/routes";
+import {useEventWeather} from "./useEventWeather";
 
 /**
  * Anzahl Tage vor Anlassbeginn, ab denen die Bereitschafts-Checkliste
@@ -42,7 +40,7 @@ type EventCardWithLifecycleProps = {
 };
 
 /**
- * Karte eines Anlasses mit Countdown oder Tag-Zähler, Wettervorhersage und, kurz
+ * Karte eines bevorstehenden Anlasses mit Countdown, Wettervorhersage und, kurz
  * vor Beginn, einer Checkliste der drei Listen.
  *
  * Jede Karte lädt ihre Daten selbst. So hält ein langsamer Anlass die anderen
@@ -52,62 +50,23 @@ export const EventCardWithLifecycle = memo(
   ({event, onCardClick}: EventCardWithLifecycleProps) => {
     const database = useDatabase();
     const navigate = useNavigate();
-    const [weatherDays, setWeatherDays] = useState<WeatherForecastDay[]>([]);
     const [readiness, setReadiness] = useState<EventReadinessState | null>(
       null,
     );
 
-    const lifecycleStatus = getEventLifecycleStatus(event);
-    const activeSlice = getActiveDateSlice(event);
     const nearestSlice = getNearestUpcomingDateSlice(event);
+    const weatherDays = useEventWeather(event.location, nearestSlice);
     const nearestStartDate = nearestSlice?.dateFrom ?? null;
 
     const daysUntilEvent = nearestStartDate
       ? daysBetween(new Date(), nearestStartDate)
       : null;
     const showReadinessChecklist =
-      lifecycleStatus === "upcoming" &&
       daysUntilEvent !== null &&
       daysUntilEvent <= HOME_READINESS_THRESHOLD_DAYS;
 
-    const countdownLabel = (() => {
-      if (lifecycleStatus === "ongoing" && activeSlice) {
-        return getDayOfEventLabel(activeSlice);
-      }
-      if (daysUntilEvent !== null) {
-        return getCountdownLabel(daysUntilEvent);
-      }
-      return null;
-    })();
-
-    /* ------------------------------------------
-    // Wettervorhersage für dieses Event — nach dem ersten Render, schlägt
-    // still fehl (siehe openMeteo.ts)
-    // ------------------------------------------ */
-    useEffect(() => {
-      let cancelled = false;
-      setWeatherDays([]);
-
-      const slice = lifecycleStatus === "ongoing" ? activeSlice : nearestSlice;
-      if (event.location && slice) {
-        getEventWeatherRange(event.location, slice.dateFrom, slice.dateTo).then(
-          (result) => {
-            if (!cancelled) setWeatherDays(result);
-          },
-        );
-      }
-
-      return () => {
-        cancelled = true;
-      };
-      // Nur bei Wechsel der relevanten Zeitscheibe neu laden
-    }, [
-      event.uid,
-      event.location,
-      lifecycleStatus,
-      activeSlice?.uid,
-      nearestSlice?.uid,
-    ]);
+    const countdownLabel =
+      daysUntilEvent !== null ? getCountdownLabel(daysUntilEvent) : null;
 
     /* ------------------------------------------
     // Bereitschafts-Checkliste — Rezeptliste/Einkaufsliste/Materialliste,

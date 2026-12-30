@@ -17,11 +17,12 @@ import {EventCardLoading} from "../Event/Event/eventCard";
 import {EventCardWithLifecycle} from "./eventCardWithLifecycle";
 
 /**
- * Props des Abschnitts mit den aktuellen Anlässen.
+ * Props des Abschnitts mit den bevorstehenden Anlässen.
  *
- * @param events - Laufende und bevorstehende Anlässe.
+ * @param events - Bevorstehende Anlässe.
  * @param isLoadingEvents - Zeigt einen Platzhalter statt der Karten.
  * @param error - Fehler beim Laden, erscheint als Meldung über den Karten.
+ * @param hasOngoingEvent - Ob ein Anlass läuft. Dann fehlt der Text für Leute ohne Anlass.
  * @param onCardClick - Klick auf die Karte eines Anlasses.
  * @param onCreateNewEvent - Klick auf «Anlass erstellen».
  */
@@ -29,12 +30,13 @@ type HomeNextEventsProps = {
   events: EventDomain[];
   isLoadingEvents: boolean;
   error: Error | null;
+  hasOngoingEvent: boolean;
   onCardClick: (event: MouseEvent<HTMLButtonElement>) => void;
   onCreateNewEvent: (event: MouseEvent<HTMLButtonElement>) => void;
 };
 
 /**
- * Aktuelle Anlässe als Karten, gefolgt von der Karte «Anlass erstellen».
+ * Bevorstehende Anlässe als Karten, gefolgt von der Karte «Anlass erstellen».
  *
  * Ohne Anlass wird die letzte Karte breiter, weil sie dann allein steht.
  */
@@ -43,6 +45,7 @@ export const HomeNextEvents = memo(
     events,
     isLoadingEvents,
     error,
+    hasOngoingEvent,
     onCardClick,
     onCreateNewEvent,
   }: HomeNextEventsProps) => {
@@ -73,17 +76,20 @@ export const HomeNextEvents = memo(
               <EventCardLoading key={"loadingEventCard"} layout="rowOnMobile" />
             </Grid>
           )}
-          {!isLoadingEvents && events.length === 0 && !error && (
-            <Grid size={12}>
-              <Typography
-                align="center"
-                color="textSecondary"
-                sx={{mb: "1rem"}}
-              >
-                {TEXT.HOME_EMPTY_EVENTS}
-              </Typography>
-            </Grid>
-          )}
+          {!isLoadingEvents &&
+            !hasOngoingEvent &&
+            events.length === 0 &&
+            !error && (
+              <Grid size={12}>
+                <Typography
+                  align="center"
+                  color="textSecondary"
+                  sx={{mb: "1rem"}}
+                >
+                  {TEXT.HOME_EMPTY_EVENTS}
+                </Typography>
+              </Grid>
+            )}
           {events.map((event) => (
             <Grid
               size={{xs: 12, sm: 6, md: 4, lg: 3}}

@@ -19,13 +19,13 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 
 import {useCustomStyles} from "../../../constants/styles";
-import {parseLocalDate} from "../../../utils/dateUtils";
 import * as TEXT from "../../../constants/text";
 import {ImageWithPlaceholder} from "../../Shared/imageWithPlaceholder";
 import {
   EventCardLayout,
   getEventCardStyles,
 } from "../../../constants/styles/eventCard.styles";
+import {EventWeather, EventWeatherDay} from "./eventWeather";
 
 /**
  * Minimale Datumsangabe fuer die EventCard-Anzeige.
@@ -66,21 +66,6 @@ type EventCardCountdown = {
 };
 
 /**
- * Wettervorhersage für einen einzelnen Tag, zur Anzeige im Subheader der Karte.
- *
- * @param date - Datum dieses Vorhersagetages ("YYYY-MM-DD", lokal).
- * @param iconLabel - Emoji-Symbol für den Wetterzustand.
- * @param tempMax - Maximaltemperatur in Grad Celsius.
- * @param tempMin - Minimaltemperatur in Grad Celsius.
- */
-export type EventCardWeatherDay = {
-  date: string;
-  iconLabel: string;
-  tempMax: number;
-  tempMin: number;
-};
-
-/**
  * Ein Eintrag der Bereitschafts-Checkliste (Menuplan/Einkaufsliste/Materialliste).
  *
  * @param label - Anzeigetext des Eintrags.
@@ -101,7 +86,7 @@ type EventCardProps = {
   /** Optionaler Countdown-Badge, nur für den nächsten bevorstehenden bzw. laufenden Anlass. */
   countdown?: EventCardCountdown;
   /** Optionale Mehrtages-Wettervorhersage, angezeigt im Subheader unterhalb des Datumsbereichs. */
-  weatherDays?: EventCardWeatherDay[];
+  weatherDays?: EventWeatherDay[];
   /** Optionale Bereitschafts-Checkliste, angezeigt im Subheader (nur bevorstehende Anlässe, nahe am Start). */
   readiness?: EventCardReadinessItem[];
   /** Anordnung von Bild und Text, ohne Angabe eine Karte. */
@@ -148,18 +133,6 @@ function formatDateRanges(dates?: CardDateEntry[]): string[] {
       return formatSingleRange(from, to);
     })
     .filter(Boolean);
-}
-
-/**
- * Formatiert ein "YYYY-MM-DD"-Datum als kurzes Wochentagskürzel (z.B. "Mo").
- *
- * @param dateStr - Datum als "YYYY-MM-DD" String.
- * @returns Kurzes deutsches Wochentagskürzel.
- */
-function formatWeekdayShort(dateStr: string): string {
-  return new Intl.DateTimeFormat("de-CH", {weekday: "short"}).format(
-    parseLocalDate(dateStr),
-  );
 }
 
 // ===================================================================== */
@@ -296,23 +269,7 @@ const EventCard = ({
                     {line}
                   </Typography>
                 ))}
-                {weatherDays && weatherDays.length > 0 && (
-                  <Typography
-                    variant="caption"
-                    color="textSecondary"
-                    sx={{
-                      display: "block",
-                      mt: 0.75,
-                    }}
-                  >
-                    {weatherDays
-                      .map(
-                        (day) =>
-                          `${formatWeekdayShort(day.date)} ${day.iconLabel} ${Math.round(day.tempMax)}°/${Math.round(day.tempMin)}°`,
-                      )
-                      .join("   ")}
-                  </Typography>
-                )}
+                {weatherDays && <EventWeather days={weatherDays} />}
               </>
             }
           />

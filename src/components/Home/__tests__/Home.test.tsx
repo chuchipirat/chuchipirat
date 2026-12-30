@@ -103,6 +103,13 @@ vi.mock("../../../constants/styles", () => ({
   })),
 }));
 
+/** Mock: Wetterdienst */
+const mockGetEventWeatherRange = vi.fn();
+vi.mock("../openMeteo", () => ({
+  getEventWeatherRange: (...args: unknown[]) =>
+    mockGetEventWeatherRange(...args),
+}));
+
 /** Mock: Repository-Methoden */
 const mockGetAllEventsForUser = vi.fn();
 const mockGetNewestFeeds = vi.fn();
@@ -300,6 +307,7 @@ beforeEach(() => {
   });
   mockGroupConfigDomainToUi.mockReturnValue(new EventGroupConfiguration());
   mockGetRecipesByIds.mockResolvedValue(new Map());
+  mockGetEventWeatherRange.mockResolvedValue([]);
 });
 
 describe("HomePage", () => {
@@ -673,7 +681,7 @@ describe("HomePage", () => {
       await waitFor(() => {
         expect(screen.getByText("Sommerlager 2027")).toBeInTheDocument();
       });
-      expect(screen.queryByText("Läuft gerade")).not.toBeInTheDocument();
+      expect(screen.queryByText(/Läuft gerade/)).not.toBeInTheDocument();
     });
 
     /** Baut einen Menuplan mit genau einer heutigen Mahlzeit/einem Rezept. */
@@ -740,7 +748,9 @@ describe("HomePage", () => {
       renderHomePage();
 
       await waitFor(() => {
-        expect(screen.getByText("Läuft gerade")).toBeInTheDocument();
+        expect(
+          screen.getByText("Läuft gerade · Tag 2 von 3"),
+        ).toBeInTheDocument();
         expect(screen.getByText("Zmittag")).toBeInTheDocument();
         expect(screen.getByText("Rösti")).toBeInTheDocument();
       });
@@ -758,9 +768,11 @@ describe("HomePage", () => {
       await waitFor(() => {
         expect(mockGetMenuplanForUi).toHaveBeenCalled();
       });
-      await waitFor(() => {
-        expect(screen.queryByText("Läuft gerade")).not.toBeInTheDocument();
-      });
+      // Ohne Menüplan bleibt die Karte, behauptet aber nicht, es stehe nichts an
+      expect(await screen.findByText(/Läuft gerade/)).toBeInTheDocument();
+      expect(
+        screen.queryByText("Heute steht nichts mehr auf dem Menüplan."),
+      ).not.toBeInTheDocument();
       expect(Sentry.captureException).not.toHaveBeenCalled();
     });
 
@@ -804,33 +816,60 @@ describe("HomePage", () => {
       expect(image).toHaveAttribute("src", "test-placeholder.png");
     });
 
-    test("zeigt einen Trenner nach dem Abschnitt, wenn er sichtbar ist", async () => {
-      mockGetAllEventsForUser.mockResolvedValue([createOngoingEvent()]);
+    test("zeigt den laufenden Anlass nur in der Karte, nicht nochmals in der Liste", async () => {
+      mockGetAllEventsForUser.mockResolvedValue([
+        createOngoingEvent(),
+        mockFutureEvent,
+      ]);
       mockGetMenuplanForUi.mockResolvedValue(
         buildTodaysMenuplan({mealTypeName: "Zmittag", recipeName: "Rösti"}),
       );
-      mockGetCutoffTimes.mockResolvedValue([]);
 
-      const {container} = renderHomePage();
+      renderHomePage();
 
-      await waitFor(() => {
-        expect(screen.getByText("Läuft gerade")).toBeInTheDocument();
-      });
-      // 1 bestehender Trenner (vor Rezepte/Feed) + 1 neuer nach "Läuft gerade"
-      // (Trenner der Statistik-Gruppen sind <li>, nicht <hr>, und daher ausgeschlossen)
-      // Die Sichtbarkeit meldet die Sektion per Effekt, React 19 einen Takt später
-      await waitFor(() => {
-        expect(container.querySelectorAll("hr")).toHaveLength(2);
-      });
+      await screen.findByText("Rösti");
+      expect(screen.getByText("Sommerlager 2027")).toBeInTheDocument();
+      expect(screen.getAllByText(/Laufendes Lager/)).toHaveLength(1);
     });
 
-    test("zeigt keinen zusaetzlichen Trenner, wenn der Abschnitt nicht sichtbar ist", async () => {
-      const {container} = renderHomePage();
+    test("zeigt neben einem laufenden Anlass keinen Text für Leute ohne Anlass", async () => {
+      mockGetAllEventsForUser.mockResolvedValue([createOngoingEvent()]);
 
-      await waitFor(() => {
-        expect(screen.getByText("Sommerlager 2027")).toBeInTheDocument();
-      });
-      expect(container.querySelectorAll("hr")).toHaveLength(1);
+      renderHomePage();
+
+      await screen.findByText("Laufendes Lager");
+      expect(
+        screen.queryByText(/Noch keine Anlässe vorhanden/),
+      ).not.toBeInTheDocument();
+      expect(screen.getByText("Anlass erstellen")).toBeInTheDocument();
+    });
+
+    test("öffnet den Anlass beim Klick auf den Kopf der Karte", async () => {
+      const ongoingEvent = createOngoingEvent();
+      mockGetAllEventsForUser.mockResolvedValue([ongoingEvent]);
+
+      renderHomePage();
+      fireEvent.click(await screen.findByText("Laufendes Lager"));
+
+      expect(mockNavigate).toHaveBeenCalledWith(
+        "/event/evt-ongoing-1",
+        expect.objectContaining({
+          state: expect.objectContaining({event: ongoingEvent}),
+        }),
+      );
+    });
+
+    test("zeigt das Wetter der laufenden Zeitscheibe", async () => {
+      mockGetAllEventsForUser.mockResolvedValue([
+        {...createOngoingEvent(), location: "Bern"},
+      ]);
+      mockGetEventWeatherRange.mockResolvedValue([
+        {date: "2026-08-03", iconLabel: "☀️", tempMax: 22.4, tempMin: 12.1},
+      ]);
+
+      renderHomePage();
+
+      expect(await screen.findAllByText(/☀️ 22°\/12°/)).toHaveLength(1);
     });
 
     test("zeigt eine eigene Sektion pro gleichzeitig laufendem Anlass", async () => {
@@ -855,11 +894,11 @@ describe("HomePage", () => {
       renderHomePage();
 
       await waitFor(() => {
-        expect(screen.getAllByText("Läuft gerade")).toHaveLength(2);
+        expect(screen.getAllByText(/Läuft gerade/)).toHaveLength(2);
       });
     });
 
-    test("blendet den Abschnitt aus, wenn alle Mahlzeiten bereits ihre Cutoff-Zeit ueberschritten haben", async () => {
+    test("behält die Karte, wenn heute keine Mahlzeit mehr ansteht", async () => {
       mockGetAllEventsForUser.mockResolvedValue([createOngoingEvent()]);
       mockGetMenuplanForUi.mockResolvedValue(
         buildTodaysMenuplan({mealTypeName: "Zmorge", recipeName: "Rösti"}),
@@ -871,10 +910,11 @@ describe("HomePage", () => {
 
       renderHomePage();
 
-      await waitFor(() => {
-        expect(screen.getByText("Laufendes Lager")).toBeInTheDocument();
-      });
-      expect(screen.queryByText("Läuft gerade")).not.toBeInTheDocument();
+      expect(
+        await screen.findByText("Heute steht nichts mehr auf dem Menüplan."),
+      ).toBeInTheDocument();
+      expect(screen.getByText(/Läuft gerade/)).toBeInTheDocument();
+      expect(screen.queryByText("Rösti")).not.toBeInTheDocument();
     });
   });
 
