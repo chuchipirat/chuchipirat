@@ -85,7 +85,13 @@ Do the split as a pure move (`git mv` + updated imports, no behaviour change) in
 - **Topic first, role second** (`synonymForm.tsx`, `synonymListItem.tsx`, `useSynonymForm.ts`), so related files sit next to each other in the explorer. The established `dialog<Thing>.tsx` for dialogs stays.
 - **Only these dot suffixes**, each with a fixed meaning: `.class.ts` (domain service), `.types.ts`, `.reducer.ts`, `.styles.ts`, `.mock.ts` (in `__mocks__/`), `.test.ts` / `.test.tsx` (in `__tests__/`). No other dots in file names (`menuplan.menucard.tsx` → `menuCard.tsx`).
 
-Existing files that don't follow this:
+### Where styles live
+
+- Styles used in one component stay in its `sx`, or as a constant above the component.
+- A `.styles.ts` file goes into **`src/constants/styles/`**, not next to the component, and is named after the topic (`eventCard.styles.ts`). Create one when the styles are shared by several components or would hide the structure of the JSX.
+- When a component has several layouts, keep both values of a property side by side (see `byLayout` in `eventCard.styles.ts`) instead of writing two style objects that drift apart. The rules for mobile and desktop are in `mobile.md`.
+
+Existing files that don't follow the naming:
 
 - **Dot names** (`menuplan.menucard.tsx`, `menuplan.headerRow.tsx`, …): rename when you work in that folder, as part of the pure-move commit described above.
 - **PascalCase component files** (`Home.tsx`, `AlertMessage.tsx`, …): leave them. Only the case would change, and a case-only rename is error-prone on macOS (case-insensitive file system, while CI on Linux is case-sensitive).

@@ -71,9 +71,14 @@ in die Dropbox; erst danach wird er in `.claude/tasks/` gelöscht.
    («Was passiert, wenn zwei Köch:innen gleichzeitig …?»).
 2. **Tests zuerst:** Claude schreibt die vollständigen Testdateien, prüft sie gegen eine
    Wegwerf-Umsetzung (danach löschen, nie Code in den Dateien des Nutzers lassen). `tsc` bleibt
-   rot, bis der Nutzer die Module anlegt, und das wird so angesagt.
+   rot, bis der Nutzer die Module anlegt, und das wird so angesagt. Mit derselben Wegwerf-Umsetzung
+   misst Claude **pro Schritt**, wie viele Tests danach grün und rot sind und welche Fehler `tsc`
+   noch meldet. Bei UI-Paketen schaut Claude sie zudem im Browser an, bevor die Schritte feststehen:
+   Umbrüche und Ausrichtung sieht kein Test.
 3. **Umsetzung durch den Nutzer**, bis die Tests grün sind. Er prüft selbst `tsc`, Lint, Tests
-   und die Pre-Commit-Checkliste und meldet **«Paket X.Y fertig, ungecommittet»**.
+   und die Pre-Commit-Checkliste und meldet **«Paket X.Y fertig, ungecommittet»**. Claude gibt
+   **einen Schritt pro Nachricht**, mit Ziel, flach nummerierter Liste, Prüfbefehlen, erwarteten
+   Zahlen (grün und rot) und dem, was im Browser zu sehen sein soll.
 4. **Review (✋):** Claude liest den Working-Tree-Diff (`git status`, `git diff`) und gibt
    Feedback in vier Kategorien:
    1. Architektur/Pattern-Treue
@@ -169,6 +174,8 @@ Repositories/Domain-Typen:
 - [ ] `orderBy`/`filters`/`.eq(...)` mit DB-Spaltennamen (snake_case), nicht Domain-Feldnamen
 - [ ] Domain-Typen importieren keine Domain-Klassen nur für einen Feldtyp
 - [ ] Nullability der Domain-Felder == Tabellendefinition
+- [ ] Zuordnungstabellen mit dem genauen Typ (`Record<number, WeatherCondition>`, nicht `string`);
+      ein Type Guard (`day is …`) weiter unten verdeckt sonst einen Tippfehler vor `tsc`
 - [ ] Row-Typ ohne Index-Signatur (`[key: string]: unknown` lässt fehlende oder vertippte Felder
       durch); ein `type` erfüllt `Record<string, unknown>` auch ohne
 
@@ -183,7 +190,13 @@ UI/Komponenten:
 - [ ] `[...array].sort()`, nie in place auf State; `useMemo`-Dependencies vollständig
 - [ ] `localStorage`-Zugriff in `try/catch` (kann werfen), ohne Sentry
 - [ ] Komponenten mit eigener Logik in eigene Datei (Richtwert < 500 Zeilen)
-- [ ] Dialoge auf dem Handy (xs) als Vollbild, Touch-Ziele gross genug
+- [ ] Dialoge über `ResponsiveDialog`, Schubladen mit `useCloseOnBack`, Formulare mit
+      `useDiscardGuard`; Touch-Ziele gross genug
+- [ ] Keine doppelte Oberfläche (`mobile.md`): `useIsMobile`, `useMediaQuery` und `display: none`
+      im Diff einzeln begründen, sonst Breakpoints in `sx`
+- [ ] Props in geschweiften Klammern entgegennehmen (`({condition}: Props)`); ohne sie ist der
+      Parameter das ganze Props-Objekt
+- [ ] Übrig gebliebene `{" "}` im JSX entfernen (Prettier setzt sie bei Leerzeichen am Zeilenende)
 - [ ] Dialoge mit CREATE/EDIT: modusabhängige Logik dort an den Modus binden, wo sie startet
       (z.B. im Öffnen-Effekt), und den anderen Modus im Test prüfen
 - [ ] Alles, was werfen kann, im `try`, auch das `await` einer Vorbereitung; Ladezustand im
@@ -205,6 +218,8 @@ Tests (Regeln: `.claude/docs/testing.md`):
 - [ ] `vi.mock` nur auf oberster Ebene; `...Once`-Warteschlangen per `mockReset` in `beforeEach`
       leeren (`clearAllMocks` leert sie nicht)
 - [ ] Realtime/Callbacks: Callback aus dem Mock lesen und selbst aufrufen
+- [ ] Grüne Tests ersetzen `tsc` nicht: Vitest entfernt die Typen ungeprüft, ein falscher
+      Typ-Import fällt nur `tsc` auf
 - [ ] Mutationsprobe gemacht: Code absichtlich kaputt → Test wird rot
 - [ ] Asynchrones Ergebnis: Entspricht der Startzustand schon dem erwarteten Ergebnis (z.B.
       Score 0 = «Schwach»), zuerst einen anderen Zustand herstellen und abwarten, dann wechseln

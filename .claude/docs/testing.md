@@ -23,7 +23,7 @@ CI (`.github/workflows/ci.yml`) splits the suite into three parallel parts (`--s
 - `src/test/setup.ts` runs before every file: loads jest-dom matchers, a small `jest` object so Testing Library detects fake timers, and a realm-safe `structuredClone` (see Pool below). Do not import `@testing-library/jest-dom` in test files.
 - `VITE_*` values are fixed in `test.env`; `.env` files are not loaded in tests.
 - Every import ending in `/supabaseClient` resolves to `src/components/Database/__mocks__/supabaseClient.ts` (`test.alias`), so no test creates a real Supabase client.
-- `window.matchMedia` is removed in the setup file, so no media query matches (jsdom would evaluate them on a fixed 1024 px screen, which is MUI's tablet layout). A test that needs a specific width mocks `window.matchMedia` and removes the mock afterwards with `delete window.matchMedia` (example: `src/components/Product/NameCheck/__tests__/nameHints.test.tsx`).
+- `window.matchMedia` is removed in the setup file, so no media query matches (jsdom would evaluate them on a fixed 1024 px screen, which is MUI's tablet layout). For a test that needs a specific width, see [Responsive behaviour](#responsive-behaviour).
 
 ## Files
 
@@ -48,6 +48,29 @@ CI (`.github/workflows/ci.yml`) splits the suite into three parallel parts (`--s
 - Hooks with a block body: `beforeEach(() => { mock.mockReset(); })`. An expression body returns the mock, and Vitest calls a returned function as cleanup after the test.
 - Spies without an implementation need one: `vi.spyOn(window, "open").mockImplementation(() => null)`.
 - Some older `useDatabase` mocks return a hardcoded `{}` and ignore the `DatabaseContext.Provider` value; check before testing against real repository methods.
+
+## Responsive behaviour
+
+jsdom does not lay out the page and does not evaluate media queries. Which helper you need depends on how the component reacts to the width:
+
+| The component uses | Helper | Example |
+| --- | --- | --- |
+| `useIsMobile` or `useMediaQuery` | `mockViewportWidth(390)` from `src/test/__mocks__/viewport.mock.ts`, `resetViewportWidth()` in `afterEach` | `src/hooks/__tests__/useIsMobile.test.tsx` |
+| breakpoints in `sx` | `getStyleAtWidth(element, "flex-direction", 390)` from `src/test/responsiveStyle.ts` | `src/components/Event/Event/__tests__/eventCard.test.tsx` |
+| `size` of a MUI `Grid` | the class, for example `toHaveClass("MuiGrid-grid-lg-8")` | `src/components/Home/__tests__/Home.test.tsx` |
+
+- Do not write your own `matchMedia` mock.
+- Once something is rendered, change the width inside `act`: `act(() => mockViewportWidth(844))`.
+- `toHaveStyle` only sees styles that apply at every width. For a value with breakpoints it finds nothing, so use `getStyleAtWidth`.
+- `getStyleAtWidth` returns the last matching rule and ignores specificity. The value is the CSS text (`"2.125rem"`), and empty when no rule sets it.
+- Check that each element exists once (`getAllByText(…)` with `toHaveLength(1)`). That catches a second version for mobile, which would be in the DOM twice.
+- These tests show that a style is set, not what it looks like. Wrapping, overflow and alignment still need the browser.
+
+### Browser back button
+
+`src/test/__mocks__/browserHistory.mock.ts` drives the real jsdom history: `await pressBack()`, `await pressForward()`, and `await settleHistory()` after closing something by button. Call `installOverlayHistory()` once at the top of the file, as `index.jsx` does in the app. Example: `src/components/Shared/__tests__/customDialogBack.test.tsx`.
+
+jsdom does not know Chrome's rule of skipping history entries that were created without a click or key press. Check changes to `overlayHistory.ts` in Chrome with the real back button.
 
 ## Pool `vmThreads`
 
