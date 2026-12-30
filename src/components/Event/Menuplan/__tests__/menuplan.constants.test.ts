@@ -23,7 +23,6 @@ import {
 } from "../menuplan.types";
 import {EventGroupConfiguration} from "../../GroupConfiguration/groupConfiguration.class";
 
-
 /**
  * Erstellt eine EventGroupConfiguration mit vordefinierten Diäten und Intoleranzen.
  *
@@ -57,35 +56,34 @@ const createGroupConfiguration = (): EventGroupConfiguration => {
  */
 const renderToText = (elements: React.ReactElement[]): string => {
   const {container} = render(
-    React.createElement(React.Fragment, null, ...elements)
+    React.createElement(React.Fragment, null, ...elements),
   );
   return container.textContent ?? "";
 };
-
 
 /** Testet die korrekte Zuordnung von DnD-Typen zu Order-Listen-Typen. */
 describe("getOrderListNameFromDragAndDropTypes", () => {
   it("gibt mealRecipeOrder für MEALRECIPE zurück", () => {
     expect(
-      getOrderListNameFromDragAndDropTypes(MenuplanDragDropTypes.MEALRECIPE)
+      getOrderListNameFromDragAndDropTypes(MenuplanDragDropTypes.MEALRECIPE),
     ).toBe(MenueListOrderTypes.mealRecipeOrder);
   });
 
   it("gibt materialOrder für MATERIAL zurück", () => {
     expect(
-      getOrderListNameFromDragAndDropTypes(MenuplanDragDropTypes.MATERIAL)
+      getOrderListNameFromDragAndDropTypes(MenuplanDragDropTypes.MATERIAL),
     ).toBe(MenueListOrderTypes.materialOrder);
   });
 
   it("gibt productOrder für PRODUCT zurück", () => {
     expect(
-      getOrderListNameFromDragAndDropTypes(MenuplanDragDropTypes.PRODUCT)
+      getOrderListNameFromDragAndDropTypes(MenuplanDragDropTypes.PRODUCT),
     ).toBe(MenueListOrderTypes.productOrder);
   });
 
   it("gibt mealTypeOrder ('order') für MEALTYPE zurück", () => {
     const result = getOrderListNameFromDragAndDropTypes(
-      MenuplanDragDropTypes.MEALTYPE
+      MenuplanDragDropTypes.MEALTYPE,
     );
     expect(result).toBe(MenueListOrderTypes.mealTypeOrder);
     // Sicherstellen, dass der tatsächliche String-Wert "order" ist
@@ -94,14 +92,14 @@ describe("getOrderListNameFromDragAndDropTypes", () => {
 
   it("gibt menuOrder für MENU zurück", () => {
     expect(
-      getOrderListNameFromDragAndDropTypes(MenuplanDragDropTypes.MENU)
+      getOrderListNameFromDragAndDropTypes(MenuplanDragDropTypes.MENU),
     ).toBe(MenueListOrderTypes.menuOrder);
   });
 
   it("gibt für jeden DnD-Typ einen eindeutigen Order-Typ zurück", () => {
     const allTypes = Object.values(MenuplanDragDropTypes);
     const results = allTypes.map((type) =>
-      getOrderListNameFromDragAndDropTypes(type)
+      getOrderListNameFromDragAndDropTypes(type),
     );
     // Alle Ergebnisse müssen definiert sein
     results.forEach((r) => expect(r).toBeDefined());
@@ -109,7 +107,6 @@ describe("getOrderListNameFromDragAndDropTypes", () => {
     expect(new Set(results).size).toBe(allTypes.length);
   });
 });
-
 
 /**
  * Testet die Lookup-Hilfsfunktionen für Diät-/Intoleranz-Namen.
@@ -326,7 +323,7 @@ describe("generatePlanedPortionsText", () => {
     expect(text).not.toContain("×");
   });
 
-  /** Singular "Portion" bei genau 1.0 Portion. */
+  /** Singular "Portion" bei genau 1 Portion. */
   it('zeigt "Portion" (Singular) bei genau 1 Portion', () => {
     const portionPlan: PortionPlan[] = [
       {
@@ -344,7 +341,7 @@ describe("generatePlanedPortionsText", () => {
     });
 
     const text = renderToText(result);
-    expect(text).toContain("1.0 Portion)");
+    expect(text).toContain("(1 Portion)");
     // Darf nicht "Portionen" enthalten (nur "Portion")
     expect(text).not.toContain("Portionen");
   });
@@ -367,7 +364,7 @@ describe("generatePlanedPortionsText", () => {
     });
 
     const text = renderToText(result);
-    expect(text).toContain("10.0 Portionen");
+    expect(text).toContain("(10 Portionen");
   });
 
   /** Dezimalportionen werden mit einer Nachkommastelle formatiert. */
@@ -412,7 +409,7 @@ describe("generatePlanedPortionsText", () => {
     expect(text).toContain("2 ×");
     expect(text).toContain("Vegetarisch");
     expect(text).toContain("Gluten");
-    expect(text).toContain("10.0 Portionen");
+    expect(text).toContain("(10 Portionen");
   });
 
   /** Mehrere Portionsplan-Zeilen werden alle gerendert. */
@@ -444,12 +441,12 @@ describe("generatePlanedPortionsText", () => {
     const text = renderToText(result);
     // Erste Zeile
     expect(text).toContain("Alle");
-    expect(text).toContain("20.0 Portionen");
+    expect(text).toContain("(20 Portionen");
     // Zweite Zeile
     expect(text).toContain("Fleisch");
     expect(text).toContain("Laktose");
     expect(text).toContain("2 ×");
-    expect(text).toContain("6.0 Portionen");
+    expect(text).toContain("(6 Portionen");
   });
 
   /** Zeilenumbrüche (<br />) werden zwischen Zeilen eingefügt, aber nicht nach der letzten. */
@@ -485,7 +482,7 @@ describe("generatePlanedPortionsText", () => {
 
     // Render und prüfe, dass <br>-Elemente vorhanden sind
     const {container} = render(
-      React.createElement(React.Fragment, null, ...result)
+      React.createElement(React.Fragment, null, ...result),
     );
     const brElements = container.querySelectorAll("br");
     // Zwei <br /> für drei Zeilen (zwischen 1-2 und 2-3, nicht nach 3)
@@ -510,7 +507,7 @@ describe("generatePlanedPortionsText", () => {
     });
 
     const {container} = render(
-      React.createElement(React.Fragment, null, ...result)
+      React.createElement(React.Fragment, null, ...result),
     );
     const brElements = container.querySelectorAll("br");
     expect(brElements).toHaveLength(0);
@@ -606,6 +603,47 @@ describe("generatePlanedPortionsText", () => {
 
     const text = renderToText(result);
     // 0 != 1, daher Plural
-    expect(text).toContain("0.0 Portionen");
+    expect(text).toContain("(0 Portionen");
+  });
+
+  /** Zahlenformat: höchstens eine Nachkommastelle, Tausender mit Apostroph. */
+  it.each([
+    {totalPortions: 12, expected: "(12 Portionen)"},
+    {totalPortions: 7.5, expected: "(7.5 Portionen)"},
+    {totalPortions: 7.25, expected: "(7.3 Portionen)"},
+    {totalPortions: 1400, expected: "(1'400 Portionen)"},
+  ])("zeigt $totalPortions als «$expected»", ({totalPortions, expected}) => {
+    const result = generatePlanedPortionsText({
+      uid: "test-uid",
+      portionPlan: [
+        {
+          diet: PlanedDiet.ALL,
+          intolerance: PlanedIntolerances.ALL,
+          factor: 1,
+          totalPortions,
+        },
+      ],
+      groupConfiguration,
+    });
+
+    expect(renderToText(result)).toContain(expected);
+  });
+
+  /** Einzahl richtet sich nach der angezeigten, nicht nach der genauen Zahl. */
+  it("zeigt gerundete 1 Portion in der Einzahl", () => {
+    const result = generatePlanedPortionsText({
+      uid: "test-uid",
+      portionPlan: [
+        {
+          diet: PlanedDiet.ALL,
+          intolerance: PlanedIntolerances.ALL,
+          factor: 1,
+          totalPortions: 1.04,
+        },
+      ],
+      groupConfiguration,
+    });
+
+    expect(renderToText(result)).toContain("(1 Portion)");
   });
 });

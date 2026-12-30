@@ -1,5 +1,5 @@
 /**
- * Gemeinsame Konstanten, Enums, Interfaces und Hilfsfunktionen für den Menüplan.
+ * Gemeinsame Konstanten, Enums, Types und Hilfsfunktionen für den Menüplan.
  *
  * Enthält alles, was von mehreren Menüplan-Dateien (UI-Komponenten, Hooks, Dialoge)
  * gemeinsam genutzt wird, aber keine React-Komponenten darstellt.
@@ -18,15 +18,7 @@ import {
 } from "./menuplan.types";
 import {EventGroupConfiguration} from "../GroupConfiguration/groupConfiguration.class";
 import {Action} from "../../../constants/actions";
-import {
-  ALL as TEXT_ALL,
-  FIX_PORTIONS as TEXT_FIX_PORTIONS,
-  PORTIONS as TEXT_PORTIONS,
-  PORTION as TEXT_PORTION,
-  DIET_DELETED as TEXT_DIET_DELETED,
-  INTOLERANCE_DELETED as TEXT_INTOLERANCE_DELETED,
-} from "../../../constants/text";
-
+import * as TEXT from "../../../constants/text";
 
 /**
  * Einstellungen für die Menüplan-Ansicht.
@@ -34,10 +26,10 @@ import {
  * @param showDetails - Ob Details (Portionen, etc.) angezeigt werden
  * @param enableDragAndDrop - Ob Drag & Drop aktiviert ist
  */
-export interface MenuplanSettings {
+export type MenuplanSettings = {
   showDetails: boolean;
   enableDragAndDrop: boolean;
-}
+};
 
 /**
  * Drag-&-Drop-Typen im Menüplan — bestimmt, welche Art von Objekt
@@ -81,13 +73,13 @@ export type DragAndDropDirections = "up" | "down" | "inOtherMenu";
  * @param mealUid - UID der Mahlzeit (bei Menü-Verschiebungen)
  * @param itemUid - UID des verschobenen Elements
  */
-export interface DragAndDropMoveCommand {
+export type DragAndDropMoveCommand = {
   kind: MenuplanDragDropTypes;
   direction: DragAndDropDirections;
   menueUid?: Menue["uid"];
   mealUid?: Meal["uid"];
   itemUid: string;
-}
+};
 
 /**
  * Callback-Typ für das Verschieben eines DnD-Elements via Kontextmenü.
@@ -100,10 +92,10 @@ export type OnMoveDragAndDropElementFx = (cmd: DragAndDropMoveCommand) => void;
  * @param action - Art der Aktion (ADD, EDIT, DELETE)
  * @param note - Die betroffene Notiz
  */
-export interface OnNoteUpdate {
+export type OnNoteUpdate = {
   action: Action;
   note: Note;
-}
+};
 
 /**
  * Update-Event für einen Mahlzeitentyp.
@@ -111,10 +103,10 @@ export interface OnNoteUpdate {
  * @param action - Art der Aktion (ADD, EDIT, DELETE)
  * @param mealType - Der betroffene Mahlzeitentyp
  */
-export interface OnMealTypeUpdate {
+export type OnMealTypeUpdate = {
   action: Action;
   mealType: MealType;
-}
+};
 
 /**
  * Manipulation eines Objekts im Menü-Bearbeitungs-Dialog.
@@ -122,10 +114,10 @@ export interface OnMealTypeUpdate {
  * @param objectType - Typ des Objekts
  * @param uid - UID des Objekts
  */
-export interface EditMenueObjectManipulation {
+export type EditMenueObjectManipulation = {
   objectType: MenueEditTypes;
   uid: string;
-}
+};
 
 /**
  * Objekt, das geplant wird (Rezept oder Material/Produkt).
@@ -134,7 +126,6 @@ export enum PlanedObject {
   RECIPE,
   GOOD,
 }
-
 
 /**
  * Gibt den Order-Listen-Namen für den gegebenen DnD-Typ zurück.
@@ -159,7 +150,6 @@ export const getOrderListNameFromDragAndDropTypes = (
   }
 };
 
-
 /**
  * Liefert den Anzeigenamen einer Diät aus der Gruppen-Konfiguration.
  *
@@ -176,7 +166,7 @@ export const getDietDisplayName = (
   groupConfiguration: EventGroupConfiguration,
   dietUid: string,
 ): string =>
-  groupConfiguration.diets.entries[dietUid]?.name ?? TEXT_DIET_DELETED;
+  groupConfiguration.diets.entries[dietUid]?.name ?? TEXT.DIET_DELETED;
 
 /**
  * Liefert den Anzeigenamen einer Intoleranz aus der Gruppen-Konfiguration.
@@ -194,7 +184,12 @@ export const getIntoleranceDisplayName = (
   intoleranceUid: string,
 ): string =>
   groupConfiguration.intolerances.entries[intoleranceUid]?.name ??
-  TEXT_INTOLERANCE_DELETED;
+  TEXT.INTOLERANCE_DELETED;
+
+/** Zahlenformat für Portionen: höchstens eine Nachkommastelle, keine leere («12»). */
+const PORTIONS_FORMAT = new Intl.NumberFormat("de-CH", {
+  maximumFractionDigits: 1,
+});
 
 /**
  * Props für die Generierung des Portionsplan-Textes.
@@ -203,15 +198,16 @@ export const getIntoleranceDisplayName = (
  * @param portionPlan - Portionsplan-Zeilen
  * @param groupConfiguration - Gruppen-Konfiguration des Events
  */
-export interface GeneratePlanedPortionsTextProps {
+export type GeneratePlanedPortionsTextProps = {
   uid: string;
   portionPlan: PortionPlan[];
   groupConfiguration: EventGroupConfiguration;
-}
+};
 
 /**
  * Generiert formatierten Text für die Portionsplan-Anzeige.
  * Zeigt Diät, Intoleranz, Faktor und Gesamtportionen pro Zeile an.
+ * Einzahl oder Mehrzahl richtet sich nach der angezeigten, gerundeten Zahl.
  *
  * @param props - UID, Portionsplan und Gruppen-Konfiguration
  * @returns Array von React-Fragmenten mit formatiertem Text
@@ -221,26 +217,30 @@ export const generatePlanedPortionsText = ({
   portionPlan,
   groupConfiguration,
 }: GeneratePlanedPortionsTextProps) => {
-  return portionPlan.map((plan, index) => (
-    <React.Fragment key={"listItem" + uid + "_" + index}>
-      {`${plan.factor != 1 ? `${plan.factor} × ` : ``} ${
-        plan.diet == PlanedDiet.ALL
-          ? TEXT_ALL
-          : plan.diet == PlanedDiet.FIX
-            ? TEXT_FIX_PORTIONS
-            : getDietDisplayName(groupConfiguration, plan.diet)
-      }${
-        plan.intolerance == PlanedIntolerances.ALL
-          ? ""
-          : plan.intolerance == PlanedIntolerances.FIX
-            ? ""
-            : `, ${getIntoleranceDisplayName(groupConfiguration, plan.intolerance)}`
-      } (${plan.totalPortions.toFixed(1)} ${
-        plan.totalPortions == 1 ? TEXT_PORTION : TEXT_PORTIONS
-      })`}
+  return portionPlan.map((plan, index) => {
+    const totalPortions = PORTIONS_FORMAT.format(plan.totalPortions);
 
-      {index !== portionPlan.length - 1 && <br />}
-      {/* Zeilenumbruch, außer beim letzten Element */}
-    </React.Fragment>
-  ));
+    return (
+      <React.Fragment key={"listItem" + uid + "_" + index}>
+        {`${plan.factor != 1 ? `${plan.factor} × ` : ``} ${
+          plan.diet == PlanedDiet.ALL
+            ? TEXT.ALL
+            : plan.diet == PlanedDiet.FIX
+              ? TEXT.FIX_PORTIONS
+              : getDietDisplayName(groupConfiguration, plan.diet)
+        }${
+          plan.intolerance == PlanedIntolerances.ALL
+            ? ""
+            : plan.intolerance == PlanedIntolerances.FIX
+              ? ""
+              : `, ${getIntoleranceDisplayName(groupConfiguration, plan.intolerance)}`
+        } (${totalPortions} ${
+          totalPortions === "1" ? TEXT.PORTION : TEXT.PORTIONS
+        })`}
+
+        {index !== portionPlan.length - 1 && <br />}
+        {/* Zeilenumbruch, ausser beim letzten Element */}
+      </React.Fragment>
+    );
+  });
 };
