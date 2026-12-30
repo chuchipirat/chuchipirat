@@ -26,6 +26,23 @@ describe("EventWeather", () => {
     });
   });
 
+  test("verteilt die Tage mit spread über die ganze Breite", () => {
+    const {container} = render(<EventWeather days={weatherDays} spread />);
+
+    expect(container.firstChild).toHaveStyle({justifyContent: "space-between"});
+    expect(screen.getByText("Mo ☀️ 22°/12°")).toHaveStyle({
+      textAlign: "center",
+    });
+  });
+
+  test("setzt mit spread Wochentag, Symbol und Temperaturen immer untereinander", () => {
+    render(<EventWeather days={weatherDays} spread />);
+
+    const day = screen.getByText("Mo ☀️ 22°/12°");
+    expect(day.textContent).toBe("Mo\n☀️\n22°/12°");
+    expect(day).toHaveStyle({whiteSpace: "pre-line"});
+  });
+
   test("ohne Vorhersage bleibt nichts stehen", () => {
     const {container} = render(<EventWeather days={[]} />);
 

@@ -19,6 +19,8 @@ export const EVENT_COUNTDOWN_IN_DAYS = (days: number) => `In ${days} Tagen`;
 export const EVENT_DAY_OF_TOTAL = (day: number, total: number) =>
   `Tag ${day} von ${total}`;
 export const EVENT_ONGOING_TITLE = "Läuft gerade";
+export const EVENT_ONGOING_MEAL = (mealTypeName: string) =>
+  `Heute noch: ${mealTypeName}`;
 export const EVENT_ONGOING_NOTHING_LEFT =
   "Heute steht nichts mehr auf dem Menüplan.";
 export const EVENT_READINESS_CHECKLIST_TITLE = "Checkliste";

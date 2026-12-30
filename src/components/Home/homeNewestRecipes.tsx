@@ -15,6 +15,7 @@ import {AlertMessage} from "../Shared/AlertMessage";
 import {RecipeCardLoading} from "../Recipe/recipeCard";
 import {RECIPE_DISPLAY as DEFAULT_RECIPE_DISPLAY} from "../../constants/defaultValues";
 import {ImageWithPlaceholder} from "../Shared/imageWithPlaceholder";
+import {HomeSectionTitle} from "./homeSectionTitle";
 
 /** Breite im Raster, für Karten und Platzhalter gleich, damit beim Laden nichts springt. */
 const RECIPE_GRID_SIZE = 6;
@@ -52,14 +53,7 @@ export const HomeNewestRecipes = memo(
         }}
       >
         <Grid size={12} key={"recipeTitle"}>
-          <Typography
-            align="center"
-            gutterBottom={true}
-            variant="h5"
-            component="h2"
-          >
-            {TEXT.NEWEST_RECIPES}
-          </Typography>
+          <HomeSectionTitle>{TEXT.NEWEST_RECIPES}</HomeSectionTitle>
         </Grid>
         {error && (
           <Grid size={12}>

@@ -354,6 +354,64 @@ describe("HomePage", () => {
   });
 
   /* ------------------------------------------
+  // Aufbau der Seite
+  // ------------------------------------------ */
+  describe("Aufbau", () => {
+    const SECTION_TITLES = [
+      "Bevorstehend",
+      "Vergangene Anlässe",
+      "Die neusten Rezepte",
+      "Feed",
+      "Statistik",
+    ];
+
+    /** Liefert die Spalte, in der ein Abschnitt ab 1200 px steht. */
+    const getColumn = (title: string, columnSpan: number) =>
+      screen
+        .getByRole("heading", {name: title})
+        .closest(`.MuiGrid-grid-lg-${columnSpan}`);
+
+    test("setzt ab 1200 px die Anlässe links und den Rest rechts", async () => {
+      renderHomePage();
+
+      await screen.findByText("Sommerlager 2027");
+      const eventsColumn = getColumn("Bevorstehend", 8);
+      const communityColumn = getColumn("Die neusten Rezepte", 4);
+      expect(eventsColumn).not.toBeNull();
+      expect(communityColumn).not.toBeNull();
+      expect(getColumn("Vergangene Anlässe", 8)).toBe(eventsColumn);
+      expect(getColumn("Feed", 4)).toBe(communityColumn);
+      expect(getColumn("Statistik", 4)).toBe(communityColumn);
+    });
+
+    test("zeigt jeden Abschnitt genau einmal, in dieser Reihenfolge", async () => {
+      renderHomePage();
+
+      await screen.findByText("Sommerlager 2027");
+      expect(
+        screen
+          .getAllByRole("heading", {level: 2})
+          .map((heading) => heading.textContent)
+          .filter((title) => SECTION_TITLES.includes(title ?? "")),
+      ).toEqual(SECTION_TITLES);
+    });
+
+    test("richtet Begrüssung und Titel der Abschnitte links aus", async () => {
+      renderHomePage();
+
+      await screen.findByText("Sommerlager 2027");
+      expect(screen.getByText("Hoi Test Koch")).toHaveClass(
+        "MuiTypography-alignLeft",
+      );
+      SECTION_TITLES.forEach((name) =>
+        expect(screen.getByRole("heading", {name})).not.toHaveClass(
+          "MuiTypography-alignCenter",
+        ),
+      );
+    });
+  });
+
+  /* ------------------------------------------
   // Events-Bereich
   // ------------------------------------------ */
   describe("Events-Bereich", () => {
@@ -840,7 +898,7 @@ describe("HomePage", () => {
         expect(
           screen.getByText("Läuft gerade · Tag 2 von 3"),
         ).toBeInTheDocument();
-        expect(screen.getByText("Zmittag")).toBeInTheDocument();
+        expect(screen.getByText("Heute noch: Zmittag")).toBeInTheDocument();
         expect(screen.getByText("Rösti")).toBeInTheDocument();
       });
     });

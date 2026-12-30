@@ -12,6 +12,7 @@ import {render, screen} from "@testing-library/react";
 import {MemoryRouter} from "react-router";
 
 import {PageTitle, Ribbon} from "../pageTitle";
+import {getStyleAtWidth} from "../../../test/responsiveStyle";
 
 /* ===================================================================
 // ======================== Mock-Setup ================================
@@ -103,6 +104,50 @@ describe("PageTitle", () => {
       const subHeading = screen.getByText("Alle Rezepte auf einen Blick");
       expect(subHeading).toBeInTheDocument();
       expect(subHeading.tagName).toBe("H2");
+    });
+  });
+
+  describe("Grösse und Ausrichtung", () => {
+    test("zeigt den Titel unter 600 px kleiner", () => {
+      renderPageTitle({title: "Rezepte"});
+
+      const heading = screen.getByText("Rezepte");
+      expect(getStyleAtWidth(heading, "font-size", 390)).toBe("2.125rem");
+      expect(getStyleAtWidth(heading, "font-size", 600)).toBe("3.75rem");
+    });
+
+    test("zeigt den Untertitel unter 600 px kleiner", () => {
+      renderPageTitle({title: "Rezepte", subTitle: "Lass uns kochen"});
+
+      const subHeading = screen.getByText("Lass uns kochen");
+      expect(getStyleAtWidth(subHeading, "font-size", 390)).toBe("1rem");
+      expect(getStyleAtWidth(subHeading, "font-size", 600)).toBe("1.5rem");
+    });
+
+    test("steht ohne Angabe in der Mitte", () => {
+      renderPageTitle({title: "Rezepte", subTitle: "Lass uns kochen"});
+
+      expect(screen.getByText("Rezepte")).toHaveClass(
+        "MuiTypography-alignCenter",
+      );
+      expect(screen.getByText("Lass uns kochen")).toHaveClass(
+        "MuiTypography-alignCenter",
+      );
+    });
+
+    test("steht mit align «left» links", () => {
+      renderPageTitle({
+        title: "Rezepte",
+        subTitle: "Lass uns kochen",
+        align: "left",
+      });
+
+      expect(screen.getByText("Rezepte")).toHaveClass(
+        "MuiTypography-alignLeft",
+      );
+      expect(screen.getByText("Lass uns kochen")).toHaveClass(
+        "MuiTypography-alignLeft",
+      );
     });
   });
 

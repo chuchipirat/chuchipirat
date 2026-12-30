@@ -14,6 +14,7 @@ import * as TEXT from "../../constants/text";
 import {useCustomStyles} from "../../constants/styles";
 
 import {Kpi, StatsRepository} from "../Database/Repository/StatsRepository";
+import {HomeSectionTitle} from "./homeSectionTitle";
 
 /** Kennzahlen, die immer sichtbar sind, in der Reihenfolge der Anzeige. */
 const HIGHLIGHT_IDS = ["noEvents", "noParticipants", "noRecipesPublic"];
@@ -129,14 +130,7 @@ export const HomeStats = memo(({stats, isLoadingStats}: HomeStatsProps) => {
   return (
     <Grid container spacing={2} sx={{justifyContent: "center"}}>
       <Grid size={12}>
-        <Typography
-          align="center"
-          gutterBottom={true}
-          variant="h5"
-          component="h2"
-        >
-          {TEXT.STATS}
-        </Typography>
+        <HomeSectionTitle>{TEXT.STATS}</HomeSectionTitle>
       </Grid>
       <Grid size={12}>
         <Card sx={{...classes.card, p: 2}}>

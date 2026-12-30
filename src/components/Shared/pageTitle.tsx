@@ -1,11 +1,12 @@
-import React from "react";
+import {useEffect} from "react";
 import {useNavigate} from "react-router";
 
 import Typography from "@mui/material/Typography";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
 import Link from "@mui/material/Link";
-import {useCustomStyles} from "../../constants/styles";
 import Box from "@mui/material/Box";
+import Container from "@mui/material/Container";
+import {useCustomStyles} from "../../constants/styles";
 
 /**
  * Breadcrumb-Eintrag für die Seitennavigation.
@@ -38,6 +39,7 @@ type RibbonData = {
  * @param windowTitle Fenstertitel (Browser-Tab).
  * @param ribbon Ribbon-Daten (z.B. Test-Banner).
  * @param breadcrumbs Breadcrumb-Pfad (ohne aktuelle Seite).
+ * @param align Ausrichtung von Titel und Untertitel, ohne Angabe in der Mitte.
  */
 interface PageTitleProps {
   title?: string;
@@ -46,6 +48,7 @@ interface PageTitleProps {
   windowTitle?: string;
   ribbon?: RibbonData;
   breadcrumbs?: BreadcrumbEntry[];
+  align?: "left" | "center";
 }
 
 /**
@@ -58,6 +61,7 @@ interface PageTitleProps {
  * @param windowTitle Fenstertitel (Browser-Tab).
  * @param ribbon Ribbon-Daten (z.B. Test-Banner).
  * @param breadcrumbs Breadcrumb-Pfad.
+ * @param align Ausrichtung von Titel und Untertitel, ohne Angabe in der Mitte.
  */
 const PageTitle = ({
   title,
@@ -66,11 +70,12 @@ const PageTitle = ({
   windowTitle,
   ribbon,
   breadcrumbs,
+  align = "center",
 }: PageTitleProps) => {
   const classes = useCustomStyles();
 
   // Fenstertitel als Side-Effect in useEffect setzen
-  React.useEffect(() => {
+  useEffect(() => {
     window.document.title = windowTitle
       ? windowTitle
       : title
@@ -81,53 +86,61 @@ const PageTitle = ({
   }, [windowTitle, title, smallTitle]);
 
   return (
-    <React.Fragment>
+    <>
       {ribbon && <Ribbon text={ribbon.text} cssProperty={ribbon.class} />}
       <Box component="div" sx={classes.heroContent}>
-        {breadcrumbs && breadcrumbs.length > 0 && (
-          <BreadcrumbBar
-            breadcrumbs={breadcrumbs}
-            currentPage={title || smallTitle || ""}
-          />
-        )}
-        {title && (
-          <Typography
-            component="h1"
-            variant="h2"
-            align="center"
-            color="textPrimary"
-            // Lange zusammengesetzte Wörter (zum Beispiel «Produkterkennung»)
-            // sind in dieser Grösse breiter als ein Handy: trennen statt
-            // überlaufen (Silbentrennung über `lang="de"` in index.html)
-            sx={{hyphens: "auto", overflowWrap: "break-word"}}
-          >
-            {title}
-          </Typography>
-        )}
-        {smallTitle && (
-          <Typography
-            component="h1"
-            variant="h5"
-            align="center"
-            color="textPrimary"
-            gutterBottom
-          >
-            {smallTitle}
-          </Typography>
-        )}
-        {subTitle && (
-          <Typography
-            component="h2"
-            variant="h5"
-            align="center"
-            color="textSecondary"
-            gutterBottom
-          >
-            {subTitle}
-          </Typography>
-        )}
+        {/* Gleiche Breite und Ränder wie der Inhalt, damit ein linksbündiger Titel darüber steht */}
+        <Container maxWidth="xl" sx={{px: {xs: 1, sm: 3}}}>
+          {breadcrumbs && breadcrumbs.length > 0 && (
+            <BreadcrumbBar
+              breadcrumbs={breadcrumbs}
+              currentPage={title || smallTitle || ""}
+            />
+          )}
+          {title && (
+            <Typography
+              component="h1"
+              variant="h2"
+              align={align}
+              color="textPrimary"
+              // Lange zusammengesetzte Wörter (zum Beispiel «Produkterkennung»)
+              // sind in dieser Grösse breiter als ein Handy: trennen statt
+              // überlaufen (Silbentrennung über `lang="de"` in index.html)
+              sx={{
+                hyphens: "auto",
+                overflowWrap: "break-word",
+                typography: {xs: "h4", sm: "h2"},
+              }}
+            >
+              {title}
+            </Typography>
+          )}
+          {smallTitle && (
+            <Typography
+              component="h1"
+              variant="h5"
+              align="center"
+              color="textPrimary"
+              gutterBottom
+            >
+              {smallTitle}
+            </Typography>
+          )}
+          {subTitle && (
+            <Typography
+              component="h2"
+              variant="h5"
+              align={align}
+              color="textSecondary"
+              gutterBottom
+              sx={{typography: {xs: "subtitle1", sm: "h5"}}}
+            >
+              {subTitle}
+            </Typography>
+          )}
+        </Container>
       </Box>
-    </React.Fragment>
+    </>
   );
 };
 

@@ -152,7 +152,7 @@ export const HomeOngoingEvent = memo(
           {data?.mealGroups.map((group) => (
             <Box key={"ongoingMealType_" + group.mealTypeName} sx={{mb: 2}}>
               <Typography variant="subtitle2" component="h3">
-                {group.mealTypeName}
+                {TEXT.EVENT_ONGOING_MEAL(group.mealTypeName)}
               </Typography>
               <Grid container columnSpacing={2}>
                 {group.recipes.map((recipe) => (
@@ -170,7 +170,7 @@ export const HomeOngoingEvent = memo(
               </Grid>
             </Box>
           ))}
-          <EventWeather days={weatherDays} />
+          <EventWeather days={weatherDays} spread />
         </Box>
       </Card>
     );

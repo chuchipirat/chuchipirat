@@ -1,7 +1,6 @@
 import {memo, type MouseEvent} from "react";
 
 import Grid from "@mui/material/Grid";
-import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 
 import {Link as RouterLink} from "react-router";
@@ -12,6 +11,7 @@ import {EventDomain} from "../Database/Repository/EventRepository";
 import {EventCard} from "../Event/Event/eventCard";
 import {EVENTS} from "../../constants/routes";
 import {getNewestPassedEvents} from "./newestPassedEvents";
+import {HomeSectionTitle} from "./homeSectionTitle";
 
 /** Anzahl vergangener Anlässe auf der Startseite. */
 const PASSED_EVENTS_DISPLAY = 3;
@@ -40,9 +40,7 @@ export const HomePassedEvents = memo(
     return (
       <Grid container spacing={2}>
         <Grid size={12}>
-          <Typography variant="h6" component="h2">
-            {TEXT.HOME_PAST_EVENTS}
-          </Typography>
+          <HomeSectionTitle>{TEXT.HOME_PAST_EVENTS}</HomeSectionTitle>
         </Grid>
         {passedEvents.map((event) => (
           <Grid size={{xs: 12, sm: 6, md: 4}} key={"passedEvent_" + event.uid}>

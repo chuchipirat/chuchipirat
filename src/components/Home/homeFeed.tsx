@@ -23,6 +23,7 @@ import {
   FEEDS_DISPLAY as DEFAULT_VALUES_FEEDS_DISPLAY,
   FEEDS_DISPLAY_COLLAPSED as DEFAULT_VALUES_FEEDS_DISPLAY_COLLAPSED,
 } from "../../constants/defaultValues";
+import {HomeSectionTitle} from "./homeSectionTitle";
 
 /**
  * Props des Feed-Abschnitts.
@@ -70,14 +71,7 @@ export const HomeFeed = memo(
         }}
       >
         <Grid size={12}>
-          <Typography
-            align="center"
-            gutterBottom={true}
-            variant="h5"
-            component="h2"
-          >
-            {TEXT.FEED}
-          </Typography>
+          <HomeSectionTitle>{TEXT.FEED}</HomeSectionTitle>
         </Grid>
         <Grid size={12}>
           <Card sx={classes.card}>

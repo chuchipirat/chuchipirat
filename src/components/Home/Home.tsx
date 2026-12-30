@@ -218,67 +218,71 @@ export const HomePage = () => {
         title={TEXT.PAGE_TITLE_HOME(authUser.publicProfile.displayName)}
         subTitle={TEXT.PAGE_SUBTITLE_HOME}
         windowTitle={`${TEXT.APP_NAME} | Home`}
+        align="left"
       />
       <Container sx={classes.container} component="main" maxWidth="xl">
-        <Grid
-          container
-          spacing={2}
-          sx={{
-            justifyContent: "center",
-          }}
-        >
+        <Grid container spacing={4}>
           {state.systemMessages.map((systemMessage) => (
             <Grid size={12} key={`systemMessage_${systemMessage.uid}`}>
               <AlertSystemMessage systemMessage={systemMessage} />
             </Grid>
           ))}
-          {ongoingEvents.map((event) => (
-            <Grid size={12} key={"ongoingEvent_" + event.uid}>
-              <HomeOngoingEvent event={event} onCardClick={onEventClick} />
+
+          <Grid size={{xs: 12, lg: 8}}>
+            <Grid container spacing={2}>
+              {ongoingEvents.map((event) => (
+                <Grid size={12} key={"ongoingEvent_" + event.uid}>
+                  <HomeOngoingEvent event={event} onCardClick={onEventClick} />
+                </Grid>
+              ))}
+              <Grid size={12}>
+                <HomeNextEvents
+                  events={upcomingEvents}
+                  hasOngoingEvent={ongoingEvents.length > 0}
+                  isLoadingEvents={state.isLoadingEvents}
+                  hasPassedEvents={state.passedEvents.length > 0}
+                  error={state.eventsError}
+                  onCardClick={onEventClick}
+                  onCreateNewEvent={onCreateNewEvent}
+                />
+              </Grid>
+              <Grid size={12}>
+                <HomePassedEvents
+                  events={state.passedEvents}
+                  onCardClick={onEventClick}
+                />
+              </Grid>
             </Grid>
-          ))}
-          <Grid size={12}>
-            <HomeNextEvents
-              events={upcomingEvents}
-              hasOngoingEvent={ongoingEvents.length > 0}
-              isLoadingEvents={state.isLoadingEvents}
-              hasPassedEvents={state.passedEvents.length > 0}
-              error={state.eventsError}
-              onCardClick={onEventClick}
-              onCreateNewEvent={onCreateNewEvent}
-            />
           </Grid>
-          <Grid size={12}>
-            <HomePassedEvents
-              events={state.passedEvents}
-              onCardClick={onEventClick}
-            />
-          </Grid>
-          <Grid size={12}>
-            <Divider sx={{mb: "2rem"}} />
-          </Grid>
-          <Grid size={{xs: 12, sm: 4}}>
-            <HomeNewestRecipes
-              recipes={state.recipes}
-              isLoadingRecipes={state.isLoadingNewestRecipes}
-              error={state.recipesError}
-              onCardClick={onRecipeClick}
-            />
-          </Grid>
-          <Grid size={{xs: 12, sm: 4}}>
-            <HomeFeed
-              feed={state.feed}
-              isLoadingFeed={state.isLoadingFeed}
-              onListEntryClick={onFeedEntryClick}
-              showFeedExpanded={state.showFeedExpanded}
-              onToggleFeedExpanded={onToggleFeedExpanded}
-            />
-          </Grid>
-          <Grid size={{xs: 12, sm: 4}}>
-            <HomeStats
-              stats={state.stats}
-              isLoadingStats={state.isLoadingStats}
-            />
+          <Grid size={{xs: 12, lg: 4}}>
+            <Grid container spacing={2}>
+              <Grid size={12} sx={{display: {lg: "none"}}}>
+                <Divider />
+              </Grid>
+              <Grid size={12}>
+                <HomeNewestRecipes
+                  recipes={state.recipes}
+                  isLoadingRecipes={state.isLoadingNewestRecipes}
+                  error={state.recipesError}
+                  onCardClick={onRecipeClick}
+                />
+              </Grid>
+              <Grid size={12}>
+                <HomeFeed
+                  feed={state.feed}
+                  isLoadingFeed={state.isLoadingFeed}
+                  onListEntryClick={onFeedEntryClick}
+                  showFeedExpanded={state.showFeedExpanded}
+                  onToggleFeedExpanded={onToggleFeedExpanded}
+                />
+              </Grid>
+              <Grid size={12}>
+                <HomeStats
+                  stats={state.stats}
+                  isLoadingStats={state.isLoadingStats}
+                />
+              </Grid>
+            </Grid>
           </Grid>
         </Grid>
       </Container>
