@@ -106,6 +106,7 @@ export const AnalyticsEvent = {
   HOME_FEED_SHOW_MORE: "home_feed_show_more",
 
   // ── System ──
+  APP_STARTED: "app_started",
   SYSTEM_LOG_OUT_ALL_USERS: "system_log_out_all_users",
 } as const;
 
