@@ -5,10 +5,14 @@
  * URLs entfernt, um die URL-Kardinalität im Umami-Pages-Report gering
  * zu halten, sowie `getAnalyticsRole()`, welche Admin-/Community-Leader-
  * getriebene Aktionen von organischer Nutzung unterscheidbar macht.
+ * Dazu die Erkennung der Darstellung (Home-Bildschirm oder Browser) und
+ * das Ereignis `app_started`, das `initAnalytics()` nach dem Laden sendet.
  */
 import {
   normalizeAnalyticsUrl,
   getAnalyticsRole,
+  getDisplayMode,
+  initAnalytics,
   trackVirtualPageview,
 } from "../analyticsService";
 import AuthUser from "../../Session/authUser.class";
@@ -18,6 +22,26 @@ const buildAuthUser = (roles: Role[]): AuthUser => {
   const authUser = new AuthUser();
   authUser.roles = roles;
   return authUser;
+};
+
+/** Stellt nach, ob der Browser die Darstellung `standalone` meldet. */
+const mockStandaloneQuery = (isStandalone: boolean) => {
+  window.matchMedia = vi.fn((query: string) => ({
+    matches: isStandalone && query === "(display-mode: standalone)",
+  })) as unknown as typeof window.matchMedia;
+};
+
+/** Setzt `navigator.standalone`, das nur Safari auf iOS kennt. */
+const mockIosStandalone = (isStandalone: boolean) => {
+  Object.defineProperty(window.navigator, "standalone", {
+    value: isStandalone,
+    configurable: true,
+  });
+};
+
+const resetDisplayMode = () => {
+  Reflect.deleteProperty(window, "matchMedia");
+  Reflect.deleteProperty(window.navigator, "standalone");
 };
 
 describe("normalizeAnalyticsUrl", () => {
@@ -100,4 +124,76 @@ describe("getAnalyticsRole", () => {
   test("gibt 'basic' zurück, wenn nur die Basis-Rolle vorhanden ist", () => {
     expect(getAnalyticsRole(buildAuthUser([Role.basic]))).toBe("basic");
   });
+});
+
+describe("getDisplayMode", () => {
+  afterEach(resetDisplayMode);
+
+  test("gibt 'standalone' zurück, wenn die Media Query zutrifft", () => {
+    mockStandaloneQuery(true);
+    expect(getDisplayMode()).toBe("standalone");
+  });
+
+  test("gibt 'standalone' zurück, wenn nur navigator.standalone gesetzt ist", () => {
+    mockStandaloneQuery(false);
+    mockIosStandalone(true);
+    expect(getDisplayMode()).toBe("standalone");
+  });
+
+  test("gibt 'browser' zurück, wenn beides nicht zutrifft", () => {
+    mockStandaloneQuery(false);
+    mockIosStandalone(false);
+    expect(getDisplayMode()).toBe("browser");
+  });
+
+  test("gibt 'browser' zurück, wenn der Browser beides nicht kennt", () => {
+    expect(getDisplayMode()).toBe("browser");
+  });
+});
+
+describe("initAnalytics", () => {
+  const findScripts = () =>
+    document.head.querySelectorAll("script[data-website-id]");
+
+  beforeEach(() => {
+    vi.stubEnv("VITE_UMAMI_HOST", "https://umami.example.com");
+    vi.stubEnv("VITE_UMAMI_WEBSITE_ID", "test-website");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    findScripts().forEach((script) => script.remove());
+    resetDisplayMode();
+    delete window.umami;
+    delete window.chuchipiratUmamiBeforeSend;
+  });
+
+  test.each([
+    {isStandalone: true, displayMode: "standalone"},
+    {isStandalone: false, displayMode: "browser"},
+  ])(
+    "meldet nach dem Laden genau einmal app_started mit '$displayMode'",
+    ({isStandalone, displayMode}) => {
+      mockStandaloneQuery(isStandalone);
+      const track = vi.fn();
+      window.umami = {track};
+
+      initAnalytics();
+      expect(findScripts()).toHaveLength(1);
+      expect(track).not.toHaveBeenCalled();
+
+      findScripts()[0].dispatchEvent(new Event("load"));
+      expect(track.mock.calls).toEqual([["app_started", {displayMode}]]);
+    },
+  );
+
+  test.each(["VITE_UMAMI_HOST", "VITE_UMAMI_WEBSITE_ID"])(
+    "tut ohne %s nichts",
+    (variableName) => {
+      vi.stubEnv(variableName, "");
+
+      expect(() => initAnalytics()).not.toThrow();
+      expect(findScripts()).toHaveLength(0);
+    },
+  );
 });

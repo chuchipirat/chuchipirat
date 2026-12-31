@@ -5,7 +5,7 @@
  * (Custom-Event-Tracking) bereit. Kein React-Context nötig — der
  * Service ist zustandslos und kann überall importiert werden.
  */
-import {AnalyticsEventName} from "./analyticsEvents";
+import {AnalyticsEvent, AnalyticsEventName} from "./analyticsEvents";
 import AuthUser from "../Session/authUser.class";
 import {Role} from "../../constants/roles";
 
@@ -21,6 +21,12 @@ type UmamiBeforeSendPayload = {
   url?: string;
   [key: string]: unknown;
 };
+
+/**
+ * Darstellung, in der die App läuft: `standalone` vom Home-Bildschirm aus,
+ * `browser` in einem normalen Browser-Tab.
+ */
+export type DisplayMode = "standalone" | "browser";
 
 /** Umami stellt `window.umami` zur Verfügung, sobald das Script geladen ist. */
 declare global {
@@ -63,12 +69,30 @@ export function normalizeAnalyticsUrl(url: string): string {
 }
 
 /**
+ * Ermittelt, ob die App vom Home-Bildschirm oder im Browser läuft.
+ *
+ * @returns `"standalone"` vom Home-Bildschirm aus, sonst `"browser"`.
+ * @example
+ * getDisplayMode(); // "browser"
+ */
+export function getDisplayMode(): DisplayMode {
+  // Safari auf iOS kennt zusätzlich `navigator.standalone`; die Eigenschaft
+  // ist nicht standardisiert und fehlt deshalb in den DOM-Typen
+  const {standalone} = window.navigator as Navigator & {standalone?: boolean};
+  const isStandalone =
+    window.matchMedia?.("(display-mode: standalone)").matches ||
+    standalone === true;
+  return isStandalone ? "standalone" : "browser";
+}
+
+/**
  * Injiziert das Umami-Tracking-Script in den `<head>`.
  *
  * Wird einmalig beim App-Start aufgerufen (z.B. in `index.jsx`).
  * Liest Host und Website-ID aus den Vite-Umgebungsvariablen.
  * Setzt `data-domains` in PROD, damit lokale Builds nicht
  * versehentlich Events an die Produktions-Instanz senden.
+ * Meldet pro Laden der App einmal `app_started` mit der Darstellung.
  *
  * @example
  * initAnalytics(); // einmalig beim App-Start
@@ -109,6 +133,11 @@ export function initAnalytics(): void {
   if (environment === "PRD") {
     script.setAttribute("data-domains", "chuchipirat.ch");
   }
+
+  // Erst nach dem Laden melden: Vorher verwirft `trackEvent` den Aufruf
+  script.onload = () => {
+    trackEvent(AnalyticsEvent.APP_STARTED, {displayMode: getDisplayMode()});
+  };
 
   document.head.appendChild(script);
 }
