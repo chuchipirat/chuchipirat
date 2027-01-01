@@ -94,3 +94,4 @@ Consult this file when asked to refactor a file or component. For quick referenc
 - The code must be testable by unit tests
 - If unit tests are missing, create them for the refactored code
 - Database access and API calls must be mocked
+- How to write and structure tests: `testing.md`

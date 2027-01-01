@@ -9,7 +9,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {DialogReportError} from "../dialogReportError";
@@ -20,11 +19,11 @@ import {DialogReportError} from "../dialogReportError";
 
 const baseProps = {
   dialogOpen: true,
-  handleOk: jest.fn(),
-  handleClose: jest.fn(),
+  handleOk: vi.fn(),
+  handleClose: vi.fn(),
 };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 /* ===================================================================
 // ======================== Tests =====================================
@@ -47,7 +46,7 @@ describe("DialogReportError", () => {
   // 2. Submit ruft handleOk mit eingegebenem Text auf
   // ------------------------------------------ */
   test("Submit ruft handleOk mit eingegebenem Fehlertext auf", async () => {
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     render(<DialogReportError {...baseProps} handleOk={handleOk} />);
 
     // Fehlerbeschreibung eingeben
@@ -68,7 +67,7 @@ describe("DialogReportError", () => {
   // 3. Abbrechen-Button ruft handleClose auf
   // ------------------------------------------ */
   test("Abbrechen-Button ruft handleClose auf", async () => {
-    const handleClose = jest.fn();
+    const handleClose = vi.fn();
     render(<DialogReportError {...baseProps} handleClose={handleClose} />);
 
     const cancelButton = screen.getByRole("button", {name: "Abbrechen"});

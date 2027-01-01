@@ -14,14 +14,10 @@ import {
 import {Footer, Header} from "../../Shared/pdfComponents";
 import {ShoppingList,ShoppingListItem} from "./shoppingList.class";
 import {ShoppingListProperties} from "./shoppingListCollection.class";
+import {formatItemQuantity} from "./formatItemQuantity";
 
 const styles = pdfStyles;
 
-
-/** Zahlenformat für Mengenangaben (Schweizer Locale, max. 3 signifikante Stellen). */
-const QUANTITY_FORMAT = new Intl.NumberFormat("de-CH", {
-  maximumSignificantDigits: 3,
-});
 
 // Anzahl Zeilen, die pro Seite platz haben
 const LINES_PER_PAGE = {
@@ -522,9 +518,7 @@ const ShoppingListColumn = ({
         key={`itemBlockQuantity_${side}_${pageNumber}_${line}`}
       >
         <Text style={cellStyle}>
-          {Number.isNaN(entry.quantity) || !entry.quantity
-            ? ""
-            : QUANTITY_FORMAT.format(entry.quantity)}
+          {formatItemQuantity(entry.quantity)}
         </Text>
       </View>
       <View

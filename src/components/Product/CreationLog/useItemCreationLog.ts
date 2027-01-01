@@ -20,6 +20,8 @@ type UseItemCreationLogParams = {
   itemType: CreationItemType;
   /** Stelle in der App, an der der Dialog eingebunden ist. */
   origin: CreationOrigin;
+  /** Version der Prüfregeln; ohne Angabe die der alten Prüfung. */
+  rulesVersion?: number;
 };
 
 /** Was während eines offenen Vorgangs gesammelt wird. */
@@ -86,6 +88,7 @@ const toOptionalLoggableName = (name?: string | null): string | null => {
 export const useItemCreationLog = ({
   itemType,
   origin,
+  rulesVersion = LEGACY_RULES_VERSION,
 }: UseItemCreationLogParams) => {
   const database = useDatabase();
   const notebookRef = React.useRef<Notebook | null>(null);
@@ -148,7 +151,7 @@ export const useItemCreationLog = ({
         finalName: loggableFinalName,
         decision: decision,
         hints: notebook.hints,
-        rulesVersion: LEGACY_RULES_VERSION,
+        rulesVersion: rulesVersion,
         resultProductId: resultProductId ?? null,
         resultMaterialId: resultMaterialId ?? null,
         resultName: toOptionalLoggableName(resultName),
@@ -161,7 +164,7 @@ export const useItemCreationLog = ({
         }),
       );
     },
-    [database, itemType, origin],
+    [database, itemType, origin, rulesVersion],
   );
 
   return {startAttempt, recordHint, finishAttempt};

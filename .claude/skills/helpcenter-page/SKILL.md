@@ -23,7 +23,7 @@ Das Helpcenter liegt in einem **eigenen Repo**: `~/Developer/chuchipirat-helpcen
 
 ## Prüfen
 
-- App: `npx jest helpCenter --watchAll=false`
+- App: `npx vitest run helpCenter`
 - Helpcenter: `cd ~/Developer/chuchipirat-helpcenter && bundle exec jekyll build --destination /tmp/chuchipirat-helpcenter-site` (nie ohne `--destination`, sonst landet der Build im iCloud-Ordner)
 - Links mit `{% link ... %}` brechen den Build, wenn das Ziel fehlt: der Build ist deshalb die Link-Prüfung.
 

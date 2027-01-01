@@ -9,8 +9,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {PasswordStrengthMeter} from "../passwordStrengthMeter";
 
 /* ===================================================================
@@ -19,26 +17,26 @@ import {PasswordStrengthMeter} from "../passwordStrengthMeter";
 
 /** Mock fuer @zxcvbn-ts/core — gibt einen kontrollierten Score zurueck. */
 let mockScore = 0;
-jest.mock("@zxcvbn-ts/core", () => ({
-  ZxcvbnFactory: jest.fn(() => ({
-    checkAsync: jest.fn(() => Promise.resolve({score: mockScore})),
-  })),
+vi.mock("@zxcvbn-ts/core", () => ({
+  ZxcvbnFactory: vi.fn(function () {
+    return {checkAsync: vi.fn(() => Promise.resolve({score: mockScore}))};
+  }),
 }));
 
 /** Mock fuer die Sprachpakete — leere Objekte genuegen fuer Tests. */
-jest.mock("@zxcvbn-ts/language-common", () => ({
+vi.mock("@zxcvbn-ts/language-common", () => ({
   adjacencyGraphs: {},
   dictionary: {},
 }));
-jest.mock("@zxcvbn-ts/language-de", () => ({
+vi.mock("@zxcvbn-ts/language-de", () => ({
   translations: {},
   dictionary: {},
 }));
 
 /** Mock fuer useCustomStyles — gibt ein leeres Styles-Objekt zurueck. */
-jest.mock("../../../constants/styles", () => ({
+vi.mock("../../../constants/styles", () => ({
   __esModule: true,
-  default: jest.fn(() => ({})),
+  default: vi.fn(() => ({})),
 }));
 
 /* ===================================================================
@@ -60,7 +58,7 @@ const renderMeter = (password: string) => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockScore = 0;
 });
 

@@ -10,7 +10,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -27,21 +26,21 @@ const mockAuthUser = {
   email: "admin@chuchipirat.ch",
   roles: ["admin"],
 };
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({SIGN_IN_HEADER: "test-image.png"}),
   },
 }));
 
 /** Mock: UnitRepository-Methoden */
-const mockGetAllUnits = jest.fn();
-const mockCreateUnit = jest.fn();
-const mockUpdateUnit = jest.fn();
+const mockGetAllUnits = vi.fn();
+const mockCreateUnit = vi.fn();
+const mockUpdateUnit = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
@@ -50,7 +49,9 @@ const mockDatabase = {
     createUnit: mockCreateUnit,
     updateUnit: mockUpdateUnit,
   },
-} as unknown as ReturnType<typeof import("../../Database/DatabaseContext").useDatabase>;
+} as unknown as ReturnType<
+  typeof import("../../Database/DatabaseContext").useDatabase
+>;
 
 /** Testdaten: zwei Beispiel-Einheiten */
 const mockUnits = [
@@ -71,7 +72,7 @@ const renderUnitsPage = () => {
       <DatabaseContext.Provider value={mockDatabase}>
         <UnitsPage />
       </DatabaseContext.Provider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -80,7 +81,7 @@ const renderUnitsPage = () => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetAllUnits.mockResolvedValue(mockUnits);
   mockUpdateUnit.mockResolvedValue(undefined);
   mockCreateUnit.mockResolvedValue(undefined);
@@ -133,7 +134,7 @@ describe("UnitsPage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /anpassen/i})
+          screen.getByRole("button", {name: /anpassen/i}),
         ).toBeInTheDocument();
       });
     });
@@ -146,7 +147,9 @@ describe("UnitsPage", () => {
       // Bearbeitungsmodus aktivieren, dann direkt speichern ohne Änderung
       await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
       await waitFor(() =>
-        expect(screen.getByRole("button", {name: /Speichern/i})).toBeInTheDocument()
+        expect(
+          screen.getByRole("button", {name: /Speichern/i}),
+        ).toBeInTheDocument(),
       );
       await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
@@ -175,7 +178,7 @@ describe("UnitsPage", () => {
         expect(mockUpdateUnit).toHaveBeenCalledTimes(1);
         expect(mockUpdateUnit).toHaveBeenCalledWith(
           expect.objectContaining({key: "kg", name: "Kilogramm (geändert)"}),
-          mockAuthUser
+          mockAuthUser,
         );
       });
     });

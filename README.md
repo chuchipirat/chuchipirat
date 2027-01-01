@@ -30,7 +30,7 @@ Willst du als Entwickler\*in am chuchipirat mitarbeiten? Hier findest du alle n�
 | **Frontend**            | [React](https://react.dev/) 18, [TypeScript](https://www.typescriptlang.org/), [Material UI](https://mui.com/) 7   |
 | **Backend / Datenbank** | [Supabase](https://supabase.com/) (PostgreSQL, Auth, Edge Functions, Storage)                                      |
 | **Build-Tool**          | [Vite](https://vite.dev/)                                                                                          |
-| **Tests**               | [Jest](https://jestjs.io/), [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) |
+| **Tests**               | [Vitest](https://vitest.dev/), [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) |
 | **PDF-Export**          | [@react-pdf/renderer](https://react-pdf.org/)                                                                      |
 | **Fehler-Tracking**     | [Sentry](https://sentry.io)                                                                                        |
 | **Analytics**           | [Umami](https://umami.is/)                                                                                         |
@@ -115,16 +115,15 @@ chuchipirat/
 │   │   └── ...                 #   Weitere Feature-Ordner
 │   ├── constants/              # Konstanten, Routen, Styles, Enums
 │   ├── hooks/                  # Custom React Hooks
-│   └── __mocks__/              # Jest-Mocks
+│   └── test/                   # Vitest-Setup
 ├── supabase/
 │   ├── migrations/             # SQL-Migrationsdateien (Postgres)
 │   ├── volumes/functions/      # Supabase Edge Functions
 │   ├── config.toml             # Supabase-Konfiguration
 │   └── docker-compose.yml      # Docker-Setup für lokale Instanz
 ├── .env.example                # Vorlage für Umgebungsvariablen
-├── vite.config.ts              # Vite-Konfiguration
+├── vite.config.ts              # Vite- und Vitest-Konfiguration
 ├── tsconfig.json               # TypeScript-Konfiguration
-├── jest.config.json            # Jest-Konfiguration
 └── package.json                # Abhängigkeiten und Scripts
 ```
 
@@ -138,7 +137,9 @@ chuchipirat/
 | `npm run build:test`    | Build für die TEST-Umgebung                   |
 | `npm run build:prod`    | Build für die PROD-Umgebung                   |
 | `npm run preview`       | Vorschau des Production-Builds                |
-| `npm run test`          | Startet Jest im Watch-Modus mit Coverage      |
+| `npm run test`          | Startet Vitest im Watch-Modus mit Coverage    |
+| `npm run test:ui`       | Vitest-Oberfläche im Browser                  |
+| `npm run test:report`   | Testlauf mit HTML-Report und Vorschau         |
 | `npm run test:coverage` | Einmaliger Test-Durchlauf mit Coverage-Report |
 | `npm run lint`          | ESLint über alle TypeScript-Dateien           |
 

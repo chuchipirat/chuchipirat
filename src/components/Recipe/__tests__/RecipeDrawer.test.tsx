@@ -11,7 +11,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {
@@ -25,12 +24,12 @@ import AuthUser from "../../Session/authUser.class";
 // ======================== Mocks =====================================
 // =================================================================== */
 
-jest.mock("../recipe.view", () => ({
+vi.mock("../recipe.view", () => ({
   __esModule: true,
   RecipeView: () => <div data-testid="recipe-view" />,
 }));
 
-jest.mock("../recipe.edit", () => ({
+vi.mock("../recipe.edit", () => ({
   __esModule: true,
   RecipeEdit: () => <div data-testid="recipe-edit" />,
 }));
@@ -47,10 +46,10 @@ const baseProps = {
   editMode: false,
   disableFunctionality: false,
   authUser: {uid: "user-1"} as AuthUser,
-  onClose: jest.fn(),
+  onClose: vi.fn(),
 };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 /* ===================================================================
 // ======================== Tests =====================================
@@ -103,7 +102,7 @@ describe("RecipeDrawer", () => {
   // 4. Schliessen-Button ruft onClose auf
   // ------------------------------------------ */
   test("Schliessen-Button ruft onClose genau einmal auf", async () => {
-    const onClose = jest.fn();
+    const onClose = vi.fn();
     render(<RecipeDrawer {...baseProps} onClose={onClose} />);
 
     const closeButton = screen.getByRole("button", {name: /close/i});
@@ -116,7 +115,8 @@ describe("RecipeDrawer", () => {
   // 5. Ohne groupConfiguration (Admin-Kontext) — kein Absturz
   // ------------------------------------------ */
   test("Rendert ohne groupConfiguration (Admin-Kontext)", () => {
-    const {groupConfiguration: _omitted, ...propsWithoutGroup} = baseProps as any;
+    const {groupConfiguration: _omitted, ...propsWithoutGroup} =
+      baseProps as any;
 
     render(<RecipeDrawer {...propsWithoutGroup} />);
 

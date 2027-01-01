@@ -19,7 +19,7 @@ import {
   isForeignKeyViolationOn,
   toError,
 } from "../../../utils/errorUtils";
-import {AlertColor} from "@mui/material";
+import {AlertColor} from "@mui/material/Alert";
 import {
   DialogSelectMenuesForRecipeDialogValues,
   decodeSelectedMeals,
@@ -37,14 +37,16 @@ import {
   MenueCoordinates,
   MenuplanData,
 } from "../Menuplan/menuplan.types";
-import {getMealsOfMenues, getMenuesOfMeals, sortSelectedMenues} from "../Menuplan/menuplanService";
-import {ShoppingListCollection,
+import {
+  getMealsOfMenues,
+  getMenuesOfMeals,
+  sortSelectedMenues,
+} from "../Menuplan/menuplanService";
+import {
+  ShoppingListCollection,
   ShoppingListTrace,
 } from "./shoppingListCollection.class";
-import {ShoppingList,
-  ItemType,
-  ShoppingListItem,
-} from "./shoppingList.class";
+import {ShoppingList, ItemType, ShoppingListItem} from "./shoppingList.class";
 import {
   UnitConversionBasic,
   UnitConversionProducts,
@@ -58,7 +60,11 @@ import {
   useCustomDialog,
 } from "../../Shared/customDialogContext";
 import {FetchMissingDataProps, FetchMissingDataType} from "../Event/event";
-import {ItemAutocompleteProps, MaterialItem, ProductItem} from "./itemAutocomplete";
+import {
+  ItemAutocompleteProps,
+  MaterialItem,
+  ProductItem,
+} from "./itemAutocomplete";
 import {
   NEW_LIST as TEXT_NEW_LIST,
   GIVE_THE_NEW_SHOPPINGLIST_A_NAME,
@@ -85,14 +91,12 @@ import {useDatabase} from "../../Database/DatabaseContext";
 import {FeedType} from "../../Shared/feed.class";
 import {postActivityFeed} from "../../Shared/feedActivity";
 import {FieldValidationError} from "../../Shared/fieldValidation.error.class";
-import {
-  shoppingListToInsertRows,
-} from "./shoppingListAdapter";
+import {notifyMissingListItems} from "./notifyMissingListItems";
+import {shoppingListToInsertRows} from "./shoppingListAdapter";
 import {UsedRecipes} from "../UsedRecipes/usedRecipes.class";
-import {AutocompleteChangeReason} from "@mui/material";
+import {AutocompleteChangeReason} from "@mui/material/Autocomplete";
 import {trackEvent} from "../../Analytics/analyticsService";
 import {AnalyticsEvent} from "../../Analytics/analyticsEvents";
-
 
 export interface ContextMenuSelectedItemProps {
   anchor: HTMLElement | null;
@@ -194,7 +198,6 @@ enum AddItemAction {
   ADD,
 }
 
-
 interface UseShoppingListHandlersProps {
   authUser: AuthUser;
   event: Event;
@@ -232,7 +235,6 @@ interface UseShoppingListHandlersProps {
   onDispatchError: (error: Error) => void;
   onDispatchSnackbar: (severity: AlertColor, message: string) => void;
 }
-
 
 /**
  * Prüft, ob eine Einkaufsliste manuell bearbeitete Artikel enthält.
@@ -383,7 +385,6 @@ const handleDuplicateItem = async ({
   })) as SingleTextInputResult;
 };
 
-
 /**
  * Konsolidierter Hook für alle Einkaufslisten-Handler.
  *
@@ -440,7 +441,9 @@ const useShoppingListHandlers = ({
    * Lädt die vollständigen Rezepte für die angegebenen Menüs.
    */
   const loadRecipesForMenues = React.useCallback(
-    async (selectedMenues: Menue["uid"][]): Promise<{[key: string]: Recipe}> => {
+    async (
+      selectedMenues: Menue["uid"][],
+    ): Promise<{[key: string]: Recipe}> => {
       const recipeList = UsedRecipes.defineSelectedRecipes({
         selectedMenues,
         menueplan: menuplan,
@@ -453,12 +456,13 @@ const useShoppingListHandlers = ({
 
       await Promise.all(
         uniqueRecipeIds.map(async (recipeId) => {
-          const [header, ingredients, steps, recipeMaterials] = await Promise.all([
-            database.recipes.getRecipe(recipeId),
-            database.recipeIngredients.getIngredientsForRecipe(recipeId),
-            database.recipePreparationSteps.getStepsForRecipe(recipeId),
-            database.recipeMaterials.getMaterialsForRecipe(recipeId),
-          ]);
+          const [header, ingredients, steps, recipeMaterials] =
+            await Promise.all([
+              database.recipes.getRecipe(recipeId),
+              database.recipeIngredients.getIngredientsForRecipe(recipeId),
+              database.recipePreparationSteps.getStepsForRecipe(recipeId),
+              database.recipeMaterials.getMaterialsForRecipe(recipeId),
+            ]);
 
           if (header) {
             recipeMap[recipeId] = Recipe.fromRepositoryData(
@@ -499,9 +503,10 @@ const useShoppingListHandlers = ({
   // Autocomplete-Select + Blur) mit demselben veralteten `knownIds` parallel
   // speichern und die Diff-RPC beide Zeilen behält (Duplikat).
   const runningSaveRef = React.useRef<Promise<void> | null>(null);
-  const pendingSaveRef = React.useRef<{listId: string; list: ShoppingList} | null>(
-    null,
-  );
+  const pendingSaveRef = React.useRef<{
+    listId: string;
+    list: ShoppingList;
+  } | null>(null);
 
   /**
    * Speichert den gewünschten Voll-Zustand der Positionen einer Liste über die
@@ -529,7 +534,11 @@ const useShoppingListHandlers = ({
           if (lastPersistedItemIdsRef.current.size === 0) {
             lastPersistedItemIdsRef.current = new Set(getPersistedItemIds());
           }
-          const rows = shoppingListToInsertRows(saveList, saveListId, departments);
+          const rows = shoppingListToInsertRows(
+            saveList,
+            saveListId,
+            departments,
+          );
           await database.shoppingLists.saveListItems(saveListId, rows, [
             ...lastPersistedItemIdsRef.current,
           ]);
@@ -577,7 +586,10 @@ const useShoppingListHandlers = ({
    * Speichert den Header einer Liste in Supabase.
    */
   const persistCollectionHeader = React.useCallback(
-    async (listId: string, props: ShoppingListCollection["lists"][string]["properties"]) => {
+    async (
+      listId: string,
+      props: ShoppingListCollection["lists"][string]["properties"],
+    ) => {
       await database.shoppingLists.updateListHeader(listId, {
         name: props.name,
         selected_menues: props.selectedMenues,
@@ -733,7 +745,8 @@ const useShoppingListHandlers = ({
         // nicht nur den gespeicherten selectedMenues. So werden auch neue
         // Menüs berücksichtigt, die seit der letzten Generierung hinzukamen
         // (Drift-Erkennung in refreshList passt selectedMenues dann an).
-        const listProps = shoppingListCollectionToRefresh.lists[shoppingList.uid].properties;
+        const listProps =
+          shoppingListCollectionToRefresh.lists[shoppingList.uid].properties;
         const allMenuesForMeals = getMenuesOfMeals({
           menuplan: menuplan,
           meals: listProps.selectedMeals,
@@ -774,7 +787,17 @@ const useShoppingListHandlers = ({
           shoppingList.uid,
           result.shoppingListCollection.lists[shoppingList.uid].properties,
         );
-        trackEvent(AnalyticsEvent.SHOPPING_LIST_REFRESHED, {eventUid: event.uid});
+        trackEvent(AnalyticsEvent.SHOPPING_LIST_REFRESHED, {
+          eventUid: event.uid,
+        });
+
+        await notifyMissingListItems({
+          missingItems: result.missingItems,
+          activeItems: {products, materials},
+          database,
+          customDialog,
+          listKind: "shoppingList",
+        });
       } catch (error) {
         // "Die Auswahl beinhaltet keine Artikel." ist ein Nutzer-Hinweis —
         // anzeigen, aber nicht an Sentry melden.
@@ -796,6 +819,7 @@ const useShoppingListHandlers = ({
       departments,
       authUser,
       customDialog,
+      database,
       dialogSelectMenueData,
       onShoppingCollectionUpdate,
       onShoppingListUpdate,
@@ -871,22 +895,26 @@ const useShoppingListHandlers = ({
             const recipes = await loadRecipesForMenues(menueIds);
 
             // Liste generieren (reine Geschäftslogik)
-            const {shoppingList: newList, trace, shoppingListCollection: updatedCollection} =
-              ShoppingListCollection.createNewList({
-                name: userInput.input,
-                selectedMenues: menueIds,
-                selectedDepartments: departmentIds,
-                shoppingListCollection,
-                menueplan: menuplan,
-                recipes,
-                products,
-                materials,
-                departments,
-                units,
-                unitConversionBasic: unitConversionBasic!,
-                unitConversionProducts: unitConversionProducts!,
-                authUser,
-              });
+            const {
+              shoppingList: newList,
+              trace,
+              shoppingListCollection: updatedCollection,
+              missingItems,
+            } = ShoppingListCollection.createNewList({
+              name: userInput.input,
+              selectedMenues: menueIds,
+              selectedDepartments: departmentIds,
+              shoppingListCollection,
+              menueplan: menuplan,
+              recipes,
+              products,
+              materials,
+              departments,
+              units,
+              unitConversionBasic: unitConversionBasic!,
+              unitConversionProducts: unitConversionProducts!,
+              authUser,
+            });
 
             // In Supabase speichern
             const rows = shoppingListToInsertRows(newList, "", departments);
@@ -918,10 +946,15 @@ const useShoppingListHandlers = ({
             onShoppingCollectionUpdate(finalCollection);
 
             // Feed-Eintrag: Einkaufsliste erstellt — zufälliges Item auswählen
-            const allItems = Object.values(newList.list).flatMap((department) => department.items);
-            const nonEmptyItems = allItems.filter((entry) => entry.item.name && entry.quantity > 0);
+            const allItems = Object.values(newList.list).flatMap(
+              (department) => department.items,
+            );
+            const nonEmptyItems = allItems.filter(
+              (entry) => entry.item.name && entry.quantity > 0,
+            );
             if (nonEmptyItems.length > 0) {
-              const randomItem = nonEmptyItems[Math.floor(Math.random() * nonEmptyItems.length)];
+              const randomItem =
+                nonEmptyItems[Math.floor(Math.random() * nonEmptyItems.length)];
               const itemText = randomItem.unit
                 ? `${randomItem.quantity} ${randomItem.unit} ${randomItem.item.name}`
                 : `${randomItem.quantity} ${randomItem.item.name}`;
@@ -933,7 +966,10 @@ const useShoppingListHandlers = ({
                   feedType: FeedType.shoppingListCreated,
                   sourceObjectType: "event",
                   sourceObjectUid: event.uid,
-                  sourceObjectData: {randomItem: itemText, remainingCount: remaining},
+                  sourceObjectData: {
+                    randomItem: itemText,
+                    remainingCount: remaining,
+                  },
                 },
                 authUser,
                 context: "Einkaufsliste erstellt",
@@ -946,9 +982,21 @@ const useShoppingListHandlers = ({
               objectUid: createdHeader.id,
             });
             onDispatchSetSelectedListItem(createdHeader.id);
-            trackEvent(AnalyticsEvent.SHOPPING_LIST_GENERATED, {eventUid: event.uid});
+            trackEvent(AnalyticsEvent.SHOPPING_LIST_GENERATED, {
+              eventUid: event.uid,
+            });
+
+            await notifyMissingListItems({
+              missingItems,
+              activeItems: {products, materials},
+              database,
+              customDialog,
+              listKind: "shoppingList",
+            });
           } catch (error) {
-            if ((error as Error).toString().includes(TEXT_ERROR_NO_RECIPES_FOUND)) {
+            if (
+              (error as Error).toString().includes(TEXT_ERROR_NO_RECIPES_FOUND)
+            ) {
               onDispatchSnackbar("info", TEXT_ERROR_NO_RECIPES_FOUND);
             } else if (error instanceof FieldValidationError) {
               // z.B. "Die Auswahl beinhaltet keine Artikel." — Nutzer-Hinweis,
@@ -1125,8 +1173,7 @@ const useShoppingListHandlers = ({
         (menueUid) => (selectedMenuesForDialog[menueUid] = true),
       );
       selectedDepartmentsArray.forEach(
-        (departmentUid) =>
-          (selectedDepartmentsForDialog[departmentUid] = true),
+        (departmentUid) => (selectedDepartmentsForDialog[departmentUid] = true),
       );
 
       setDialogSelectMenueData({
@@ -1140,11 +1187,7 @@ const useShoppingListHandlers = ({
         selectedDepartments: selectedDepartmentsForDialog,
       }));
     },
-    [
-      shoppingListCollection,
-      menuplan,
-      onListElementSelect,
-    ],
+    [shoppingListCollection, menuplan, onListElementSelect],
   );
 
   /* ------------------------------------------
@@ -1318,11 +1361,12 @@ const useShoppingListHandlers = ({
 
           // Löschung persistieren — ohne diesen Call bleibt die Zeile in der DB
           // und taucht beim nächsten Realtime-Echo wieder auf.
-          persistListItems(updatedShoppingList!.uid, updatedShoppingList!).catch(
-            (error) => {
-              captureUnexpectedError(error);
-            },
-          );
+          persistListItems(
+            updatedShoppingList!.uid,
+            updatedShoppingList!,
+          ).catch((error) => {
+            captureUnexpectedError(error);
+          });
           break;
 
         case Action.TRACE:
@@ -1440,7 +1484,9 @@ const useShoppingListHandlers = ({
               shoppingListItem.quantity = quantity;
               break;
             default:
-              Sentry.captureMessage("ENUM unbekannt", {extra: {input: userInput.input}});
+              Sentry.captureMessage("ENUM unbekannt", {
+                extra: {input: userInput.input},
+              });
               return;
           }
           shoppingListItem.manualEdit = true;
@@ -1497,7 +1543,10 @@ const useShoppingListHandlers = ({
         );
 
         if (existingItem) {
-          if (existingItem.quantity !== quantity || existingItem.unit !== unit) {
+          if (
+            existingItem.quantity !== quantity ||
+            existingItem.unit !== unit
+          ) {
             existingItem.manualEdit = true;
             collectionNeedsUpdate = true;
           }
@@ -1534,11 +1583,13 @@ const useShoppingListHandlers = ({
 
       // Header aktualisieren falls nötig (hasManuallyAddedItems)
       if (collectionNeedsUpdate) {
-        database.shoppingLists.updateListHeader(selectedListItem!, {
-          has_manually_added_items: true,
-        }).catch((error) => {
-          captureUnexpectedError(error);
-        });
+        database.shoppingLists
+          .updateListHeader(selectedListItem!, {
+            has_manually_added_items: true,
+          })
+          .catch((error) => {
+            captureUnexpectedError(error);
+          });
       }
 
       setContextMenuSelectedItem(CONTEXT_MENU_SELECTED_ITEM_INITIAL_STATE);
@@ -1573,10 +1624,7 @@ const useShoppingListHandlers = ({
   // PDF Generation
   // ------------------------------------------ */
   const onGeneratePrintVersion = React.useCallback(() => {
-    if (
-      !selectedListItem ||
-      !shoppingListCollection.lists[selectedListItem]
-    ) {
+    if (!selectedListItem || !shoppingListCollection.lists[selectedListItem]) {
       onDispatchError(new Error(TEXT_ERROR_NO_PRODUCTS_FOUND));
       return;
     }
@@ -1656,7 +1704,9 @@ const useShoppingListHandlers = ({
       // dann NICHT mehr auf die Zeile. objectId wird dafür extra durchgereicht
       // und ist unabhängig davon, welches DOM-Element das Event ausgelöst hat.
       const rowIdentifier =
-        change.source === "textfield" ? change.event.target.id : change.objectId;
+        change.source === "textfield"
+          ? change.event.target.id
+          : change.objectId;
       const field = rowIdentifier.split("_");
       let newItem = false;
       let itemMovedToRightDepartment = false;
@@ -1746,7 +1796,10 @@ const useShoppingListHandlers = ({
             // War vorher ein Produkt/Material (Katalog-Auswahl) und wird jetzt
             // zu Freitext überschrieben: neue UID vergeben, da die alte UID
             // sonst auf einen Katalog-Eintrag verweisen würde.
-            if (item.type === ItemType.food || item.type === ItemType.material) {
+            if (
+              item.type === ItemType.food ||
+              item.type === ItemType.material
+            ) {
               item.item.uid = Utils.generateUid(10);
             }
             item.item.name = change.value;
@@ -1766,7 +1819,9 @@ const useShoppingListHandlers = ({
             )!;
           }
           if (!department) {
-            Sentry.captureMessage("Abteilung für Artikel nicht gefunden", {level: "error"});
+            Sentry.captureMessage("Abteilung für Artikel nicht gefunden", {
+              level: "error",
+            });
             return;
           }
 
@@ -1793,10 +1848,7 @@ const useShoppingListHandlers = ({
                 shoppingListItem.unit == currentItem.unit,
             );
 
-            if (
-              existingShoppingListItem?.quantity == 0 &&
-              item.quantity == 0
-            ) {
+            if (existingShoppingListItem?.quantity == 0 && item.quantity == 0) {
               shoppingList.list[department.pos].items = shoppingList.list[
                 department.pos
               ].items.filter((listItem) => listItem !== item);
@@ -1857,7 +1909,9 @@ const useShoppingListHandlers = ({
                   existingShoppingListItem.quantity = item.quantity;
                   break;
                 default:
-                  Sentry.captureMessage("ENUM unbekannt", {extra: {input: userInput.input}});
+                  Sentry.captureMessage("ENUM unbekannt", {
+                    extra: {input: userInput.input},
+                  });
                   return;
               }
 

@@ -1,13 +1,11 @@
 import React from "react";
-import {
-  Box,
-  Card,
-  CardMedia,
-  Fade,
-  Grid,
-  Slide,
-  Typography,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Card from "@mui/material/Card";
+import CardMedia from "@mui/material/CardMedia";
+import Fade from "@mui/material/Fade";
+import Grid from "@mui/material/Grid";
+import Slide from "@mui/material/Slide";
+import Typography from "@mui/material/Typography";
 
 import {useScrollReveal} from "../../hooks/useScrollReveal";
 import type {LandingFeature} from "./landingFeatures";

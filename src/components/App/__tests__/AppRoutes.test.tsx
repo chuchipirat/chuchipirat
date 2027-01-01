@@ -4,20 +4,19 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 
 /** Mock: Utils — Standardwerte für Testumgebung */
-jest.mock("../../Shared/utils.class", () => ({
+vi.mock("../../Shared/utils.class", () => ({
   Utils: {
-    isTestEnvironment: jest.fn(() => false),
-    isDevEnvironment: jest.fn(() => true),
-    isProductionEnvironment: jest.fn(() => false),
-    getEnvironment: jest.fn(() => 2),
-    isUrl: jest.fn(() => false),
-    getDomain: jest.fn(() => ""),
-    sortArray: jest.fn(({array}: {array: unknown[]}) => array),
-    generateUid: jest.fn(() => "mock-uid"),
+    isTestEnvironment: vi.fn(() => false),
+    isDevEnvironment: vi.fn(() => true),
+    isProductionEnvironment: vi.fn(() => false),
+    getEnvironment: vi.fn(() => 2),
+    isUrl: vi.fn(() => false),
+    getDomain: vi.fn(() => ""),
+    sortArray: vi.fn(({array}: {array: unknown[]}) => array),
+    generateUid: vi.fn(() => "mock-uid"),
   },
   Environment: {
     development: 0,
@@ -27,166 +26,166 @@ jest.mock("../../Shared/utils.class", () => ({
 }));
 
 // Mock Guards und Komponenten
-jest.mock("../../Session/GuardedRoute", () => ({
+vi.mock("../../Session/GuardedRoute", () => ({
   GuardedRoute: ({children}: {children: React.ReactNode}) => (
     <div data-testid="guarded-route">{children}</div>
   ),
 }));
-jest.mock("../../Session/emailVerificationGuard", () => ({
+vi.mock("../../Session/emailVerificationGuard", () => ({
   EmailVerificationGuard: ({children}: {children: React.ReactNode}) => (
     <div data-testid="email-guard">{children}</div>
   ),
 }));
-jest.mock("../../404/404", () => ({
+vi.mock("../../404/404", () => ({
   NotFoundPage: () => <div data-testid="not-found">404</div>,
 }));
 
 // Mock alle eagerly-loaded Komponenten als named exports
-jest.mock("../../Landing/Landing", () => ({
+vi.mock("../../Landing/Landing", () => ({
   LandingPage: () => <div data-testid="landing">Landing</div>,
 }));
-jest.mock("../../SignIn/signIn", () => ({
+vi.mock("../../SignIn/signIn", () => ({
   SignInPage: () => <div data-testid="signin">SignIn</div>,
 }));
-jest.mock("../../SignUp/signUp", () => ({
+vi.mock("../../SignUp/signUp", () => ({
   SignUpPage: () => <div data-testid="signup">SignUp</div>,
 }));
-jest.mock("../../AuthServiceHandler/authServiceHandler", () => ({
+vi.mock("../../AuthServiceHandler/authServiceHandler", () => ({
   AuthServiceHandlerPage: () => <div>AuthServiceHandler</div>,
 }));
-jest.mock("../../Session/noAuth", () => ({
+vi.mock("../../Session/noAuth", () => ({
   NoAuthPage: () => <div>NoAuth</div>,
 }));
-jest.mock("../../User/publicProfile", () => ({
+vi.mock("../../User/publicProfile", () => ({
   PublicProfilePage: () => <div>PublicProfile</div>,
 }));
 
 // Lazy-loaded Module — named exports passend zu routeConfig.ts
-jest.mock("../../PasswordChange/passwordChange", () => ({
+vi.mock("../../PasswordChange/passwordChange", () => ({
   PasswordChangePage: () => <div>PasswordChange</div>,
 }));
-jest.mock("../../Unit/units", () => ({
+vi.mock("../../Unit/units", () => ({
   UnitsPage: () => <div>Units</div>,
 }));
-jest.mock("../../Unit/unitConversion", () => ({
+vi.mock("../../Unit/unitConversion", () => ({
   UnitConversionPage: () => <div>UnitConversion</div>,
 }));
-jest.mock("../../Product/products", () => ({
+vi.mock("../../Product/products", () => ({
   ProductsPage: () => <div>Products</div>,
 }));
-jest.mock("../../Material/materials", () => ({
+vi.mock("../../Material/materials", () => ({
   MaterialPage: () => <div>Materials</div>,
 }));
-jest.mock("../../Department/departments", () => ({
+vi.mock("../../Department/departments", () => ({
   DepartmentsPage: () => <div>Departments</div>,
 }));
-jest.mock("../../Request/requestOverview", () => ({
+vi.mock("../../Request/requestOverview", () => ({
   RequestOverviewPage: () => <div>RequestOverview</div>,
 }));
-jest.mock("../../Home/Home", () => ({
+vi.mock("../../Home/Home", () => ({
   HomePage: () => <div>Home</div>,
 }));
-jest.mock("../../User/userProfile", () => ({
+vi.mock("../../User/userProfile", () => ({
   UserProfilePage: () => <div>UserProfile</div>,
 }));
-jest.mock("../privacyPolicy", () => ({
+vi.mock("../privacyPolicy", () => ({
   PrivacyPolicyPage: () => <div>PrivacyPolicy</div>,
 }));
-jest.mock("../termOfUse", () => ({
+vi.mock("../termOfUse", () => ({
   TermOfUsePage: () => <div>TermOfUse</div>,
 }));
-jest.mock("../../Event/Event/event", () => ({
+vi.mock("../../Event/Event/event", () => ({
   EventPage: () => <div>Event</div>,
 }));
-jest.mock("../../Event/Event/events", () => ({
+vi.mock("../../Event/Event/events", () => ({
   EventsPage: () => <div>Events</div>,
 }));
-jest.mock("../../Recipe/recipe", () => ({
+vi.mock("../../Recipe/recipe", () => ({
   RecipePage: () => <div>Recipe</div>,
 }));
-jest.mock("../../Event/Event/createNewEvent", () => ({
+vi.mock("../../Event/Event/createNewEvent", () => ({
   CreateEventPage: () => <div>CreateNewEvent</div>,
 }));
-jest.mock("../../Recipe/recipes", () => ({
+vi.mock("../../Recipe/recipes", () => ({
   RecipesPage: () => <div>Recipes</div>,
 }));
-jest.mock("../../Donate/DonatePage", () => ({
+vi.mock("../../Donate/DonatePage", () => ({
   DonatePage: () => <div>Donate</div>,
 }));
-jest.mock("../../Donate/DonationResult", () => ({
+vi.mock("../../Donate/DonationResult", () => ({
   DonationResultPage: () => <div>DonateResult</div>,
 }));
-jest.mock("../../AuthServiceHandler/passwordReset", () => ({
+vi.mock("../../AuthServiceHandler/passwordReset", () => ({
   PasswordResetPage: () => <div>PasswordReset</div>,
 }));
-jest.mock("../../Admin/system", () => ({
+vi.mock("../../Admin/system", () => ({
   __esModule: true,
   default: () => <div>System</div>,
 }));
-jest.mock("../../Admin/GlobalSettings/globalSettings", () => ({
+vi.mock("../../Admin/GlobalSettings/globalSettings", () => ({
   __esModule: true,
   default: () => <div>GlobalSettings</div>,
 }));
-jest.mock("../../Admin/SystemMessage/systemMessageOverview", () => ({
+vi.mock("../../Admin/SystemMessage/systemMessageOverview", () => ({
   __esModule: true,
   default: () => <div>SystemMessageOverview</div>,
 }));
-jest.mock("../../Admin/SystemMessage/systemMessage", () => ({
+vi.mock("../../Admin/SystemMessage/systemMessage", () => ({
   __esModule: true,
   default: () => <div>SystemMessage</div>,
 }));
-jest.mock("../../Admin/whereUsed", () => ({
+vi.mock("../../Admin/whereUsed", () => ({
   __esModule: true,
   default: () => <div>WhereUsed</div>,
 }));
-jest.mock("../../Admin/mergeItems", () => ({
+vi.mock("../../Admin/mergeItems", () => ({
   __esModule: true,
   default: () => <div>MergeItems</div>,
 }));
-jest.mock("../../Admin/convertItem", () => ({
+vi.mock("../../Admin/convertItem", () => ({
   __esModule: true,
   default: () => <div>ConvertItem</div>,
 }));
-jest.mock("../../Admin/Overview/overviewRecipes", () => ({
+vi.mock("../../Admin/Overview/overviewRecipes", () => ({
   __esModule: true,
   default: () => <div>OverviewRecipes</div>,
 }));
-jest.mock("../../Admin/Overview/overviewEvents", () => ({
+vi.mock("../../Admin/Overview/overviewEvents", () => ({
   __esModule: true,
   default: () => <div>OverviewEvents</div>,
 }));
-jest.mock("../../Admin/Overview/overviewUsers", () => ({
+vi.mock("../../Admin/Overview/overviewUsers", () => ({
   __esModule: true,
   default: () => <div>OverviewUsers</div>,
 }));
-jest.mock("../../Admin/overviewMailbox", () => ({
+vi.mock("../../Admin/overviewMailbox", () => ({
   __esModule: true,
   default: () => <div>OverviewMailbox</div>,
 }));
-jest.mock("../../Admin/Overview/overviewFeeds", () => ({
+vi.mock("../../Admin/Overview/overviewFeeds", () => ({
   __esModule: true,
   default: () => <div>OverviewFeeds</div>,
 }));
-jest.mock("../../Admin/Overview/overviewDonations", () => ({
+vi.mock("../../Admin/Overview/overviewDonations", () => ({
   OverviewDonationsPage: () => <div>OverviewDonations</div>,
 }));
-jest.mock("../../Admin/activateSupportUser", () => ({
+vi.mock("../../Admin/activateSupportUser", () => ({
   __esModule: true,
   default: () => <div>ActivateSupportUser</div>,
 }));
-jest.mock("../../Admin/mailConsole", () => ({
+vi.mock("../../Admin/mailConsole", () => ({
   __esModule: true,
   default: () => <div>MailConsole</div>,
 }));
-jest.mock("../../Admin/DataIntegrity/dataIntegrity", () => ({
+vi.mock("../../Admin/DataIntegrity/dataIntegrity", () => ({
   __esModule: true,
   default: () => <div>DataIntegrity</div>,
 }));
-jest.mock("../../Admin/CronJobs/cronJobs", () => ({
+vi.mock("../../Admin/CronJobs/cronJobs", () => ({
   __esModule: true,
   default: () => <div>CronJobs</div>,
 }));
-jest.mock("../../Admin/DonationGoals/donationGoals", () => ({
+vi.mock("../../Admin/DonationGoals/donationGoals", () => ({
   DonationGoalsPage: () => <div>DonationGoals</div>,
 }));
 

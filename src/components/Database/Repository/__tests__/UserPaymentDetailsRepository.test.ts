@@ -16,18 +16,18 @@ import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual(
-    "../../../Shared/sessionStorageHandler.class",
-  );
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -119,7 +119,7 @@ describe("UserPaymentDetailsRepository", () => {
   describe("getPaymentDetails()", () => {
     test("liest die Daten eines Benutzers über user_id", async () => {
       // findById() endet mit single() — nicht mit order() wie findMany()
-      supabaseMock.queryMock.single = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.single = vi.fn().mockResolvedValue({
         data: testRow,
         error: null,
       });
@@ -139,7 +139,7 @@ describe("UserPaymentDetailsRepository", () => {
 
     test("liefert null, wenn keine Zahlungsangaben hinterlegt sind", async () => {
       // PGRST116 = "keine Zeile gefunden" → findById() macht daraus null
-      supabaseMock.queryMock.single = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.single = vi.fn().mockResolvedValue({
         data: null,
         error: {code: "PGRST116", message: "No rows found"},
       });
@@ -148,7 +148,7 @@ describe("UserPaymentDetailsRepository", () => {
     });
 
     test("andere Fehler werden geworfen", async () => {
-      supabaseMock.queryMock.single = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.single = vi.fn().mockResolvedValue({
         data: null,
         error: {code: "42501", message: "permission denied"},
       });
@@ -164,7 +164,7 @@ describe("UserPaymentDetailsRepository", () => {
   // ------------------------------------------ */
   describe("savePaymentDetails()", () => {
     test("speichert per upsert unter authUser.uid, nicht unter details.userId", async () => {
-      supabaseMock.queryMock.single = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.single = vi.fn().mockResolvedValue({
         data: {...testRow, user_id: authUser.uid},
         error: null,
       });
@@ -186,7 +186,7 @@ describe("UserPaymentDetailsRepository", () => {
     });
 
     test("Fehler beim Speichern werden geworfen", async () => {
-      supabaseMock.queryMock.single = jest.fn().mockResolvedValue({
+      supabaseMock.queryMock.single = vi.fn().mockResolvedValue({
         data: null,
         error: {code: "23514", message: "violates check constraint"},
       });

@@ -3,19 +3,17 @@ import React, {SyntheticEvent} from "react";
 
 import {useNavigate, useLocation, useSearchParams} from "react-router";
 
-import {
-  Container,
-  Backdrop,
-  CircularProgress,
-  Tabs,
-  Tab,
-  useTheme,
-  Stack,
-  Button,
-  Typography,
-  Box,
-  SnackbarCloseReason,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Tabs from "@mui/material/Tabs";
+import Tab from "@mui/material/Tab";
+import Stack from "@mui/material/Stack";
+import Button from "@mui/material/Button";
+import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
+import {useTheme} from "@mui/material/styles";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 
 import {useCustomStyles} from "../../../constants/styles";
 
@@ -1471,10 +1469,16 @@ const EventPage = () => {
     }
   }, [activeTab]);
   React.useEffect(() => {
-    if (activeTab === EventTabs.eventInfo && !eventDraft.event.uid) {
+    // Nach dem Neuladen auf diesem Tab ist der Anlass noch unterwegs. Darum
+    // auch auf dessen UID hören, sonst bliebe das Formular leer.
+    if (
+      activeTab === EventTabs.eventInfo &&
+      state.event.uid &&
+      !eventDraft.event.uid
+    ) {
       setEventDraft(structuredClone({...eventDraft, event: state.event}));
     }
-  }, [activeTab]);
+  }, [activeTab, state.event.uid]);
   if (!authUser) {
     return null;
   }
@@ -1591,6 +1595,13 @@ const EventPage = () => {
   const onFormValidationUpdate = (errors: FormValidationFieldError[]) => {
     setEventDraft((prev) => ({...prev, formValidation: errors}));
   };
+  /**
+   * Speichert Titelbild, Kopfdaten und Zeitscheiben des Anlasses. Meldet den
+   * Erfolg erst, wenn alles gespeichert ist; bei einem Fehler zeigt die Seite
+   * stattdessen die Fehlermeldung.
+   *
+   * @param event Der geprüfte Anlass ohne leere Zeitscheiben.
+   */
   const onEventSave = async (event: Event) => {
     dispatch({type: ReducerActions.EVENT_SAVE_INIT, payload: {}});
     try {
@@ -1624,6 +1635,14 @@ const EventPage = () => {
         formValidation: [],
       }));
       dispatch({type: ReducerActions.EVENT_SAVE_SUCCESS, payload: {}});
+      // Erst hier melden: Vorher ist nicht klar, ob das Speichern gelingt
+      dispatch({
+        type: ReducerActions.SNACKBAR_SHOW,
+        payload: {
+          severity: "success",
+          message: TEXT_EVENT_SAVE_SUCCESS(event.name),
+        },
+      });
     } catch (error) {
       Sentry.captureException(error);
       dispatch({type: ReducerActions.GENERIC_ERROR, payload: error as Error});
@@ -1708,13 +1727,6 @@ const EventPage = () => {
 
     onMenuplanUpdate(updatedMenuplan);
     onEventSave(preparedEvent);
-    dispatch({
-      type: ReducerActions.SNACKBAR_SHOW,
-      payload: {
-        severity: "success",
-        message: TEXT_EVENT_SAVE_SUCCESS(preparedEvent.name),
-      },
-    });
   };
 
   /**
@@ -2276,14 +2288,18 @@ const EventPage = () => {
             </HighlightedMenueContext.Provider>
           ) : activeTab == EventTabs.quantityCalculation ? (
             <Container>
-              <EventGroupConfigurationPage
-                authUser={authUser}
-                event={state.event}
-                groupConfiguration={state.groupConfig}
-                // onConfirm=(()=>())
-                // onCancel=(()=>())
-                onGroupConfigurationUpdate={onGroupConfigurationUpdate}
-              />
+              {/* Die Seite übernimmt die Gruppen nur beim Öffnen. Ohne geladene
+                  Gruppen (leere UID) bliebe sie leer. */}
+              {state.groupConfig.uid && (
+                <EventGroupConfigurationPage
+                  authUser={authUser}
+                  event={state.event}
+                  groupConfiguration={state.groupConfig}
+                  // onConfirm=(()=>())
+                  // onCancel=(()=>())
+                  onGroupConfigurationUpdate={onGroupConfigurationUpdate}
+                />
+              )}
             </Container>
           ) : activeTab == EventTabs.usedRecipes ? (
             <Container>
@@ -2347,66 +2363,68 @@ const EventPage = () => {
             </Container>
           ) : (
             <Container>
-              <Stack spacing={2}>
-                <EventInfoPage
-                  event={eventDraft.event}
-                  localPicture={eventDraft.localPicture}
-                  formValidation={eventDraft.formValidation}
-                  database={database}
-                  authUser={authUser}
-                  onUpdateEvent={onEventUpdate}
-                  onUpdatePicture={onEventPictureUpdate}
-                  onFormValidationUpdate={onFormValidationUpdate}
-                />
-                {state.event != eventDraft.event && (
-                  <Box
-                    component="div"
-                    sx={{
-                      display: "flex",
-                      justifyContent: {xs: "stretch", sm: "flex-end"},
-                      flexDirection: {xs: "column", sm: "row"},
-                      alignItems: {xs: "stretch", sm: "center"},
-                      gap: 2,
-                    }}
-                  >
-                    <Button
-                      sx={classes.deleteButton}
-                      variant="outlined"
-                      onClick={onEventDelete}
-                      fullWidth
+              {eventDraft.event.uid && (
+                <Stack spacing={2}>
+                  <EventInfoPage
+                    event={eventDraft.event}
+                    localPicture={eventDraft.localPicture}
+                    formValidation={eventDraft.formValidation}
+                    database={database}
+                    authUser={authUser}
+                    onUpdateEvent={onEventUpdate}
+                    onUpdatePicture={onEventPictureUpdate}
+                    onFormValidationUpdate={onFormValidationUpdate}
+                  />
+                  {state.event != eventDraft.event && (
+                    <Box
+                      component="div"
+                      sx={{
+                        display: "flex",
+                        justifyContent: {xs: "stretch", sm: "flex-end"},
+                        flexDirection: {xs: "column", sm: "row"},
+                        alignItems: {xs: "stretch", sm: "center"},
+                        gap: 2,
+                      }}
                     >
-                      {TEXT_DELETE_EVENT}
-                    </Button>
+                      <Button
+                        sx={classes.deleteButton}
+                        variant="outlined"
+                        onClick={onEventDelete}
+                        fullWidth
+                      >
+                        {TEXT_DELETE_EVENT}
+                      </Button>
 
-                    <Button
-                      variant="outlined"
-                      color="primary"
-                      fullWidth
-                      onClick={onEventConsistencyCheck}
-                    >
-                      {TEXT_CONSISTENCY_CHECK}
-                    </Button>
+                      <Button
+                        variant="outlined"
+                        color="primary"
+                        fullWidth
+                        onClick={onEventConsistencyCheck}
+                      >
+                        {TEXT_CONSISTENCY_CHECK}
+                      </Button>
 
-                    <Button
-                      variant="outlined"
-                      color="primary"
-                      onClick={onEventDiscardChanges}
-                      fullWidth
-                    >
-                      {TEXT_DISCARD_CHANGES}
-                    </Button>
+                      <Button
+                        variant="outlined"
+                        color="primary"
+                        onClick={onEventDiscardChanges}
+                        fullWidth
+                      >
+                        {TEXT_DISCARD_CHANGES}
+                      </Button>
 
-                    <Button
-                      variant="contained"
-                      color="primary"
-                      onClick={onEventSaveChanges}
-                      fullWidth
-                    >
-                      {TEXT_SAVE}
-                    </Button>
-                  </Box>
-                )}
-              </Stack>
+                      <Button
+                        variant="contained"
+                        color="primary"
+                        onClick={onEventSaveChanges}
+                        fullWidth
+                      >
+                        {TEXT_SAVE}
+                      </Button>
+                    </Box>
+                  )}
+                </Stack>
+              )}
             </Container>
           )}
         </EventMasterDataContext.Provider>

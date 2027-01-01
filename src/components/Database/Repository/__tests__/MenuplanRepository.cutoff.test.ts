@@ -10,9 +10,9 @@ import * as Sentry from "@sentry/react";
 import {MenuplanRepository} from "../MenuplanRepository";
 import {createSupabaseMock} from "../__mocks__/supabaseMock";
 
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
-  addBreadcrumb: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
+  addBreadcrumb: vi.fn(),
 }));
 
 describe("MenuplanRepository — Cutoff-Zeiten und Datumsbereich-Abfragen", () => {
@@ -20,7 +20,7 @@ describe("MenuplanRepository — Cutoff-Zeiten und Datumsbereich-Abfragen", () =
   let supabaseMock: ReturnType<typeof createSupabaseMock>;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     supabaseMock = createSupabaseMock();
     repo = new MenuplanRepository();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -44,9 +44,18 @@ describe("MenuplanRepository — Cutoff-Zeiten und Datumsbereich-Abfragen", () =
       );
 
       expect(supabaseMock.client.from).toHaveBeenCalledWith("event_meals");
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("event_id", "event-1");
-      expect(supabaseMock.queryMock.gte).toHaveBeenCalledWith("meal_date", "2026-08-01");
-      expect(supabaseMock.queryMock.lte).toHaveBeenCalledWith("meal_date", "2026-08-03");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "event_id",
+        "event-1",
+      );
+      expect(supabaseMock.queryMock.gte).toHaveBeenCalledWith(
+        "meal_date",
+        "2026-08-01",
+      );
+      expect(supabaseMock.queryMock.lte).toHaveBeenCalledWith(
+        "meal_date",
+        "2026-08-03",
+      );
       expect(result).toEqual(new Set(["meal-1", "meal-2"]));
     });
 
@@ -85,7 +94,12 @@ describe("MenuplanRepository — Cutoff-Zeiten und Datumsbereich-Abfragen", () =
     test("laedt und mappt alle Cutoff-Zeiten sortiert", async () => {
       supabaseMock.queryMock.order.mockResolvedValue({
         data: [
-          {id: "c1", names: ["Zmorge", "Zmorgen", "Frühstück"], cutoff_time: "10:00", sort_order: 1},
+          {
+            id: "c1",
+            names: ["Zmorge", "Zmorgen", "Frühstück"],
+            cutoff_time: "10:00",
+            sort_order: 1,
+          },
           {id: "c2", names: ["Zmittag"], cutoff_time: "14:00", sort_order: 2},
         ],
         error: null,
@@ -93,9 +107,16 @@ describe("MenuplanRepository — Cutoff-Zeiten und Datumsbereich-Abfragen", () =
 
       const result = await repo.getCutoffTimes();
 
-      expect(supabaseMock.client.from).toHaveBeenCalledWith("meal_type_cutoff_times");
+      expect(supabaseMock.client.from).toHaveBeenCalledWith(
+        "meal_type_cutoff_times",
+      );
       expect(result).toEqual([
-        {id: "c1", names: ["Zmorge", "Zmorgen", "Frühstück"], cutoffTime: "10:00", sortOrder: 1},
+        {
+          id: "c1",
+          names: ["Zmorge", "Zmorgen", "Frühstück"],
+          cutoffTime: "10:00",
+          sortOrder: 1,
+        },
         {id: "c2", names: ["Zmittag"], cutoffTime: "14:00", sortOrder: 2},
       ]);
     });
@@ -106,7 +127,9 @@ describe("MenuplanRepository — Cutoff-Zeiten und Datumsbereich-Abfragen", () =
         error: {message: "DB Fehler"},
       });
 
-      await expect(repo.getCutoffTimes()).rejects.toEqual({message: "DB Fehler"});
+      await expect(repo.getCutoffTimes()).rejects.toEqual({
+        message: "DB Fehler",
+      });
       expect(Sentry.captureException).toHaveBeenCalledTimes(1);
     });
 
@@ -130,7 +153,12 @@ describe("MenuplanRepository — Cutoff-Zeiten und Datumsbereich-Abfragen", () =
   describe("createCutoffTime()", () => {
     test("erstellt eine neue Cutoff-Zeit mit mehreren Synonymen", async () => {
       supabaseMock.queryMock.single.mockResolvedValue({
-        data: {id: "new-id", names: ["Zvieri", "Znüni"], cutoff_time: "16:00", sort_order: 3},
+        data: {
+          id: "new-id",
+          names: ["Zvieri", "Znüni"],
+          cutoff_time: "16:00",
+          sort_order: 3,
+        },
         error: null,
       });
 

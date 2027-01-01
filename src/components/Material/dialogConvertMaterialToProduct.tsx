@@ -5,21 +5,19 @@
  * Diät, Allergene), bevor die Konvertierung via RPC ausgeführt wird.
  */
 import React from "react";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  FormControl,
-  FormControlLabel,
-  FormLabel,
-  FormGroup,
-  RadioGroup,
-  Radio,
-  Checkbox,
-  CircularProgress,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
+import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormLabel from "@mui/material/FormLabel";
+import FormGroup from "@mui/material/FormGroup";
+import RadioGroup from "@mui/material/RadioGroup";
+import Radio from "@mui/material/Radio";
+import Checkbox from "@mui/material/Checkbox";
+import CircularProgress from "@mui/material/CircularProgress";
 import Grid from "@mui/material/Grid";
 
 import {Material} from "./material.types";
@@ -29,10 +27,8 @@ import {Unit, UnitDimension} from "../Unit/unit.class";
 import {DepartmentAutocomplete} from "../Department/departmentAutocomplete";
 import {UnitAutocomplete} from "../Unit/unitAutocomplete";
 import {useDatabase} from "../Database/DatabaseContext";
-import {AutocompleteChangeReason} from "@mui/material";
-import {
-  CONVERT_TO_PRODUCT as TEXT_CONVERT_TO_PRODUCT,
-} from "../../constants/text/materialQa";
+import {AutocompleteChangeReason} from "@mui/material/Autocomplete";
+import {CONVERT_TO_PRODUCT as TEXT_CONVERT_TO_PRODUCT} from "../../constants/text/materialQa";
 import {
   INTOLERANCES as TEXT_INTOLERANCES,
   HAS_LACTOSE as TEXT_HAS_LACTOSE,
@@ -141,12 +137,15 @@ export const DialogConvertMaterialToProduct = ({
     }
   };
 
-  const handleAllergenChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    const updated = {...dietProperties, allergens: [...dietProperties.allergens]};
+  const handleAllergenChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const updated = {
+      ...dietProperties,
+      allergens: [...dietProperties.allergens],
+    };
     const allergen =
-      event.target.id === "containsLactose" ? Allergen.Lactose : Allergen.Gluten;
+      event.target.id === "containsLactose"
+        ? Allergen.Lactose
+        : Allergen.Gluten;
 
     if (event.target.checked) {
       updated.allergens.push(allergen);

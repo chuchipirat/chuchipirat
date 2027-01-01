@@ -44,29 +44,27 @@ import type {
   Menues,
   MenuplanObjectStructure,
 } from "../menuplan.types";
-import {
-  PlanedDiet,
-  PlanedIntolerances,
-  GoodsPlanMode,
-} from "../menuplan.types";
+import {PlanedDiet, PlanedIntolerances, GoodsPlanMode} from "../menuplan.types";
 import {RecipeType} from "../../../Recipe/recipe.class";
-import {RecipeShort, createEmptyRecipeShort} from "../../../Recipe/recipe.types";
+import {
+  RecipeShort,
+  createEmptyRecipeShort,
+} from "../../../Recipe/recipe.types";
 import {EventGroupConfiguration} from "../../GroupConfiguration/groupConfiguration.class";
 import {Event} from "../../Event/event.class";
-
 
 let uuidCounter = 0;
 
 beforeEach(() => {
   uuidCounter = 0;
-  jest.spyOn(crypto, "randomUUID").mockImplementation(() => {
+  vi.spyOn(crypto, "randomUUID").mockImplementation(() => {
     uuidCounter++;
     return `uuid-${uuidCounter}` as `${string}-${string}-${string}-${string}-${string}`;
   });
 });
 
 afterEach(() => {
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
 });
 
 /**
@@ -335,7 +333,13 @@ describe("addMealType", () => {
     const newMealType: MealType = {uid: "mt-x", name: "Zvieri"};
 
     // Erster Aufruf
-    addMealType({mealType: newMealType, mealTypes, meals: {}, menues: {}, dates: []});
+    addMealType({
+      mealType: newMealType,
+      mealTypes,
+      meals: {},
+      menues: {},
+      dates: [],
+    });
     // Ursprungsstruktur bleibt unangetastet
     expect(mealTypes.order).toEqual([]);
 
@@ -452,7 +456,7 @@ describe("findMealOfMenu", () => {
   it("sollte einen Fehler werfen, wenn kein Meal gefunden wird", () => {
     const mp = buildPopulatedMenuplan();
     expect(() =>
-      findMealOfMenu({menueUid: "nonexistent", meals: mp.meals})
+      findMealOfMenu({menueUid: "nonexistent", meals: mp.meals}),
     ).toThrow("No Meal found for Menu nonexistent");
   });
 });
@@ -485,19 +489,48 @@ describe("buildMealPlanForRecipe", () => {
     mp.mealRecipes = {
       "mr-1": {
         uid: "mr-1",
-        recipe: {recipeUid: "recipe-a", name: "Rösti", type: RecipeType.public, createdFromUid: ""},
-        plan: [{diet: PlanedDiet.ALL, intolerance: PlanedIntolerances.ALL, factor: 1, totalPortions: 10}],
+        recipe: {
+          recipeUid: "recipe-a",
+          name: "Rösti",
+          type: RecipeType.public,
+          createdFromUid: "",
+        },
+        plan: [
+          {
+            diet: PlanedDiet.ALL,
+            intolerance: PlanedIntolerances.ALL,
+            factor: 1,
+            totalPortions: 10,
+          },
+        ],
         totalPortions: 10,
       },
       "mr-2": {
         uid: "mr-2",
-        recipe: {recipeUid: "recipe-a", name: "Rösti", type: RecipeType.public, createdFromUid: ""},
-        plan: [{diet: PlanedDiet.ALL, intolerance: PlanedIntolerances.ALL, factor: 1, totalPortions: 5}],
+        recipe: {
+          recipeUid: "recipe-a",
+          name: "Rösti",
+          type: RecipeType.public,
+          createdFromUid: "",
+        },
+        plan: [
+          {
+            diet: PlanedDiet.ALL,
+            intolerance: PlanedIntolerances.ALL,
+            factor: 1,
+            totalPortions: 5,
+          },
+        ],
         totalPortions: 5,
       },
       "mr-3": {
         uid: "mr-3",
-        recipe: {recipeUid: "recipe-b", name: "Anderes Rezept", type: RecipeType.public, createdFromUid: ""},
+        recipe: {
+          recipeUid: "recipe-b",
+          name: "Anderes Rezept",
+          type: RecipeType.public,
+          createdFromUid: "",
+        },
         plan: [],
         totalPortions: 0,
       },
@@ -982,8 +1015,18 @@ describe("getEventDateList", () => {
   it("sollte mehrere Zeitscheiben korrekt zusammenführen", () => {
     const event = buildEvent({
       dates: [
-        {uid: "d1", pos: 1, from: new Date(2026, 2, 10), to: new Date(2026, 2, 11)},
-        {uid: "d2", pos: 2, from: new Date(2026, 2, 15), to: new Date(2026, 2, 16)},
+        {
+          uid: "d1",
+          pos: 1,
+          from: new Date(2026, 2, 10),
+          to: new Date(2026, 2, 11),
+        },
+        {
+          uid: "d2",
+          pos: 2,
+          from: new Date(2026, 2, 15),
+          to: new Date(2026, 2, 16),
+        },
       ],
     });
 
@@ -1000,7 +1043,12 @@ describe("getEventDateList", () => {
   it("sollte leere (Epoch-)Datumseinträge ignorieren", () => {
     const event = buildEvent({
       dates: [
-        {uid: "d1", pos: 1, from: new Date(2026, 2, 10), to: new Date(2026, 2, 10)},
+        {
+          uid: "d1",
+          pos: 1,
+          from: new Date(2026, 2, 10),
+          to: new Date(2026, 2, 10),
+        },
         {uid: "d2", pos: 2, from: new Date(0), to: new Date(0)},
       ],
     });
@@ -1017,7 +1065,12 @@ describe("getEventDateList", () => {
     // müssen übereinstimmen, auch mit Lücke und Platzhalter-Zeitscheibe.
     const dateSlices = [
       {uid: "d1", pos: 1, from: new Date(2026, 6, 6), to: new Date(2026, 6, 8)},
-      {uid: "d2", pos: 2, from: new Date(2026, 6, 10), to: new Date(2026, 6, 12)},
+      {
+        uid: "d2",
+        pos: 2,
+        from: new Date(2026, 6, 10),
+        to: new Date(2026, 6, 12),
+      },
       {uid: "d3", pos: 3, from: new Date(1970, 0, 1), to: new Date(1970, 0, 1)},
     ];
     const event = buildEvent({dates: dateSlices});
@@ -1032,13 +1085,23 @@ describe("adjustMenuplanWithNewDays", () => {
     const mp = buildPopulatedMenuplan();
     const existingEvent = buildEvent({
       dates: [
-        {uid: "d1", pos: 1, from: new Date(2026, 2, 10), to: new Date(2026, 2, 11)},
+        {
+          uid: "d1",
+          pos: 1,
+          from: new Date(2026, 2, 10),
+          to: new Date(2026, 2, 11),
+        },
       ],
     });
     // Tag 12 kommt dazu
     const newEvent = buildEvent({
       dates: [
-        {uid: "d1", pos: 1, from: new Date(2026, 2, 10), to: new Date(2026, 2, 12)},
+        {
+          uid: "d1",
+          pos: 1,
+          from: new Date(2026, 2, 10),
+          to: new Date(2026, 2, 12),
+        },
       ],
     });
 
@@ -1052,7 +1115,7 @@ describe("adjustMenuplanWithNewDays", () => {
 
     // Neue Meals für Tag 12 (2 MealTypes × 1 neuer Tag = 2 neue Meals)
     const newMeals = Object.values(result.meals).filter(
-      (meal) => meal.date === "2026-03-12"
+      (meal) => meal.date === "2026-03-12",
     );
     expect(newMeals).toHaveLength(2);
 
@@ -1082,13 +1145,23 @@ describe("adjustMenuplanWithNewDays", () => {
 
     const existingEvent = buildEvent({
       dates: [
-        {uid: "d1", pos: 1, from: new Date(2026, 2, 10), to: new Date(2026, 2, 11)},
+        {
+          uid: "d1",
+          pos: 1,
+          from: new Date(2026, 2, 10),
+          to: new Date(2026, 2, 11),
+        },
       ],
     });
     // Tag 11 entfällt
     const newEvent = buildEvent({
       dates: [
-        {uid: "d1", pos: 1, from: new Date(2026, 2, 10), to: new Date(2026, 2, 10)},
+        {
+          uid: "d1",
+          pos: 1,
+          from: new Date(2026, 2, 10),
+          to: new Date(2026, 2, 10),
+        },
       ],
     });
 
@@ -1122,12 +1195,22 @@ describe("adjustMenuplanWithNewDays", () => {
 
     const existingEvent = buildEvent({
       dates: [
-        {uid: "d1", pos: 1, from: new Date(2026, 2, 10), to: new Date(2026, 2, 11)},
+        {
+          uid: "d1",
+          pos: 1,
+          from: new Date(2026, 2, 10),
+          to: new Date(2026, 2, 11),
+        },
       ],
     });
     const newEvent = buildEvent({
       dates: [
-        {uid: "d1", pos: 1, from: new Date(2026, 2, 10), to: new Date(2026, 2, 10)},
+        {
+          uid: "d1",
+          pos: 1,
+          from: new Date(2026, 2, 10),
+          to: new Date(2026, 2, 10),
+        },
       ],
     });
 
@@ -1505,14 +1588,29 @@ describe("adjustMenuplanWithNewDays (Randfälle)", () => {
     const mp = buildPopulatedMenuplan();
     const existingEvent = buildEvent({
       dates: [
-        {uid: "d1", pos: 1, from: new Date(2026, 2, 10), to: new Date(2026, 2, 11)},
+        {
+          uid: "d1",
+          pos: 1,
+          from: new Date(2026, 2, 10),
+          to: new Date(2026, 2, 11),
+        },
       ],
     });
     // Zweite Zeitscheibe hinzufügen
     const newEvent = buildEvent({
       dates: [
-        {uid: "d1", pos: 1, from: new Date(2026, 2, 10), to: new Date(2026, 2, 11)},
-        {uid: "d2", pos: 2, from: new Date(2026, 2, 15), to: new Date(2026, 2, 15)},
+        {
+          uid: "d1",
+          pos: 1,
+          from: new Date(2026, 2, 10),
+          to: new Date(2026, 2, 11),
+        },
+        {
+          uid: "d2",
+          pos: 2,
+          from: new Date(2026, 2, 15),
+          to: new Date(2026, 2, 15),
+        },
       ],
     });
 
@@ -1527,9 +1625,65 @@ describe("adjustMenuplanWithNewDays (Randfälle)", () => {
 
     // Neue Meals für Tag 15
     const newMeals = Object.values(result.meals).filter(
-      (meal) => meal.date === "2026-03-15"
+      (meal) => meal.date === "2026-03-15",
     );
     expect(newMeals).toHaveLength(2); // 2 MealTypes
+  });
+
+  it("sollte beim zweiten Versuch keine Mahlzeit doppelt anlegen und fehlende ergänzen", () => {
+    const existingEvent = buildEvent({
+      dates: [
+        {
+          uid: "d1",
+          pos: 1,
+          from: new Date(2026, 2, 10),
+          to: new Date(2026, 2, 11),
+        },
+      ],
+    });
+    const newEvent = buildEvent({
+      dates: [
+        {
+          uid: "d1",
+          pos: 1,
+          from: new Date(2026, 2, 10),
+          to: new Date(2026, 2, 12),
+        },
+      ],
+    });
+    // Erster Versuch: Menüplan gespeichert, Zeitscheiben nicht. Das Event
+    // kennt den neuen Tag darum noch nicht, der Menüplan schon.
+    const firstAttempt = adjustMenuplanWithNewDays({
+      menuplan: buildPopulatedMenuplan(),
+      existingEvent,
+      newEvent,
+    });
+
+    const secondAttempt = adjustMenuplanWithNewDays({
+      menuplan: firstAttempt,
+      existingEvent,
+      newEvent,
+    });
+    expect(secondAttempt.meals).toEqual(firstAttempt.meals);
+    expect(secondAttempt.menues).toEqual(firstAttempt.menues);
+
+    // Fehlt am neuen Tag nur eine Mahlzeit, kommt genau diese dazu
+    const [missingMeal, keptMeal] = Object.values(firstAttempt.meals).filter(
+      (meal) => meal.date === "2026-03-12",
+    );
+    delete firstAttempt.meals[missingMeal.uid];
+    const completed = Object.values(
+      adjustMenuplanWithNewDays({
+        menuplan: firstAttempt,
+        existingEvent,
+        newEvent,
+      }).meals,
+    ).filter((meal) => meal.date === "2026-03-12");
+    expect(completed).toHaveLength(2);
+    expect(completed).toContainEqual(keptMeal);
+    expect(completed.map((meal) => meal.mealType)).toContain(
+      missingMeal.mealType,
+    );
   });
 
   it("sollte Notizen, die einem gelöschten Menü zugeordnet sind, entfernen", () => {
@@ -1543,13 +1697,23 @@ describe("adjustMenuplanWithNewDays (Randfälle)", () => {
 
     const existingEvent = buildEvent({
       dates: [
-        {uid: "d1", pos: 1, from: new Date(2026, 2, 10), to: new Date(2026, 2, 11)},
+        {
+          uid: "d1",
+          pos: 1,
+          from: new Date(2026, 2, 10),
+          to: new Date(2026, 2, 11),
+        },
       ],
     });
     // Tag 11 entfällt → menue-3 wird gelöscht
     const newEvent = buildEvent({
       dates: [
-        {uid: "d1", pos: 1, from: new Date(2026, 2, 10), to: new Date(2026, 2, 10)},
+        {
+          uid: "d1",
+          pos: 1,
+          from: new Date(2026, 2, 10),
+          to: new Date(2026, 2, 10),
+        },
       ],
     });
 
@@ -1578,11 +1742,29 @@ describe("createMealRecipe (Randfälle)", () => {
     const recipe = buildRecipeShort();
     const plan = {
       "diet-1": {
-        "intol-1": {active: true, factor: "1", portions: 8, total: 8, diet: "diet-1"},
-        "intol-2": {active: true, factor: "2", portions: 2, total: 4, diet: "diet-1"},
+        "intol-1": {
+          active: true,
+          factor: "1",
+          portions: 8,
+          total: 8,
+          diet: "diet-1",
+        },
+        "intol-2": {
+          active: true,
+          factor: "2",
+          portions: 2,
+          total: 4,
+          diet: "diet-1",
+        },
       },
       "diet-2": {
-        "intol-1": {active: true, factor: "1", portions: 4, total: 4, diet: "diet-2"},
+        "intol-1": {
+          active: true,
+          factor: "1",
+          portions: 4,
+          total: 4,
+          diet: "diet-2",
+        },
       },
     };
 

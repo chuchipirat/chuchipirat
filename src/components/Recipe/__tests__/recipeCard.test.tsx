@@ -10,7 +10,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {RecipeCard, RecipeCardLoading} from "../recipeCard";
@@ -23,11 +22,11 @@ import {Allergen, Diet} from "../../Product/product.types";
 // =================================================================== */
 
 /** Mock: useCustomStyles — gibt ein leeres Styles-Objekt zurueck. */
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({})),
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({})),
 }));
 
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({
       CARD_PLACEHOLDER_MEDIA: "/placeholder.jpg",
@@ -35,10 +34,10 @@ jest.mock("../../../constants/imageRepository", () => ({
   },
 }));
 
-jest.mock("../../Shared/utils.class", () => ({
+vi.mock("../../Shared/utils.class", () => ({
   Utils: {
-    isUrl: jest.fn(() => false),
-    getDomain: jest.fn(() => "example.com"),
+    isUrl: vi.fn(() => false),
+    getDomain: vi.fn(() => "example.com"),
   },
 }));
 
@@ -59,10 +58,10 @@ const mockRecipe: RecipeShort = {
 
 const baseProps = {
   recipe: mockRecipe,
-  onCardClick: jest.fn(),
+  onCardClick: vi.fn(),
 };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 /* ===================================================================
 // ======================== Tests =====================================
@@ -79,9 +78,7 @@ describe("RecipeCard", () => {
     expect(screen.getByText("Älplermagronen")).toBeInTheDocument();
 
     // CardMedia rendert ein img-Element mit dem Rezeptbild
-    const cardMedia = document.querySelector(
-      `img[title="Älplermagronen"]`,
-    );
+    const cardMedia = document.querySelector(`img[title="Älplermagronen"]`);
     if (cardMedia) {
       expect(cardMedia).toHaveAttribute("src", mockRecipe.pictureSrc);
     } else {
@@ -109,12 +106,10 @@ describe("RecipeCard", () => {
   // 3. Klick auf die Karte ruft onCardClick auf
   // ------------------------------------------ */
   test("Ruft onCardClick auf wenn auf die Karte geklickt wird", async () => {
-    const onCardClick = jest.fn();
+    const onCardClick = vi.fn();
     render(<RecipeCard {...baseProps} onCardClick={onCardClick} />);
 
-    const actionArea = document.getElementById(
-      "recipeCardActionArea_recipe-1",
-    );
+    const actionArea = document.getElementById("recipeCardActionArea_recipe-1");
     expect(actionArea).toBeInTheDocument();
 
     await userEvent.click(actionArea!);
@@ -137,10 +132,8 @@ describe("RecipeCard", () => {
   // 5. FAB-Button ruft onFabButtonClick auf
   // ------------------------------------------ */
   test("Ruft onFabButtonClick auf wenn FAB geklickt wird", async () => {
-    const onFabButtonClick = jest.fn();
-    render(
-      <RecipeCard {...baseProps} onFabButtonClick={onFabButtonClick} />,
-    );
+    const onFabButtonClick = vi.fn();
+    render(<RecipeCard {...baseProps} onFabButtonClick={onFabButtonClick} />);
 
     const fabButton = document.getElementById("recipeCardFab_recipe-1");
     expect(fabButton).toBeInTheDocument();

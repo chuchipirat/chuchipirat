@@ -8,29 +8,27 @@
 import React from "react";
 import {useNavigate} from "react-router";
 
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Alert,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Divider,
-  Typography,
-  TextField,
-  Link,
-  Avatar,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemAvatar,
-  Step,
-  StepLabel,
-  Stepper,
-} from "@mui/material";
+import Accordion from "@mui/material/Accordion";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import AccordionSummary from "@mui/material/AccordionSummary";
+import Alert from "@mui/material/Alert";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
+import Divider from "@mui/material/Divider";
+import Typography from "@mui/material/Typography";
+import TextField from "@mui/material/TextField";
+import Link from "@mui/material/Link";
+import Avatar from "@mui/material/Avatar";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemText from "@mui/material/ListItemText";
+import ListItemAvatar from "@mui/material/ListItemAvatar";
+import Step from "@mui/material/Step";
+import StepLabel from "@mui/material/StepLabel";
+import Stepper from "@mui/material/Stepper";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import AssignmentIndIcon from "@mui/icons-material/AssignmentInd";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -78,7 +76,10 @@ import {USER_PUBLIC_PROFILE as ROUTES_USER_PUBLIC_PROFILE} from "../../constants
 import {Action} from "../../constants/actions";
 
 import {Request, RequestStatus, RequestAction} from "./request.class";
-import {RequestDomain, ChangeLogEntry} from "../Database/Repository/RequestRepository";
+import {
+  RequestDomain,
+  ChangeLogEntry,
+} from "../Database/Repository/RequestRepository";
 import {RequestCommentDomain} from "../Database/Repository/RequestCommentRepository";
 import AuthUser from "../Session/authUser.class";
 import {Role} from "../../constants/roles";
@@ -150,7 +151,8 @@ const translateChangeLogAction = (entry: ChangeLogEntry): string => {
     case RequestAction.changeState: {
       const statusKey = (entry.newValue as Record<string, string>).status;
       const statusName =
-        TEXT_STATUS_NAME[statusKey as keyof typeof TEXT_STATUS_NAME] ?? statusKey;
+        TEXT_STATUS_NAME[statusKey as keyof typeof TEXT_STATUS_NAME] ??
+        statusKey;
       return `Status: ${statusName}`;
     }
     default:
@@ -223,7 +225,8 @@ export const DialogRequest = ({
 
     // Bestätigungsdialog für andere Transitionen
     const statusName =
-      TEXT_STATUS_NAME[nextStatus as keyof typeof TEXT_STATUS_NAME] ?? nextStatus;
+      TEXT_STATUS_NAME[nextStatus as keyof typeof TEXT_STATUS_NAME] ??
+      nextStatus;
     const confirmed = await customDialog({
       dialogType: DialogType.Confirm,
       title: TEXT_REQUEST_CONFIRM_STATUS_CHANGE_TITLE,
@@ -273,10 +276,7 @@ export const DialogRequest = ({
     }
     setBackToAuthorReasonError(false);
     setPendingBackToAuthor(false);
-    handleUpdateStatus(
-      RequestStatus.backToAuthor,
-      backToAuthorReason.trim(),
-    );
+    handleUpdateStatus(RequestStatus.backToAuthor, backToAuthorReason.trim());
     setBackToAuthorReason("");
   };
 
@@ -344,11 +344,7 @@ export const DialogRequest = ({
       >
         {stepperSteps.map((label, index) => (
           <Step key={label}>
-            <StepLabel
-              error={isDeclined && index === 1}
-            >
-              {label}
-            </StepLabel>
+            <StepLabel error={isDeclined && index === 1}>{label}</StepLabel>
           </Step>
         ))}
       </Stepper>
@@ -484,7 +480,8 @@ export const DialogRequest = ({
                       value={declineReason}
                       onChange={(event) => {
                         setDeclineReason(event.target.value);
-                        if (event.target.value.trim()) setDeclineReasonError(false);
+                        if (event.target.value.trim())
+                          setDeclineReasonError(false);
                       }}
                       error={declineReasonError}
                       helperText={
@@ -701,13 +698,16 @@ export const DialogRequest = ({
                         >
                           {requestComment.userDisplayName}
                         </Typography>
-                        {` — ${requestComment.createdAt.toLocaleString("de-CH", {
-                          year: "numeric",
-                          month: "2-digit",
-                          day: "2-digit",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}`}
+                        {` — ${requestComment.createdAt.toLocaleString(
+                          "de-CH",
+                          {
+                            year: "numeric",
+                            month: "2-digit",
+                            day: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          },
+                        )}`}
                       </React.Fragment>
                     }
                   />
@@ -759,7 +759,9 @@ export const DialogRequest = ({
                   <ListItem key={`changelog_${index}`}>
                     <ListItemText
                       primary={translateChangeLogAction(entry)}
-                      secondary={`${entry.userDisplayName} — ${new Date(entry.date).toLocaleString("de-CH", {
+                      secondary={`${entry.userDisplayName} — ${new Date(
+                        entry.date,
+                      ).toLocaleString("de-CH", {
                         year: "numeric",
                         month: "2-digit",
                         day: "2-digit",

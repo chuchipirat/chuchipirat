@@ -5,23 +5,19 @@
  * "Nur mit Problemen"-Chip und Produktanzahl.
  */
 import React from "react";
-import {
-  Box,
-  TextField,
-  Select,
-  MenuItem,
-  InputAdornment,
-  IconButton,
-  Chip,
-  Typography,
-  FormControl,
-  InputLabel,
-  SelectChangeEvent,
-} from "@mui/material";
-import {
-  Search as SearchIcon,
-  Clear as ClearIcon,
-} from "@mui/icons-material";
+import Box from "@mui/material/Box";
+import TextField from "@mui/material/TextField";
+import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
+import InputAdornment from "@mui/material/InputAdornment";
+import IconButton from "@mui/material/IconButton";
+import Chip from "@mui/material/Chip";
+import Typography from "@mui/material/Typography";
+import FormControl from "@mui/material/FormControl";
+import InputLabel from "@mui/material/InputLabel";
+import {SelectChangeEvent} from "@mui/material/Select";
+import SearchIcon from "@mui/icons-material/Search";
+import ClearIcon from "@mui/icons-material/Clear";
 import {
   QA_STATUS_ALL,
   QA_STATUS_CHECKED,
@@ -42,6 +38,7 @@ import {QaFilterStatus} from "./useProductsQa";
  * @param searchString - Aktueller Suchtext
  * @param onUpdateSearchString - Callback bei Textänderung
  * @param onClearSearchString - Callback zum Leeren des Suchtexts
+ * @param onSearchFieldBlur - Callback beim Verlassen des Suchfelds
  * @param qaFilter - Aktueller QA-Filterstatus
  * @param onQaFilterChange - Callback bei QA-Filteränderung
  * @param departmentFilter - UID der gefilterten Abteilung (leer = alle)
@@ -58,6 +55,7 @@ interface ProductsQaFilterBarProps {
     event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
   ) => void;
   onClearSearchString: () => void;
+  onSearchFieldBlur: () => void;
   qaFilter: QaFilterStatus;
   onQaFilterChange: (status: QaFilterStatus) => void;
   departmentFilter: string;
@@ -76,6 +74,7 @@ export const ProductsQaFilterBar = ({
   searchString,
   onUpdateSearchString,
   onClearSearchString,
+  onSearchFieldBlur,
   qaFilter,
   onQaFilterChange,
   departmentFilter,
@@ -103,6 +102,7 @@ export const ProductsQaFilterBar = ({
           placeholder="Suche..."
           value={searchString}
           onChange={onUpdateSearchString}
+          onBlur={onSearchFieldBlur}
           sx={{minWidth: 200, flex: 1, maxWidth: 400}}
           slotProps={{
             input: {

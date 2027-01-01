@@ -1,6 +1,5 @@
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {buttonClasses} from "@mui/material/Button";
 import userEvent from "@testing-library/user-event";
 
@@ -17,8 +16,8 @@ import {ConfirmDialog} from "../ConfirmDialog";
  * @returns Die Mock-Callbacks für Bestätigen und Abbrechen.
  */
 const renderConfirmDialog = (destructive?: boolean) => {
-  const onConfirm = jest.fn();
-  const onCancel = jest.fn();
+  const onConfirm = vi.fn();
+  const onCancel = vi.fn();
   render(
     <ConfirmDialog
       visible
@@ -79,6 +78,28 @@ describe("ConfirmDialog", () => {
         buttonClasses.text,
         buttonClasses.colorPrimary,
       );
+    });
+  });
+
+  describe("nur ein Button", () => {
+    test("hideCancel: kein Abbrechen, der Button bestätigt", async () => {
+      const onConfirm = vi.fn();
+      render(
+        <ConfirmDialog
+          visible
+          title="«Zimt» wird noch verwendet"
+          text="Erst zusammenführen."
+          buttonTextConfirm="Schliessen"
+          buttonTextCancel="Abbrechen"
+          hideCancel
+          onConfirm={onConfirm}
+          onCancel={vi.fn()}
+        />,
+      );
+
+      expect(screen.getAllByRole("button")).toHaveLength(1);
+      await userEvent.click(screen.getByRole("button", {name: "Schliessen"}));
+      expect(onConfirm).toHaveBeenCalledTimes(1);
     });
   });
 });

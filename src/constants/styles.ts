@@ -4,6 +4,8 @@ import {Utils} from "../components/Shared/utils.class";
 
 import {getExpenseTrackingStyles} from "./styles/expenseTracking.styles";
 import {getUserStyles} from "./styles/user.styles";
+import {getNameRulesStyles} from "./styles/nameRules.styles";
+import {getNameCheckStyles} from "./styles/nameCheck.styles";
 /**
  * Zentrale MUI-Styles für die gesamte App.
  *
@@ -649,6 +651,8 @@ const useCustomStyles = () => {
     // ------------------------------------------ */
     ...getExpenseTrackingStyles(theme),
     ...getUserStyles(theme),
+    ...getNameRulesStyles(theme),
+    ...getNameCheckStyles(theme),
   };
 };
 

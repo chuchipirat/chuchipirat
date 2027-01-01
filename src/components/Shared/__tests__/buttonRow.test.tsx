@@ -9,8 +9,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, fireEvent} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {ButtonRow, CustomButton} from "../buttonRow";
 
 /* ===================================================================
@@ -18,8 +16,8 @@ import {ButtonRow, CustomButton} from "../buttonRow";
 // =================================================================== */
 
 /** Mock fuer useCustomStyles — gibt ein leeres Styles-Objekt zurueck. */
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({heroButton: {}, button: {}})),
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({heroButton: {}, button: {}})),
 }));
 
 /**
@@ -27,9 +25,9 @@ jest.mock("../../../constants/styles", () => ({
  * kann pro Test ueberschrieben werden.
  */
 let mockUseMediaQueryReturnValue = false;
-jest.mock("@mui/material/useMediaQuery", () => ({
+vi.mock("@mui/material/useMediaQuery", () => ({
   __esModule: true,
-  default: jest.fn(() => mockUseMediaQueryReturnValue),
+  default: vi.fn(() => mockUseMediaQueryReturnValue),
 }));
 
 /* ===================================================================
@@ -48,7 +46,7 @@ const createButton = (overrides: Partial<CustomButton> = {}): CustomButton => ({
   hero: false,
   variant: "contained",
   color: "primary",
-  onClick: jest.fn(),
+  onClick: vi.fn(),
   visible: true,
   ...overrides,
 });
@@ -60,7 +58,7 @@ const createButton = (overrides: Partial<CustomButton> = {}): CustomButton => ({
  * @returns Render-Ergebnis von @testing-library/react.
  */
 const renderButtonRow = (
-  props: Partial<React.ComponentProps<typeof ButtonRow>> = {}
+  props: Partial<React.ComponentProps<typeof ButtonRow>> = {},
 ) => {
   const defaultProps = {
     buttons: [] as CustomButton[],
@@ -74,7 +72,7 @@ const renderButtonRow = (
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockUseMediaQueryReturnValue = false;
 });
 
@@ -111,7 +109,7 @@ describe("ButtonRow", () => {
 
   describe("Klick-Handler", () => {
     test("Ruft onClick auf wenn ein Button geklickt wird", () => {
-      const onClick = jest.fn();
+      const onClick = vi.fn();
       const buttons = [
         createButton({id: "btn-action", label: "Aktion", onClick}),
       ];

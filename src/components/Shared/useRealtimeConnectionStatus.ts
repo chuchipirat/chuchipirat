@@ -54,20 +54,26 @@ export type UseRealtimeConnectionStatusResult = {
 /**
  * Bündelt den Verbindungsstatus mehrerer Realtime-Subscriptions einer Seite.
  *
+ * Nur die Funktionen sind stabil; das Rückgabeobjekt ist bei jedem Render
+ * neu und ändert sich mit jedem Status. Darum die Funktionen gleich beim
+ * Aufruf destrukturieren und nur sie in Effect-Dependencies aufnehmen, nie
+ * das ganze Objekt: sonst baut der Effect den Channel bei jedem Render neu auf.
+ *
  * @returns Siehe {@link UseRealtimeConnectionStatusResult}.
  * @example
- * const realtime = useRealtimeConnectionStatus();
+ * const {overallStatus, register, unregister, setStatus, retryAll} =
+ *   useRealtimeConnectionStatus();
  *
  * useEffect(() => {
  *   const {unsubscribe, reconnect} = database.events.subscribeToEvent(
  *     eventUid, onData, onError,
- *     (status) => realtime.setStatus("event", status),
+ *     (status) => setStatus("event", status),
  *   );
- *   realtime.register("event", reconnect);
- *   return () => { unsubscribe(); realtime.unregister("event"); };
- * }, []);
+ *   register("event", reconnect);
+ *   return () => { unsubscribe(); unregister("event"); };
+ * }, [eventUid, database, onData, onError, register, unregister, setStatus]);
  *
- * <RealtimeStatusBanner status={realtime.overallStatus} onRetry={realtime.retryAll} />
+ * <RealtimeStatusBanner status={overallStatus} onRetry={retryAll} />
  */
 export function useRealtimeConnectionStatus(): UseRealtimeConnectionStatusResult {
   const [statuses, setStatuses] = useState<

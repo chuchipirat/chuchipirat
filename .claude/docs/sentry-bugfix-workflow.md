@@ -72,13 +72,9 @@ Z.B. „Hauptthread blockiert beim Laden der Event-Seite" — Ursache ist oft ei
 - Die lokal laufenden Container heissen `*-test` (z.B. `supabase-db-test`), sind aber tatsächlich das, worauf `.env.development` (`http://localhost:8000`) zeigt — das ist die **lokale Dev-Datenbank**, keine separate Remote-TEST-Umgebung. Die echte TEST-Umgebung (`api-test.chuchipirat.ch`) läuft auf einem Server und wird ausschliesslich über den `Deploy TEST`-GitHub-Actions-Workflow (Trigger: Push auf `develop`) aktualisiert — dort gibt es keinen direkten Zugriff.
 - Bei einer Lock-Serialisierung (`pg_advisory_xact_lock`): mit zwei parallelen `psql`-Sessions verifizieren, dass die zweite Session tatsächlich blockiert, bis die erste committet (siehe Beispiel-Kommandos in der Session-History bzw. bei Bedarf neu aufbauen).
 
-## 7. Jest-Fallstricke, die in diesem Projekt aufgetreten sind
+## 7. Tests
 
-- `window.location` und `window.location.reload` sind in der aktuellen jsdom-Version **nicht konfigurierbar** — weder `Object.defineProperty` noch `jest.spyOn` können sie mocken. Für einen Klick-Test auf einen Reload-Button: nur die Anzeige-Logik testen (Button erscheint/erscheint nicht), den tatsächlichen `reload()`-Aufruf nicht testen.
-- `document.visibilityState` **ist** konfigurierbar (`Object.defineProperty(document, "visibilityState", {configurable: true, value: "visible"})`) — für Tests von `visibilitychange`-Listenern nutzbar.
-- `@react-pdf/renderer` ist ESM-only und bricht Jest, sobald es transitiv importiert wird (betrifft alles, was `event.tsx`, `recipe.view.tsx` oder `menuplan.tsx` importiert, da diese PDF-Export-Features einbinden). Nicht jede Zwischendatei einzeln mocken — direkt `jest.mock("@react-pdf/renderer", () => ({...Dummy-Exports}))` an der Quelle.
-- `jest.clearAllMocks()` setzt **nur** die Aufruf-Historie zurück, nicht `mockImplementation`/`mockResolvedValue`. Eine `.mockImplementation()` aus einem früheren Test kann in nachfolgende Tests derselben Datei durchsickern, wenn sie nicht explizit in `beforeEach` zurückgesetzt wird.
-- Manche `useDatabase`-Mocks in bestehenden Testdateien geben ein hartkodiertes `{}` zurück und ignorieren den Wert aus `DatabaseContext.Provider` komplett — vor dem Schreiben neuer Tests gegen echte Repository-Methoden prüfen, ob der Mock das tatsächlich durchreicht.
+Test-Fallstricke (Mocks, Pool `vmThreads`, jsdom, Zeitzonen) und wie Tests aufgebaut werden: `.claude/docs/testing.md`.
 
 ## 8. Release Notes
 

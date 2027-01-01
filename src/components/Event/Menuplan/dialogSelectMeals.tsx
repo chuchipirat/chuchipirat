@@ -1,19 +1,17 @@
 import React from "react";
 
-import {
-  Dialog,
-  Button,
-  Card,
-  CardHeader,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  FormControlLabel,
-  Radio,
-  RadioGroup,
-  Box,
-  useTheme,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
+import Box from "@mui/material/Box";
+import {useTheme} from "@mui/material/styles";
 
 import {Meal, MenuplanData} from "./menuplan.types";
 import {Utils} from "../../Shared/utils.class";
@@ -52,7 +50,7 @@ export const DialogSelectMeals = ({
   const theme = useTheme();
 
   const [selectedMeal, setSelectedMeal] = React.useState<Meal["uid"] | null>(
-    null
+    null,
   );
 
   // ------------------------------------------
@@ -64,7 +62,7 @@ export const DialogSelectMeals = ({
   // ------------------------------------------
   const onRadioChange = (
     _: React.ChangeEvent<HTMLInputElement>,
-    value: string
+    value: string,
   ) => {
     setSelectedMeal(value);
   };

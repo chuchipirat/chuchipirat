@@ -1,15 +1,34 @@
 import {Role} from "../../constants/roles";
 
-import {
-  USER_PROFILE_ERROR_DISPLAYNAME_MISSING as TEXT_USER_PROFILE_ERROR_DISPLAYNAME_MISSING,
-  NO_USER_WITH_THIS_EMAIL as TEXT_NO_USER_WITH_THIS_EMAIL,
-} from "../../constants/text";
+import * as TEXT from "../../constants/text";
 import {AuthUser} from "../Session/authUser.class";
 import {UserPublicProfile} from "./user.public.profile.class";
 
 import {resizeImage} from "../Shared/imageResize";
 import {FieldValidationError} from "../Shared/fieldValidation.error.class";
 import DatabaseService from "../Database/DatabaseService";
+
+/**
+ * Meldung, mit der `find_user_id_by_email` das Stundenlimit für Suchen meldet
+ * (siehe `20260401000003_functions.sql`). Die Funktion wirft sie ohne eigenen
+ * Fehlercode, darum erkennt die App sie am Text.
+ */
+const EMAIL_LOOKUP_RATE_LIMIT_MESSAGE = "Rate-Limit erreicht.";
+
+/**
+ * Prüft, ob die Suche nach einer E-Mail-Adresse am Stundenlimit scheiterte.
+ *
+ * @param error Fehler aus `UserRepository.findByEmail`.
+ * @returns `true` beim Stundenlimit, sonst `false`.
+ * @example
+ * isEmailLookupRateLimitError({code: "P0001", message: "Rate-Limit erreicht. Bitte später erneut versuchen."}) // true
+ */
+const isEmailLookupRateLimitError = (error: unknown): boolean =>
+  typeof error === "object" &&
+  error !== null &&
+  "message" in error &&
+  typeof error.message === "string" &&
+  error.message.startsWith(EMAIL_LOOKUP_RATE_LIMIT_MESSAGE);
 
 /**
  * Kurzform eines Users für Anzeige im Kontext (Kommentar, Koch, usw.).
@@ -228,14 +247,22 @@ export class User {
    * @param email - E-Mail-Adresse zum Suchen
    * @returns UID des gefundenen Users
    * @throws {FieldValidationError} Wenn kein User mit dieser E-Mail gefunden
-   *   wird — Nutzer-Hinweis, wird nicht an Sentry gemeldet.
+   *   wird oder die Person in der letzten Stunde zu viele Adressen gesucht hat
+   *   — Nutzer-Hinweise, werden nicht an Sentry gemeldet.
    */
   static getUidByEmail = async ({database, email, eventId}: GetUidByEmail) => {
     const users = database.users;
-    const userUid = await users.findByEmail(email, eventId);
+    const userUid = await users.findByEmail(email, eventId).catch((error) => {
+      // Die Datenbank begrenzt die Suchen pro Stunde, damit niemand
+      // E-Mail-Adressen durchprobieren kann. Das ist erwartet, kein Fehler.
+      if (isEmailLookupRateLimitError(error)) {
+        throw new FieldValidationError(TEXT.EMAIL_LOOKUP_RATE_LIMITED);
+      }
+      throw error;
+    });
 
     if (!userUid) {
-      throw new FieldValidationError(TEXT_NO_USER_WITH_THIS_EMAIL);
+      throw new FieldValidationError(TEXT.NO_USER_WITH_THIS_EMAIL);
     }
     return userUid;
   };
@@ -322,7 +349,7 @@ export class User {
    */
   static checkUserProfileData(userProfile: UserFullProfile) {
     if (!userProfile.displayName && !userProfile.firstName) {
-      throw new Error(TEXT_USER_PROFILE_ERROR_DISPLAYNAME_MISSING);
+      throw new Error(TEXT.USER_PROFILE_ERROR_DISPLAYNAME_MISSING);
     }
   }
   /* =====================================================================

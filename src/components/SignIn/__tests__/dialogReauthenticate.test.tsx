@@ -1,11 +1,11 @@
 // Polyfill für jsdom (react-router benötigt TextEncoder/TextDecoder)
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import * as Sentry from "@sentry/react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 /* ===================================================================
@@ -13,39 +13,39 @@ import userEvent from "@testing-library/user-event";
 // =================================================================== */
 
 /** Mock für den AuthService (database.auth) */
-const mockSignInWithPassword = jest.fn();
+const mockSignInWithPassword = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
   auth: {
     signInWithPassword: mockSignInWithPassword,
-    signUp: jest.fn(),
-    signOut: jest.fn(),
-    resetPassword: jest.fn(),
-    updatePassword: jest.fn(),
-    onAuthStateChange: jest.fn(),
-    getUser: jest.fn(),
-    getSession: jest.fn(),
+    signUp: vi.fn(),
+    signOut: vi.fn(),
+    resetPassword: vi.fn(),
+    updatePassword: vi.fn(),
+    onAuthStateChange: vi.fn(),
+    getUser: vi.fn(),
+    getSession: vi.fn(),
   },
   users: {},
 } as unknown as import("../../Database/DatabaseService").default;
 
 /** Mock: User.registerSignIn (kein Seiteneffekt nötig) */
-jest.mock("@sentry/react", () => ({
-  ...jest.requireActual("@sentry/react"),
-  captureException: jest.fn(),
+vi.mock("@sentry/react", async () => ({
+  ...(await vi.importActual<typeof import("@sentry/react")>("@sentry/react")),
+  captureException: vi.fn(),
 }));
 
-jest.mock("../../User/user.class", () => ({
+vi.mock("../../User/user.class", () => ({
   __esModule: true,
   User: {
     // Echte Methode ist async → gibt immer eine Promise zurück
-    registerSignIn: jest.fn().mockResolvedValue(undefined),
+    registerSignIn: vi.fn().mockResolvedValue(undefined),
   },
 }));
 
 /** Mock: SupabaseMessageHandler — gibt error.message direkt zurück */
-jest.mock("../../Database/supabaseMessageHandler.class", () => ({
+vi.mock("../../Database/supabaseMessageHandler.class", () => ({
   __esModule: true,
   default: {
     translateMessage: (error: {message: string}) => error.message,
@@ -60,7 +60,7 @@ import {User} from "../../User/user.class";
 import authUserMock from "../../Session/__mocks__/authuser.mock";
 
 // Typisierte Referenz auf Mock-Funktion
-const mockRegisterSignIn = User.registerSignIn as jest.Mock;
+const mockRegisterSignIn = User.registerSignIn as Mock;
 
 /* ===================================================================
 // ======================== Render-Helper =============================
@@ -69,8 +69,8 @@ const mockRegisterSignIn = User.registerSignIn as jest.Mock;
 const defaultProps = {
   database: mockDatabase,
   dialogOpen: true,
-  handleOk: jest.fn(),
-  handleClose: jest.fn(),
+  handleOk: vi.fn(),
+  handleClose: vi.fn(),
   authUser: authUserMock,
 };
 
@@ -95,7 +95,7 @@ const getPasswordField = () => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe("DialogReauthenticate", () => {
@@ -103,24 +103,20 @@ describe("DialogReauthenticate", () => {
     test("Dialog wird gerendert wenn dialogOpen=true", () => {
       renderDialog();
 
-      expect(
-        screen.getByText(/Ausweis bitte/i)
-      ).toBeInTheDocument();
+      expect(screen.getByText(/Ausweis bitte/i)).toBeInTheDocument();
     });
 
     test("Dialog wird nicht gerendert wenn dialogOpen=false", () => {
       renderDialog({dialogOpen: false});
 
-      expect(
-        screen.queryByText(/Ausweis bitte/i)
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText(/Ausweis bitte/i)).not.toBeInTheDocument();
     });
 
     test("Info-Meldung wird angezeigt", () => {
       renderDialog();
 
       expect(
-        screen.getByText(/authentifiziere dich erneut/i)
+        screen.getByText(/authentifiziere dich erneut/i),
       ).toBeInTheDocument();
     });
 
@@ -190,14 +186,14 @@ describe("DialogReauthenticate", () => {
       await waitFor(() => {
         expect(mockSignInWithPassword).toHaveBeenCalledWith(
           authUserMock.email,
-          "geheim123"
+          "geheim123",
         );
       });
     });
 
     test("handleOk wird nach erfolgreicher Anmeldung aufgerufen", async () => {
       mockSignInWithPassword.mockResolvedValueOnce({user: {id: "uuid"}});
-      const handleOk = jest.fn();
+      const handleOk = vi.fn();
       renderDialog({handleOk});
 
       await userEvent.type(getPasswordField(), "geheim123");
@@ -248,7 +244,7 @@ describe("DialogReauthenticate", () => {
 
     test("Fehlermeldung wird bei falschen Anmeldedaten angezeigt", async () => {
       mockSignInWithPassword.mockRejectedValueOnce(
-        new Error("Invalid login credentials")
+        new Error("Invalid login credentials"),
       );
       renderDialog();
 
@@ -257,36 +253,38 @@ describe("DialogReauthenticate", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByText(/Invalid login credentials/i)
+          screen.getByText(/Invalid login credentials/i),
         ).toBeInTheDocument();
       });
     });
 
     test("handleOk wird bei Fehler nicht aufgerufen", async () => {
       mockSignInWithPassword.mockRejectedValueOnce(
-        new Error("Invalid login credentials")
+        new Error("Invalid login credentials"),
       );
-      const handleOk = jest.fn();
+      const handleOk = vi.fn();
       renderDialog({handleOk});
 
       await userEvent.type(getPasswordField(), "falsch");
       await userEvent.click(screen.getByRole("button", {name: /anmelden/i}));
 
       await waitFor(() => {
-        expect(screen.getByText(/Invalid login credentials/i)).toBeInTheDocument();
+        expect(
+          screen.getByText(/Invalid login credentials/i),
+        ).toBeInTheDocument();
       });
       expect(handleOk).not.toHaveBeenCalled();
     });
 
     test("Info-Meldung verschwindet wenn Fehler angezeigt wird", async () => {
       mockSignInWithPassword.mockRejectedValueOnce(
-        new Error("Invalid login credentials")
+        new Error("Invalid login credentials"),
       );
       renderDialog();
 
       // Initial: Info-Meldung sichtbar
       expect(
-        screen.getByText(/authentifiziere dich erneut/i)
+        screen.getByText(/authentifiziere dich erneut/i),
       ).toBeInTheDocument();
 
       await userEvent.type(getPasswordField(), "falsch");
@@ -294,7 +292,7 @@ describe("DialogReauthenticate", () => {
 
       await waitFor(() => {
         expect(
-          screen.queryByText(/authentifiziere dich erneut/i)
+          screen.queryByText(/authentifiziere dich erneut/i),
         ).not.toBeInTheDocument();
       });
     });
@@ -302,12 +300,10 @@ describe("DialogReauthenticate", () => {
 
   describe("Dialog schliessen", () => {
     test("Abbrechen-Button ruft handleClose auf", async () => {
-      const handleClose = jest.fn();
+      const handleClose = vi.fn();
       renderDialog({handleClose});
 
-      await userEvent.click(
-        screen.getByRole("button", {name: /abbrechen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /abbrechen/i}));
 
       expect(handleClose).toHaveBeenCalledTimes(1);
     });

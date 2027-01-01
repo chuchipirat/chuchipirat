@@ -1,7 +1,7 @@
 /**
  * Aufbewahrungsfrist der Belege: Lösch- und Erinnerungsdatum, fällige
  * Belege mit ihrem Storage-Pfad und die Empfänger der Erinnerungsmail.
- * Reine Funktionen ohne Datenbank, damit sie mit Jest testbar sind; der
+ * Reine Funktionen ohne Datenbank, damit sie mit Vitest testbar sind; der
  * Job `cron-receipt-retention` liefert die Zeilen und führt das Löschen aus.
  *
  * Alle Daten sind Strings im Format `YYYY-MM-DD`, wie Postgres eine

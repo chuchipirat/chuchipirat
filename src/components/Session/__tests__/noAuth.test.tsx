@@ -1,10 +1,10 @@
 // Polyfill fuer jsdom (react-router benoetigt TextEncoder/TextDecoder)
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, act} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -15,24 +15,24 @@ import {NoAuthPage} from "../noAuth";
 // =================================================================== */
 
 /** Mock-Navigate-Funktion fuer react-router */
-const mockNavigate = jest.fn();
+const mockNavigate = vi.fn();
 
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
+vi.mock("react-router", async () => ({
+  ...(await vi.importActual<typeof import("react-router")>("react-router")),
   useNavigate: () => mockNavigate,
 }));
 
-jest.mock("../authUserContext", () => ({
-  useAuthUser: jest.fn(),
+vi.mock("../authUserContext", () => ({
+  useAuthUser: vi.fn(),
 }));
 import {useAuthUser} from "../authUserContext";
-const mockUseAuthUser = useAuthUser as jest.Mock;
+const mockUseAuthUser = useAuthUser as Mock;
 
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({container: {}})),
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({container: {}})),
 }));
 
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({
       SIGN_IN_HEADER: "test-image.png",
@@ -61,13 +61,13 @@ function renderNoAuthPage() {
 
 describe("NoAuthPage", () => {
   beforeEach(() => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockNavigate.mockClear();
     mockUseAuthUser.mockReturnValue({uid: "test-user"});
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it("zeigt den Countdown startend bei 10 an", () => {
@@ -85,7 +85,7 @@ describe("NoAuthPage", () => {
 
     // 1 Sekunde vorspulen
     act(() => {
-      jest.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1000);
     });
 
     // Timer sollte jetzt 9 anzeigen
@@ -99,13 +99,13 @@ describe("NoAuthPage", () => {
     // 10 Sekunden vorspulen (Countdown bis 0), Schritt fuer Schritt
     for (let tick = 0; tick < 10; tick++) {
       act(() => {
-        jest.advanceTimersByTime(1000);
+        vi.advanceTimersByTime(1000);
       });
     }
 
     // Zusaetzlich 500ms fuer den Redirect-setTimeout
     act(() => {
-      jest.advanceTimersByTime(500);
+      vi.advanceTimersByTime(500);
     });
 
     expect(mockNavigate).toHaveBeenCalledWith("/home");
@@ -118,13 +118,13 @@ describe("NoAuthPage", () => {
     // 10 Sekunden vorspulen (Countdown bis 0), Schritt fuer Schritt
     for (let tick = 0; tick < 10; tick++) {
       act(() => {
-        jest.advanceTimersByTime(1000);
+        vi.advanceTimersByTime(1000);
       });
     }
 
     // Zusaetzlich 500ms fuer den Redirect-setTimeout
     act(() => {
-      jest.advanceTimersByTime(500);
+      vi.advanceTimersByTime(500);
     });
 
     expect(mockNavigate).toHaveBeenCalledWith("/signin");
@@ -134,7 +134,7 @@ describe("NoAuthPage", () => {
     mockUseAuthUser.mockReturnValue({uid: "test-user"});
     renderNoAuthPage();
 
-    const user = userEvent.setup({advanceTimers: jest.advanceTimersByTime});
+    const user = userEvent.setup({advanceTimers: vi.advanceTimersByTime});
     const linkButton = screen.getByRole("button", {name: "hier"});
 
     await user.click(linkButton);

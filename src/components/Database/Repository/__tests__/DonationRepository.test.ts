@@ -13,8 +13,8 @@ import {ManualPaymentMethod} from "../../../Donate/donation.types";
 import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
 
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 describe("DonationRepository.getMyDonations", () => {
@@ -50,7 +50,7 @@ describe("DonationRepository.getMyDonations", () => {
 
 describe("DonationRepository.getEventDonations", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   // Das Repository wirft nur — die Aufrufer melden mit Kontext an Sentry.
@@ -59,7 +59,12 @@ describe("DonationRepository.getEventDonations", () => {
     const {client, queryMock} = createSupabaseMock();
     queryMock.order.mockResolvedValue({
       data: null,
-      error: {code: "PGRST303", details: null, hint: null, message: "JWT expired"},
+      error: {
+        code: "PGRST303",
+        details: null,
+        hint: null,
+        message: "JWT expired",
+      },
     });
     const repo = new DonationRepository(client as any);
 
@@ -73,7 +78,12 @@ describe("DonationRepository.getEventDonations", () => {
     const {client, queryMock} = createSupabaseMock();
     queryMock.order.mockResolvedValue({
       data: null,
-      error: {code: "23505", details: null, hint: null, message: "duplicate key"},
+      error: {
+        code: "23505",
+        details: null,
+        hint: null,
+        message: "duplicate key",
+      },
     });
     const repo = new DonationRepository(client as any);
 

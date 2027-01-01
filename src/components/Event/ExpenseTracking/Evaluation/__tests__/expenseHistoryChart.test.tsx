@@ -7,7 +7,6 @@
  */
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import type {LineChartProps} from "@mui/x-charts/LineChart";
 
 import {ExpenseHistoryChart} from "../expenseHistoryChart";
@@ -28,10 +27,12 @@ import {
  * nicht sinnvoll prüfen. Die Fake-Komponente hält ihre Props fest, damit die
  * Tests Reihen und Achsen prüfen können.
  */
-const mockLineChart = jest.fn();
+const mockLineChart = vi.fn();
 // Nur LineChart ersetzen; der Rest (z.B. lineClasses für die Styles) bleibt echt
-jest.mock("@mui/x-charts/LineChart", () => ({
-  ...jest.requireActual("@mui/x-charts/LineChart"),
+vi.mock("@mui/x-charts/LineChart", async () => ({
+  ...(await vi.importActual<typeof import("@mui/x-charts/LineChart")>(
+    "@mui/x-charts/LineChart",
+  )),
   LineChart: (props: LineChartProps) => {
     mockLineChart(props);
     return <div data-testid="line-chart" />;
@@ -43,7 +44,8 @@ jest.mock("@mui/x-charts/LineChart", () => ({
  *
  * @returns Props, die die Karte an `LineChart` übergeben hat.
  */
-const getLastChartProps = (): LineChartProps => mockLineChart.mock.lastCall[0];
+const getLastChartProps = (): LineChartProps =>
+  mockLineChart.mock.lastCall?.[0];
 
 /**
  * Formatierer einer Achse, wie ihn der Test aufruft. MUI X typisiert ihn als
@@ -167,19 +169,19 @@ describe("ExpenseHistoryChart, Diagramm", () => {
     renderChart();
 
     const formatDay = getLastChartProps().xAxis?.[0].valueFormatter as
-      | AxisFormatter
-      | undefined;
+      AxisFormatter | undefined;
     const sunday = parseLocalDate("2026-07-05");
     expect(formatDay?.(sunday, {location: "tick"})).toEqual("05.07.");
-    expect(formatDay?.(sunday, {location: "tooltip"})).toMatch(/^So.*05\.07\.$/);
+    expect(formatDay?.(sunday, {location: "tooltip"})).toMatch(
+      /^So.*05\.07\.$/,
+    );
   });
 
   test("y-Achse: Betrag ohne Währung und ohne Rappen", () => {
     renderChart();
 
     const formatAmount = getLastChartProps().yAxis?.[0].valueFormatter as
-      | AxisFormatter
-      | undefined;
+      AxisFormatter | undefined;
     const formatted = formatAmount?.(120050, {location: "tick"}) ?? "";
     expect(formatted).not.toMatch(/CHF|\./);
     expect(formatted.replace(/\D/g, "")).toEqual("1201");
@@ -233,13 +235,19 @@ describe("EVALUATION_HISTORY_SUMMARY", () => {
 
   test("am letzten Anlasstag und danach «Soll gesamt»", () => {
     expect(
-      normalizeFormatting(TEXT_EVALUATION_HISTORY_SUMMARY(4, 4, "CHF", 20300, 69100)),
-    ).toEqual("Stand Anlasstag 4 von 4: CHF 203.00 ausgegeben, Soll gesamt CHF 691.00.");
+      normalizeFormatting(
+        TEXT_EVALUATION_HISTORY_SUMMARY(4, 4, "CHF", 20300, 69100),
+      ),
+    ).toEqual(
+      "Stand Anlasstag 4 von 4: CHF 203.00 ausgegeben, Soll gesamt CHF 691.00.",
+    );
   });
 
   test("ohne Sollbetrag nur der Ist-Teil", () => {
     expect(
-      normalizeFormatting(TEXT_EVALUATION_HISTORY_SUMMARY(4, 4, "CHF", 20300, null)),
+      normalizeFormatting(
+        TEXT_EVALUATION_HISTORY_SUMMARY(4, 4, "CHF", 20300, null),
+      ),
     ).toEqual("Stand Anlasstag 4 von 4: CHF 203.00 ausgegeben.");
   });
 });

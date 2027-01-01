@@ -6,16 +6,17 @@
  *   buildMealLookup, findNoteForDate, findNoteForMenu)
  * - React-PDF-Komponentenbaum (MenuplanPdf) — Smoke-Tests via createElement
  *
- * @react-pdf/renderer wird gemockt, da die ESM-Module nicht von Jest
- * transformiert werden. Die Smoke-Tests validieren, dass der Komponentenbaum
+ * @react-pdf/renderer wird gemockt: Die PDF-Bausteine werden als einfache
+ * Elemente gerendert, damit React DOM und Testing Library den Baum prüfen
+ * können. Ein echtes PDF entsteht dabei nicht. Die Smoke-Tests validieren, dass der Komponentenbaum
  * ohne Laufzeitfehler aufgebaut wird (Props, Lookups, Bedingungen).
  */
 
-jest.mock("@react-pdf/renderer", () => {
-  const React = jest.requireActual("react");
+vi.mock("@react-pdf/renderer", async () => {
+  const React = await vi.importActual<typeof import("react")>("react");
   const createComponent = (name: string) =>
     React.forwardRef((props: any, _ref: any) =>
-      React.createElement(name, null, props.children)
+      React.createElement(name, null, props.children),
     );
   return {
     Document: createComponent("Document"),
@@ -25,8 +26,8 @@ jest.mock("@react-pdf/renderer", () => {
     Svg: createComponent("Svg"),
     Path: createComponent("Path"),
     Font: {
-      register: jest.fn(),
-      registerEmojiSource: jest.fn(),
+      register: vi.fn(),
+      registerEmojiSource: vi.fn(),
     },
     StyleSheet: {
       create: <T extends Record<string, any>>(styles: T): T => styles,
@@ -34,14 +35,12 @@ jest.mock("@react-pdf/renderer", () => {
   };
 });
 
-jest.mock("@react-pdf/types", () => ({}));
-
 // pdfFontRegistration wird durch den Font-Mock bereits abgedeckt
-jest.mock("../../../Shared/pdfFontRegistration", () => {});
+vi.mock("../../../Shared/pdfFontRegistration", () => ({}));
 
 // pdfComponents — minimale Stubs
-jest.mock("../../../Shared/pdfComponents", () => {
-  const React = jest.requireActual("react");
+vi.mock("../../../Shared/pdfComponents", async () => {
+  const React = await vi.importActual<typeof import("react")>("react");
   return {
     Header: () => React.createElement("Header"),
     Footer: () => React.createElement("Footer"),
@@ -81,8 +80,11 @@ import {RecipeType} from "../../../Recipe/recipe.class";
 import {Event} from "../../Event/event.class";
 import AuthUser from "../../../Session/authUser.class";
 
-import {isTimesliceBoundary, getColumnBackground, COLUMN_TINT} from "../../../../constants/stylesMenuplanPdf";
-
+import {
+  isTimesliceBoundary,
+  getColumnBackground,
+  COLUMN_TINT,
+} from "../../../../constants/stylesMenuplanPdf";
 
 /** Erzeugt ein Datum ohne Zeitzone-Probleme. */
 function date(year: number, month: number, day: number): Date {
@@ -172,7 +174,7 @@ function buildMealRecipe(overrides: Partial<MealRecipe> = {}): MealRecipe {
 
 /** Erzeugt ein minimales MenuplanProduct. */
 function buildProduct(
-  overrides: Partial<MenuplanProduct> = {}
+  overrides: Partial<MenuplanProduct> = {},
 ): MenuplanProduct {
   return {
     uid: "prod-1",
@@ -189,7 +191,7 @@ function buildProduct(
 
 /** Erzeugt ein minimales MenuplanMaterial. */
 function buildMaterial(
-  overrides: Partial<MenuplanMaterial> = {}
+  overrides: Partial<MenuplanMaterial> = {},
 ): MenuplanMaterial {
   return {
     uid: "mat-1",
@@ -206,7 +208,7 @@ function buildMaterial(
 
 /** Erzeugt ein minimales MenuplanData-Objekt. */
 function buildMenuplanData(
-  overrides: Partial<MenuplanData> = {}
+  overrides: Partial<MenuplanData> = {},
 ): MenuplanData {
   const dates = [date(2026, 3, 10), date(2026, 3, 11), date(2026, 3, 12)];
   const mealType: MealType = {uid: "mt-1", name: "Mittagessen"};
@@ -246,7 +248,6 @@ function buildMenuplanData(
   };
 }
 
-
 // ─── Hilfsfunktionen ─────────────────────────────────────────────
 
 describe("calculateBaseFontSize", () => {
@@ -270,7 +271,6 @@ describe("calculateBaseFontSize", () => {
   });
 });
 
-
 describe("computeColumnWidth", () => {
   it("berechnet korrekte Breite für 7 Tage", () => {
     expect(computeColumnWidth(7)).toBe("14.29%");
@@ -288,7 +288,6 @@ describe("computeColumnWidth", () => {
     expect(computeColumnWidth(3)).toBe("33.33%");
   });
 });
-
 
 describe("buildMealLookup", () => {
   it("gibt leere Map zurück bei leeren Meals", () => {
@@ -346,7 +345,6 @@ describe("buildMealLookup", () => {
   });
 });
 
-
 describe("findNoteForDate", () => {
   const day = date(2026, 3, 10);
   const dayString = dateStr(day);
@@ -393,7 +391,6 @@ describe("findNoteForDate", () => {
     expect(findNoteForDate(notes, day)).toBe(correct);
   });
 });
-
 
 describe("findNoteForMenu", () => {
   const day = date(2026, 3, 10);
@@ -468,26 +465,30 @@ describe("findNoteForMenu", () => {
   });
 });
 
-
 describe("isTimesliceBoundary", () => {
   it("erkennt aufeinanderfolgende Tage als keine Grenze", () => {
-    expect(isTimesliceBoundary(date(2026, 3, 10), date(2026, 3, 11))).toBe(false);
+    expect(isTimesliceBoundary(date(2026, 3, 10), date(2026, 3, 11))).toBe(
+      false,
+    );
   });
 
   it("erkennt Lücke zwischen Tagen als Grenze", () => {
     // 12. März → 15. März (3 Tage Lücke)
-    expect(isTimesliceBoundary(date(2026, 3, 12), date(2026, 3, 15))).toBe(true);
+    expect(isTimesliceBoundary(date(2026, 3, 12), date(2026, 3, 15))).toBe(
+      true,
+    );
   });
 
   it("erkennt 2-Tage-Lücke als Grenze", () => {
-    expect(isTimesliceBoundary(date(2026, 3, 10), date(2026, 3, 12))).toBe(true);
+    expect(isTimesliceBoundary(date(2026, 3, 10), date(2026, 3, 12))).toBe(
+      true,
+    );
   });
 
   it("gibt false zurück wenn nextDay undefined (letzter Tag)", () => {
     expect(isTimesliceBoundary(date(2026, 3, 10), undefined)).toBe(false);
   });
 });
-
 
 describe("getColumnBackground", () => {
   it("gibt Tint für ungerade Spalten zurück", () => {
@@ -498,7 +499,6 @@ describe("getColumnBackground", () => {
     expect(getColumnBackground(0)).toBe("transparent");
   });
 });
-
 
 // ─── Komponenten-Smoke-Tests ─────────────────────────────────────
 
@@ -515,8 +515,8 @@ describe("MenuplanPdf Komponente", () => {
           menuplan={buildMenuplanData()}
           authUser={buildAuthUser()}
           pdfOptions={defaultOptions}
-        />
-      )
+        />,
+      ),
     ).not.toThrow();
   });
 
@@ -552,8 +552,8 @@ describe("MenuplanPdf Komponente", () => {
           menuplan={menuplan}
           authUser={buildAuthUser()}
           pdfOptions={allOptions}
-        />
-      )
+        />,
+      ),
     ).not.toThrow();
   });
 
@@ -568,8 +568,8 @@ describe("MenuplanPdf Komponente", () => {
           menuplan={menuplan}
           authUser={buildAuthUser()}
           pdfOptions={defaultOptions}
-        />
-      )
+        />,
+      ),
     ).not.toThrow();
   });
 
@@ -598,7 +598,7 @@ describe("MenuplanPdf Komponente", () => {
         menuplan={menuplan}
         authUser={buildAuthUser()}
         pdfOptions={defaultOptions}
-      />
+      />,
     );
 
     // Notizen werden inline angezeigt (Tagesnotiz im Header, Menü-Notiz in der Zelle)
@@ -646,7 +646,7 @@ describe("MenuplanPdf Komponente", () => {
         menuplan={menuplan}
         authUser={buildAuthUser()}
         pdfOptions={optionsWithGoods}
-      />
+      />,
     );
 
     expect(queryByText(/Mehl/)).not.toBeNull();
@@ -662,7 +662,7 @@ describe("MenuplanPdf Komponente", () => {
         menuplan={menuplan}
         authUser={buildAuthUser()}
         pdfOptions={defaultOptions}
-      />
+      />,
     );
 
     // Menüname "Hauptgang" sollte sichtbar sein (auch mit nur einem Menü)
@@ -683,8 +683,8 @@ describe("MenuplanPdf Komponente", () => {
           menuplan={menuplan}
           authUser={buildAuthUser()}
           pdfOptions={defaultOptions}
-        />
-      )
+        />,
+      ),
     ).not.toThrow();
   });
 
@@ -727,8 +727,8 @@ describe("MenuplanPdf Komponente", () => {
           menuplan={menuplan}
           authUser={buildAuthUser()}
           pdfOptions={defaultOptions}
-        />
-      )
+        />,
+      ),
     ).not.toThrow();
   });
 
@@ -761,8 +761,8 @@ describe("MenuplanPdf Komponente", () => {
           menuplan={menuplan}
           authUser={buildAuthUser()}
           pdfOptions={defaultOptions}
-        />
-      )
+        />,
+      ),
     ).not.toThrow();
   });
 
@@ -784,8 +784,8 @@ describe("MenuplanPdf Komponente", () => {
           menuplan={menuplan}
           authUser={buildAuthUser()}
           pdfOptions={defaultOptions}
-        />
-      )
+        />,
+      ),
     ).not.toThrow();
   });
 
@@ -807,7 +807,7 @@ describe("MenuplanPdf Komponente", () => {
         menuplan={menuplan}
         authUser={buildAuthUser()}
         pdfOptions={{...defaultOptions, showPortions: false}}
-      />
+      />,
     );
     expect(query1(/42 P\./)).toBeNull();
 
@@ -817,7 +817,7 @@ describe("MenuplanPdf Komponente", () => {
         menuplan={menuplan}
         authUser={buildAuthUser()}
         pdfOptions={{...defaultOptions, showPortions: true}}
-      />
+      />,
     );
     expect(query2(/42 P\./)).not.toBeNull();
   });

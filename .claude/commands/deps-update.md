@@ -28,9 +28,9 @@ Ergebnis als Tabelle festhalten: Paket, installiert, neueste, Art (Patch/Minor/M
 
 | Paket                      | Wartet auf                                 | Prüfen mit                                                                         |
 | -------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------- |
-| `typescript` 7             | `typescript-eslint` und `ts-jest` mit TS 7 | `npm view typescript-eslint peerDependencies`, `npm view ts-jest peerDependencies` |
+| `typescript` 7             | `typescript-eslint` mit TS 7               | `npm view typescript-eslint peerDependencies`                                      |
 | `eslint` / `@eslint/js` 10 | `eslint-plugin-react` mit ESLint 10        | `npm view eslint-plugin-react peerDependencies`                                    |
-| `react-router` 8           | Jest mit ESM                               | Issue #259                                                                         |
+| `react-router` 8           | nicht mehr gesperrt (Vitest lädt ESM)      | Issue #259                                                                         |
 | `@types/node`              | bleibt auf der Hauptversion von `.nvmrc`   | –                                                                                  |
 | `jszip`                    | bewusst fest gepinnt                       | Changelog lesen, wieder fest pinnen                                                |
 
@@ -43,7 +43,7 @@ Ist eine Sperre weg: nicht in dieser Runde mitnehmen, sondern als eigenes Paket 
 3. Bereiche in `package.json` gegen `npm ls --depth=0` abgleichen (gemeinsam genutzte Pakete werden nicht immer angehoben)
 4. Gate (Exit-Code zählt, nicht die Ausgabe):
    ```bash
-   npx jest --watchAll=false && npx tsc --noEmit && npm run lint && npm run build
+   npx vitest run && npx tsc --noEmit && npm run lint && npm run build
    ```
 5. Changelogs der Pakete mit Minor-Sprung überfliegen. Bei Bibliotheken, die die Tests wegmocken (Diagramme, DataGrid, PDF, Drag-and-Drop, zxcvbn), die betroffene Seite kurz im Browser ansehen
 6. Ein Commit `chore(deps): Minor- und Patch-Updates <Monat Jahr>`, PR nach `develop`

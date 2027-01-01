@@ -12,7 +12,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {DepartmentAutocomplete} from "../departmentAutocomplete";
@@ -33,7 +32,7 @@ const defaultProps = {
   department: null as DepartmentDomain | null,
   departments: mockDepartments,
   disabled: false,
-  onChange: jest.fn(),
+  onChange: vi.fn(),
 };
 
 /* ===================================================================
@@ -45,12 +44,10 @@ const defaultProps = {
  *
  * @param overrides - Optionale Prop-Ueberschreibungen
  */
-const renderAutocomplete = (
-  overrides: Partial<typeof defaultProps> = {}
-) => {
+const renderAutocomplete = (overrides: Partial<typeof defaultProps> = {}) => {
   const props = {
     ...defaultProps,
-    onChange: jest.fn(),
+    onChange: vi.fn(),
     ...overrides,
   };
 
@@ -64,7 +61,7 @@ const renderAutocomplete = (
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe("DepartmentAutocomplete", () => {
@@ -119,7 +116,7 @@ describe("DepartmentAutocomplete", () => {
     const input = screen.getByRole("combobox");
     expect(input).toBeDisabled();
     expect(
-      screen.getByText("Artikel kann nicht geändert werden.")
+      screen.getByText("Artikel kann nicht geändert werden."),
     ).toBeInTheDocument();
   });
 
@@ -128,9 +125,7 @@ describe("DepartmentAutocomplete", () => {
       error: {isError: true, errorText: "Bitte Abteilung wählen."},
     } as any);
 
-    expect(
-      screen.getByText("Bitte Abteilung wählen.")
-    ).toBeInTheDocument();
+    expect(screen.getByText("Bitte Abteilung wählen.")).toBeInTheDocument();
   });
 
   test("Leere Optionsliste zeigt 'Keine Einträge' an", async () => {

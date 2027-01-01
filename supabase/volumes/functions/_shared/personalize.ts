@@ -9,7 +9,7 @@
  * auf den Empfänger zugeschnittenen Newsletter-Abmelde-Link enthält.
  *
  * Eigenständiges, von Deno-spezifischen Imports freies Modul (analog zu
- * chunkArray.ts/fetchAllRows.ts), damit es direkt per Jest testbar ist.
+ * chunkArray.ts/fetchAllRows.ts), damit es direkt per Vitest testbar ist.
  *
  * @example
  * import { personalize } from "../_shared/personalize.ts";
@@ -34,7 +34,8 @@ export interface PersonalizationVariables {
 }
 
 /** Matcht {{firstName}}, {{lastName}}, {{displayName}}, {{unsubscribeLink}} (mit optionalem Whitespace). */
-const TOKEN_PATTERN = /\{\{\s*(firstName|lastName|displayName|unsubscribeLink)\s*\}\}/g;
+const TOKEN_PATTERN =
+  /\{\{\s*(firstName|lastName|displayName|unsubscribeLink)\s*\}\}/g;
 
 /**
  * Ersetzt Personalisierungs-Tokens in `text` durch die Werte aus `variables`.
@@ -49,7 +50,9 @@ export function personalize(
   text: string,
   variables: PersonalizationVariables,
 ): string {
-  return text.replace(TOKEN_PATTERN, (_match, key: keyof PersonalizationVariables) =>
-    escapeHtml(variables[key] ?? ""),
+  return text.replace(
+    TOKEN_PATTERN,
+    (_match, key: keyof PersonalizationVariables) =>
+      escapeHtml(variables[key] ?? ""),
   );
 }

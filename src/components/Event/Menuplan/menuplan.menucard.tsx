@@ -1,33 +1,29 @@
 import React, {memo, useRef, useState, useEffect, useContext} from "react";
 
-import {
-  Box,
-  Card,
-  CardContent,
-  CardHeader,
-  IconButton,
-  TextField,
-  List,
-  Menu,
-  MenuItem,
-  Button,
-  ListItemIcon,
-  Typography,
-  useTheme,
-} from "@mui/material";
-import {
-  MoreVert as MoreVertIcon,
-  Edit as EditIcon,
-  Delete as DeleteIcon,
-  Add as AddIcon,
-  ShoppingCart as ShoppingCartIcon,
-  Build as BuildIcon,
-  Notes as NotesIcon,
-  DeleteSweep as DeleteSweepIcon,
-  ArrowDownward as ArrowDownwardIcon,
-  ArrowUpward as ArrowUpwardIcon,
-  ArrowForward as ArrowForwardIcon,
-} from "@mui/icons-material";
+import Box from "@mui/material/Box";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CardHeader from "@mui/material/CardHeader";
+import IconButton from "@mui/material/IconButton";
+import TextField from "@mui/material/TextField";
+import List from "@mui/material/List";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import Button from "@mui/material/Button";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import Typography from "@mui/material/Typography";
+import {useTheme} from "@mui/material/styles";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import AddIcon from "@mui/icons-material/Add";
+import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
+import BuildIcon from "@mui/icons-material/Build";
+import NotesIcon from "@mui/icons-material/Notes";
+import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import {
   MENUE as TEXT_MENUE,
   ADD_RECIPE as TEXT_ADD_RECIPE,
@@ -96,7 +92,6 @@ import {
 } from "./menuplan.menucard.list";
 import {Action} from "../../../constants/actions";
 import {Utils} from "../../Shared/utils.class";
-
 
 export type TMenueCard = {
   id: Menue["uid"];
@@ -599,8 +594,7 @@ const DraggableMenueCard = memo(function DraggableMenueCard({
             type: "is-over",
             dragging: data.rect,
             itemType: data.itemType as
-              | MenuplanDragDropTypes.PRODUCT
-              | MenuplanDragDropTypes.MATERIAL,
+              MenuplanDragDropTypes.PRODUCT | MenuplanDragDropTypes.MATERIAL,
           });
         },
         onDrag({source}) {
@@ -611,8 +605,7 @@ const DraggableMenueCard = memo(function DraggableMenueCard({
               type: "is-over",
               dragging: data.rect,
               itemType: data.itemType as
-                | MenuplanDragDropTypes.PRODUCT
-                | MenuplanDragDropTypes.MATERIAL,
+                MenuplanDragDropTypes.PRODUCT | MenuplanDragDropTypes.MATERIAL,
             };
             if (
               current.type === "is-over" &&

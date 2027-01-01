@@ -5,18 +5,19 @@
  * Datum ausserhalb des Vorhersagezeitraums) still zu null fuehrt, nie zu
  * einem Throw.
  */
+import type {Mock} from "vitest";
 import {getEventWeatherRange, isWithinForecastRange} from "../openMeteo";
 
 function mockFetchResponses(responses: Array<{ok: boolean; json?: unknown}>) {
   let callIndex = 0;
-  window.fetch = jest.fn().mockImplementation(() => {
+  window.fetch = vi.fn().mockImplementation(() => {
     const response = responses[callIndex] ?? responses[responses.length - 1];
     callIndex += 1;
     return Promise.resolve({
       ok: response.ok,
       json: () => Promise.resolve(response.json),
     });
-  }) as jest.Mock;
+  }) as Mock;
 }
 
 describe("isWithinForecastRange", () => {
@@ -54,7 +55,7 @@ describe("getEventWeatherRange", () => {
   };
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   test("gibt ein leeres Array zurueck bei leerem Ort", async () => {
@@ -105,7 +106,7 @@ describe("getEventWeatherRange", () => {
   });
 
   test("gibt ein leeres Array zurueck und wirft nicht bei Netzwerkfehler", async () => {
-    window.fetch = jest.fn().mockRejectedValue(new Error("Netzwerkfehler"));
+    window.fetch = vi.fn().mockRejectedValue(new Error("Netzwerkfehler"));
 
     const {start, end} = nearFutureRange();
     await expect(

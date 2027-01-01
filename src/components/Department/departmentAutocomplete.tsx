@@ -1,7 +1,8 @@
 import React from "react";
 import TextField from "@mui/material/TextField";
 
-import {Autocomplete, AutocompleteChangeReason} from "@mui/material";
+import Autocomplete from "@mui/material/Autocomplete";
+import {AutocompleteChangeReason} from "@mui/material/Autocomplete";
 
 import {
   ITEM_CANT_BE_CHANGED,
@@ -33,7 +34,7 @@ interface DepartmentAutocompleteProps {
     event: React.ChangeEvent<HTMLInputElement>,
     newValue: DepartmentDomain | null,
     action: AutocompleteChangeReason,
-    objectId: string
+    objectId: string,
   ) => void;
   error?: {isError: boolean; errorText: string};
   size?: TextFieldSize;
@@ -89,7 +90,7 @@ export const DepartmentAutocomplete = ({
           event as unknown as React.ChangeEvent<HTMLInputElement>,
           newValue,
           action,
-          componentKey ? "department_" + componentKey : "department"
+          componentKey ? "department_" + componentKey : "department",
         );
       }}
       fullWidth
@@ -102,8 +103,8 @@ export const DepartmentAutocomplete = ({
             error?.isError
               ? error.errorText
               : disabled
-              ? ITEM_CANT_BE_CHANGED
-              : ""
+                ? ITEM_CANT_BE_CHANGED
+                : ""
           }
           size={size}
         />

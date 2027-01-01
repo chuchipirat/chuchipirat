@@ -19,11 +19,29 @@ UI Component  →  Domain Service (.class.ts)  →  Repository
 | **Domain Service** | `src/components/<Feature>/<entity>.class.ts` | Validation, transformations, computed values, factories | **No**              |
 | **UI Component**   | `src/components/<Feature>/<component>.tsx`   | Rendering, user interaction, state management           | Via `useDatabase()` |
 
-## Large Feature Folders
+## Folder Size
 
-When a feature folder grows beyond roughly 15 files, split it **by sub-topic, not by file type** (no `types/`, `classes/`, `ui/` folders): files that change together live together, and the suffix (`.class.ts`, `.types.ts`, `.tsx`) already shows the kind of file. `__tests__/` and `__mocks__/` move into the sub-folder with their files. The page component, its reducer and its data hook stay at the top level.
+A folder should stay easy to scan. Count the files **directly** in a folder; `__tests__/`, `__mocks__/` and sub-folders don't count.
 
-Example (`src/components/Event/ExpenseTracking/`, split before Epic 7 of the expense tracking):
+| Files in the folder | What to do                                                                                                  |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| up to ~15           | Fine.                                                                                                       |
+| 15–20               | Before adding the next file, look for a group of files that changes together and could become a sub-folder. |
+| more than 20        | Split it the next time you work in this folder, unless it is one of the exceptions below.                   |
+
+Check this when you add a file to a folder and at the end of every story (review before the PR).
+
+### How to split
+
+Split **by sub-topic, not by file type** (no `types/`, `classes/`, `hooks/`, `ui/` folders): files that change together live together, and the suffix (`.class.ts`, `.types.ts`, `.tsx`) already shows the kind of file. A hook belongs next to the component that uses it, a validation next to its form.
+
+- The entry point stays at the top level: the page or dialog component, its reducer and its data hook. Name it after the folder (`NameRules/dialogNameRules.tsx`), so it is obvious where to start reading.
+- Sub-folders are PascalCase and named after the sub-topic (`Synonyms/`, `RuleTester/`), like the feature folders above them.
+- `__tests__/` and `__mocks__/` move into the sub-folder with their files.
+- No barrel files (`index.ts`) per folder: they hide where code lives, make circular imports likely and slow down the tests. Import from the file itself.
+- Stay flat below that: a feature with more than two levels of sub-folders is usually two features.
+
+Example 1 (`src/components/Event/ExpenseTracking/`, split before Epic 7 of the expense tracking):
 
 ```
 ExpenseTracking/
@@ -33,7 +51,44 @@ ExpenseTracking/
   Evaluation/  expenseStatistics.class.ts, expenseEvaluation.tsx, charts, …
 ```
 
-Do the split as a pure move (`git mv` + updated imports, no behaviour change) in its own commit.
+Example 2 (`src/components/Product/NameRules/`, one dialog with four tabs, 26 files → 10 at the top):
+
+```
+NameRules/
+  dialogNameRules.tsx, useNameRulesEditor.ts, saveNameRulesChanges.ts, diffNameRules.ts, nameRules.types.ts, …
+  Synonyms/    synonymsTab.tsx, synonymForm.tsx, synonymListItem.tsx, useSynonymForm.ts
+  Words/       nameWordsTab.tsx, nameWordForm.tsx, nameWordListItem.tsx, useNameWordForm.ts
+  Aliases/     aliasesTab.tsx, aliasValidation.ts, useAliasForm.ts, useAliasMaterials.ts
+  RuleTester/  ruleTesterTab.tsx, useRuleTester.ts, compareRuleResults.ts, toHintRows.ts
+```
+
+### Exceptions
+
+- **Folders of one uniform kind** stay flat, even when large: `Database/Repository/` holds one `<Entity>Repository.ts` per table, and you find them by name. Sub-folders would only add a level to click through.
+- **`Shared/`** has no feature to group by. Group it by topic instead (`dialogs/`, `utils/`, and for example `Pdf/` or `Storage/`).
+
+### Moving files
+
+Do the split as a pure move (`git mv` + updated imports, no behaviour change) in its own commit, for example `refactor(product): NameRules nach Tabs gliedern`. Don't restructure folders you are not working in; move them when a story touches them anyway.
+
+## File Names
+
+| Kind of file                           | Name                                  | Example                                      |
+| -------------------------------------- | ------------------------------------- | -------------------------------------------- |
+| Component                              | camelCase, export PascalCase          | `dialogProduct.tsx` → `DialogProduct`        |
+| Hook                                   | `use` + PascalCase, one hook per file | `useSynonymForm.ts`                          |
+| Function or utility                    | camelCase, named after its export     | `toHintRows.ts` → `toHintRows`               |
+| Class whose file holds only that class | exactly the class name                | `ProductRepository.ts`, `DatabaseService.ts` |
+| Domain service                         | `<entity>.class.ts`                   | `recipe.class.ts`                            |
+
+- **One main export per file**, and the file is named after it (apart from case for components).
+- **Topic first, role second** (`synonymForm.tsx`, `synonymListItem.tsx`, `useSynonymForm.ts`), so related files sit next to each other in the explorer. The established `dialog<Thing>.tsx` for dialogs stays.
+- **Only these dot suffixes**, each with a fixed meaning: `.class.ts` (domain service), `.types.ts`, `.reducer.ts`, `.styles.ts`, `.mock.ts` (in `__mocks__/`), `.test.ts` / `.test.tsx` (in `__tests__/`). No other dots in file names (`menuplan.menucard.tsx` → `menuCard.tsx`).
+
+Existing files that don't follow this:
+
+- **Dot names** (`menuplan.menucard.tsx`, `menuplan.headerRow.tsx`, …): rename when you work in that folder, as part of the pure-move commit described above.
+- **PascalCase component files** (`Home.tsx`, `AlertMessage.tsx`, …): leave them. Only the case would change, and a case-only rename is error-prone on macOS (case-insensitive file system, while CI on Linux is case-sensitive).
 
 ## Repository Architecture
 

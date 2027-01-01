@@ -8,14 +8,12 @@
  * @param props.onClose - Callback zum Schliessen (Abbrechen).
  * @param props.onConfirm - Callback bei Bestätigung (weiter zur Zahlung).
  */
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Typography,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
+import Typography from "@mui/material/Typography";
 
 import {
   DONATION_PAYMENT_INFO_TITLE as TEXT_TITLE,

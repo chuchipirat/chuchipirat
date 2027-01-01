@@ -1,26 +1,22 @@
 import React from "react";
 import {useCustomStyles} from "../../constants/styles";
 
-import {
-  Typography,
-  Card,
-  CardMedia,
-  CardHeader,
-  CardContent,
-  CardActions,
-  Tooltip,
-  Grid,
-  CardActionArea,
-  Fab,
-  Rating,
-  Skeleton,
-  Box,
-} from "@mui/material";
-import {
-  Info as InfoIcon,
-  Add as AddIcon,
-  ChatBubbleOutlined as ChatBubbleOutlineIcon,
-} from "@mui/icons-material";
+import Typography from "@mui/material/Typography";
+import Card from "@mui/material/Card";
+import CardMedia from "@mui/material/CardMedia";
+import CardHeader from "@mui/material/CardHeader";
+import CardContent from "@mui/material/CardContent";
+import CardActions from "@mui/material/CardActions";
+import Tooltip from "@mui/material/Tooltip";
+import Grid from "@mui/material/Grid";
+import CardActionArea from "@mui/material/CardActionArea";
+import Fab from "@mui/material/Fab";
+import Rating from "@mui/material/Rating";
+import Skeleton from "@mui/material/Skeleton";
+import Box from "@mui/material/Box";
+import InfoIcon from "@mui/icons-material/Info";
+import AddIcon from "@mui/icons-material/Add";
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutlined";
 
 import {RecipeShort} from "./recipe.types";
 import {ImageRepository} from "../../constants/imageRepository";

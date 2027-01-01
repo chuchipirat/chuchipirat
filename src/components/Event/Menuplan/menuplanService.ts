@@ -928,7 +928,8 @@ export function getEventDateList({event}: GetEventDateListParams): Date[] {
 /**
  * Passt den Menüplan an, wenn sich die Event-Tage ändern.
  * Entfernt Mahlzeiten/Menüs für gelöschte Tage und erstellt neue für
- * hinzugekommene Tage.
+ * hinzugekommene Tage. Bereits vorhandene Mahlzeiten bleiben, ein zweiter
+ * Aufruf mit denselben Tagen ändert darum nichts.
  *
  * @param params.menuplan - Der bestehende Menüplan
  * @param params.existingEvent - Das Event mit den bisherigen Tagen
@@ -1002,9 +1003,17 @@ export function adjustMenuplanWithNewDays({
   );
   notesToDelete.forEach((note) => delete updatedMenuplan.notes[note.uid]);
 
-  // Für jeden neuen Tag Mahlzeit und ein Menü erstellen
+  // Für jeden neuen Tag Mahlzeit und ein Menü erstellen. Scheiterte zuvor das
+  // Speichern der Zeitscheiben, kennt der Menüplan die Mahlzeiten schon: Ein
+  // zweites Mal angelegt, würde die Datenbank den ganzen Menüplan ablehnen.
+  const existingMeals = Object.values(updatedMenuplan.meals);
   datesToAdd.forEach((newDay) => {
     Object.values(updatedMenuplan.mealTypes.entries).forEach((mealType) => {
+      const isExistingMeal = existingMeals.some(
+        (meal) => meal.date === newDay && meal.mealType === mealType.uid,
+      );
+      if (isExistingMeal) return;
+
       const meal = createMeal({
         mealType: mealType.uid,
         date: newDay,

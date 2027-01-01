@@ -42,26 +42,24 @@ import {
   EXPENSE_RECEIPT_TAB_BLOCKED as TEXT_EXPENSE_RECEIPT_TAB_BLOCKED,
 } from "../../../../constants/text";
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  MenuItem,
-  TextField,
-  Box,
-  FormLabel,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
-  Typography,
-  IconButton,
-  Tooltip,
-  useTheme,
-  useMediaQuery,
-  Link,
-} from "@mui/material";
+import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import MenuItem from "@mui/material/MenuItem";
+import TextField from "@mui/material/TextField";
+import Box from "@mui/material/Box";
+import FormLabel from "@mui/material/FormLabel";
+import RadioGroup from "@mui/material/RadioGroup";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Radio from "@mui/material/Radio";
+import Typography from "@mui/material/Typography";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import Link from "@mui/material/Link";
+import {useTheme} from "@mui/material/styles";
 
 import DeleteIcon from "@mui/icons-material/Delete";
 import {
@@ -80,12 +78,10 @@ import {useCustomStyles} from "../../../../constants/styles";
 import dayjs, {Dayjs} from "dayjs";
 import {BudgetDomain} from "../Budget/budget.types";
 import {Cook} from "../../Event/event.class";
-import {
-  CloudUploadOutlined,
-  DeleteOutlined,
-  OpenInNewOutlined,
-  UndoOutlined,
-} from "@mui/icons-material";
+import CloudUploadOutlined from "@mui/icons-material/CloudUploadOutlined";
+import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
+import OpenInNewOutlined from "@mui/icons-material/OpenInNewOutlined";
+import UndoOutlined from "@mui/icons-material/UndoOutlined";
 
 /**
  * Props des Ausgaben-Dialogs.
@@ -96,6 +92,9 @@ import {
  * @param defaultBudgetId - Vorbelegung der Budget-Auswahl im Anlegen-Modus
  *   (zuletzt verwendetes Budget, sonst `null`); bei genau einem Budget wird
  *   stattdessen immer dieses eine vorausgewählt.
+ * @param cooks - Köch*innen des Events, für die Auswahl der bezahlenden Person.
+ * @param authUserId - User-ID der angemeldeten Person; wird bei einer neuen
+ *   Ausgabe als bezahlende Person vorgeschlagen.
  * @param onClose - Wird beim Schliessen aufgerufen.
  * @param onCreate - Wird beim Speichern einer neuen Ausgabe aufgerufen.
  * @param onEdit - Wird beim Speichern einer bestehenden Ausgabe aufgerufen.
@@ -111,6 +110,7 @@ interface ExpenseDetailDialogProps {
   budgets: BudgetDomain[];
   defaultBudgetId: string | null;
   cooks: Cook[];
+  authUserId?: string;
   onClose: () => void;
   onCreate: (budget: ExpenseDetailDialogState) => void;
   onEdit: (expenseId: string, expense: ExpenseDetailDialogState) => void;
@@ -170,6 +170,28 @@ const INITIAL_FORM_STATE: ExpenseDetailDialogState = {
 };
 
 /**
+ * Bestimmt, welche Person beim Wechsel auf «Bestehende Person» vorausgewählt ist.
+ *
+ * @param cooks - Köch*innen des Events.
+ * @param suggestedUserId - User-ID, die vorgeschlagen werden soll;
+ *   `undefined` = kein Vorschlag.
+ * @returns User-ID der vorausgewählten Person oder `null`, wenn die Auswahl
+ *   offen bleibt.
+ * @example
+ * getDefaultPayeeUserId(event.cooks, authUser.uid)
+ */
+const getDefaultPayeeUserId = (
+  cooks: Cook[],
+  suggestedUserId: string | undefined,
+): string | null => {
+  // Wer nicht (mehr) zum Event gehört, steht nicht in der Auswahl
+  const suggestedCook = cooks.find((cook) => cook.uid === suggestedUserId);
+  if (suggestedCook) return suggestedCook.uid;
+  // Bei nur einer Person gibt es nichts zu wählen
+  return cooks.length === 1 ? cooks[0].uid : null;
+};
+
+/**
  * Dialog zum Anlegen und Bearbeiten einer Ausgabe. Ist `expense` gesetzt,
  * werden die Felder vorbelegt und «Löschen» angeboten; sonst ist es ein
  * leeres Anlegen-Formular (Budget-Auswahl vorbelegt mit `defaultBudgetId`
@@ -185,6 +207,7 @@ export const ExpenseDetailDialog: React.FC<ExpenseDetailDialogProps> = ({
   budgets,
   defaultBudgetId,
   cooks,
+  authUserId,
   onCreate,
   onClose,
   onEdit,
@@ -431,7 +454,7 @@ export const ExpenseDetailDialog: React.FC<ExpenseDetailDialogProps> = ({
             }
             margin="normal"
             fullWidth
-            inputMode="decimal"
+            slotProps={{htmlInput: {inputMode: "decimal"}}}
             sx={classes.expenseFormAmountField}
           />
           <TextField
@@ -513,9 +536,13 @@ export const ExpenseDetailDialog: React.FC<ExpenseDetailDialogProps> = ({
               payeeType,
               payeeUserId:
                 payeeType === ExpensePayeeType.EXISTING_USER
-                  ? // Bei nur einer Person gibt es nichts zu wählen
+                  ? // Nur bei einer neuen Ausgabe die eigene Person vorschlagen:
+                    // Beim Bearbeiten hat vielleicht jemand anderes bezahlt
                     (prev.payeeUserId ??
-                    (cooks.length === 1 ? cooks[0].uid : null))
+                    getDefaultPayeeUserId(
+                      cooks,
+                      expense ? undefined : authUserId,
+                    ))
                   : null,
               payeeName:
                 payeeType === ExpensePayeeType.NEW_PERSON ? prev.payeeName : "",

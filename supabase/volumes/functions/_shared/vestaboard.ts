@@ -1,6 +1,6 @@
 /**
  * Gemeinsame Grundlagen für Nachrichten auf dem Vestaboard (Deno- und
- * Jest-kompatibel, ohne Deno-Imports).
+ * Vitest-kompatibel, ohne Deno-Imports).
  *
  * Das Board hat 6 Zeilen mit je 22 Kacheln. Jede Kachel zeigt ein Zeichen
  * oder eine Farbe, kodiert als Zahl. Die API verlangt eine 6×22-Matrix aus

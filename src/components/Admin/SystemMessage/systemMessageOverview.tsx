@@ -1,33 +1,30 @@
 import React from "react";
 import {useNavigate, useLocation} from "react-router";
 
-import {
-  Backdrop,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  CircularProgress,
-  Container,
-  FormControlLabel,
-  IconButton,
-  Stack,
-  Switch,
-  useTheme,
-} from "@mui/material";
-import {
-  Add as AddIcon,
-  Delete as DeleteIcon,
-  Edit as EditIcon,
-} from "@mui/icons-material";
+import Backdrop from "@mui/material/Backdrop";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Chip from "@mui/material/Chip";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import IconButton from "@mui/material/IconButton";
+import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
+import {useTheme} from "@mui/material/styles";
+import AddIcon from "@mui/icons-material/Add";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
 import {DataGrid, GridColDef, GridSortModel} from "@mui/x-data-grid";
 import {deDE} from "@mui/x-data-grid/locales";
 
 import {PageTitle} from "../../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "../system";
 import {AlertMessage} from "../../Shared/AlertMessage";
-import {CustomSnackbar,
+import {
+  CustomSnackbar,
   SNACKBAR_INITIAL_STATE_VALUES,
   SnackbarState,
 } from "../../Shared/customSnackbar";
@@ -70,7 +67,10 @@ enum ReducerActions {
 
 type DispatchAction =
   | {type: ReducerActions.MESSAGES_FETCH_INIT}
-  | {type: ReducerActions.MESSAGES_FETCH_SUCCESS; payload: SystemMessageDomain[]}
+  | {
+      type: ReducerActions.MESSAGES_FETCH_SUCCESS;
+      payload: SystemMessageDomain[];
+    }
   | {type: ReducerActions.MESSAGE_DELETED; payload: string}
   | {type: ReducerActions.SNACKBAR_SET; payload: SnackbarState}
   | {type: ReducerActions.SNACKBAR_CLOSE}
@@ -99,7 +99,9 @@ const overviewReducer = (state: State, action: DispatchAction): State => {
     case ReducerActions.MESSAGE_DELETED:
       return {
         ...state,
-        messages: state.messages.filter((message) => message.uid !== action.payload),
+        messages: state.messages.filter(
+          (message) => message.uid !== action.payload,
+        ),
       };
     case ReducerActions.SNACKBAR_SET:
       return {...state, snackbar: action.payload};
@@ -147,7 +149,6 @@ const SystemMessageOverviewPage = () => {
     // State einmalig konsumieren
     window.history.replaceState({}, document.title);
   }
-
 
   /* ------------------------------------------
   // Daten laden
@@ -214,7 +215,7 @@ const SystemMessageOverviewPage = () => {
   // ------------------------------------------ */
   const handleSnackbarClose = (
     _event: React.SyntheticEvent | Event,
-    reason?: string
+    reason?: string,
   ) => {
     if (reason === "clickaway") return;
     dispatch({type: ReducerActions.SNACKBAR_CLOSE});
@@ -223,12 +224,13 @@ const SystemMessageOverviewPage = () => {
   /* ------------------------------------------
   // DataGrid Spalten
   // ------------------------------------------ */
-  const TYPE_COLORS: Record<string, "success" | "info" | "warning" | "error"> = {
-    success: "success",
-    info: "info",
-    warning: "warning",
-    error: "error",
-  };
+  const TYPE_COLORS: Record<string, "success" | "info" | "warning" | "error"> =
+    {
+      success: "success",
+      info: "info",
+      warning: "warning",
+      error: "error",
+    };
 
   const columns: GridColDef[] = [
     {
@@ -298,7 +300,6 @@ const SystemMessageOverviewPage = () => {
   if (!authUser) {
     return null;
   }
-
 
   return (
     <React.Fragment>

@@ -1,19 +1,20 @@
 /**
- * Unit-Tests für formatShoppingList (PDF-Seitenumbruch-Logik).
+ * Unit-Tests für das PDF der Einkaufsliste (Seitenumbruch und Mengenanzeige).
  *
  * Regressionstest für einen Bug, bei dem eine sehr kurze Einkaufsliste
  * (z.B. 1 Abteilung mit 1 Artikel) die Abteilungsüberschrift auf einer
  * Seite und den zugehörigen Artikel auf der nächsten Seite platzierte.
  *
- * @react-pdf/renderer wird gemockt, da die ESM-Module nicht von Jest
- * transformiert werden (siehe menuplanPdf.test.tsx für dasselbe Muster).
+ * @react-pdf/renderer wird gemockt: Die PDF-Bausteine werden als einfache
+ * Elemente gerendert, damit React DOM und Testing Library den Baum prüfen
+ * können. Ein echtes PDF entsteht dabei nicht.
  */
 
-jest.mock("@react-pdf/renderer", () => {
-  const React = jest.requireActual("react");
+vi.mock("@react-pdf/renderer", async () => {
+  const React = await vi.importActual<typeof import("react")>("react");
   const createComponent = (name: string) =>
     React.forwardRef((props: any, _ref: any) =>
-      React.createElement(name, null, props.children)
+      React.createElement(name, null, props.children),
     );
   return {
     Document: createComponent("Document"),
@@ -21,18 +22,29 @@ jest.mock("@react-pdf/renderer", () => {
     View: createComponent("View"),
     Text: createComponent("Text"),
     Font: {
-      register: jest.fn(),
-      registerEmojiSource: jest.fn(),
+      register: vi.fn(),
+      registerEmojiSource: vi.fn(),
     },
     StyleSheet: {
       create: <T extends Record<string, any>>(styles: T): T => styles,
     },
   };
 });
-jest.mock("@react-pdf/types", () => ({}));
-jest.mock("../../../Shared/pdfFontRegistration", () => ({}));
+vi.mock("../../../Shared/pdfFontRegistration", () => ({}));
+// Kopf- und Fusszeile (Logo, Datum) spielen für die Liste keine Rolle
+vi.mock("../../../Shared/pdfComponents", () => ({
+  Header: () => null,
+  Footer: () => null,
+}));
 
-import {formatShoppingList, LineType} from "../shoppingListPdf";
+import {createElement} from "react";
+import {render} from "@testing-library/react";
+
+import {
+  formatShoppingList,
+  LineType,
+  ShoppingListPdf,
+} from "../shoppingListPdf";
 import {ShoppingList, ItemType} from "../shoppingList.class";
 
 /**
@@ -53,7 +65,10 @@ function buildShoppingList(
         checked: false,
         quantity: itemIndex + 1,
         unit: "kg",
-        item: {uid: `item-${pos}-${itemIndex}`, name: `Artikel ${pos}-${itemIndex}`},
+        item: {
+          uid: `item-${pos}-${itemIndex}`,
+          name: `Artikel ${pos}-${itemIndex}`,
+        },
         type: ItemType.food,
         id: `row-${pos}-${itemIndex}`,
       })),
@@ -110,10 +125,38 @@ describe("formatShoppingList", () => {
           departmentUid: "dept-0",
           departmentName: "Früchte",
           items: [
-            {checked: false, quantity: 1, unit: "kg", item: {uid: "i3", name: "Zitrone"}, type: ItemType.food, id: "r3"},
-            {checked: false, quantity: 1, unit: "kg", item: {uid: "i1", name: "Apfel"}, type: ItemType.food, id: "r1"},
-            {checked: false, quantity: 1, unit: "kg", item: {uid: "i0", name: ""}, type: ItemType.none, id: "r0"},
-            {checked: false, quantity: 1, unit: "kg", item: {uid: "i2", name: "Banane"}, type: ItemType.food, id: "r2"},
+            {
+              checked: false,
+              quantity: 1,
+              unit: "kg",
+              item: {uid: "i3", name: "Zitrone"},
+              type: ItemType.food,
+              id: "r3",
+            },
+            {
+              checked: false,
+              quantity: 1,
+              unit: "kg",
+              item: {uid: "i1", name: "Apfel"},
+              type: ItemType.food,
+              id: "r1",
+            },
+            {
+              checked: false,
+              quantity: 1,
+              unit: "kg",
+              item: {uid: "i0", name: ""},
+              type: ItemType.none,
+              id: "r0",
+            },
+            {
+              checked: false,
+              quantity: 1,
+              unit: "kg",
+              item: {uid: "i2", name: "Banane"},
+              type: ItemType.food,
+              id: "r2",
+            },
           ],
         },
       },
@@ -160,4 +203,34 @@ describe("formatShoppingList", () => {
       }
     });
   });
+});
+
+describe("ShoppingListPdf", () => {
+  // Gleiche Rundung wie im Einkaufsmodus, sonst zeigen App und PDF
+  // unterschiedliche Mengen
+  test.each([
+    {quantity: 1234, expectedQuantity: "1'234"},
+    {quantity: 3.254, expectedQuantity: "3.25"},
+    {quantity: 0, expectedQuantity: ""},
+  ])(
+    "zeigt die Menge $quantity mit höchstens 2 Nachkommastellen",
+    ({quantity, expectedQuantity}) => {
+      const shoppingList = buildShoppingList([{name: "Früchte", itemCount: 1}]);
+      shoppingList.list[0].items[0].quantity = quantity;
+
+      const {container} = render(
+        createElement(ShoppingListPdf, {
+          shoppingList,
+          shoppingListName: "Liste",
+          shoppingListSelectedTimeSlice: "",
+          eventName: "Anlass",
+          authUser: {publicProfile: {displayName: "Test"}} as never,
+        }),
+      );
+
+      // `Intl` liefert je nach ICU-Version ’ oder ' als Tausendertrenner
+      const pdfText = (container.textContent ?? "").replace(/’/g, "'");
+      expect(pdfText).toContain(`Früchte${expectedQuantity}kgArtikel 0-0`);
+    },
+  );
 });

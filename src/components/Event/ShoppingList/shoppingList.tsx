@@ -4,32 +4,30 @@ import {generateAndDownloadPdf} from "../../Shared/pdfUtils";
 import {trackEvent} from "../../Analytics/analyticsService";
 import {AnalyticsEvent} from "../../Analytics/analyticsEvents";
 
-import {
-  Stack,
-  Button,
-  Backdrop,
-  CircularProgress,
-  Typography,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemIcon,
-  IconButton,
-  Container,
-  Checkbox,
-  Dialog,
-  DialogTitle,
-  DialogActions,
-  DialogContent,
-  TextField,
-  FormControl,
-  SnackbarCloseReason,
-  useTheme,
-  Box,
-  ToggleButtonGroup,
-  ToggleButton,
-  AlertColor,
-} from "@mui/material";
+import Stack from "@mui/material/Stack";
+import Button from "@mui/material/Button";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Typography from "@mui/material/Typography";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemText from "@mui/material/ListItemText";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import IconButton from "@mui/material/IconButton";
+import Container from "@mui/material/Container";
+import Checkbox from "@mui/material/Checkbox";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import TextField from "@mui/material/TextField";
+import FormControl from "@mui/material/FormControl";
+import Box from "@mui/material/Box";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import ToggleButton from "@mui/material/ToggleButton";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
+import {useTheme} from "@mui/material/styles";
+import {AlertColor} from "@mui/material/Alert";
 import Grid from "@mui/material/Grid";
 
 import {
@@ -56,7 +54,7 @@ import {
   SHOPPING_MODE as TEXT_SHOPPING_MODE,
   EDIT_MODE as TEXT_EDIT_MODE,
 } from "../../../constants/text";
-import {MoreVert as MoreVertIcon} from "@mui/icons-material";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 import {useCustomStyles} from "../../../constants/styles";
 import AuthUser from "../../Session/authUser.class";
@@ -98,6 +96,7 @@ import {
 import {RecipeDrawer} from "../../Recipe/RecipeDrawer";
 import {EventGroupConfiguration} from "../GroupConfiguration/groupConfiguration.class";
 import {ShoppingListPdf} from "./shoppingListPdf";
+import {formatItemQuantity} from "./formatItemQuantity";
 import {
   DialogTraceItem,
   EventListCard,
@@ -891,21 +890,9 @@ const EventShoppingListList = React.memo(
                             key={"quantity" + item.item.uid + "_" + item.unit}
                             primary={
                               item.checked ? (
-                                <del>
-                                  {Number.isNaN(item.quantity) ||
-                                  item.quantity == 0
-                                    ? ""
-                                    : new Intl.NumberFormat("de-CH", {
-                                        maximumSignificantDigits: 3,
-                                      }).format(item.quantity)}
-                                </del>
-                              ) : Number.isNaN(item.quantity) ||
-                                item.quantity == 0 ? (
-                                ""
+                                <del>{formatItemQuantity(item.quantity)}</del>
                               ) : (
-                                new Intl.NumberFormat("de-CH", {
-                                  maximumSignificantDigits: 2,
-                                }).format(item.quantity)
+                                formatItemQuantity(item.quantity)
                               )
                             }
                             slotProps={{
@@ -1265,6 +1252,22 @@ const DialogHandleItem = ({
     });
   };
 
+  /**
+   * Übernimmt ein bestehendes Material als Artikel ins Formular und schliesst
+   * den Material-Dialog. Gleicher Ablauf wie `onMaterialCreate`, eigener Name,
+   * weil hier nichts neu angelegt wurde.
+   *
+   * @param material Das gewählte bestehende Material.
+   */
+  const onMaterialChooseExisting = (material: Material) => {
+    const item: MaterialItem = {...material, itemType: ItemType.material};
+    setDialogValues({...dialogValues, item: item});
+    setMaterialAddPopupValues({
+      ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
+      popUpOpen: false,
+    });
+  };
+
   const onCloseDialogProduct = () => {
     setProductAddPopupValues({
       ...PRODUCT_POP_UP_VALUES_INITIAL_STATE,
@@ -1330,11 +1333,13 @@ const DialogHandleItem = ({
         materialType={materialAddPopupValues.type}
         materialUsable={materialAddPopupValues.usable}
         materials={materials}
+        products={products}
         origin={CreationOrigin.SHOPPING_LIST}
         dialogType={MaterialDialog.CREATE}
         dialogOpen={materialAddPopupValues.popUpOpen}
         handleOk={onMaterialCreate}
         handleClose={onCloseDialogMaterial}
+        handleChooseExisting={onMaterialChooseExisting}
         authUser={authUser}
       />
       <DialogProduct
@@ -1348,6 +1353,7 @@ const DialogHandleItem = ({
         handleClose={onCloseDialogProduct}
         handleChooseExisting={onProductChooseExisting}
         products={products}
+        materials={materials}
         units={units}
         departments={departments}
         origin={CreationOrigin.SHOPPING_LIST}

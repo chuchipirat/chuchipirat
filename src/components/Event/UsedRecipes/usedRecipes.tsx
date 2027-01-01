@@ -10,7 +10,9 @@
  */
 import React from "react";
 
-import {Stack, Backdrop, CircularProgress} from "@mui/material";
+import Stack from "@mui/material/Stack";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
 
 import {
   ALERT_TITLE_WAIT_A_MINUTE as TEXT_ALERT_TITLE_WAIT_A_MINUTE,

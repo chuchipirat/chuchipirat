@@ -4,7 +4,9 @@
  * alles verbunden ist — der Hinweis erscheint erst nach einem echten
  * Verbindungsproblem.
  */
-import {Alert, Button, CircularProgress} from "@mui/material";
+import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
 import {RealtimeConnectionStatus} from "../Database/Repository/realtimeSubscription";
 import {
   REALTIME_RECONNECTING as TEXT_REALTIME_RECONNECTING,

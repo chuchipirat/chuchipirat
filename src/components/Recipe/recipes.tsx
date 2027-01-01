@@ -3,31 +3,29 @@ import React, {SyntheticEvent} from "react";
 import {useNavigate, useLocation} from "react-router";
 import {trackEvent} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
-import {useDebouncedValue} from "../../hooks/useDebouncedValue";
+import {useNoResultsTracking} from "../Analytics/useNoResultsTracking";
 
 import Container from "@mui/material/Container";
 import Grid from "@mui/material/Grid";
-import {
-  Button,
-  ToggleButton,
-  ToggleButtonGroup,
-  Collapse,
-  InputLabel,
-  Select,
-  OutlinedInput,
-  MenuItem,
-  Checkbox,
-  ListItemText,
-  FormControl,
-  FormControlLabel,
-  Switch,
-  Fab,
-  Typography,
-  LinearProgress,
-  SelectChangeEvent,
-  SnackbarCloseReason,
-  Paper,
-} from "@mui/material";
+import Button from "@mui/material/Button";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import Collapse from "@mui/material/Collapse";
+import InputLabel from "@mui/material/InputLabel";
+import Select from "@mui/material/Select";
+import OutlinedInput from "@mui/material/OutlinedInput";
+import MenuItem from "@mui/material/MenuItem";
+import Checkbox from "@mui/material/Checkbox";
+import ListItemText from "@mui/material/ListItemText";
+import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Switch from "@mui/material/Switch";
+import Fab from "@mui/material/Fab";
+import Typography from "@mui/material/Typography";
+import LinearProgress from "@mui/material/LinearProgress";
+import Paper from "@mui/material/Paper";
+import {SelectChangeEvent} from "@mui/material/Select";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 
 import AddIcon from "@mui/icons-material/Add";
 
@@ -72,11 +70,10 @@ import {useCustomStyles} from "../../constants/styles";
 import {RecipeShort} from "./recipe.types";
 import {MenuType, RecipeType, SELECTABLE_MENU_TYPES} from "./recipe.class";
 import {parseMenuTypeSelection} from "./parseMenuTypeSelection";
-import {
-  INITIAL_SEARCH_SETTINGS,
-  SearchSettings,
-} from "./recipeList.types";
+import {INITIAL_SEARCH_SETTINGS, SearchSettings} from "./recipeList.types";
 import {useRecipeList} from "./useRecipeList";
+import {getActiveRecipeFilters} from "./recipeSearchAnalytics";
+import {useRecipeSearchTracking} from "./useRecipeSearchTracking";
 import {
   clearRecipeListCache,
   consumeRecipeListScrollY,
@@ -92,14 +89,12 @@ import {RecipeCard, RecipeCardLoading} from "./recipeCard";
 import {AlertMessage} from "../Shared/AlertMessage";
 import {CustomSnackbar, SnackbarState} from "../Shared/customSnackbar";
 
-import {Lock as LockIcon, Category as CategoryIcon} from "@mui/icons-material";
+import LockIcon from "@mui/icons-material/Lock";
+import CategoryIcon from "@mui/icons-material/Category";
 
 import {Allergen, Diet} from "../Product/product.types";
 import {useAuthUser} from "../Session/authUserContext";
 import AuthUser from "../Session/authUser.class";
-
-/** Verzögerung bevor eine erfolglose Suche als Analytics-Event getrackt wird. */
-const SEARCH_ANALYTICS_DEBOUNCE_MS = 600;
 
 /* ===================================================================
 // ============================ Dispatcher ===========================
@@ -326,20 +321,6 @@ interface RecipeSearchProps {
 }
 
 /**
- * Ob mindestens ein Filter der erweiterten Suche aktiv ist (ohne Suchtext).
- *
- * @param searchSettings Sucheinstellungen.
- * @returns `true`, wenn ein Filter vom Standard abweicht.
- */
-const hasActiveFilters = (searchSettings: SearchSettings): boolean =>
-  searchSettings.diet !== INITIAL_SEARCH_SETTINGS.diet ||
-  !searchSettings.allergens.includes(Allergen.None) ||
-  searchSettings.menuTypes.length > 0 ||
-  searchSettings.outdoorKitchenSuitable ||
-  searchSettings.recipeType !== INITIAL_SEARCH_SETTINGS.recipeType ||
-  searchSettings.showOnlyMyRecipes;
-
-/**
  * Rezeptsuche mit Freitext, erweiterten Filtern und Ergebnisanzeige als
  * Kartenraster. Die Liste wächst beim Scrollen; Suche und Filter fragen die
  * Datenbank. Unterstützt den eingebetteten Modus (z.B. im Menüplan). Auf der
@@ -372,6 +353,12 @@ export const RecipeSearch = ({
     enabled,
     useCache: !embeddedMode,
     restoredCache,
+  });
+  const searchSource = embeddedMode ? "recipe_drawer" : "recipe";
+  const {trackResultSelected} = useRecipeSearchTracking({
+    searchSettings,
+    list,
+    source: searchSource,
   });
 
   /* ------------------------------------------
@@ -411,30 +398,15 @@ export const RecipeSearch = ({
   /* ------------------------------------------
   // Analytics: Erfolglose Suchen tracken
   // ------------------------------------------ */
-  const debouncedSearchString = useDebouncedValue(
-    searchSettings.searchString,
-    SEARCH_ANALYTICS_DEBOUNCE_MS,
-  );
-  const lastReportedTermRef = React.useRef("");
-  React.useEffect(() => {
-    const term = debouncedSearchString.trim();
+  const {onSearchFieldBlur} = useNoResultsTracking({
+    searchString: searchSettings.searchString,
     // Nur melden, wenn die Datenbank «keine Treffer» bestätigt hat und kein
     // anderer Filter das Ergebnis leert (sonst wäre es keine erfolglose Suche).
-    if (
-      !term ||
-      term !== searchSettings.searchString.trim() ||
-      !list.hasConfirmedNoResults ||
-      hasActiveFilters(searchSettings) ||
-      lastReportedTermRef.current === term
-    ) {
-      return;
-    }
-    lastReportedTermRef.current = term;
-    trackEvent(AnalyticsEvent.SEARCH_NO_RESULTS, {
-      source: embeddedMode ? "recipe_drawer" : "recipe",
-      searchTerm: term,
-    });
-  }, [debouncedSearchString, list.hasConfirmedNoResults, searchSettings, embeddedMode]);
+    hasNoResults:
+      list.hasConfirmedNoResults &&
+      getActiveRecipeFilters(searchSettings).length === 0,
+    source: searchSource,
+  });
 
   /* ------------------------------------------
   // Hilfsfunktion: Sucheinstellungen anwenden
@@ -571,6 +543,7 @@ export const RecipeSearch = ({
     if (!selectedRecipe) {
       return;
     }
+    trackResultSelected("open");
     onCardClick({event: event, recipe: selectedRecipe});
   };
 
@@ -580,6 +553,7 @@ export const RecipeSearch = ({
     if (!selectedRecipe || !onFabButtonClick) {
       return;
     }
+    trackResultSelected("select");
     onFabButtonClick({event: event, recipe: selectedRecipe});
   };
 
@@ -599,6 +573,7 @@ export const RecipeSearch = ({
             searchString={searchSettings.searchString}
             onUpdateSearchString={onSearch}
             onClearSearchString={onClearSearchString}
+            onSearchFieldBlur={onSearchFieldBlur}
           />
         </Grid>
         <Grid size={3} sx={classes.centerCenter}>
@@ -990,7 +965,13 @@ const getCardGridSize = (embeddedMode: boolean) => ({
 });
 
 /** Skeleton-Karten als Platzhalter (erstes Laden und beim Nachladen). */
-const LoadingCards = ({count, embeddedMode}: {count: number; embeddedMode: boolean}) => (
+const LoadingCards = ({
+  count,
+  embeddedMode,
+}: {
+  count: number;
+  embeddedMode: boolean;
+}) => (
   <React.Fragment>
     {Array.from({length: count}, (_, index) => (
       <Grid

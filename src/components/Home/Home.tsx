@@ -6,30 +6,28 @@ import * as Sentry from "@sentry/react";
 import {trackEvent} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
 
-import {
-  Card,
-  CardHeader,
-  CardActionArea,
-  CardMedia,
-  CardContent,
-  Container,
-  Typography,
-  Button,
-  Divider,
-  useMediaQuery,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  ListItemAvatar,
-  Avatar,
-  Box,
-  Skeleton,
-  SnackbarCloseReason,
-} from "@mui/material";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import CardActionArea from "@mui/material/CardActionArea";
+import CardMedia from "@mui/material/CardMedia";
+import CardContent from "@mui/material/CardContent";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
+import Divider from "@mui/material/Divider";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemText from "@mui/material/ListItemText";
+import ListItemAvatar from "@mui/material/ListItemAvatar";
+import Avatar from "@mui/material/Avatar";
+import Box from "@mui/material/Box";
+import Skeleton from "@mui/material/Skeleton";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
 
 import Grid from "@mui/material/Grid";
-import {Add as AddIcon} from "@mui/icons-material";
+import AddIcon from "@mui/icons-material/Add";
 
 import {PageTitle} from "../Shared/pageTitle";
 import {AlertMessage} from "../Shared/AlertMessage";
@@ -192,10 +190,7 @@ export const HomePage = () => {
       .catch((error) => {
         // Vorübergehende Netzfehler (z.B. Mobilgerät kurz offline) sind
         // erwartbar — dem Nutzer trotzdem anzeigen, aber nicht an Sentry melden.
-        if (
-          !isTransientNetworkError(error) &&
-          !isMissingSessionError(error)
-        ) {
+        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
           Sentry.captureException(toError(error));
         }
         dispatch({
@@ -223,10 +218,7 @@ export const HomePage = () => {
         });
       })
       .catch((error) => {
-        if (
-          !isTransientNetworkError(error) &&
-          !isMissingSessionError(error)
-        ) {
+        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
           Sentry.captureException(toError(error));
         }
         dispatch({
@@ -250,10 +242,7 @@ export const HomePage = () => {
         });
       })
       .catch((error) => {
-        if (
-          !isTransientNetworkError(error) &&
-          !isMissingSessionError(error)
-        ) {
+        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
           Sentry.captureException(toError(error));
         }
         dispatch({
@@ -277,10 +266,7 @@ export const HomePage = () => {
         });
       })
       .catch((error) => {
-        if (
-          !isTransientNetworkError(error) &&
-          !isMissingSessionError(error)
-        ) {
+        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
           Sentry.captureException(toError(error));
         }
         dispatch({
@@ -309,16 +295,11 @@ export const HomePage = () => {
         // Systemmeldungen sind rein informativ (Banner) — kein Fehlerzustand
         // in der UI, daher wie ein Hintergrund-Poll behandelt: transiente
         // Netzfehler verschlucken, echte Fehler melden.
-        if (
-          !isTransientNetworkError(error) &&
-          !isMissingSessionError(error)
-        ) {
+        if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
           Sentry.captureException(toError(error));
         }
       });
   }, [authUser]);
-
-
 
   /* ------------------------------------------
   // Vergangene Anlässe anzeigen/ausblenden

@@ -1,7 +1,5 @@
 import React from "react";
 import {fireEvent, render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {ConfirmSecureDialog} from "../ConfirmSecureDialog";
 
 /* ===================================================================
@@ -24,8 +22,8 @@ const renderConfirmSecureDialog = () => {
       buttonTextConfirm="Löschen"
       buttonTextCancel="Abbrechen"
       confirmationString="Anlass 1"
-      onConfirm={jest.fn()}
-      onCancel={jest.fn()}
+      onConfirm={vi.fn()}
+      onCancel={vi.fn()}
     />,
   );
   return screen.getByRole("textbox");
@@ -43,7 +41,9 @@ describe("ConfirmSecureDialog — Validierung der Eingabe", () => {
 
     fireEvent.change(confirmationInput, {target: {value: "Anlass"}});
 
-    expect(screen.getByText("Die Eingabe stimmt nicht überein")).toBeInTheDocument();
+    expect(
+      screen.getByText("Die Eingabe stimmt nicht überein"),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/\bID\b/)).not.toBeInTheDocument();
   });
 
@@ -52,6 +52,8 @@ describe("ConfirmSecureDialog — Validierung der Eingabe", () => {
 
     fireEvent.change(confirmationInput, {target: {value: "Anlass 1"}});
 
-    expect(screen.queryByText("Die Eingabe stimmt nicht überein")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Die Eingabe stimmt nicht überein"),
+    ).not.toBeInTheDocument();
   });
 });

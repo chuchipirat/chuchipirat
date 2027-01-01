@@ -6,18 +6,14 @@
  * das Öffnen des Merge-Dialogs (bei genau 2 selektierten Produkten).
  */
 import React from "react";
-import {
-  Button,
-  Paper,
-  Typography,
-  Menu,
-  MenuItem,
-  Box,
-  Chip,
-} from "@mui/material";
-import {
-  MergeType as MergeTypeIcon,
-} from "@mui/icons-material";
+import Button from "@mui/material/Button";
+import Paper from "@mui/material/Paper";
+import Typography from "@mui/material/Typography";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import Box from "@mui/material/Box";
+import Chip from "@mui/material/Chip";
+import MergeTypeIcon from "@mui/icons-material/MergeType";
 import {Diet} from "./product.types";
 import Department from "../Department/department.class";
 import {
@@ -58,7 +54,10 @@ interface ProductsQaBulkActionsProps {
   selectedCount: number;
   selectedProducts: SelectedProductChip[];
   departments: Department[];
-  onBulkDepartmentChange: (departmentUid: string, departmentName: string) => void;
+  onBulkDepartmentChange: (
+    departmentUid: string,
+    departmentName: string,
+  ) => void;
   onBulkDietChange: (diet: Diet) => void;
   onBulkQaCheck: () => void;
   onMerge: () => void;
@@ -98,7 +97,9 @@ export const ProductsQaBulkActions = ({
         color: "primary.contrastText",
       }}
     >
-      <Box sx={{display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap"}}>
+      <Box
+        sx={{display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap"}}
+      >
         <Typography variant="body1" sx={{fontWeight: "bold"}}>
           {PRODUCTS_SELECTED(selectedCount)}
         </Typography>

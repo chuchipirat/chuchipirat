@@ -1,13 +1,11 @@
 import React from "react";
-import {
-  Box,
-  Card,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Typography,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import Card from "@mui/material/Card";
+import List from "@mui/material/List";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import Typography from "@mui/material/Typography";
 
 import {ExpenseDomain} from "../Expense/expense.types";
 import {BudgetDomain} from "../Budget/budget.types";

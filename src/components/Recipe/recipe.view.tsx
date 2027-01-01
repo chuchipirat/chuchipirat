@@ -16,38 +16,36 @@ import Recipe, {
 } from "./recipe.class";
 import {useNavigate} from "react-router";
 
-import {
-  Button,
-  IconButton,
-  CardHeader,
-  Collapse,
-  Container,
-  Divider,
-  GridSize,
-  ListItemButton,
-  ListItemSecondaryAction,
-  Chip,
-  Dialog,
-  DialogContent,
-  TextField,
-  DialogActions,
-  Tooltip,
-  Backdrop,
-  CircularProgress,
-  Box,
-  useTheme,
-  Link,
-  Typography,
-  Menu,
-  Card,
-  CardContent,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
-  Avatar,
-  Rating,
-} from "@mui/material";
+import Button from "@mui/material/Button";
+import IconButton from "@mui/material/IconButton";
+import CardHeader from "@mui/material/CardHeader";
+import Collapse from "@mui/material/Collapse";
+import Container from "@mui/material/Container";
+import Divider from "@mui/material/Divider";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemSecondaryAction from "@mui/material/ListItemSecondaryAction";
+import Chip from "@mui/material/Chip";
+import Dialog from "@mui/material/Dialog";
+import DialogContent from "@mui/material/DialogContent";
+import TextField from "@mui/material/TextField";
+import DialogActions from "@mui/material/DialogActions";
+import Tooltip from "@mui/material/Tooltip";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Box from "@mui/material/Box";
+import Link from "@mui/material/Link";
+import Typography from "@mui/material/Typography";
+import Menu from "@mui/material/Menu";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemAvatar from "@mui/material/ListItemAvatar";
+import ListItemText from "@mui/material/ListItemText";
+import Avatar from "@mui/material/Avatar";
+import Rating from "@mui/material/Rating";
+import {GridSize} from "@mui/material/Grid";
+import {useTheme} from "@mui/material/styles";
 import Grid from "@mui/material/Grid";
 
 import {FormListItem} from "../Shared/formListItem";

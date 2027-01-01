@@ -6,35 +6,33 @@
  */
 
 // Transitive Abhängigkeiten mocken (Pfade relativ zum Test in __tests__/)
-jest.mock("../menuplan.menucard.list", () => ({
-  isDraggingACardListItem: jest.fn(),
-  getListContainerDropTargetData: jest.fn(),
+vi.mock("../menuplan.menucard.list", () => ({
+  isDraggingACardListItem: vi.fn(),
+  getListContainerDropTargetData: vi.fn(),
   MenueCardList: () => null,
 }));
-jest.mock("../menuplanService", () => ({createEmptyNote: jest.fn()}));
-jest.mock("../../../Shared/customDialogContext", () => ({
-  useCustomDialog: () => ({customDialog: jest.fn()}),
+vi.mock("../menuplanService", () => ({createEmptyNote: vi.fn()}));
+vi.mock("../../../Shared/customDialogContext", () => ({
+  useCustomDialog: () => ({customDialog: vi.fn()}),
   DialogType: {},
 }));
-jest.mock("../highlightContext", () => ({
+vi.mock("../highlightContext", () => ({
   HighlightedMenueContext: {
     Provider: ({children}: any) => children,
     Consumer: ({children}: any) => children(new Set()),
   },
 }));
-jest.mock("../../../../constants/styles", () => () => ({}));
-jest.mock("../../../../constants/text", () =>
-  new Proxy({}, {get: () => ""})
-);
-jest.mock("../../../../constants/actions", () => ({
+vi.mock("../../../../constants/styles", () => ({useCustomStyles: () => ({})}));
+vi.mock("../../../../constants/text", () => new Proxy({}, {get: () => ""}));
+vi.mock("../../../../constants/actions", () => ({
   __esModule: true,
   default: {ADD: "ADD", EDIT: "EDIT", DELETE: "DELETE"},
 }));
-jest.mock("../../../Shared/utils.class", () => ({
+vi.mock("../../../Shared/utils.class", () => ({
   __esModule: true,
   default: {isSafari: () => false},
 }));
-jest.mock("../menuplan", () => ({
+vi.mock("../menuplan", () => ({
   MenuplanDragDropTypes: {
     MEALTYPE: "MEALTYPE",
     MENU: "MENU",
@@ -42,7 +40,7 @@ jest.mock("../menuplan", () => ({
     PRODUCT: "PRODUCT",
     MATERIAL: "MATERIAL",
   },
-  generatePlanedPortionsText: jest.fn(),
+  generatePlanedPortionsText: vi.fn(),
 }));
 
 import {MenuplanDragDropTypes} from "../menuplan.constants";
@@ -61,8 +59,14 @@ import {
 
 // Mock-DOMRect fuer alle Tests
 const mockRect = {
-  x: 0, y: 0, width: 100, height: 50,
-  top: 0, right: 100, bottom: 50, left: 0,
+  x: 0,
+  y: 0,
+  width: 100,
+  height: 50,
+  top: 0,
+  right: 100,
+  bottom: 50,
+  left: 0,
   toJSON: () => {},
 } as DOMRect;
 
@@ -159,7 +163,7 @@ describe("isMenueCardType", () => {
       itemType: MenuplanDragDropTypes.MENU,
     });
     expect(
-      isMenueCardType({source: {data}, cardType: MenuplanDragDropTypes.MENU})
+      isMenueCardType({source: {data}, cardType: MenuplanDragDropTypes.MENU}),
     ).toBe(true);
   });
 
@@ -171,7 +175,10 @@ describe("isMenueCardType", () => {
       itemType: MenuplanDragDropTypes.MENU,
     });
     expect(
-      isMenueCardType({source: {data}, cardType: MenuplanDragDropTypes.PRODUCT})
+      isMenueCardType({
+        source: {data},
+        cardType: MenuplanDragDropTypes.PRODUCT,
+      }),
     ).toBe(false);
   });
 });

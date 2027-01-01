@@ -1,5 +1,6 @@
 import {useLocation} from "react-router";
-import {useMediaQuery, useTheme} from "@mui/material";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import {useTheme} from "@mui/material/styles";
 
 import {GoBackFab} from "../Navigation/GoBackFab";
 import {Footer} from "../Footer/Footer";
@@ -32,7 +33,7 @@ const matchesPath = (pathname: string, routePath: string): boolean => {
  */
 const getLayoutForPath = (pathname: string): RouteLayout | undefined => {
   const matchedRoute = routeConfig.find((route) =>
-    matchesPath(pathname, route.path)
+    matchesPath(pathname, route.path),
   );
   return matchedRoute?.layout;
 };

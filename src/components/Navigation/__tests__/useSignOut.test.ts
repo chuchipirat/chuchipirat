@@ -18,18 +18,18 @@ import * as Sentry from "@sentry/react";
 // ============================== Mocks ==============================
 // =================================================================== */
 
-const mockNavigate = jest.fn();
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
+const mockNavigate = vi.fn();
+vi.mock("react-router", async () => ({
+  ...(await vi.importActual<typeof import("react-router")>("react-router")),
   useNavigate: () => mockNavigate,
 }));
 
-const mockSignOutDb = jest.fn().mockResolvedValue({});
-jest.mock("../../Database/DatabaseContext", () => ({
+const mockSignOutDb = vi.fn().mockResolvedValue({});
+vi.mock("../../Database/DatabaseContext", () => ({
   useDatabase: () => ({auth: {signOut: mockSignOutDb}}),
 }));
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 import {useSignOut} from "../useSignOut";
 
@@ -39,7 +39,7 @@ import {useSignOut} from "../useSignOut";
 
 describe("useSignOut", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     localStorage.clear();
   });
 

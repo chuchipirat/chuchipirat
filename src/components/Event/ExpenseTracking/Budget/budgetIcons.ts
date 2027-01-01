@@ -1,17 +1,15 @@
-import {
-  CabinOutlined,
-  CategoryOutlined,
-  CelebrationOutlined,
-  CleaningServicesOutlined,
-  DirectionsBusOutlined,
-  HandymanOutlined,
-  HealthAndSafetyOutlined,
-  LocalBarOutlined,
-  LocalGroceryStoreOutlined,
-  RestaurantOutlined,
-  SportsSoccerOutlined,
-  StorefrontOutlined,
-} from "@mui/icons-material";
+import CabinOutlined from "@mui/icons-material/CabinOutlined";
+import CategoryOutlined from "@mui/icons-material/CategoryOutlined";
+import CelebrationOutlined from "@mui/icons-material/CelebrationOutlined";
+import CleaningServicesOutlined from "@mui/icons-material/CleaningServicesOutlined";
+import DirectionsBusOutlined from "@mui/icons-material/DirectionsBusOutlined";
+import HandymanOutlined from "@mui/icons-material/HandymanOutlined";
+import HealthAndSafetyOutlined from "@mui/icons-material/HealthAndSafetyOutlined";
+import LocalBarOutlined from "@mui/icons-material/LocalBarOutlined";
+import LocalGroceryStoreOutlined from "@mui/icons-material/LocalGroceryStoreOutlined";
+import RestaurantOutlined from "@mui/icons-material/RestaurantOutlined";
+import SportsSoccerOutlined from "@mui/icons-material/SportsSoccerOutlined";
+import StorefrontOutlined from "@mui/icons-material/StorefrontOutlined";
 
 import {BudgetIcon} from "./budget.types";
 

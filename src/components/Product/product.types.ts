@@ -5,6 +5,7 @@
  * Die numerischen Enums bleiben aus Kompatibilitaetsgruenden erhalten —
  * eine Umstellung auf String-Enums ist als Tech-Debt geplant.
  */
+import {ItemDeactivation} from "./Matching/productMatching.types";
 
 // ATTENTION:
 // Wird dies erweitert, muss auch im Cloud-Function File index
@@ -80,6 +81,7 @@ export type ProductDepartment = {
  * @param usable - Ob das Produkt aktiv/nutzbar ist.
  * @param qaChecked - Ob das Produkt qualitaetsgeprueft wurde.
  * @param qaCheckedAt - Zeitpunkt der letzten QA-Pruefung (ISO-String oder null).
+ * @param deactivation - `null` aktiv, `undefined` beim Speichern «nicht anfassen».
  */
 export type Product = {
   uid: string;
@@ -90,6 +92,7 @@ export type Product = {
   usable: boolean;
   qaChecked: boolean;
   qaCheckedAt: string | null;
+  deactivation?: ItemDeactivation | null;
 };
 
 /**

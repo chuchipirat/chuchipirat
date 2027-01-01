@@ -13,13 +13,11 @@
 import React from "react";
 import {useEditor, EditorContent} from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import {
-  Box,
-  IconButton,
-  Divider,
-  Tooltip,
-  useTheme,
-} from "@mui/material";
+import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
+import Divider from "@mui/material/Divider";
+import Tooltip from "@mui/material/Tooltip";
+import {useTheme} from "@mui/material/styles";
 import FormatBoldIcon from "@mui/icons-material/FormatBold";
 import FormatItalicIcon from "@mui/icons-material/FormatItalic";
 import StrikethroughSIcon from "@mui/icons-material/StrikethroughS";
@@ -55,7 +53,11 @@ type RichTextEditorProps = {
  * @param onChange Callback bei jeder Inhaltsänderung.
  * @param style Optionale CSS-Styles für den Container.
  */
-export const RichTextEditor = ({value, onChange, style}: RichTextEditorProps) => {
+export const RichTextEditor = ({
+  value,
+  onChange,
+  style,
+}: RichTextEditorProps) => {
   const theme = useTheme();
 
   const editor = useEditor({
@@ -107,12 +109,7 @@ export const RichTextEditor = ({value, onChange, style}: RichTextEditorProps) =>
       return;
     }
 
-    editor
-      .chain()
-      .focus()
-      .extendMarkRange("link")
-      .setLink({href: url})
-      .run();
+    editor.chain().focus().extendMarkRange("link").setLink({href: url}).run();
   };
 
   return (

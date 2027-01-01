@@ -46,18 +46,17 @@ import {
   EVENTS as TEXT_EVENTS,
 } from "../../../constants/text";
 
-import {
-  OpenInNew as OpenInNewIcon,
-  Add as AddIcon,
-  Remove as RemoveIcon,
-  Event as EventIcon,
-} from "@mui/icons-material";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import AddIcon from "@mui/icons-material/Add";
+import RemoveIcon from "@mui/icons-material/Remove";
+import EventIcon from "@mui/icons-material/Event";
 
 import {PageTitle} from "../../Shared/pageTitle";
 import {SYSTEM_BREADCRUMB} from "../system";
 import {AlertMessage} from "../../Shared/AlertMessage";
 import {SearchPanel} from "../../Shared/searchPanel";
-import {CustomSnackbar,
+import {
+  CustomSnackbar,
   SNACKBAR_INITIAL_STATE_VALUES,
   SnackbarState,
 } from "../../Shared/customSnackbar";
@@ -77,33 +76,31 @@ import {useNavigate} from "react-router";
 import {useAuthUser} from "../../Session/authUserContext";
 import {useDatabase} from "../../Database/DatabaseContext";
 
-import {
-  Backdrop,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CircularProgress,
-  Container,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  FormControl,
-  FormControlLabel,
-  FormGroup,
-  FormLabel,
-  IconButton,
-  List,
-  Stack,
-  Switch,
-  Tab,
-  Tabs,
-  Typography,
-  useTheme,
-  Alert,
-  AlertTitle,
-} from "@mui/material";
+import Backdrop from "@mui/material/Backdrop";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormGroup from "@mui/material/FormGroup";
+import FormLabel from "@mui/material/FormLabel";
+import IconButton from "@mui/material/IconButton";
+import List from "@mui/material/List";
+import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
+import Typography from "@mui/material/Typography";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import {useTheme} from "@mui/material/styles";
 
 import {DataGrid, GridColDef, GridSortModel} from "@mui/x-data-grid";
 import {deDE} from "@mui/x-data-grid/locales";
@@ -295,7 +292,7 @@ const OverviewUsersPage = () => {
       setUserDomain((prev) =>
         prev
           ? {...prev, noFoundBugs: Math.max(0, prev.noFoundBugs + delta)}
-          : null
+          : null,
       );
     } catch (error) {
       Sentry.captureException(error);
@@ -319,7 +316,7 @@ const OverviewUsersPage = () => {
         authUser: authUser,
       });
       setUserDomain((prev) =>
-        prev ? {...prev, newsletterOptOut: !receivesNewsletter} : null
+        prev ? {...prev, newsletterOptOut: !receivesNewsletter} : null,
       );
     } catch (error) {
       Sentry.captureException(error);
@@ -445,7 +442,7 @@ const UsersTable = ({dbUsers, onUserSelect}: UsersTableProps) => {
   const [searchString, setSearchString] = useState("");
   const [users, setUsers] = useState<UserOverviewStructure[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<UserOverviewStructure[]>(
-    []
+    [],
   );
   const [sortModel, setSortModel] = useState<GridSortModel>([
     {field: "displayName", sort: "asc"},
@@ -477,8 +474,7 @@ const UsersTable = ({dbUsers, onUserSelect}: UsersTableProps) => {
       editable: false,
       width: 290,
       cellClassName: () => `super-app ${classes.typographyCode}`,
-      valueFormatter: (value: string | undefined) =>
-        value ? value : "—",
+      valueFormatter: (value: string | undefined) => (value ? value : "—"),
     },
     {
       field: "displayName",
@@ -526,7 +522,7 @@ const UsersTable = ({dbUsers, onUserSelect}: UsersTableProps) => {
 
   const filterUsers = (
     list: UserOverviewStructure[],
-    term: string
+    term: string,
   ): UserOverviewStructure[] => {
     if (!term) return list;
     const lower = term.toLowerCase();
@@ -537,7 +533,7 @@ const UsersTable = ({dbUsers, onUserSelect}: UsersTableProps) => {
         u.firstName.toLowerCase().includes(lower) ||
         u.lastName.toLowerCase().includes(lower) ||
         u.displayName.toLowerCase().includes(lower) ||
-        u.email.toLowerCase().includes(lower)
+        u.email.toLowerCase().includes(lower),
     );
   };
 
@@ -555,7 +551,7 @@ const UsersTable = ({dbUsers, onUserSelect}: UsersTableProps) => {
   };
 
   const updateSearch = (
-    event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
+    event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
   ) => {
     const val = event.target.value;
     setSearchString(val);
@@ -571,7 +567,10 @@ const UsersTable = ({dbUsers, onUserSelect}: UsersTableProps) => {
             onUpdateSearchString={updateSearch}
             onClearSearchString={clearSearch}
           />
-          <Typography variant="body2" style={{marginTop: "0.5em", marginBottom: "2em"}}>
+          <Typography
+            variant="body2"
+            style={{marginTop: "0.5em", marginBottom: "2em"}}
+          >
             {filteredUsers.length === users.length
               ? `${users.length} ${TEXT_USERS}`
               : `${filteredUsers.length} ${TEXT_FROM.toLowerCase()} ${users.length} ${TEXT_USERS}`}
@@ -584,7 +583,8 @@ const UsersTable = ({dbUsers, onUserSelect}: UsersTableProps) => {
                 getRowId={(row) => row.uid ?? row.email}
                 localeText={deDE.components.MuiDataGrid.defaultProps.localeText}
                 onSortModelChange={(model) => {
-                  if (JSON.stringify(model) !== JSON.stringify(sortModel)) setSortModel(model);
+                  if (JSON.stringify(model) !== JSON.stringify(sortModel))
+                    setSortModel(model);
                 }}
               />
             </Box>
@@ -901,7 +901,7 @@ const ROLE_ORDER: Role[] = [Role.basic, Role.communityLeader, Role.admin];
 /** Erzeugt ein initiales Selection-Objekt aus den übergebenen aktiven Rollen. */
 const makeRoleSelection = (activeRoles: Role[]): Record<Role, boolean> =>
   Object.fromEntries(
-    Object.values(Role).map((r) => [r, activeRoles.includes(r)])
+    Object.values(Role).map((r) => [r, activeRoles.includes(r)]),
   ) as Record<Role, boolean>;
 
 const DialogEditRoles = ({
@@ -917,7 +917,7 @@ const DialogEditRoles = ({
   // Selektion wird via useEffect bei jedem Öffnen aus der aktuellen
   // Rollenliste des gewählten Benutzers neu initialisiert.
   const [selected, setSelected] = useState<Record<Role, boolean>>(
-    makeRoleSelection(roles)
+    makeRoleSelection(roles),
   );
 
   useEffect(() => {
@@ -988,9 +988,7 @@ const DialogEditRoles = ({
                       onChange={handleChange}
                       name={role}
                       // basic kann nicht entzogen werden; eigene Rollen sind gesperrt
-                      disabled={
-                        role === Role.basic || userUid === authUser.uid
-                      }
+                      disabled={role === Role.basic || userUid === authUser.uid}
                     />
                   }
                   label={TEXT_ROLE_TYPES[role]}

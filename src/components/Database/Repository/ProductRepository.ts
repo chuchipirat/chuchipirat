@@ -21,6 +21,16 @@ import {
   DIET_FROM_DB,
   DIET_TO_DB,
 } from "../../../constants/enumMappings";
+import {
+  DeactivatedItem,
+  ItemDeactivation,
+  ItemDeactivationReason,
+} from "../../Product/Matching/productMatching.types";
+import {
+  toDeactivation,
+  toDeactivationColumns,
+  toDeactivationOfDeactivated,
+} from "./deactivationMapping";
 
 /* =====================================================================
 // DB-Zeilenstruktur (snake_case, entspricht den Postgres-Spalten)
@@ -31,12 +41,16 @@ import {
  * @param id - Primärschlüssel (UUID als TEXT)
  * @param firebase_uid - Alte Firebase-UID für Migrationszuordnung
  * @param name - Name des Produkts (Plural)
- * @param name_singular - Name des Produkts (Singular)
  * @param department_id - FK auf departments.id
  * @param shopping_unit - FK auf units.key (Einkaufseinheit)
  * @param allergens - Allergene als Postgres-ENUM-Array ('lactose' | 'gluten')
  * @param diet - Diätklassifikation als Postgres-ENUM ('meat' | 'vegetarian' | 'vegan')
  * @param usable - Ob das Produkt aktiv ist
+ * @param qa_checked - Produkt ist QS geprüft
+ * @param qa_checked_at - Timestamp der QS Freigabe
+ * @param deactivation_reason - Grund der Deaktivierung; nur bei deaktivierten Produkten gesetzt
+ * @param deactivation_note - Hinweistext zur Deaktivierung oder `null`
+ * @param replacement_product_id - Ersatz-Produkt oder `null`
  * @param created_at - Erstellungszeitpunkt
  * @param created_by - UID des Erstellers
  * @param updated_at - Zeitpunkt der letzten Änderung
@@ -47,7 +61,6 @@ export interface ProductRow {
   id: string;
   firebase_uid: string | null;
   name: string;
-  name_singular: string;
   department_id: string | null;
   shopping_unit: string | null;
   allergens: string[];
@@ -55,11 +68,35 @@ export interface ProductRow {
   usable: boolean;
   qa_checked: boolean;
   qa_checked_at: string | null;
+  deactivation_reason: ItemDeactivationReason | null;
+  deactivation_note: string | null;
+  replacement_product_id: string | null;
   created_at: string;
   created_by: string | null;
   updated_at: string;
   updated_by: string | null;
 }
+
+/**
+ * Schmale Zeile für deaktivierte Produkte: nur die Spalten, die die
+ * Namensprüfung braucht. Ohne Index-Signatur, damit vertippte Felder auffallen.
+ */
+type DeactivatedProductRow = {
+  /** Primärschlüssel. */
+  id: string;
+  /** Name in Originalschreibweise. */
+  name: string;
+  /** Grund; dank Trigger nie leer bei deaktivierten Einträgen. */
+  deactivation_reason: ItemDeactivationReason | null;
+  /** Hinweistext oder `null`. */
+  deactivation_note: string | null;
+  /** Ersatz oder `null`. */
+  replacement_product_id: string | null;
+};
+
+/** Spalten, die für deaktivierte Produkte geladen werden. */
+const DEACTIVATED_PRODUCT_COLUMNS =
+  "id, name, deactivation_reason, deactivation_note, replacement_product_id";
 
 /**
  * Erweiterte Zeile mit JOIN-Daten von departments.
@@ -76,7 +113,6 @@ interface ProductRowWithDepartment extends ProductRow {
  *
  * @param uid - Eindeutige ID des Produkts (entspricht DB-Spalte id)
  * @param name - Name des Produkts (Plural)
- * @param nameSingular - Name des Produkts (Singular)
  * @param department - Abteilung mit uid und name
  * @param shoppingUnit - Einkaufseinheit (key)
  * @param dietProperties - Allergen- und Diäteigenschaften
@@ -87,32 +123,13 @@ interface ProductRowWithDepartment extends ProductRow {
 export interface ProductDomain {
   uid: string;
   name: string;
-  nameSingular: string;
   department: {uid: string; name: string};
   shoppingUnit: string;
   dietProperties: {allergens: number[]; diet: number};
   usable: boolean;
   qaChecked: boolean;
   qaCheckedAt: string | null;
-}
-
-/**
- * Ergebnis-Typ für ein ähnliches Produktpaar aus der Duplikaterkennung.
- *
- * @param product_a_id - ID des ersten Produkts
- * @param product_a_name - Name des ersten Produkts
- * @param product_b_id - ID des zweiten Produkts
- * @param product_b_name - Name des zweiten Produkts
- * @param similarity - Ähnlichkeitswert (0..1)
- * @param match_type - Art des Treffers ('trigram' oder 'synonym')
- */
-export interface SimilarProductPair {
-  product_a_id: string;
-  product_a_name: string;
-  product_b_id: string;
-  product_b_name: string;
-  similarity: number;
-  match_type: "trigram" | "synonym";
+  deactivation?: ItemDeactivation | null;
 }
 
 /**
@@ -152,7 +169,6 @@ export class ProductRepository extends BaseRepository<
   toRow(domain: ProductDomain): Partial<ProductRow> {
     return {
       name: domain.name,
-      name_singular: domain.nameSingular ?? "",
       department_id: domain.department?.uid || null,
       shopping_unit: domain.shoppingUnit || null,
       // Allergen.None (0) bedeutet kein Allergen → aus dem Array filtern,
@@ -166,6 +182,7 @@ export class ProductRepository extends BaseRepository<
       usable: domain.usable,
       qa_checked: domain.qaChecked ?? false,
       qa_checked_at: domain.qaCheckedAt ?? null,
+      ...toDeactivationColumns(domain.deactivation, "replacement_product_id"),
     };
   }
 
@@ -184,7 +201,6 @@ export class ProductRepository extends BaseRepository<
     return {
       uid: row.id,
       name: row.name,
-      nameSingular: row.name_singular ?? "",
       department: {
         uid: row.department_id ?? "",
         name: rowWithDept.departments?.name ?? "",
@@ -201,6 +217,11 @@ export class ProductRepository extends BaseRepository<
       usable: row.usable,
       qaChecked: row.qa_checked ?? false,
       qaCheckedAt: row.qa_checked_at ?? null,
+      deactivation: toDeactivation({
+        deactivation_reason: row.deactivation_reason,
+        deactivation_note: row.deactivation_note,
+        replacement_uid: row.replacement_product_id,
+      }),
     };
   }
 
@@ -256,6 +277,34 @@ export class ProductRepository extends BaseRepository<
   }
 
   /**
+   * Lädt eine Seite deaktivierter Produkte, nur ID und Name.
+   *
+   * Zweite Sortierung nach ID, weil Deaktivierte oft gleich heissen (Dubletten):
+   * Ohne eindeutige Reihenfolge könnte ein Eintrag an der Seitengrenze doppelt
+   * kommen oder fehlen.
+   *
+   * @param from Erste Zeilennummer der Seite (0-basiert).
+   * @returns Zeilen dieser Seite; leer, wenn keine mehr kommen.
+   * @throws {PostgrestError} Wenn die Abfrage fehlschlägt.
+   */
+  private async fetchDeactivatedProductsPage(
+    from: number,
+  ): Promise<DeactivatedProductRow[]> {
+    const query = this.client
+      .from(this.tableName)
+      .select(DEACTIVATED_PRODUCT_COLUMNS)
+      .eq("usable", false)
+      .order("name", {ascending: true})
+      .order("id", {ascending: true})
+      .range(from, from + ProductRepository.PAGE_SIZE - 1);
+
+    const {data, error} = await query;
+    if (error) throw error;
+
+    return (data ?? []) as DeactivatedProductRow[];
+  }
+
+  /**
    * Lädt alle Produkte mit optionalem Filter und JOIN.
    * Verwendet eine Custom-Query mit departments-JOIN statt findMany(),
    * da der Abteilungsname nur per JOIN verfügbar ist.
@@ -284,6 +333,42 @@ export class ProductRepository extends BaseRepository<
     } while (page.length === ProductRepository.PAGE_SIZE);
 
     return rows.map((row) => this.toDomain(row));
+  }
+
+  /**
+   * Lädt alle deaktivierten Produkte mit ID und Name, für die Namensprüfung
+   * beim Anlegen: Auch ein deaktivierter Name blockiert.
+   *
+   * Lädt seitenweise wie `getAllProducts`, weil PostgREST pro Anfrage höchstens
+   * `db-max-rows` Zeilen liefert; ohne Seiten würden Einträge stillschweigend
+   * fehlen.
+   *
+   * @returns Deaktivierte Produkte als `{uid, name}`, sortiert nach Name.
+   * @throws {PostgrestError} Wenn eine Seite nicht geladen werden kann.
+   * @example
+   * const deactivated = await database.products.getDeactivatedProducts();
+   * // [{uid: "p-zimt-alt", name: "Zimt alt"}]
+   */
+  async getDeactivatedProducts(): Promise<DeactivatedItem[]> {
+    const rows: DeactivatedProductRow[] = [];
+    let from = 0;
+    let page: DeactivatedProductRow[];
+
+    do {
+      page = await this.fetchDeactivatedProductsPage(from);
+      rows.push(...page);
+      from += ProductRepository.PAGE_SIZE;
+    } while (page.length === ProductRepository.PAGE_SIZE);
+
+    return rows.map((productRow) => ({
+      uid: productRow.id,
+      name: productRow.name,
+      deactivation: toDeactivationOfDeactivated(
+        productRow.deactivation_reason,
+        productRow.deactivation_note,
+        productRow.replacement_product_id,
+      ),
+    }));
   }
 
   /**
@@ -344,29 +429,6 @@ export class ProductRepository extends BaseRepository<
   }
 
   /**
-   * Speichert alle Produkte per Upsert.
-   *
-   * @param products - Array der zu speichernden Produkte
-   * @param _authUser - Der angemeldete Benutzer (für Audit-Zwecke, wird von DB-Triggern gesetzt)
-   */
-  /**
-   * Sucht ähnliche Produkte mittels pg_trgm-Ähnlichkeit und Synonym-Tabelle.
-   * Ruft die Postgres-RPC-Funktion `find_similar_products` auf.
-   *
-   * @param threshold - Minimaler Ähnlichkeitswert (0..1, Standard: 0.3)
-   * @returns Array ähnlicher Produktpaare, sortiert nach Ähnlichkeit absteigend
-   */
-  async findSimilarProducts(
-    threshold: number = 0.3,
-  ): Promise<SimilarProductPair[]> {
-    const {data, error} = await this.client.rpc("find_similar_products", {
-      similarity_threshold: threshold,
-    });
-    if (error) throw error;
-    return (data as SimilarProductPair[]) ?? [];
-  }
-
-  /**
    * Löscht ein Produkt aus der Datenbank.
    *
    * @param productId - Die ID des zu löschenden Produkts
@@ -375,6 +437,12 @@ export class ProductRepository extends BaseRepository<
     await this.remove(productId);
   }
 
+  /**
+   * Speichert alle Produkte per Upsert.
+   *
+   * @param products - Array der zu speichernden Produkte
+   * @param _authUser - Der angemeldete Benutzer (für Audit-Zwecke, wird von DB-Triggern gesetzt)
+   */
   async saveAllProducts(
     products: ProductDomain[],
     _authUser: AuthUser,

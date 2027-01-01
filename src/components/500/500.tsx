@@ -7,7 +7,11 @@
  */
 import {useEffect} from "react";
 import Typography from "@mui/material/Typography";
-import {Box, Button, Container, Stack, useTheme} from "@mui/material";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Container from "@mui/material/Container";
+import Stack from "@mui/material/Stack";
+import {useTheme} from "@mui/material/styles";
 
 import {
   PAGE_TITLE_500 as TEXT_PAGE_TITLE_500,

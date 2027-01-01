@@ -85,7 +85,7 @@ Client-side checks provide immediate UX feedback. They are **not** the security 
 {
   formData.email && !Utils.isEmail(formData.email) && (
     <Typography color="error" variant="body2">
-      {TEXT_GIVE_VALID_EMAIL}
+      {TEXT.GIVE_VALID_EMAIL}
     </Typography>
   );
 }

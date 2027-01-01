@@ -1,15 +1,13 @@
 import React from "react";
-import {
-  Button,
-  Checkbox,
-  Divider,
-  ListItemIcon,
-  ListItemText,
-  Menu,
-  MenuItem,
-  Typography,
-} from "@mui/material";
-import {ArrowDropDown} from "@mui/icons-material";
+import Button from "@mui/material/Button";
+import Checkbox from "@mui/material/Checkbox";
+import Divider from "@mui/material/Divider";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import Typography from "@mui/material/Typography";
+import ArrowDropDown from "@mui/icons-material/ArrowDropDown";
 
 import {BudgetDomain} from "../Budget/budget.types";
 import {

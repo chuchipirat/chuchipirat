@@ -1,13 +1,11 @@
 import React from "react";
 
-import {
-  IconButton,
-  List,
-  ListItemButton,
-  ListItemText,
-  ListSubheader,
-  Typography,
-} from "@mui/material";
+import IconButton from "@mui/material/IconButton";
+import List from "@mui/material/List";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemText from "@mui/material/ListItemText";
+import ListSubheader from "@mui/material/ListSubheader";
+import Typography from "@mui/material/Typography";
 
 import {ExpenseDomain, ExpenseGroup} from "./expense.types";
 
@@ -21,7 +19,8 @@ import {
   SHOW_EXPENSE_RECEIPT as TEXT_SHOW_EXPENSE_RECEIPT,
   EXPENSE_RECEIPT_MISSING as TEXT_EXPENSE_RECEIPT_MISSING,
 } from "../../../../constants/text/expenseTracking";
-import {ReceiptLongOutlined, ReportProblemOutlined} from "@mui/icons-material";
+import ReceiptLongOutlined from "@mui/icons-material/ReceiptLongOutlined";
+import ReportProblemOutlined from "@mui/icons-material/ReportProblemOutlined";
 import {formatDisplayDate} from "../../../../utils/dateUtils";
 
 /**

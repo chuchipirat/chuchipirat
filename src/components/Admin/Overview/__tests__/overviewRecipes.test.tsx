@@ -12,7 +12,6 @@ Object.assign(globalThis, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -23,30 +22,32 @@ import {DatabaseContext} from "../../../Database/DatabaseContext";
 // ======================== Mocks =====================================
 // =================================================================== */
 
-jest.mock("../../../Recipe/RecipeDrawer", () => ({
+vi.mock("../../../Recipe/RecipeDrawer", () => ({
   __esModule: true,
   RecipeDrawer: () => null,
 }));
 
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => ({uid: "admin-user-1", email: "admin@test.ch"}),
 }));
 
 /** Mock: useCustomDialog — simuliert den Bestätigungsdialog */
-const mockCustomDialog = jest.fn();
-jest.mock("../../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../../Shared/customDialogContext"),
+const mockCustomDialog = vi.fn();
+vi.mock("../../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
 /* Mock-DB-Methoden */
-const mockSearchByName = jest.fn();
-const mockSearchByRecipeId = jest.fn();
-const mockSearchByCreatorId = jest.fn();
-const mockSearchByCreatorIds = jest.fn();
-const mockFindAuthUids = jest.fn();
-const mockFindDisplayNames = jest.fn().mockResolvedValue(new Map());
-const mockUpdateRecipeType = jest.fn();
+const mockSearchByName = vi.fn();
+const mockSearchByRecipeId = vi.fn();
+const mockSearchByCreatorId = vi.fn();
+const mockSearchByCreatorIds = vi.fn();
+const mockFindAuthUids = vi.fn();
+const mockFindDisplayNames = vi.fn().mockResolvedValue(new Map());
+const mockUpdateRecipeType = vi.fn();
 
 /** Hilfsdaten: öffentliches Kurzrezept */
 const publicShortDomain = {
@@ -86,7 +87,7 @@ const mockDatabase: any = {
     searchByRecipeId: mockSearchByRecipeId,
     searchByCreatorId: mockSearchByCreatorId,
     searchByCreatorIds: mockSearchByCreatorIds,
-    getRecipe: jest.fn(),
+    getRecipe: vi.fn(),
     updateRecipeType: mockUpdateRecipeType,
   },
   users: {
@@ -94,17 +95,17 @@ const mockDatabase: any = {
     findDisplayNamesByIds: mockFindDisplayNames,
   },
   recipeIngredients: {
-    getIngredientsForRecipe: jest.fn().mockResolvedValue([]),
+    getIngredientsForRecipe: vi.fn().mockResolvedValue([]),
   },
   recipePreparationSteps: {
-    getStepsForRecipe: jest.fn().mockResolvedValue([]),
+    getStepsForRecipe: vi.fn().mockResolvedValue([]),
   },
   recipeMaterials: {
-    getMaterialsForRecipe: jest.fn().mockResolvedValue([]),
+    getMaterialsForRecipe: vi.fn().mockResolvedValue([]),
   },
 };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 /* ===================================================================
 // ======================== Render-Helper =============================
@@ -130,9 +131,7 @@ describe("OverviewRecipePage (Admin)", () => {
   test("Zeigt Hinweistext vor der ersten Suche, kein DB-Aufruf", () => {
     renderPage();
 
-    expect(
-      screen.getByText(/Suchbegriff eingeben/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Suchbegriff eingeben/i)).toBeInTheDocument();
 
     expect(mockSearchByName).not.toHaveBeenCalled();
   });
@@ -208,7 +207,10 @@ describe("OverviewRecipePage (Admin)", () => {
     await userEvent.click(screen.getByRole("button", {name: /Suche/i}));
 
     await waitFor(() => {
-      expect(mockSearchByCreatorId).toHaveBeenCalledWith("creator-uuid-111", "all");
+      expect(mockSearchByCreatorId).toHaveBeenCalledWith(
+        "creator-uuid-111",
+        "all",
+      );
     });
   });
 
@@ -307,7 +309,9 @@ describe("OverviewRecipePage (Admin)", () => {
 
     // Dialog ist offen (Schliessen-Button sichtbar), aber kein «Auf privat setzen»
     await waitFor(() => {
-      expect(screen.getByRole("button", {name: /Schliessen/i})).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", {name: /Schliessen/i}),
+      ).toBeInTheDocument();
     });
     expect(
       screen.queryByRole("button", {name: /Rezept auf privat setzen/i}),

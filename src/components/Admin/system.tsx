@@ -11,40 +11,37 @@
 import React, {useCallback} from "react";
 import {useNavigate} from "react-router";
 
-import {
-  Container,
-  Card,
-  CardHeader,
-  CardContent,
-  CardActionArea,
-  Typography,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import CardContent from "@mui/material/CardContent";
+import CardActionArea from "@mui/material/CardActionArea";
+import Typography from "@mui/material/Typography";
 import Grid from "@mui/material/Grid";
 
-import {
-  Forward as ForwardIcon,
-  ZoomOutMap as ZoomOutMapIcon,
-  CallMerge as CallMergeIcon,
-  Tune as TuneIcon,
-  Event as EventIcon,
-  Fastfood as FastfoodIcon,
-  Cached as CachedIcon,
-  HeadsetMic as HeadsetMicIcon,
-  Mail as MailIcon,
-  Send as SendIcon,
-  RssFeed as RssFeedIcon,
-  Feedback as FeedbackIcon,
-  People as PeopleIcon,
-  Schedule as ScheduleIcon,
-  RocketLaunch as RocketLaunchIcon,
-  HealthAndSafety as HealthAndSafetyIcon,
-  OpenInNew as OpenInNewIcon,
-  BugReport as BugReportIcon,
-  Storage as StorageIcon,
-  VolunteerActivism as VolunteerActivismIcon,
-  EmojiEvents as EmojiEventsIcon,
-  Payment as PaymentIcon,
-} from "@mui/icons-material";
+import ForwardIcon from "@mui/icons-material/Forward";
+import ZoomOutMapIcon from "@mui/icons-material/ZoomOutMap";
+import CallMergeIcon from "@mui/icons-material/CallMerge";
+import TuneIcon from "@mui/icons-material/Tune";
+import EventIcon from "@mui/icons-material/Event";
+import FastfoodIcon from "@mui/icons-material/Fastfood";
+import CachedIcon from "@mui/icons-material/Cached";
+import HeadsetMicIcon from "@mui/icons-material/HeadsetMic";
+import MailIcon from "@mui/icons-material/Mail";
+import SendIcon from "@mui/icons-material/Send";
+import RssFeedIcon from "@mui/icons-material/RssFeed";
+import FeedbackIcon from "@mui/icons-material/Feedback";
+import PeopleIcon from "@mui/icons-material/People";
+import ScheduleIcon from "@mui/icons-material/Schedule";
+import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
+import QueryStatsIcon from "@mui/icons-material/QueryStats";
+import HealthAndSafetyIcon from "@mui/icons-material/HealthAndSafety";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import BugReportIcon from "@mui/icons-material/BugReport";
+import StorageIcon from "@mui/icons-material/Storage";
+import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import PaymentIcon from "@mui/icons-material/Payment";
 
 import {
   ADMIN as TEXT_ADMIN,
@@ -78,6 +75,8 @@ import {
   CRON_JOBS_DESCRIPTION as TEXT_CRON_JOBS_DESCRIPTION,
   DEPLOY_READINESS as TEXT_DEPLOY_READINESS,
   DEPLOY_READINESS_DESCRIPTION as TEXT_DEPLOY_READINESS_DESCRIPTION,
+  PRODUCT_MATCHING_STATISTICS as TEXT_PRODUCT_MATCHING_STATISTICS,
+  PRODUCT_MATCHING_STATISTICS_DESCRIPTION as TEXT_PRODUCT_MATCHING_STATISTICS_DESCRIPTION,
   DATA_INTEGRITY as TEXT_DATA_INTEGRITY,
   DATA_INTEGRITY_DESCRIPTION as TEXT_DATA_INTEGRITY_DESCRIPTION,
   DONATIONS_OVERVIEW as TEXT_DONATIONS_OVERVIEW,
@@ -108,6 +107,7 @@ import {
   SYSTEM_OVERVIEW_USERS as ROUTE_SYSTEM_OVERVIEW_USERS,
   SYSTEM_CRON_JOBS as ROUTE_SYSTEM_CRON_JOBS,
   SYSTEM_DEPLOY_READINESS as ROUTE_SYSTEM_DEPLOY_READINESS,
+  SYSTEM_PRODUCT_MATCHING as ROUTE_SYSTEM_PRODUCT_MATCHING,
   SYSTEM_DATA_INTEGRITY as ROUTE_SYSTEM_DATA_INTEGRITY,
   SYSTEM_OVERVIEW_DONATIONS as ROUTE_SYSTEM_OVERVIEW_DONATIONS,
   SYSTEM_DONATION_GOALS as ROUTE_SYSTEM_DONATION_GOALS,
@@ -396,6 +396,16 @@ const SystemPage = () => {
                   icon={<RocketLaunchIcon />}
                   action={goToDestination}
                   routeDestination={ROUTE_SYSTEM_DEPLOY_READINESS}
+                />
+              </Grid>
+              <Grid size={{xs: 12, sm: 6, md: 4}}>
+                <AdminTile
+                  id="productMatching"
+                  text={TEXT_PRODUCT_MATCHING_STATISTICS}
+                  description={TEXT_PRODUCT_MATCHING_STATISTICS_DESCRIPTION}
+                  icon={<QueryStatsIcon />}
+                  action={goToDestination}
+                  routeDestination={ROUTE_SYSTEM_PRODUCT_MATCHING}
                 />
               </Grid>
             </>

@@ -1,12 +1,16 @@
 import React from "react";
 import TextField from "@mui/material/TextField";
+import Autocomplete from "@mui/material/Autocomplete";
 import {
-  Autocomplete,
   AutocompleteChangeReason,
   createFilterOptions,
-} from "@mui/material";
+} from "@mui/material/Autocomplete";
 
-import {Material, MaterialType, createEmptyMaterial} from "../../Material/material.types";
+import {
+  Material,
+  MaterialType,
+  createEmptyMaterial,
+} from "../../Material/material.types";
 import {Utils} from "../../Shared/utils.class";
 
 import {ITEM, ADD, ITEM_CANT_BE_CHANGED} from "../../../constants/text";
@@ -69,7 +73,7 @@ export interface ItemAutocompleteProps {
   onChange: (
     event: React.ChangeEvent<HTMLInputElement>,
     newValue: string | MaterialItem | ProductItem | null,
-    action: import("@mui/material").AutocompleteChangeReason,
+    action: import("@mui/material/Autocomplete").AutocompleteChangeReason,
     objectId: string,
   ) => void;
 

@@ -8,7 +8,6 @@ import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
-import "@testing-library/jest-dom";
 import {render, screen} from "@testing-library/react";
 import {MemoryRouter} from "react-router";
 
@@ -17,29 +16,28 @@ import {MemoryRouter} from "react-router";
 // =================================================================== */
 
 /** Mock: useCustomStyles — gibt ein leeres Objekt zurück */
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({})),
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({})),
 }));
 
 /** Mock: Utils — steuert isTestEnvironment */
-jest.mock("../../Shared/utils.class", () => ({
+vi.mock("../../Shared/utils.class", () => ({
   Utils: {isTestEnvironment: () => false},
 }));
 
 /** Mock: useAuthUser — dynamisch, wird in einzelnen Tests überschrieben */
 let mockAuthUser: unknown = null;
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock: useDatabase */
-jest.mock("../../Database/DatabaseContext", () => ({
-  useDatabase: () => ({auth: {signOut: jest.fn()}}),
+vi.mock("../../Database/DatabaseContext", () => ({
+  useDatabase: () => ({auth: {signOut: vi.fn()}}),
 }));
 
-
 /** Mock: NavigationValuesContext */
-jest.mock("../navigationContext", () => ({
+vi.mock("../navigationContext", () => ({
   NavigationValuesContext: React.createContext(null),
   NavigationObject: {none: "none"},
 }));
@@ -52,7 +50,7 @@ import {Navigation} from "../navigation";
 
 describe("Navigation", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockAuthUser = null;
   });
 
@@ -62,7 +60,7 @@ describe("Navigation", () => {
     render(
       <MemoryRouter>
         <Navigation />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     // NavigationNoAuth zeigt den Anmelde-Button
@@ -80,7 +78,7 @@ describe("Navigation", () => {
     render(
       <MemoryRouter>
         <Navigation />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     // NavigationBar zeigt den App-Namen
@@ -96,8 +94,8 @@ describe("Navigation", () => {
       render(
         <MemoryRouter>
           <Navigation />
-        </MemoryRouter>
-      )
+        </MemoryRouter>,
+      ),
     ).not.toThrow();
   });
 });

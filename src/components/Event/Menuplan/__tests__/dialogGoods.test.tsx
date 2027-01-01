@@ -4,8 +4,8 @@
  * Testet die getQuantityError-Validierungslogik (intern) durch Rendering
  * des Dialogs und Prüfung der Fehlermeldungen.
  */
+import type {Mock} from "vitest";
 import React from "react";
-import "@testing-library/jest-dom";
 import {render, screen, fireEvent} from "@testing-library/react";
 
 import {DialogGoods} from "../dialogGoods";
@@ -24,11 +24,29 @@ import {
   MATERIAL as TEXT_MATERIAL,
 } from "../../../../constants/text";
 
-
 // Supabase Mocks
-jest.mock("../../../Product/dialogProduct", () => ({
+// Prüfung der Seite: ein fester Stand, damit die Weitergabe prüfbar ist
+const mockCheckBase = {index: "index", vocabulary: "vocabulary"};
+const mockUseNameCheckContext = vi.fn((_params: unknown) => ({
+  checkBase: mockCheckBase,
+  isPreparing: false,
+  hasLoadError: false,
+}));
+vi.mock("../../../Product/NameCheck/useNameCheckContext", () => ({
+  useNameCheckContext: (params: unknown) => mockUseNameCheckContext(params),
+}));
+const mockDialogProduct = vi.fn((_props: Record<string, unknown>) => null);
+const mockDialogMaterial = vi.fn((_props: Record<string, unknown>) => null);
+const mockProductAutocomplete = vi.fn((_props: Record<string, unknown>) => (
+  <div data-testid="product-autocomplete" />
+));
+const mockMaterialAutocomplete = vi.fn((_props: Record<string, unknown>) => (
+  <div data-testid="material-autocomplete" />
+));
+
+vi.mock("../../../Product/dialogProduct", () => ({
   __esModule: true,
-  DialogProduct: () => null,
+  DialogProduct: (props: Record<string, unknown>) => mockDialogProduct(props),
   PRODUCT_POP_UP_VALUES_INITIAL_STATE: {
     name: "",
     uid: "",
@@ -37,9 +55,9 @@ jest.mock("../../../Product/dialogProduct", () => ({
   },
   ProductDialog: {CREATE: "CREATE", EDIT: "EDIT"},
 }));
-jest.mock("../../../Material/dialogMaterial", () => ({
+vi.mock("../../../Material/dialogMaterial", () => ({
   __esModule: true,
-  DialogMaterial: () => null,
+  DialogMaterial: (props: Record<string, unknown>) => mockDialogMaterial(props),
   MATERIAL_POP_UP_VALUES_INITIAL_STATE: {
     name: "",
     uid: "",
@@ -48,18 +66,19 @@ jest.mock("../../../Material/dialogMaterial", () => ({
   },
   MaterialDialog: {CREATE: "CREATE", EDIT: "EDIT"},
 }));
-jest.mock("../../../Product/productAutocomplete", () => ({
+vi.mock("../../../Product/productAutocomplete", () => ({
   __esModule: true,
-  ProductAutocomplete: () => <div data-testid="product-autocomplete" />,
+  ProductAutocomplete: (props: Record<string, unknown>) =>
+    mockProductAutocomplete(props),
 }));
-jest.mock("../../../Material/materialAutocomplete", () => ({
+vi.mock("../../../Material/materialAutocomplete", () => ({
   __esModule: true,
-  MaterialAutocomplete: () => <div data-testid="material-autocomplete" />,
+  MaterialAutocomplete: (props: Record<string, unknown>) =>
+    mockMaterialAutocomplete(props),
 }));
-jest.mock("../../../Unit/unitAutocomplete", () => ({
+vi.mock("../../../Unit/unitAutocomplete", () => ({
   UnitAutocomplete: () => <div data-testid="unit-autocomplete" />,
 }));
-
 
 function buildAuthUser(): AuthUser {
   const user = new AuthUser();
@@ -82,15 +101,15 @@ const defaultProps = {
   materialToUpdate: null,
   departments: [] as Department[],
   authUser: buildAuthUser(),
-  onCancel: jest.fn(),
-  onOk: jest.fn(),
-  onMaterialCreate: jest.fn(),
-  onProductCreate: jest.fn(),
+  onCancel: vi.fn(),
+  onOk: vi.fn(),
+  onMaterialCreate: vi.fn(),
+  onProductCreate: vi.fn(),
 };
 
 describe("DialogGoods", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("sollte den Dialog für Produkte rendern", () => {
@@ -102,9 +121,7 @@ describe("DialogGoods", () => {
   });
 
   it("sollte den Dialog für Materialien rendern", () => {
-    render(
-      <DialogGoods {...defaultProps} goodsType={GoodsType.MATERIAL} />
-    );
+    render(<DialogGoods {...defaultProps} goodsType={GoodsType.MATERIAL} />);
 
     expect(screen.getByText(TEXT_MATERIAL)).toBeInTheDocument();
   });
@@ -217,5 +234,56 @@ describe("DialogGoods", () => {
     expect(helperText).toBeInTheDocument();
     expect(helperText!.textContent).toContain("99");
     expect(helperText!.textContent).toContain("999");
+  });
+});
+
+describe("DialogGoods: Prüfung für Dropdown und Anlegen-Dialoge", () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  /** Props des letzten Renders einer gemockten Komponente. */
+  const lastProps = (component: Mock) =>
+    component.mock.calls[component.mock.calls.length - 1][0];
+
+  test("bereitet die Prüfung mit den Listen vor, solange der Dialog offen ist", () => {
+    render(<DialogGoods {...defaultProps} />);
+
+    expect(mockUseNameCheckContext).toHaveBeenLastCalledWith({
+      products: defaultProps.products,
+      materials: defaultProps.materials,
+      isActive: true,
+    });
+  });
+
+  test("geschlossen wird nichts vorbereitet", () => {
+    render(<DialogGoods {...defaultProps} open={false} />);
+
+    expect(mockUseNameCheckContext).toHaveBeenLastCalledWith(
+      expect.objectContaining({isActive: false}),
+    );
+  });
+
+  test("das Produkt-Dropdown bekommt den Index der Prüfung", () => {
+    render(<DialogGoods {...defaultProps} />);
+
+    expect(lastProps(mockProductAutocomplete).checkBase).toBe(mockCheckBase);
+  });
+
+  test("das Material-Dropdown bekommt den Index der Prüfung", () => {
+    render(<DialogGoods {...defaultProps} goodsType={GoodsType.MATERIAL} />);
+
+    expect(lastProps(mockMaterialAutocomplete).checkBase).toBe(mockCheckBase);
+  });
+
+  test("beide Anlegen-Dialoge nutzen dieselbe Prüfung", () => {
+    render(<DialogGoods {...defaultProps} />);
+
+    expect(lastProps(mockDialogProduct).sharedNameCheck).toEqual(
+      expect.objectContaining({checkBase: mockCheckBase}),
+    );
+    expect(lastProps(mockDialogMaterial).sharedNameCheck).toEqual(
+      expect.objectContaining({checkBase: mockCheckBase}),
+    );
   });
 });

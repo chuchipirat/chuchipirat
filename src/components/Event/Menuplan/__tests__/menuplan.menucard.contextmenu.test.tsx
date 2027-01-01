@@ -8,28 +8,8 @@
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
-// @react-pdf/renderer ist ESM-only und wird von Jest nicht transformiert —
-// menuplan.menucard.tsx importiert transitiv davon (via menuplanService.ts
-// → menuplan.tsx → RecipeDrawer.tsx → recipe.view.tsx → pdfUtils.ts).
-jest.mock("@react-pdf/renderer", () => ({
-  Document: () => null,
-  Page: () => null,
-  View: () => null,
-  Text: () => null,
-  Link: () => null,
-  Svg: () => null,
-  Path: () => null,
-  Font: {register: jest.fn(), registerEmojiSource: jest.fn()},
-  StyleSheet: {create: (styles: unknown) => styles},
-  pdf: jest.fn(),
-}));
-jest.mock("@react-pdf/types", () => ({}));
-jest.mock("../../../Shared/pdfFontRegistration", () => ({}));
-
 import React from "react";
 import {render, screen, fireEvent} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {MenueListOfMeal} from "../menuplan.menucard";
 import {HighlightedMenueContext} from "../highlightContext";
 import {EventGroupConfiguration} from "../../GroupConfiguration/groupConfiguration.class";
@@ -53,13 +33,15 @@ function createStyleProxy(): unknown {
   return new Proxy(() => {}, handler);
 }
 
-jest.mock("../../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => createStyleProxy()),
+vi.mock("../../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => createStyleProxy()),
 }));
 
-const mockCustomDialog = jest.fn().mockResolvedValue({valid: false, input: ""});
-jest.mock("../../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../../Shared/customDialogContext"),
+const mockCustomDialog = vi.fn().mockResolvedValue({valid: false, input: ""});
+vi.mock("../../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
@@ -99,17 +81,17 @@ const defaultProps = {
     entries: {[MEALTYPE_UID]: {uid: MEALTYPE_UID, name: "Zmittag"}},
     order: [MEALTYPE_UID],
   } as MenuplanData["mealTypes"],
-  onUpdateMenue: jest.fn(),
-  onAddRecipe: jest.fn(),
-  onAddProduct: jest.fn(),
-  onAddMaterial: jest.fn(),
-  onEditMenue: jest.fn(),
-  onDeleteMenue: jest.fn(),
-  onNoteUpdate: jest.fn(),
-  onMealRecipeOpen: jest.fn(),
-  onMealProductOpen: jest.fn(),
-  onMealMaterialOpen: jest.fn(),
-  onMoveDragAndDropElement: jest.fn(),
+  onUpdateMenue: vi.fn(),
+  onAddRecipe: vi.fn(),
+  onAddProduct: vi.fn(),
+  onAddMaterial: vi.fn(),
+  onEditMenue: vi.fn(),
+  onDeleteMenue: vi.fn(),
+  onNoteUpdate: vi.fn(),
+  onMealRecipeOpen: vi.fn(),
+  onMealProductOpen: vi.fn(),
+  onMealMaterialOpen: vi.fn(),
+  onMoveDragAndDropElement: vi.fn(),
 };
 
 const renderMenueCard = () =>
@@ -121,7 +103,7 @@ const renderMenueCard = () =>
 
 describe("MenueCard — Kontextmenü schliesst sofort bei Klick", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   test("schliesst das Kontextmenü synchron beim Klick auf 'Notiz hinzufügen', bevor der Dialog aufgelöst ist", () => {

@@ -10,11 +10,11 @@ import {useDebouncedValue} from "../useDebouncedValue";
 
 describe("useDebouncedValue", () => {
   beforeEach(() => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   test("gibt initial den Ausgangswert zurück", () => {
@@ -33,12 +33,12 @@ describe("useDebouncedValue", () => {
     expect(result.current).toBe("a");
 
     act(() => {
-      jest.advanceTimersByTime(499);
+      vi.advanceTimersByTime(499);
     });
     expect(result.current).toBe("a");
 
     act(() => {
-      jest.advanceTimersByTime(1);
+      vi.advanceTimersByTime(1);
     });
     expect(result.current).toBe("ab");
   });
@@ -51,16 +51,16 @@ describe("useDebouncedValue", () => {
 
     rerender({value: "ab"});
     act(() => {
-      jest.advanceTimersByTime(200);
+      vi.advanceTimersByTime(200);
     });
     rerender({value: "abc"});
     act(() => {
-      jest.advanceTimersByTime(499);
+      vi.advanceTimersByTime(499);
     });
     expect(result.current).toBe("a");
 
     act(() => {
-      jest.advanceTimersByTime(1);
+      vi.advanceTimersByTime(1);
     });
     expect(result.current).toBe("abc");
   });

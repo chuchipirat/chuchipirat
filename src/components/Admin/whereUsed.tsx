@@ -2,23 +2,21 @@ import React, {useCallback, useRef} from "react";
 import {useSearchParams} from "react-router";
 import * as Sentry from "@sentry/react";
 
-import {
-  Stack,
-  Container,
-  Backdrop,
-  CircularProgress,
-  Card,
-  CardContent,
-  Typography,
-  Button,
-  Divider,
-  TextField,
-  ListItemText,
-  Skeleton,
-  Autocomplete,
-  AutocompleteChangeReason,
-  LinearProgress,
-} from "@mui/material";
+import Stack from "@mui/material/Stack";
+import Container from "@mui/material/Container";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
+import Divider from "@mui/material/Divider";
+import TextField from "@mui/material/TextField";
+import ListItemText from "@mui/material/ListItemText";
+import Skeleton from "@mui/material/Skeleton";
+import Autocomplete from "@mui/material/Autocomplete";
+import LinearProgress from "@mui/material/LinearProgress";
+import {AutocompleteChangeReason} from "@mui/material/Autocomplete";
 
 import {
   TRACE as TEXT_TRACE,
@@ -405,7 +403,9 @@ const WhereUsedPage = () => {
     }
 
     const urlItemId = searchParams.get("itemId");
-    const urlItemType = searchParams.get("itemType") as WhereUsedItemType | null;
+    const urlItemType = searchParams.get(
+      "itemType",
+    ) as WhereUsedItemType | null;
 
     if (!urlItemId || !urlItemType) {
       return;
@@ -423,19 +423,30 @@ const WhereUsedPage = () => {
         });
       }
     } else if (urlItemType === "product") {
-      const product = state.products.find((product) => product.uid === urlItemId);
+      const product = state.products.find(
+        (product) => product.uid === urlItemId,
+      );
       if (product) {
         dispatch({
           type: ReducerActions.UPDATE_SELECTION,
-          payload: {selectedItem: {...product, itemType: ItemType.food} as ProductItem},
+          payload: {
+            selectedItem: {...product, itemType: ItemType.food} as ProductItem,
+          },
         });
       }
     } else if (urlItemType === "material") {
-      const material = state.materials.find((material) => material.uid === urlItemId);
+      const material = state.materials.find(
+        (material) => material.uid === urlItemId,
+      );
       if (material) {
         dispatch({
           type: ReducerActions.UPDATE_SELECTION,
-          payload: {selectedItem: {...material, itemType: ItemType.material} as MaterialItem},
+          payload: {
+            selectedItem: {
+              ...material,
+              itemType: ItemType.material,
+            } as MaterialItem,
+          },
         });
       }
     }

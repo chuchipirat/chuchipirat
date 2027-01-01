@@ -212,6 +212,14 @@ describe("getMatchingHelpPage()", () => {
       );
     });
 
+    test("Produkterkennung gibt admin/product_matching zurück", () => {
+      expectHelpPage(
+        ROUTES.SYSTEM_PRODUCT_MATCHING,
+        "admin",
+        "product_matching",
+      );
+    });
+
     test("Unbekannter System-Subpfad gibt admin/system zurück", () => {
       expectHelpPage("/system/unknown/subpath", "admin", "system");
     });

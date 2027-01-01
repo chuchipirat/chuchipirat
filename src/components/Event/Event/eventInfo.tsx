@@ -5,33 +5,29 @@ import {trackEvent} from "../../Analytics/analyticsService";
 import {AnalyticsEvent} from "../../Analytics/analyticsEvents";
 import {generateAndDownloadPdf} from "../../Shared/pdfUtils";
 
-import {
-  Card,
-  CardHeader,
-  CardContent,
-  Grid,
-  TextField,
-  Divider,
-  Typography,
-  Tooltip,
-  IconButton,
-  Button,
-  List,
-  ListItem,
-  ListItemAvatar,
-  Avatar,
-  ListItemText,
-  ListItemSecondaryAction,
-  useMediaQuery,
-  Box,
-  Stack,
-  Alert,
-} from "@mui/material";
-import {
-  Delete as DeleteIcon,
-  Add as AddIcon,
-  ReceiptLong as ReceiptLongIcon,
-} from "@mui/icons-material";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import CardContent from "@mui/material/CardContent";
+import Grid from "@mui/material/Grid";
+import TextField from "@mui/material/TextField";
+import Divider from "@mui/material/Divider";
+import Typography from "@mui/material/Typography";
+import Tooltip from "@mui/material/Tooltip";
+import IconButton from "@mui/material/IconButton";
+import Button from "@mui/material/Button";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemAvatar from "@mui/material/ListItemAvatar";
+import Avatar from "@mui/material/Avatar";
+import ListItemText from "@mui/material/ListItemText";
+import ListItemSecondaryAction from "@mui/material/ListItemSecondaryAction";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
+import Alert from "@mui/material/Alert";
+import DeleteIcon from "@mui/icons-material/Delete";
+import AddIcon from "@mui/icons-material/Add";
+import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
 
 import {
   DEFINE_BASIC_EVENT_DATA as TEXT_DEFINE_BASIC_EVENT_DATA,
@@ -90,9 +86,11 @@ import {Action} from "../../../constants/actions";
 import {EventDate} from "./event.class";
 import {DatePicker} from "@mui/x-date-pickers";
 import dayjs, {Dayjs} from "dayjs";
-import {isMissingSessionError, isTransientNetworkError} from "../../../utils/errorUtils";
+import {
+  isMissingSessionError,
+  isTransientNetworkError,
+} from "../../../utils/errorUtils";
 import {canDecodeImage} from "../../Shared/imageResize";
-
 
 /** Epoch-Zeitstempel (1.1.1970) für Vergleiche mit leeren Datumsfeldern. */
 const EPOCH_TIME = new Date(0).getTime();
@@ -315,11 +313,16 @@ const EventInfoPage = ({
 
       try {
         // Bild aus Supabase Storage löschen
-        await database.storage.events.remove(event.uid + "/cover.jpg").catch(() => {
-          // Ignorieren falls kein Bild vorhanden
-        });
+        await database.storage.events
+          .remove(event.uid + "/cover.jpg")
+          .catch(() => {
+            // Ignorieren falls kein Bild vorhanden
+          });
         // Event-Dokument aktualisieren (Bild-URL leeren)
-        const eventDomain = database.events.eventUiToDomain({...event, pictureSrc: ""} as Event);
+        const eventDomain = database.events.eventUiToDomain({
+          ...event,
+          pictureSrc: "",
+        } as Event);
         await database.events.updateEvent(eventDomain, authUser);
         onUpdateEvent({...event, pictureSrc: ""} as Event);
       } catch (error) {
@@ -676,7 +679,9 @@ const EventDatesSection = ({
               label={TEXT_FROM}
               format="DD.MM.YYYY"
               value={
-                eventDate.from?.getTime() === EPOCH_TIME ? null : dayjs(eventDate.from)
+                eventDate.from?.getTime() === EPOCH_TIME
+                  ? null
+                  : dayjs(eventDate.from)
               }
               onChange={(date) =>
                 onDatePickerUpdate(date, eventDate.uid, "from")
@@ -705,7 +710,9 @@ const EventDatesSection = ({
               label={TEXT_TO}
               format="DD.MM.YYYY"
               value={
-                eventDate.to?.getTime() === EPOCH_TIME ? null : dayjs(eventDate.to)
+                eventDate.to?.getTime() === EPOCH_TIME
+                  ? null
+                  : dayjs(eventDate.to)
               }
               onChange={(date) => onDatePickerUpdate(date, eventDate.uid, "to")}
               slotProps={{
@@ -787,7 +794,9 @@ const EventImageSection = ({
   const classes = useCustomStyles();
   const prefersDarkMode = useMediaQuery("(prefers-color-scheme: dark)");
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const selectedFile = event.target.files?.[0] || null;
     if (!selectedFile) return;
 

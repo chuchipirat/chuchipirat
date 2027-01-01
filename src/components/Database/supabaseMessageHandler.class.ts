@@ -1,6 +1,8 @@
 import {
   SUPABASE_MESSAGES as TEXT_SUPABASE_MESSAGES,
   ERROR_SESSION_EXPIRED as TEXT_ERROR_SESSION_EXPIRED,
+  ITEM_NAME_EXISTS as TEXT_ITEM_NAME_EXISTS,
+  ITEM_IN_USE_TEXT as TEXT_ITEM_IN_USE_TEXT,
 } from "../../constants/text";
 
 /**
@@ -25,23 +27,42 @@ const SUPABASE_MESSAGE_PATTERNS: {
     translate: (match) =>
       `Aus Sicherheitsgründen kannst du dies erst nach ${match[1]} Sekunden erneut anfordern.`,
   },
+  // Gleicher Name eines Produkts oder Materials beim Umbenennen oder
+  // Umwandeln (eindeutiger Index auf normalize_name). Erkannt am Namen des
+  // Index; andere eindeutige Indizes bleiben unübersetzt.
+  {
+    pattern:
+      /^duplicate key value violates unique constraint "(products|materials)_name_normalized_key"$/,
+    translate: (match) =>
+      TEXT_ITEM_NAME_EXISTS(match[1] === "products" ? "product" : "material"),
+  },
   // Postgres-Fehler bei Überlauf einer integer/smallint/bigint-Spalte, z.B.
   // 'value "99999999999" is out of range for type integer'. Tritt auf, wenn
   // clientseitige Validierung fehlt oder umgangen wird.
   {
-    pattern: /^value "(-?\d+)" is out of range for type (integer|smallint|bigint)\.?$/,
+    pattern:
+      /^value "(-?\d+)" is out of range for type (integer|smallint|bigint)\.?$/,
     translate: () =>
       "Die eingegebene Zahl ist zu gross oder zu klein für dieses Feld. Bitte gib einen anderen Wert ein.",
   },
-  // Postgres-Fehler beim Löschen eines Datensatzes, der noch per ON DELETE
-  // RESTRICT referenziert wird, z.B. 'update or delete on table "products"
-  // violates foreign key constraint "event_menue_products_product_id_fkey"
-  // on table "event_menue_products"'. Aktuell nur für Produkte/Materialien/
-  // Rezepte relevant, die noch in einem Menüplan eingeplant sind — die
-  // Where-Used-Prüfung vor dem Löschen warnt zwar bereits, verhindert die
-  // Aktion aber nicht; die DB-Constraint ist die eigentliche Absicherung.
+  // Produkt oder Material, das ein Rezept, ein Menüplan oder eine Liste noch
+  // verwendet. Der Löschen-Dialog verhindert das schon; die DB-Meldung kommt
+  // nur, wenn jemand den Eintrag inzwischen verwendet hat.
   {
-    pattern: /^update or delete on table "[^"]+" violates foreign key constraint "[^"]+" on table "[^"]+"\.?$/,
+    pattern:
+      /^update or delete on table "(products|materials)" violates foreign key constraint "[^"]+" on table "[^"]+"\.?$/,
+    translate: (match) =>
+      TEXT_ITEM_IN_USE_TEXT(match[1] === "products" ? "product" : "material"),
+  },
+  // Postgres-Fehler beim Löschen eines Datensatzes, der noch per ON DELETE
+  // RESTRICT referenziert wird, zum Beispiel 'update or delete on table
+  // "recipes" violates foreign key constraint
+  // "event_menue_recipes_recipe_id_fkey" on table "event_menue_recipes"'.
+  // Produkte und Materialien fängt der
+  // Eintrag oben ab; hier bleiben Rezepte, die ein Menüplan noch verwendet.
+  {
+    pattern:
+      /^update or delete on table "[^"]+" violates foreign key constraint "[^"]+" on table "[^"]+"\.?$/,
     translate: () =>
       "Dieses Element kann nicht gelöscht werden, da es noch in einem Menüplan verwendet wird.",
   },

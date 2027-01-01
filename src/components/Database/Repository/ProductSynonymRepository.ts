@@ -29,8 +29,7 @@ import {AuthUser} from "../../Session/authUser.class";
  * @param updated_at - Zeitpunkt der letzten Änderung
  * @param updated_by - UID des letzten Bearbeiters
  */
-export interface ProductSynonymRow {
-  [key: string]: unknown;
+export type ProductSynonymRow = {
   id: string;
   name_a: string;
   name_b: string;
@@ -38,7 +37,7 @@ export interface ProductSynonymRow {
   created_by: string | null;
   updated_at: string;
   updated_by: string | null;
-}
+};
 
 /* =====================================================================
 // Domain-Modell (camelCase)
@@ -50,11 +49,11 @@ export interface ProductSynonymRow {
  * @param nameA - Erster Synonymname (z.B. "Rüebli")
  * @param nameB - Zweiter Synonymname (z.B. "Karotten")
  */
-export interface ProductSynonymDomain {
+export type ProductSynonymDomain = {
   uid: string;
   nameA: string;
   nameB: string;
-}
+};
 
 /* =====================================================================
 // ProductSynonymRepository

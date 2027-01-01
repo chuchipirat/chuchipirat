@@ -9,7 +9,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {DialogPublishRecipe} from "../dialogPublishRecipe";
@@ -20,11 +19,11 @@ import {DialogPublishRecipe} from "../dialogPublishRecipe";
 
 const baseProps = {
   dialogOpen: true,
-  handleOk: jest.fn(),
-  handleClose: jest.fn(),
+  handleOk: vi.fn(),
+  handleClose: vi.fn(),
 };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 /* ===================================================================
 // ======================== Tests =====================================
@@ -47,7 +46,7 @@ describe("DialogPublishRecipe", () => {
   // 2. OK-Button ruft handleOk mit Nachricht auf
   // ------------------------------------------ */
   test("OK-Button ruft handleOk mit eingegebener Nachricht auf", async () => {
-    const handleOk = jest.fn();
+    const handleOk = vi.fn();
     render(<DialogPublishRecipe {...baseProps} handleOk={handleOk} />);
 
     // Nachricht eingeben
@@ -67,7 +66,7 @@ describe("DialogPublishRecipe", () => {
   // 3. Abbrechen-Button ruft handleClose auf
   // ------------------------------------------ */
   test("Abbrechen-Button ruft handleClose auf", async () => {
-    const handleClose = jest.fn();
+    const handleClose = vi.fn();
     render(<DialogPublishRecipe {...baseProps} handleClose={handleClose} />);
 
     const cancelButton = screen.getByRole("button", {name: "Abbrechen"});

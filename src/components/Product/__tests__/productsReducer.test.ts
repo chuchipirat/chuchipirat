@@ -15,6 +15,8 @@ import {
 import type {State, ReducerAction} from "../useProductsQa";
 import {products as mockProducts} from "../__mocks__/products.mock";
 import type {Product} from "../product.types";
+import type {DuplicatePair} from "../Matching/findDuplicatePairs";
+import {MatchRule} from "../Matching/productMatching.types";
 
 import {
   SAVE_SUCCESS as TEXT_SAVE_SUCCESS,
@@ -34,6 +36,21 @@ const stateWithProducts: State = {
   ...initialState,
   products: [productOktopus, productMozzarella],
 };
+
+/** Duplikat-Paar zweier Produkte, wie es die Suche liefert. */
+const duplicatePair = (uidA: string, uidB: string): DuplicatePair => ({
+  productA: {uid: uidA, name: uidA, source: "product", usable: true},
+  productB: {uid: uidB, name: uidB, source: "product", usable: true},
+  score: 0.8,
+  rule: MatchRule.TYPO,
+});
+
+/** Drei gefundene Paare: a↔b, a↔c, c↔d. */
+const PAIRS = [
+  duplicatePair("a", "b"),
+  duplicatePair("a", "c"),
+  duplicatePair("c", "d"),
+];
 
 /* ===================================================================
 // ======================== Tests =====================================
@@ -256,4 +273,71 @@ describe("productsReducer", () => {
     expect(next.error).toBe(testError);
     expect(next.isLoading.overall).toBe(false);
   });
+
+  /* ------------------------------------------
+  // Duplikat-Suche
+  // ------------------------------------------ */
+  test("DUPLICATES_LOADED übernimmt die gefundenen Paare", () => {
+    const action: ReducerAction = {
+      type: ReducerActions.DUPLICATES_LOADED,
+      payload: PAIRS,
+    };
+
+    expect(productsReducer(stateWithProducts, action).duplicatePairs).toEqual(
+      PAIRS,
+    );
+  });
+
+  test("DUPLICATES_CLEARED leert die Paare", () => {
+    const state: State = {...stateWithProducts, duplicatePairs: PAIRS};
+
+    expect(
+      productsReducer(state, {type: ReducerActions.DUPLICATES_CLEARED})
+        .duplicatePairs,
+    ).toEqual([]);
+  });
+
+  test.each([
+    ["a", [duplicatePair("c", "d")]],
+    ["c", [duplicatePair("a", "b")]],
+    ["d", [duplicatePair("a", "b"), duplicatePair("a", "c")]],
+  ])(
+    "PRODUCTS_MERGED mit Quelle %s entfernt jedes Paar dieses Produkts",
+    (sourceProductUid, expected) => {
+      const state: State = {...stateWithProducts, duplicatePairs: PAIRS};
+      const action: ReducerAction = {
+        type: ReducerActions.PRODUCTS_MERGED,
+        payload: {
+          sourceProductUid,
+          result: {
+            recipe_ingredients: 0,
+            shopping_list_items: 0,
+            menue_products: 0,
+            unit_conversions: 0,
+          },
+        },
+      };
+
+      expect(productsReducer(state, action).duplicatePairs).toEqual(expected);
+    },
+  );
+
+  test.each([
+    ["a", "c"],
+    ["c", "a"],
+  ])(
+    "DUPLICATE_DISMISSED %s ↔ %s entfernt nur dieses Paar",
+    (productAId, productBId) => {
+      const state: State = {...stateWithProducts, duplicatePairs: PAIRS};
+      const action: ReducerAction = {
+        type: ReducerActions.DUPLICATE_DISMISSED,
+        payload: {productAId, productBId},
+      };
+
+      expect(productsReducer(state, action).duplicatePairs).toEqual([
+        duplicatePair("a", "b"),
+        duplicatePair("c", "d"),
+      ]);
+    },
+  );
 });

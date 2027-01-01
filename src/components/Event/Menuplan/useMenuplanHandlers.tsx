@@ -726,7 +726,7 @@ export function useMenuplanHandlers({
   // Material-Handling
   // ------------------------------------------ */
   const onAddMaterial = useCallback((menueUid: Menue["uid"]) => {
-    const {units, materials, fetchMissingData} = ctx.current;
+    const {units, materials, products, fetchMissingData} = ctx.current;
     setDialogGoodsData({
       open: true,
       menueUid: menueUid,
@@ -740,6 +740,10 @@ export function useMenuplanHandlers({
     }
     if (materials.length == 0) {
       fetchMissingData({type: FetchMissingDataType.MATERIALS});
+    }
+    // Die Namensprüfung im Material-Dialog meldet auch Produkte mit gleichem Namen
+    if (products.length == 0) {
+      fetchMissingData({type: FetchMissingDataType.PRODUCTS});
     }
   }, []);
   const onAddProduct = useCallback((menueUid: Menue["uid"]) => {

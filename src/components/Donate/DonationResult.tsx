@@ -14,22 +14,18 @@ import * as Sentry from "@sentry/react";
 import {trackEvent} from "../Analytics/analyticsService";
 import {AnalyticsEvent} from "../Analytics/analyticsEvents";
 
-import {
-  Container,
-  Stack,
-  Card,
-  CardContent,
-  Typography,
-  Button,
-  Backdrop,
-  CircularProgress,
-  Alert,
-} from "@mui/material";
-import {
-  CheckCircleOutlined as CheckCircleIcon,
-  ErrorOutlined as ErrorIcon,
-  WarningAmber as WarningIcon,
-} from "@mui/icons-material";
+import Container from "@mui/material/Container";
+import Stack from "@mui/material/Stack";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Alert from "@mui/material/Alert";
+import CheckCircleIcon from "@mui/icons-material/CheckCircleOutlined";
+import ErrorIcon from "@mui/icons-material/ErrorOutlined";
+import WarningIcon from "@mui/icons-material/WarningAmber";
 
 import {PageTitle} from "../Shared/pageTitle";
 
@@ -87,6 +83,15 @@ const DonationResultPage = () => {
   // zuverlässige Quelle für eine bestätigte Zahlung ist — diese Seite
   // verlässt sich nur auf den URL-Parameter `status` und würde doppelt
   // zählen bzw. verpasst werden, wenn der Browser nie zurückgeleitet wird.
+
+  // Für den Spenden-Funnel meldet der Browser die Rückkehr zusätzlich selbst:
+  // Das Event vom Server ordnet Umami einer anderen Person zu. Ohne Betrag,
+  // damit der Umsatz nicht doppelt zählt.
+  useEffect(() => {
+    if (status === "success") {
+      trackEvent(AnalyticsEvent.DONATION_SUCCESS_VIEWED);
+    }
+  }, [status]);
 
   // Entgangener Umsatz bei Abbruch (Umami Revenue) — separates Event, damit
   // sich abgebrochene von tatsächlicher Spenden-Revenue getrennt auswerten lässt.

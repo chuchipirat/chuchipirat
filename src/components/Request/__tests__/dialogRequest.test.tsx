@@ -4,12 +4,12 @@
  * Prüft das Rendering des Antrags-Dialogs inklusive Stepper, Kommentar-Feld,
  * Statusübergänge, Selbstzuweisung und Abschlussdatum-Anzeige.
  */
+import type {Mock} from "vitest";
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {stepperClasses} from "@mui/material/Stepper";
 import userEvent from "@testing-library/user-event";
 
@@ -25,30 +25,32 @@ import {Role} from "../../../constants/roles";
 // =================================================================== */
 
 /** react-router: useNavigate als Mock-Funktion */
-const mockNavigate = jest.fn();
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
+const mockNavigate = vi.fn();
+vi.mock("react-router", async () => ({
+  ...(await vi.importActual<typeof import("react-router")>("react-router")),
   useNavigate: () => mockNavigate,
 }));
 
 /** useCustomStyles: gibt ein Objekt mit den benötigten Style-Keys zurück */
-jest.mock("../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({
+vi.mock("../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({
     dialogHeaderWithPicture: {},
     dialogHeaderWithPictureTitle: {},
   })),
 }));
 
 /** useCustomDialog: gibt eine Mock-Funktion zurück */
-const mockCustomDialog = jest.fn();
-jest.mock("../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../Shared/customDialogContext"),
+const mockCustomDialog = vi.fn();
+vi.mock("../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<typeof import("../../Shared/customDialogContext")>(
+    "../../Shared/customDialogContext",
+  )),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
 /** Sentry-Mock */
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 /* ===================================================================
@@ -134,11 +136,11 @@ interface RenderDialogOverrides {
   request?: Partial<RequestDomain>;
   comments?: RequestCommentDomain[];
   authUser?: Partial<{uid: string; roles: Role[]; displayName: string}>;
-  handleClose?: jest.Mock;
-  handleUpdateStatus?: jest.Mock;
-  handleAssignToMe?: jest.Mock;
-  handleAddComment?: jest.Mock;
-  handleRecipeOpen?: jest.Mock;
+  handleClose?: Mock;
+  handleUpdateStatus?: Mock;
+  handleAssignToMe?: Mock;
+  handleAddComment?: Mock;
+  handleRecipeOpen?: Mock;
 }
 
 /**
@@ -148,11 +150,11 @@ interface RenderDialogOverrides {
  * @returns Objekt mit allen Mock-Callbacks zum Prüfen
  */
 const renderDialog = (overrides: RenderDialogOverrides = {}) => {
-  const handleClose = overrides.handleClose ?? jest.fn();
-  const handleUpdateStatus = overrides.handleUpdateStatus ?? jest.fn();
-  const handleAssignToMe = overrides.handleAssignToMe ?? jest.fn();
-  const handleAddComment = overrides.handleAddComment ?? jest.fn();
-  const handleRecipeOpen = overrides.handleRecipeOpen ?? jest.fn();
+  const handleClose = overrides.handleClose ?? vi.fn();
+  const handleUpdateStatus = overrides.handleUpdateStatus ?? vi.fn();
+  const handleAssignToMe = overrides.handleAssignToMe ?? vi.fn();
+  const handleAddComment = overrides.handleAddComment ?? vi.fn();
+  const handleRecipeOpen = overrides.handleRecipeOpen ?? vi.fn();
 
   const request = createMockRequest(overrides.request);
   const comments = overrides.comments ?? [];
@@ -185,7 +187,7 @@ const renderDialog = (overrides: RenderDialogOverrides = {}) => {
 // ======================== Tests =====================================
 // =================================================================== */
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 describe("DialogRequest", () => {
   /* ------------------------------------------
@@ -223,9 +225,12 @@ describe("DialogRequest", () => {
   // 3. Klick auf Rezept-Link ruft handleRecipeOpen auf
   // ------------------------------------------ */
   it("ruft handleRecipeOpen beim Klick auf den Rezept-Link auf", async () => {
-    const handleRecipeOpen = jest.fn();
+    const handleRecipeOpen = vi.fn();
     renderDialog({
-      request: {recipeName: "Testrezept Kartoffelstock", recipeUid: "recipe-uid-xyz"},
+      request: {
+        recipeName: "Testrezept Kartoffelstock",
+        recipeUid: "recipe-uid-xyz",
+      },
       handleRecipeOpen,
     });
 
@@ -240,13 +245,15 @@ describe("DialogRequest", () => {
   // 4. Kommentar hinzufügen — trimmt Text
   // ------------------------------------------ */
   it("ruft handleAddComment mit getrimmtem Text beim Absenden auf", async () => {
-    const handleAddComment = jest.fn();
+    const handleAddComment = vi.fn();
     renderDialog({handleAddComment});
 
     const commentInput = screen.getByLabelText("Dein Kommentar");
     await userEvent.type(commentInput, "  Mein Kommentar  ");
 
-    const addButton = screen.getByRole("button", {name: /Kommentar Hinzufügen/i});
+    const addButton = screen.getByRole("button", {
+      name: /Kommentar Hinzufügen/i,
+    });
     await userEvent.click(addButton);
 
     expect(handleAddComment).toHaveBeenCalledTimes(1);
@@ -259,7 +266,9 @@ describe("DialogRequest", () => {
   it("deaktiviert den Kommentar-Button bei leerem Textfeld", () => {
     renderDialog();
 
-    const addButton = screen.getByRole("button", {name: /Kommentar Hinzufügen/i});
+    const addButton = screen.getByRole("button", {
+      name: /Kommentar Hinzufügen/i,
+    });
     expect(addButton).toBeDisabled();
   });
 

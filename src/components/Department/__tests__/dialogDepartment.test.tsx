@@ -11,7 +11,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import {DialogDepartment} from "../dialogDepartment";
@@ -30,7 +29,7 @@ const mockAuthUser = {
 } as AuthUser;
 
 /** Mock: createDepartment-Methode der Datenbank */
-const mockCreateDepartment = jest.fn();
+const mockCreateDepartment = vi.fn();
 
 /** Mock-DatabaseService (nur departments wird benoetigt) */
 const mockDatabase = {
@@ -47,9 +46,9 @@ const defaultProps = {
   authUser: mockAuthUser,
   dialogOpen: true,
   existingNames: ["Gemuese", "Fruechte"],
-  handleCreate: jest.fn(),
-  handleClose: jest.fn(),
-  handleError: jest.fn(),
+  handleCreate: vi.fn(),
+  handleClose: vi.fn(),
+  handleError: vi.fn(),
   nextHigherPos: 3,
 };
 
@@ -65,16 +64,16 @@ const defaultProps = {
 const renderDialog = (overrides: Partial<typeof defaultProps> = {}) => {
   const props = {
     ...defaultProps,
-    handleCreate: jest.fn(),
-    handleClose: jest.fn(),
-    handleError: jest.fn(),
+    handleCreate: vi.fn(),
+    handleClose: vi.fn(),
+    handleError: vi.fn(),
     ...overrides,
   };
 
   render(
     <DatabaseContext.Provider value={mockDatabase}>
       <DialogDepartment {...props} />
-    </DatabaseContext.Provider>
+    </DatabaseContext.Provider>,
   );
 
   return props;
@@ -85,7 +84,7 @@ const renderDialog = (overrides: Partial<typeof defaultProps> = {}) => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockCreateDepartment.mockResolvedValue({
     id: "new-uid",
     value: {name: "Backwaren", pos: 3, usable: true},
@@ -112,12 +111,10 @@ describe("DialogDepartment", () => {
     test("Leerer Name zeigt Fehlermeldung", async () => {
       renderDialog();
 
-      await userEvent.click(
-        screen.getByRole("button", {name: /erstellen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /erstellen/i}));
 
       expect(
-        screen.getByText("Bitte Abteilungsname angeben.")
+        screen.getByText("Bitte Abteilungsname angeben."),
       ).toBeInTheDocument();
     });
 
@@ -125,14 +122,10 @@ describe("DialogDepartment", () => {
       renderDialog();
 
       await userEvent.type(screen.getByRole("textbox"), "Gemuese");
-      await userEvent.click(
-        screen.getByRole("button", {name: /erstellen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /erstellen/i}));
 
       expect(
-        screen.getByText(
-          "Eine Abteilung mit diesem Namen existiert bereits."
-        )
+        screen.getByText("Eine Abteilung mit diesem Namen existiert bereits."),
       ).toBeInTheDocument();
     });
 
@@ -140,15 +133,13 @@ describe("DialogDepartment", () => {
       const {unmount} = render(
         <DatabaseContext.Provider value={mockDatabase}>
           <DialogDepartment {...defaultProps} dialogOpen={true} />
-        </DatabaseContext.Provider>
+        </DatabaseContext.Provider>,
       );
 
       // Leeren Namen abschicken → Fehler anzeigen
-      await userEvent.click(
-        screen.getByRole("button", {name: /erstellen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /erstellen/i}));
       expect(
-        screen.getByText("Bitte Abteilungsname angeben.")
+        screen.getByText("Bitte Abteilungsname angeben."),
       ).toBeInTheDocument();
 
       unmount();
@@ -157,11 +148,11 @@ describe("DialogDepartment", () => {
       render(
         <DatabaseContext.Provider value={mockDatabase}>
           <DialogDepartment {...defaultProps} dialogOpen={true} />
-        </DatabaseContext.Provider>
+        </DatabaseContext.Provider>,
       );
 
       expect(
-        screen.queryByText("Bitte Abteilungsname angeben.")
+        screen.queryByText("Bitte Abteilungsname angeben."),
       ).not.toBeInTheDocument();
     });
   });
@@ -171,15 +162,13 @@ describe("DialogDepartment", () => {
       const props = renderDialog();
 
       await userEvent.type(screen.getByRole("textbox"), "Backwaren");
-      await userEvent.click(
-        screen.getByRole("button", {name: /erstellen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /erstellen/i}));
 
       await waitFor(() => {
         expect(mockCreateDepartment).toHaveBeenCalledWith(
           "Backwaren",
           3,
-          mockAuthUser
+          mockAuthUser,
         );
       });
 
@@ -200,9 +189,7 @@ describe("DialogDepartment", () => {
       const props = renderDialog();
 
       await userEvent.type(screen.getByRole("textbox"), "Backwaren");
-      await userEvent.click(
-        screen.getByRole("button", {name: /erstellen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /erstellen/i}));
 
       await waitFor(() => {
         expect(props.handleError).toHaveBeenCalledWith(dbError);
@@ -214,9 +201,7 @@ describe("DialogDepartment", () => {
     test("Abbrechen ruft handleClose auf", async () => {
       const props = renderDialog();
 
-      await userEvent.click(
-        screen.getByRole("button", {name: /abbrechen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /abbrechen/i}));
 
       expect(props.handleClose).toHaveBeenCalledTimes(1);
     });
@@ -227,7 +212,7 @@ describe("DialogDepartment", () => {
       const {unmount} = render(
         <DatabaseContext.Provider value={mockDatabase}>
           <DialogDepartment {...defaultProps} dialogOpen={true} />
-        </DatabaseContext.Provider>
+        </DatabaseContext.Provider>,
       );
 
       // Text eingeben
@@ -240,7 +225,7 @@ describe("DialogDepartment", () => {
       render(
         <DatabaseContext.Provider value={mockDatabase}>
           <DialogDepartment {...defaultProps} dialogOpen={true} />
-        </DatabaseContext.Provider>
+        </DatabaseContext.Provider>,
       );
 
       expect(screen.getByRole("textbox")).toHaveValue("");

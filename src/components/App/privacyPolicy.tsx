@@ -1,12 +1,10 @@
-import {
-  Container,
-  Typography,
-  Link,
-  Card,
-  CardHeader,
-  CardContent,
-  Box,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import Link from "@mui/material/Link";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import CardContent from "@mui/material/CardContent";
+import Box from "@mui/material/Box";
 import {PRIVACY_POLICY as ROUTE_PRIVACY_POLICY} from "../../constants/routes";
 import {Link as RouterLink} from "react-router";
 import {PageTitle} from "../Shared/pageTitle";
@@ -81,7 +79,7 @@ const PrivacyPolicyPage = () => {
 const PrivacyPolicyText = () => {
   return (
     <>
-      <Typography>Stand: 8. November 2026</Typography>
+      <Typography>Stand: 27. Dezember 2026</Typography>
 
       <Box component="ol" sx={customStyles.customOrderedList}>
         <Box component="li" sx={customStyles.listItem}>
@@ -178,8 +176,8 @@ const PrivacyPolicyText = () => {
               abgebrochen). Damit prüfen wir, ob die Hinweise doppelte Einträge
               verhindern, und verbessern sie. Diese Angaben sind mit deinem
               Konto verknüpft und nur für Administrator*innen einsehbar. Nach
-              zwei Jahren entfernen wir die Verknüpfung mit deinem Konto und
-              die eingegebenen Namen.
+              zwei Jahren entfernen wir die Verknüpfung mit deinem Konto und die
+              eingegebenen Namen.
             </Box>
           </Box>
         </Box>
@@ -234,7 +232,8 @@ const PrivacyPolicyText = () => {
           Webanalyse-Lösung. Umami wird auf eigenen Servern von Hetzner in der
           EU (Deutschland) betrieben. Es werden keine Cookies gesetzt und keine
           personenbezogenen Daten an Dritte übermittelt. Die erhobenen Daten
-          dienen ausschliesslich der anonymen Nutzungsanalyse.
+          dienen ausschliesslich der anonymen Nutzungsanalyse. Dazu gehören auch
+          Suchbegriffe und gewählte Filter, zum Beispiel bei der Rezeptsuche.
         </Box>
         <Box component="li" sx={customStyles.listItem}>
           <strong>Nutzung von Supabase</strong>

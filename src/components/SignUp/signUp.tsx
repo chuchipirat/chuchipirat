@@ -1,32 +1,28 @@
 import React from "react";
 import {useNavigate} from "react-router";
 
-import {
-  Alert,
-  AlertTitle,
-  Backdrop,
-  Button,
-  CircularProgress,
-  IconButton,
-  TextField,
-  Typography,
-  Container,
-  Card,
-  CardContent,
-  CardMedia,
-  InputAdornment,
-  Link,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Stack,
-  FormHelperText,
-} from "@mui/material";
-import {
-  Visibility as VisibilityIcon,
-  VisibilityOff as VisibilityOffIcon,
-} from "@mui/icons-material";
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import Backdrop from "@mui/material/Backdrop";
+import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
+import IconButton from "@mui/material/IconButton";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import Container from "@mui/material/Container";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CardMedia from "@mui/material/CardMedia";
+import InputAdornment from "@mui/material/InputAdornment";
+import Link from "@mui/material/Link";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Stack from "@mui/material/Stack";
+import FormHelperText from "@mui/material/FormHelperText";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 
 import * as Sentry from "@sentry/react";
 
@@ -308,7 +304,10 @@ const SignUpPage = () => {
     } catch (error) {
       // Bestehende Adresse und Netzaussetzer sind keine Bugs; die Meldung
       // erscheint übersetzt im Formular
-      if (!isUserAlreadyRegisteredError(error) && !isTransientNetworkError(error)) {
+      if (
+        !isUserAlreadyRegisteredError(error) &&
+        !isTransientNetworkError(error)
+      ) {
         Sentry.captureException(error, {
           extra: {context: "SignUp - Registrierung fehlgeschlagen"},
         });

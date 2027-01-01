@@ -33,40 +33,38 @@ import Recipe, {
 import {parseMenuTypeSelection} from "./parseMenuTypeSelection";
 import {OnUpdateRecipeProps, RecipeDivider, SwitchEditMode} from "./recipe";
 
-import {
-  Backdrop,
-  CircularProgress,
-  Container,
-  TextField,
-  Typography,
-  Tooltip,
-  GridSize,
-  Card,
-  CardContent,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  ListItemSecondaryAction,
-  InputAdornment,
-  Chip,
-  IconButton,
-  Switch,
-  Menu,
-  MenuItem,
-  FormControl,
-  InputLabel,
-  Select,
-  Checkbox,
-  Link,
-  Box,
-  SelectChangeEvent,
-  OutlinedInput,
-  Divider,
-  SnackbarCloseReason,
-  Alert,
-  AlertColor,
-} from "@mui/material";
+import Backdrop from "@mui/material/Backdrop";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import Tooltip from "@mui/material/Tooltip";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import ListItemSecondaryAction from "@mui/material/ListItemSecondaryAction";
+import InputAdornment from "@mui/material/InputAdornment";
+import Chip from "@mui/material/Chip";
+import IconButton from "@mui/material/IconButton";
+import Switch from "@mui/material/Switch";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import FormControl from "@mui/material/FormControl";
+import InputLabel from "@mui/material/InputLabel";
+import Select from "@mui/material/Select";
+import Checkbox from "@mui/material/Checkbox";
+import Link from "@mui/material/Link";
+import Box from "@mui/material/Box";
+import OutlinedInput from "@mui/material/OutlinedInput";
+import Divider from "@mui/material/Divider";
+import Alert from "@mui/material/Alert";
+import {GridSize} from "@mui/material/Grid";
+import {SelectChangeEvent} from "@mui/material/Select";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
+import {AlertColor} from "@mui/material/Alert";
 import Grid from "@mui/material/Grid";
 
 import {AutocompleteChangeReason} from "@mui/material/Autocomplete";
@@ -75,10 +73,8 @@ import AddIcon from "@mui/icons-material/Add";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import ViewDayIcon from "@mui/icons-material/ViewDay";
 import DeleteIcon from "@mui/icons-material/Delete";
-import {
-  ArrowUpward as ArrowUpwardIcon,
-  ArrowDownward as ArrowDownwardIcon,
-} from "@mui/icons-material";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import {CustomSnackbar, SnackbarState} from "../Shared/customSnackbar";
 import {ButtonRow} from "../Shared/buttonRow";
 import {FormListItem} from "../Shared/formListItem";
@@ -104,7 +100,11 @@ import {Utils} from "../Shared/utils.class";
 import Department from "../Department/department.class";
 import {AlertMessage} from "../Shared/AlertMessage";
 import {FieldValidationError} from "../Shared/fieldValidation.error.class";
-import {isMissingSessionError, isTransientNetworkError, toError} from "../../utils/errorUtils";
+import {
+  isMissingSessionError,
+  isTransientNetworkError,
+  toError,
+} from "../../utils/errorUtils";
 
 import {ImageRepository} from "../../constants/imageRepository";
 import * as TEXT from "../../constants/text";
@@ -163,6 +163,8 @@ import {
   POSTGRES_NUMERIC_12_4_MAX,
 } from "../../constants/defaultValues";
 import {CreationOrigin} from "../Product/CreationLog/creationLog.types";
+import {useNameCheckContext} from "../Product/NameCheck/useNameCheckContext";
+import {NameCheckBase} from "../Product/NameCheck/nameCheck.types";
 /* ===================================================================
 // ======================== globale Funktionen =======================
 // =================================================================== */
@@ -440,9 +442,7 @@ const recipesReducer = (state: State, action: DispatchAction): State => {
           [action.payload.fieldName]: Recipe.repairPositionStructure(
             action.payload.value as RecipeObjectStructure<Ingredient | Section>,
             action.payload.fieldName as
-              | "ingredients"
-              | "preparationSteps"
-              | "materials",
+              "ingredients" | "preparationSteps" | "materials",
           ),
         },
       };
@@ -659,9 +659,7 @@ const recipesReducer = (state: State, action: DispatchAction): State => {
               order: action.payload.value,
             } as RecipeObjectStructure<Ingredient | Section>,
             action.payload.field as
-              | "ingredients"
-              | "preparationSteps"
-              | "materials",
+              "ingredients" | "preparationSteps" | "materials",
           ),
         },
       };
@@ -852,6 +850,12 @@ const RecipeEdit = ({
   const navigationValuesContext = useContext(NavigationValuesContext);
 
   const [state, dispatch] = useReducer(recipesReducer, inititialState);
+  // Eine Prüfung für alle Dropdowns und beide Anlegen-Dialoge der Seite
+  const nameCheck = useNameCheckContext({
+    products: state.products,
+    materials: state.materials,
+    isActive: true,
+  });
   const [tagAddDialogOpen, setTagAddDialogOpen] = useState(false);
   const [triggeredIngredientUid, setTriggeredIngredientUid] = useState("");
   const [positionMenuSelectedItem, setPositionMenuSelectedItem] =
@@ -928,7 +932,10 @@ const RecipeEdit = ({
           });
         })
         .catch((error) => {
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error), {
               extra: {context: "RecipeEdit – Einheiten laden"},
             });
@@ -953,7 +960,10 @@ const RecipeEdit = ({
           });
         })
         .catch((error) => {
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error), {
               extra: {context: "RecipeEdit – Produkte laden"},
             });
@@ -978,7 +988,10 @@ const RecipeEdit = ({
           });
         })
         .catch((error) => {
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error), {
               extra: {context: "RecipeEdit – Abteilungen laden"},
             });
@@ -1003,7 +1016,10 @@ const RecipeEdit = ({
           });
         })
         .catch((error) => {
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error), {
               extra: {context: "RecipeEdit – Materialien laden"},
             });
@@ -1027,7 +1043,10 @@ const RecipeEdit = ({
           });
         })
         .catch((error) => {
-          if (!isTransientNetworkError(error) && !isMissingSessionError(error)) {
+          if (
+            !isTransientNetworkError(error) &&
+            !isMissingSessionError(error)
+          ) {
             Sentry.captureException(toError(error), {
               extra: {context: "RecipeEdit – Öffentliche Rezepte laden"},
             });
@@ -1332,6 +1351,8 @@ const RecipeEdit = ({
       const preparedRecipe = Recipe.prepareSave({
         recipe: state.recipe,
         products: state.products,
+        // Für eine Meldung mit Grund und Ersatz, falls ein Produkt deaktiviert ist
+        deactivatedProducts: nameCheck.deactivatedProducts,
       });
 
       // In RecipeDomain konvertieren und in der DB speichern
@@ -1522,10 +1543,7 @@ const RecipeEdit = ({
       | RecipeObjectStructure<PreparationStep | Section>
       | RecipeObjectStructure<RecipeMaterialPosition | Section>;
     let newObject:
-      | Ingredient
-      | PreparationStep
-      | RecipeMaterialPosition
-      | Section;
+      Ingredient | PreparationStep | RecipeMaterialPosition | Section;
     if (positionMenuSelectedItem.type === RecipeBlock.none) {
       return;
     }
@@ -1705,6 +1723,30 @@ const RecipeEdit = ({
       popUpOpen: false,
     });
   };
+
+  /**
+   * Setzt ein bestehendes Material in die Zeile, die den Dialog geöffnet hat.
+   * Anders als beim Anlegen ohne Snackbar und ohne die Materialliste zu
+   * ergänzen: Das Material gibt es schon.
+   *
+   * @param material Das gewählte bestehende Material.
+   */
+  const onChooseExistingMaterialToAdd = (material: Material) => {
+    dispatch({
+      type: ReducerActions.ON_MATERIAL_CHANGE,
+      payload: {
+        field: "material",
+        value: {uid: material.uid, name: material.name},
+        uid: triggeredMaterialUid,
+      },
+    });
+    setTriggeredMaterialUid("");
+    setMaterialAddPopupValues({
+      ...MATERIAL_POP_UP_VALUES_INITIAL_STATE,
+      popUpOpen: false,
+    });
+  };
+
   const onCloseMaterialToAdd = () => {
     // Wert löschen.... der das ausgelöst hat.
     dispatch({
@@ -1800,6 +1842,7 @@ const RecipeEdit = ({
               recipe={state.recipe}
               units={state.units}
               products={state.products}
+              checkBase={nameCheck.checkBase}
               onChangeField={onChangeField}
               onChangeIngredient={onChangeIngredient}
               onDragAndDropUpdate={onDragAndDropUpdate}
@@ -1820,6 +1863,7 @@ const RecipeEdit = ({
             <RecipeMaterials
               recipe={state.recipe}
               materials={state.materials}
+              checkBase={nameCheck.checkBase}
               onChange={onChangeMaterial}
               onDragAndDropUpdate={onDragAndDropUpdate}
               onPositionMoreClick={onPositionMoreClick}
@@ -1858,6 +1902,8 @@ const RecipeEdit = ({
         handleClose={onCloseProductToAdd}
         handleChooseExisting={onChooseExistingProductToAdd}
         products={state.products}
+        materials={state.materials}
+        sharedNameCheck={nameCheck}
         units={state.units}
         departments={state.departments}
         origin={CreationOrigin.RECIPE}
@@ -1869,11 +1915,14 @@ const RecipeEdit = ({
         materialType={materialAddPopupValues.type}
         materialUsable={materialAddPopupValues.usable}
         materials={state.materials}
+        products={state.products}
+        sharedNameCheck={nameCheck}
         origin={CreationOrigin.RECIPE}
         dialogType={MaterialDialog.CREATE}
         dialogOpen={materialAddPopupValues.popUpOpen}
         handleOk={onCreateMaterialToAdd}
         handleClose={onCloseMaterialToAdd}
+        handleChooseExisting={onChooseExistingMaterialToAdd}
         authUser={authUser}
       />
       <DialogTagAdd
@@ -2263,6 +2312,8 @@ interface RecipeIngredientsProps {
   recipe: Recipe;
   units: Unit[];
   products: Product[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   onChangeField: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onChangeIngredient: (
     event: React.ChangeEvent<HTMLInputElement>,
@@ -2281,6 +2332,7 @@ const RecipeIngredients = ({
   recipe,
   units,
   products,
+  checkBase,
   onChangeField,
   onChangeIngredient,
   onDragAndDropUpdate,
@@ -2470,6 +2522,7 @@ const RecipeIngredients = ({
                       recipe={recipe}
                       units={units}
                       products={products}
+                      checkBase={checkBase}
                       gridSize={gridSize}
                       showScaleFactors={showScaleFactors}
                       onChangeIngredient={onChangeIngredient}
@@ -2495,6 +2548,8 @@ interface IngredientListEntryProps {
   recipe: Recipe;
   units: Unit[];
   products: Product[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   gridSize: GridSizeColums;
   showScaleFactors: boolean;
   onChangeIngredient: (event: React.ChangeEvent<HTMLInputElement>) => void;
@@ -2506,6 +2561,7 @@ const IngredientListEntry = ({
   recipe,
   units,
   products,
+  checkBase,
   gridSize,
   showScaleFactors,
   onChangeIngredient,
@@ -2631,6 +2687,7 @@ const IngredientListEntry = ({
           ingredient={ingredient as Ingredient}
           units={units}
           products={products}
+          checkBase={checkBase}
           gridSize={gridSize}
           showScaleFactors={showScaleFactors}
           onChangeIngredient={onChangeIngredient}
@@ -2653,6 +2710,8 @@ interface IngredientPositionProps {
   ingredient: Ingredient;
   units: Unit[];
   products: Product[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   showScaleFactors: boolean;
   gridSize: GridSizeColums;
   onChangeIngredient: (
@@ -2667,6 +2726,7 @@ const IngredientPosition = ({
   ingredient,
   units,
   products,
+  checkBase,
   showScaleFactors,
   gridSize,
   onChangeIngredient,
@@ -2771,6 +2831,7 @@ const IngredientPosition = ({
             componentKey={ingredient.uid}
             product={ingredient.product}
             products={products}
+            checkBase={checkBase}
             onChange={onChangeIngredient}
           />
         </Grid>
@@ -3197,6 +3258,8 @@ const PreparationStepPosition = ({
 interface RecipeMaterialsProps {
   recipe: Recipe;
   materials: Material[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   onChange: (
     event: React.ChangeEvent<HTMLInputElement>,
     newValue?: string | Material,
@@ -3213,6 +3276,7 @@ interface RecipeMaterialsProps {
 const RecipeMaterials = ({
   recipe,
   materials,
+  checkBase,
   onChange,
   onDragAndDropUpdate,
   onPositionMoreClick,
@@ -3362,6 +3426,7 @@ const RecipeMaterials = ({
                     key={"material_" + materialUid}
                     material={material}
                     materials={materials}
+                    checkBase={checkBase}
                     index={index}
                     onChange={onChange}
                     onPositionMoreClick={onPositionMoreClick}
@@ -3381,6 +3446,8 @@ const RecipeMaterials = ({
 interface MaterialListEntryProps {
   material: RecipeMaterialPosition;
   materials: Material[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   index: number;
   onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onPositionMoreClick: (event: React.MouseEvent<HTMLElement>) => void;
@@ -3388,6 +3455,7 @@ interface MaterialListEntryProps {
 const MaterialListEntry = ({
   material,
   materials,
+  checkBase,
   index,
   onChange,
   onPositionMoreClick,
@@ -3498,6 +3566,7 @@ const MaterialListEntry = ({
         key={material.uid}
         material={material}
         materials={materials}
+        checkBase={checkBase}
         onChangeMaterial={onChange}
       />
       {closestEdge && (
@@ -3515,12 +3584,15 @@ interface MaterialPositionProps {
   position: number;
   material: RecipeMaterialPosition;
   materials: Material[];
+  /** Prüfung der Seite für die Vorschläge im Dropdown. */
+  checkBase?: NameCheckBase | null;
   onChangeMaterial: (event: React.ChangeEvent<HTMLInputElement>) => void;
 }
 const MaterialPosition = ({
   position,
   material,
   materials,
+  checkBase,
   onChangeMaterial,
 }: MaterialPositionProps) => {
   const classes = useCustomStyles();
@@ -3574,6 +3646,7 @@ const MaterialPosition = ({
               componentKey={material.uid}
               material={material.material}
               materials={materials}
+              checkBase={checkBase}
               disabled={false}
               onChange={onChangeMaterial}
             />

@@ -19,7 +19,7 @@ import MenuList from "@mui/material/MenuList";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 
-import {useTheme} from "@mui/material";
+import {useTheme} from "@mui/material/styles";
 import {useCustomStyles} from "../../constants/styles";
 
 /**
@@ -84,7 +84,7 @@ const ButtonRow = ({buttons, buttonGroup, splitButtons}: ButtonRowProps) => {
   };
   const handleSplitButtonMenuItemClick = (
     _event: React.MouseEvent<HTMLLIElement, MouseEvent>,
-    index: number
+    index: number,
   ) => {
     if (splitButtons) {
       setSelectedSplitButtonIndex(index);

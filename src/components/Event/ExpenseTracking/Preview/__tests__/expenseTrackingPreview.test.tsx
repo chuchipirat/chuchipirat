@@ -3,8 +3,6 @@
  * (expenseTrackingPreview.tsx).
  */
 import {fireEvent, render, screen, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {ExpenseTrackingPreview} from "../expenseTrackingPreview";
 import {EXPENSE_TRACKING_PREVIEW_DATA} from "../expenseTrackingPreview.data";
 import {
@@ -23,7 +21,7 @@ import {
  *
  * @param onDonateClick Callback für den Button «Zur Spende».
  */
-const renderPreview = (onDonateClick: () => void = jest.fn()) =>
+const renderPreview = (onDonateClick: () => void = vi.fn()) =>
   render(
     <ExpenseTrackingPreview
       data={EXPENSE_TRACKING_PREVIEW_DATA}
@@ -103,7 +101,7 @@ describe("ExpenseTrackingPreview", () => {
   });
 
   test("Button «Zur Spende» meldet den Klick genau einmal", () => {
-    const onDonateClick = jest.fn();
+    const onDonateClick = vi.fn();
     renderPreview(onDonateClick);
 
     fireEvent.click(

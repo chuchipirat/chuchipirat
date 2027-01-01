@@ -7,8 +7,6 @@
  */
 import React from "react";
 import {fireEvent, render, screen, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {MealAverageTile} from "../mealAverageTile";
 import {MealType} from "../../../Menuplan/menuplan.types";
 import {formatAmountFromCents} from "../../../../Shared/utils/currencyUtils";
@@ -43,7 +41,7 @@ const MEAL_TYPES: MealType[] = [
 const renderTile = (
   overrides: Partial<React.ComponentProps<typeof MealAverageTile>> = {},
 ) => {
-  const onToggleMealType = jest.fn();
+  const onToggleMealType = vi.fn();
   const view = render(
     <MealAverageTile
       mealTypes={MEAL_TYPES}

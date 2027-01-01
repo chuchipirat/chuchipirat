@@ -35,5 +35,7 @@ export const USER_MUST_BE_REGISTERED =
   "Bitte beachte, dass die Person einen gültigen Account besitzen muss, bevor du sie dem Team hinzufügen kannst.";
 export const NO_USER_WITH_THIS_EMAIL =
   "Wir kennen keine Person mit dieser E-Mail-Adresse. Hat die Person einen Account?";
+export const EMAIL_LOOKUP_RATE_LIMITED =
+  "Du hast in der letzten Stunde zu viele E-Mail-Adressen gesucht. Versuche es in einer Stunde nochmals.";
 export const YOU_CANNOT_ADD_YOURSELF =
   "Du kannst dich nicht noch einmal hinzufügen.";

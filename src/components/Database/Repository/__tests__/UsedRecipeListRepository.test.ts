@@ -14,18 +14,18 @@ import {
 import {createSupabaseMock} from "../__mocks__/supabaseMock";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual(
-    "../../../Shared/sessionStorageHandler.class",
-  );
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -212,9 +212,9 @@ describe("UsedRecipeListRepository", () => {
         error: {message: "Not found"},
       });
 
-      await expect(
-        repo.updateListName("list-999", "Name"),
-      ).rejects.toEqual({message: "Not found"});
+      await expect(repo.updateListName("list-999", "Name")).rejects.toEqual({
+        message: "Not found",
+      });
     });
   });
 
@@ -310,10 +310,9 @@ describe("UsedRecipeListRepository", () => {
 
       const result = await repo.getRecipesForList("list-001");
 
-      expect(client.rpc).toHaveBeenCalledWith(
-        "get_used_recipe_list_recipes",
-        {p_list_id: "list-001"},
-      );
+      expect(client.rpc).toHaveBeenCalledWith("get_used_recipe_list_recipes", {
+        p_list_id: "list-001",
+      });
       expect(result).toHaveLength(1);
       expect(result[0]).toEqual({
         recipeId: "recipe-001",
@@ -350,11 +349,11 @@ describe("UsedRecipeListRepository", () => {
   // ===================================================================== */
   describe("subscribeToLists", () => {
     it("should set up realtime channel and return unsubscribe function", () => {
-      const onData = jest.fn();
-      const onError = jest.fn();
+      const onData = vi.fn();
+      const onError = vi.fn();
       const mockChannel = {
-        on: jest.fn().mockReturnThis(),
-        subscribe: jest.fn().mockReturnThis(),
+        on: vi.fn().mockReturnThis(),
+        subscribe: vi.fn().mockReturnThis(),
       };
       client.channel.mockReturnValue(mockChannel);
 

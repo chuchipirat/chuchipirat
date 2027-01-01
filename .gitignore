@@ -47,7 +47,8 @@ imageRepository.js
 
 # Testing
 .claude/docs/manual-testcases.md
-jest_html_reporters.html
+/.vitest
+/.vitest-reports
 /html-report
 mailTemplates/
 .vscode/launch.json

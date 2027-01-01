@@ -10,15 +10,19 @@
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(global, {TextEncoder, TextDecoder});
 import React from "react";
-import {fireEvent, render, screen, waitFor, within} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 /* ===================================================================
 // ======================== Mock-Setup ================================
 // =================================================================== */
 /** Mock: customDialogContext — die Tests steuern die Bestätigung beim Löschen. */
-const mockCustomDialog = jest.fn();
-jest.mock("../../Shared/customDialogContext", () => ({
+const mockCustomDialog = vi.fn();
+vi.mock("../../Shared/customDialogContext", () => ({
   DialogType: {
     None: 0,
     Confirm: 1,
@@ -30,19 +34,19 @@ jest.mock("../../Shared/customDialogContext", () => ({
 }));
 
 /** Mock: Sentry — prüfen, was gemeldet wird (und was nicht). */
-jest.mock("@sentry/react", () => ({
-  ...jest.requireActual("@sentry/react"),
-  captureException: jest.fn(),
+vi.mock("@sentry/react", async () => ({
+  ...(await vi.importActual<typeof import("@sentry/react")>("@sentry/react")),
+  captureException: vi.fn(),
 }));
 
 /** Mock: trackEvent (Umami) */
-const mockTrackEvent = jest.fn();
-jest.mock("../../Analytics/analyticsService", () => ({
+const mockTrackEvent = vi.fn();
+vi.mock("../../Analytics/analyticsService", () => ({
   trackEvent: (...args: unknown[]) => mockTrackEvent(...args),
 }));
 
 /** Mock: SupabaseMessageHandler — gibt error.message direkt zurück */
-jest.mock("../../Database/supabaseMessageHandler.class", () => ({
+vi.mock("../../Database/supabaseMessageHandler.class", () => ({
   __esModule: true,
   default: {
     translateMessage: (error: {message: string}) => error.message,
@@ -89,9 +93,9 @@ const storedDetails: UserPaymentDetailsDomain = {
 };
 const FORMATTED_IBAN = "CH93 0076 2011 6238 5295 7";
 
-const mockGetPaymentDetails = jest.fn();
-const mockSavePaymentDetails = jest.fn();
-const mockDeletePaymentDetails = jest.fn();
+const mockGetPaymentDetails = vi.fn();
+const mockSavePaymentDetails = vi.fn();
+const mockDeletePaymentDetails = vi.fn();
 const mockDatabase = {
   userPaymentDetails: {
     getPaymentDetails: mockGetPaymentDetails,
@@ -100,8 +104,8 @@ const mockDatabase = {
   },
 } as any;
 
-const mockOnSuccess = jest.fn();
-const mockOnError = jest.fn();
+const mockOnSuccess = vi.fn();
+const mockOnError = vi.fn();
 
 /**
  * Rendert die Card mit Datenbank- und Auth-Context und wartet, bis das
@@ -156,6 +160,40 @@ const fillForm = (values: {
   });
 };
 
+/** IBAN, wie sie in einer abgelehnten Zeile im Supabase-Fehler stünde. */
+const IBAN_IN_ROW = "CH9300762011623852957";
+
+/**
+ * Supabase-Fehler, wie ihn ein CHECK-Constraint liefert: `details` trägt die
+ * abgelehnte Zeile mitsamt Adresse und IBAN.
+ *
+ * @returns Fehlerobjekt in der Form von PostgREST.
+ */
+const rejectedRowError = () => ({
+  code: "23514",
+  details: `Failing row contains (user-1, Musterstrasse 1, 1234, Hinterpfuffikon, ${IBAN_IN_ROW}).`,
+  hint: null,
+  message:
+    'new row for relation "user_payment_details" violates check constraint "iban_format"',
+});
+
+/**
+ * Prüft, dass Sentry genau eine Meldung bekam, und zwar nur den Fehlertext:
+ * kein Rohfehler als `cause`, keine IBAN irgendwo im Aufruf.
+ *
+ * @param context Erwarteter Kontext der Aktion in `extra.context`.
+ */
+const expectSentryReportWithoutRawData = (context: string) => {
+  const captureCalls = vi.mocked(Sentry.captureException).mock.calls;
+  expect(captureCalls).toHaveLength(1);
+  const [reported, hint] = captureCalls[0];
+  expect(reported).toBeInstanceOf(Error);
+  expect((reported as Error).message).toBe(rejectedRowError().message);
+  expect((reported as Error).cause).toBeUndefined();
+  expect(hint).toEqual({extra: {context}});
+  expect(JSON.stringify(captureCalls)).not.toContain(IBAN_IN_ROW);
+};
+
 /** Klickt "Speichern" im offenen Dialog. */
 const clickSave = () =>
   fireEvent.click(
@@ -163,7 +201,7 @@ const clickSave = () =>
   );
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   // Standard: noch keine Zahlungsangaben hinterlegt
   mockGetPaymentDetails.mockResolvedValue(null);
 });
@@ -199,9 +237,7 @@ describe("UserPaymentDetailsCard: Anzeige", () => {
     const address = screen.getByText(/Musterstrasse 1/);
     expect(address).toHaveTextContent("Test Jest");
     expect(address).toHaveTextContent("1234 Hinterpfuffikon");
-    expect(
-      screen.getByRole("button", {name: TEXT_EDIT}),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", {name: TEXT_EDIT})).toBeInTheDocument();
     expect(screen.getByRole("button", {name: TEXT_DELETE})).toBeInTheDocument();
   });
 
@@ -223,6 +259,13 @@ describe("UserPaymentDetailsCard: Anzeige", () => {
     expect(mockOnError).toHaveBeenCalledWith(loadError);
     expect(Sentry.captureException).toHaveBeenCalled();
   });
+
+  test("Laden fehlgeschlagen: Sentry bekommt nur die Meldung, keine Rohdaten", async () => {
+    mockGetPaymentDetails.mockRejectedValue(rejectedRowError());
+    await renderCard();
+
+    expectSentryReportWithoutRawData("Zahlungsangaben laden");
+  });
 });
 
 /* ===================================================================
@@ -233,7 +276,9 @@ describe("UserPaymentDetailsCard: Speichern", () => {
     mockSavePaymentDetails.mockResolvedValue(storedDetails);
     await renderCard();
 
-    fireEvent.click(screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}));
+    fireEvent.click(
+      screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}),
+    );
     fillForm({
       street: "  Musterstrasse 1 ",
       postalCode: " 1234",
@@ -329,7 +374,9 @@ describe("UserPaymentDetailsCard: Speichern", () => {
     mockSavePaymentDetails.mockResolvedValue(storedDetails);
     await renderCard();
 
-    fireEvent.click(screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}));
+    fireEvent.click(
+      screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}),
+    );
     fillForm({
       street: "Musterstrasse 1",
       postalCode: "1234",
@@ -347,7 +394,9 @@ describe("UserPaymentDetailsCard: Speichern", () => {
   test("Validierungsfehler: nichts gespeichert, Dialog bleibt offen, kein Sentry", async () => {
     await renderCard();
 
-    fireEvent.click(screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}));
+    fireEvent.click(
+      screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}),
+    );
     fillForm({
       street: "Musterstrasse 1",
       postalCode: "1234",
@@ -372,7 +421,9 @@ describe("UserPaymentDetailsCard: Speichern", () => {
     mockSavePaymentDetails.mockRejectedValue(new Error("permission denied"));
     await renderCard();
 
-    fireEvent.click(screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}));
+    fireEvent.click(
+      screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}),
+    );
     fillForm({
       street: "Musterstrasse 1",
       postalCode: "1234",
@@ -389,11 +440,63 @@ describe("UserPaymentDetailsCard: Speichern", () => {
     expect(Sentry.captureException).toHaveBeenCalled();
   });
 
+  test("abgelehnte Zeile: Sentry bekommt nur die Meldung, nicht die IBAN", async () => {
+    mockSavePaymentDetails.mockRejectedValue(rejectedRowError());
+    await renderCard();
+
+    fireEvent.click(
+      screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}),
+    );
+    fillForm({
+      street: "Musterstrasse 1",
+      postalCode: "1234",
+      city: "Hinterpfuffikon",
+      iban: "CH9300762011623852957",
+    });
+    clickSave();
+
+    // die Meldung erscheint weiterhin im Dialog
+    expect(
+      await within(screen.getByRole("dialog")).findByText(
+        rejectedRowError().message,
+      ),
+    ).toBeInTheDocument();
+    expectSentryReportWithoutRawData("Zahlungsangaben speichern");
+  });
+
+  test("abgelaufene Sitzung beim Speichern: Meldung im Dialog, kein Sentry", async () => {
+    mockSavePaymentDetails.mockRejectedValue({
+      code: "PGRST303",
+      details: null,
+      hint: null,
+      message: "JWT expired",
+    });
+    await renderCard();
+
+    fireEvent.click(
+      screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}),
+    );
+    fillForm({
+      street: "Musterstrasse 1",
+      postalCode: "1234",
+      city: "Hinterpfuffikon",
+      iban: "CH9300762011623852957",
+    });
+    clickSave();
+
+    expect(
+      await within(screen.getByRole("dialog")).findByText("JWT expired"),
+    ).toBeInTheDocument();
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+
   test("nach Abbrechen ist ein alter Speicher-Fehler beim nächsten Öffnen weg", async () => {
     mockSavePaymentDetails.mockRejectedValue(new Error("permission denied"));
     await renderCard();
 
-    fireEvent.click(screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}));
+    fireEvent.click(
+      screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}),
+    );
     fillForm({
       street: "Musterstrasse 1",
       postalCode: "1234",
@@ -408,7 +511,9 @@ describe("UserPaymentDetailsCard: Speichern", () => {
         name: TEXT_CANCEL,
       }),
     );
-    fireEvent.click(screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}));
+    fireEvent.click(
+      screen.getByRole("button", {name: TEXT_PAYMENT_DETAILS_ADD}),
+    );
 
     expect(screen.queryByText("permission denied")).not.toBeInTheDocument();
     // frischer Entwurf — die abgebrochene Eingabe ist weg
@@ -467,5 +572,16 @@ describe("UserPaymentDetailsCard: Löschen", () => {
     // die Zeile existiert noch — die Card darf nicht "gelöscht" anzeigen
     expect(screen.getByText(FORMATTED_IBAN)).toBeInTheDocument();
     expect(mockOnSuccess).not.toHaveBeenCalled();
+  });
+
+  test("fehlgeschlagen: Sentry bekommt nur die Meldung, keine Rohdaten", async () => {
+    mockCustomDialog.mockResolvedValue(true);
+    mockDeletePaymentDetails.mockRejectedValue(rejectedRowError());
+    await renderCard();
+
+    fireEvent.click(screen.getByRole("button", {name: TEXT_DELETE}));
+
+    await waitFor(() => expect(mockOnError).toHaveBeenCalled());
+    expectSentryReportWithoutRawData("Zahlungsangaben löschen");
   });
 });

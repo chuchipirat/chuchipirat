@@ -241,36 +241,32 @@ export class EventGroupConfigRepository extends BaseRepository<GroupConfigDomain
    * Strategie:
    * 1. Diäten upserten (nach firebase_uid oder bestehender ID)
    * 2. Intolerances upserten
-   * 3. Nicht mehr vorhandene Diäten/Intolerances löschen (CASCADE entfernt Portionen automatisch)
+   * 3. Entfernte Diäten/Intolerances löschen (CASCADE entfernt ihre Portionen,
+   *    auch jene im Menüplan)
    * 4. Portionenmatrix upserten
+   *
+   * Gelöscht wird nur, was in `knownIds` steht. So bleiben Gruppen erhalten,
+   * die jemand anderes inzwischen hinzugefügt hat.
    *
    * @param config - Die zu speichernde Gruppenconfig
    * @param authUser - Der angemeldete Benutzer (für Audit-Zwecke)
+   * @param knownIds - IDs der Diäten und Intolerances, die das Formular aus der
+   *   Datenbank kennt; leer bei einem neuen Event
    * @returns Die gespeicherte Gruppenconfig (mit generierten IDs)
    */
   async saveGroupConfig(
     config: GroupConfigDomain,
     _authUser: AuthUser,
+    knownIds: string[],
   ): Promise<GroupConfigDomain> {
     const eventId = config.eventId;
 
-    // Bestehende Diät/Intolerance-IDs laden (für Diff-Berechnung)
-    const [existingDietsResult, existingIntolerancesResult] = await Promise.all([
-      this.client.from("event_groupconfiguration_diets").select("id").eq("event_id", eventId),
-      this.client.from("event_groupconfiguration_intolerances").select("id").eq("event_id", eventId),
-    ]);
-
-    if (existingDietsResult.error) throw existingDietsResult.error;
-    if (existingIntolerancesResult.error) throw existingIntolerancesResult.error;
-
-    const existingDietIds = new Set((existingDietsResult.data ?? []).map((row) => row.id as string));
-    const existingIntoleranceIds = new Set((existingIntolerancesResult.data ?? []).map((row) => row.id as string));
-    const newDietIds = new Set(config.diets.filter((d) => d.uid).map((d) => d.uid));
-    const newIntoleranceIds = new Set(config.intolerances.filter((i) => i.uid).map((i) => i.uid));
-
-    // Nicht mehr vorhandene Diäten/Intolerances ermitteln
-    const dietIdsToDelete = [...existingDietIds].filter((id) => !newDietIds.has(id));
-    const intoleranceIdsToDelete = [...existingIntoleranceIds].filter((id) => !newIntoleranceIds.has(id));
+    // Eine ID kommt nur in einer der beiden Tabellen vor. Darum darf dieselbe
+    // Liste für das Löschen in beiden dienen.
+    const remainingIds = new Set(
+      [...config.diets, ...config.intolerances].map((item) => item.uid),
+    );
+    const removedIds = knownIds.filter((id) => !remainingIds.has(id));
 
     // Diäten upserten — .select() liefert die DB-generierten IDs zurück
     // (wichtig für neue Einträge ohne bestehende uid)
@@ -311,22 +307,19 @@ export class EventGroupConfigRepository extends BaseRepository<GroupConfigDomain
       );
     }
 
-    // Nicht mehr vorhandene Diäten löschen (CASCADE entfernt Portionen)
-    if (dietIdsToDelete.length > 0) {
-      const {error} = await this.client
-        .from("event_groupconfiguration_diets")
-        .delete()
-        .in("id", dietIdsToDelete);
-      if (error) throw error;
-    }
-
-    // Nicht mehr vorhandene Intolerances löschen
-    if (intoleranceIdsToDelete.length > 0) {
-      const {error} = await this.client
-        .from("event_groupconfiguration_intolerances")
-        .delete()
-        .in("id", intoleranceIdsToDelete);
-      if (error) throw error;
+    // Entfernte Diäten und Intolerances löschen (CASCADE entfernt Portionen)
+    if (removedIds.length > 0) {
+      for (const table of [
+        "event_groupconfiguration_diets",
+        "event_groupconfiguration_intolerances",
+      ]) {
+        const {error} = await this.client
+          .from(table)
+          .delete()
+          .eq("event_id", eventId)
+          .in("id", removedIds);
+        if (error) throw error;
+      }
     }
 
     // Portionenmatrix upserten — IDs für neue Diäten/Intoleranzen über

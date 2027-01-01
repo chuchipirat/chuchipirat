@@ -608,11 +608,7 @@ describe("ExpenseStatistics.cumulativeByEventDay", () => {
       createExpense({id: "e2", date: parseLocalDate("2026-07-06")}),
       createExpense({id: "e1", date: parseLocalDate("2026-07-05")}),
     ];
-    // keine structuredClone: Der Jest-Polyfill (JSON) macht aus Date einen String
-    const expensesBefore = expenses.map((expense) => ({
-      ...expense,
-      date: new Date(expense.date),
-    }));
+    const expensesBefore = structuredClone(expenses);
 
     cumulate(expenses, "2026-07-07");
 
@@ -627,7 +623,12 @@ describe("ExpenseStatistics.cumulativeByEventDay", () => {
       process.env.TZ = "Europe/Zurich";
     });
     afterAll(() => {
-      process.env.TZ = originalTimeZone;
+      // `process.env.TZ = undefined` würde den String "undefined" setzen (= UTC).
+      if (originalTimeZone === undefined) {
+        delete process.env.TZ;
+      } else {
+        process.env.TZ = originalTimeZone;
+      }
     });
 
     test("Tage über die Umstellung hinweg: genau 5 Werte bis heute", () => {

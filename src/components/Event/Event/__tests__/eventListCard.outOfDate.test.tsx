@@ -7,8 +7,6 @@
  */
 import React from "react";
 import {act, render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {EventListCard} from "../eventSharedComponents";
 import {DatabaseContext} from "../../../Database/DatabaseContext";
 import {createEmptyMenuplan} from "../../Menuplan/menuplanService";
@@ -20,9 +18,9 @@ import DatabaseService from "../../../Database/DatabaseService";
 // ======================== Mock-Setup ================================
 // =================================================================== */
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
-const getContentChangeDates = jest.fn();
+const getContentChangeDates = vi.fn();
 const mockDatabase = {
   recipes: {getContentChangeDates},
 } as unknown as DatabaseService;
@@ -100,12 +98,12 @@ const renderCard = (menuplan: MenuplanData) =>
         lists={lists}
         noOfLists={1}
         menuplan={menuplan}
-        onCreateList={jest.fn()}
-        onListElementSelect={jest.fn()}
-        onListElementDelete={jest.fn()}
-        onListElementEdit={jest.fn()}
-        onRefreshLists={jest.fn()}
-        onGeneratePrintVersion={jest.fn()}
+        onCreateList={vi.fn()}
+        onListElementSelect={vi.fn()}
+        onListElementDelete={vi.fn()}
+        onListElementEdit={vi.fn()}
+        onRefreshLists={vi.fn()}
+        onGeneratePrintVersion={vi.fn()}
       />
     </DatabaseContext.Provider>,
   );
@@ -115,7 +113,11 @@ const renderCard = (menuplan: MenuplanData) =>
 // =================================================================== */
 
 describe("EventListCard — Warnung bei veralteter Liste", () => {
-  beforeEach(() => getContentChangeDates.mockReset());
+  // Blockkörper: Vitest würde eine zurückgegebene Funktion (den Mock) als
+  // Aufräum-Hook nach dem Test aufrufen.
+  beforeEach(() => {
+    getContentChangeDates.mockReset();
+  });
 
   test("warnt, wenn nur ein Rezept der Liste nach dem Erstellen geändert wurde", async () => {
     getContentChangeDates.mockResolvedValue(

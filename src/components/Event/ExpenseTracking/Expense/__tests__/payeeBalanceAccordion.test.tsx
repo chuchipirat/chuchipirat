@@ -7,7 +7,6 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {expense, expenseChf} from "../__mocks__/expense.mock";
 import {ExpenseDomain, ExpensePayeeType} from "../expense.types";
 import {Cook} from "../../../Event/event.class";

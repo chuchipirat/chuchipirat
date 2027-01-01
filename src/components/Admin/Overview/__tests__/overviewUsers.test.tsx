@@ -12,7 +12,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 
 import OverviewUsersPage from "../overviewUsers";
@@ -22,13 +21,13 @@ import {DatabaseContext} from "../../../Database/DatabaseContext";
 // ======================== Mocks =====================================
 // =================================================================== */
 
-const mockNavigate = jest.fn();
-jest.mock("react-router", () => ({
-  ...jest.requireActual("react-router"),
+const mockNavigate = vi.fn();
+vi.mock("react-router", async () => ({
+  ...(await vi.importActual<typeof import("react-router")>("react-router")),
   useNavigate: () => mockNavigate,
 }));
 
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => ({
     uid: "admin-auth-uuid",
     email: "admin@test.ch",
@@ -36,13 +35,13 @@ jest.mock("../../../Session/authUserContext", () => ({
 }));
 
 /* Mock-Methoden */
-const mockFindOverview = jest.fn();
-const mockFindById = jest.fn();
-const mockFindRecipeCountsByCreator = jest
+const mockFindOverview = vi.fn();
+const mockFindById = vi.fn();
+const mockFindRecipeCountsByCreator = vi
   .fn()
   .mockResolvedValue({noRecipesPublic: 5, noRecipesPrivate: 1});
-const mockIncrementFoundBugs = jest.fn().mockResolvedValue(undefined);
-const mockPatch = jest.fn().mockResolvedValue(undefined);
+const mockIncrementFoundBugs = vi.fn().mockResolvedValue(undefined);
+const mockPatch = vi.fn().mockResolvedValue(undefined);
 
 /** Beispiel-Benutzer für findOverview() */
 const overviewUsers = [
@@ -81,7 +80,7 @@ const userDomainMock = {
   pictureSrc: "",
 };
 
-const mockGetAllEventsForUser = jest.fn();
+const mockGetAllEventsForUser = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase: any = {
@@ -115,11 +114,11 @@ const renderPage = () =>
   render(
     <DatabaseContext.Provider value={mockDatabase}>
       <OverviewUsersPage />
-    </DatabaseContext.Provider>
+    </DatabaseContext.Provider>,
   );
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockFindOverview.mockResolvedValue(overviewUsers);
   mockFindById.mockResolvedValue(userDomainMock);
   mockFindRecipeCountsByCreator.mockResolvedValue({
@@ -149,9 +148,7 @@ test("2 – UID-Spalte zeigt UUID des ersten Users", async () => {
   renderPage();
 
   // uid des ersten Users erscheint (als Zelleninhalt)
-  expect(
-    await screen.findByText("supabase-auth-uuid-1")
-  ).toBeInTheDocument();
+  expect(await screen.findByText("supabase-auth-uuid-1")).toBeInTheDocument();
 });
 
 test("3 – Klick auf Öffnen-Button öffnet Dialog und ruft findById + findRecipeCountsByCreator auf", async () => {
@@ -167,7 +164,7 @@ test("3 – Klick auf Öffnen-Button öffnet Dialog und ruft findById + findReci
   await waitFor(() => {
     expect(mockFindById).toHaveBeenCalledWith("supabase-auth-uuid-1");
     expect(mockFindRecipeCountsByCreator).toHaveBeenCalledWith(
-      "supabase-auth-uuid-1"
+      "supabase-auth-uuid-1",
     );
   });
 
@@ -210,10 +207,10 @@ test("5 – Statistiken-Tab zeigt noFoundBugs mit +/- Buttons", async () => {
 
   // +/- Buttons vorhanden
   expect(
-    screen.getByRole("button", {name: /bug hinzufügen/i})
+    screen.getByRole("button", {name: /bug hinzufügen/i}),
   ).toBeInTheDocument();
   expect(
-    screen.getByRole("button", {name: /bug entfernen/i})
+    screen.getByRole("button", {name: /bug entfernen/i}),
   ).toBeInTheDocument();
 });
 
@@ -235,7 +232,10 @@ test("6 – Klick auf + ruft incrementFoundBugs auf und aktualisiert den Wert", 
   await userEvent.click(addButton);
 
   await waitFor(() => {
-    expect(mockIncrementFoundBugs).toHaveBeenCalledWith("supabase-auth-uuid-1", 1);
+    expect(mockIncrementFoundBugs).toHaveBeenCalledWith(
+      "supabase-auth-uuid-1",
+      1,
+    );
     // Wert erhöht auf 4
     expect(screen.getByText("4")).toBeInTheDocument();
   });
@@ -253,9 +253,7 @@ test("7 – Anlässe-Tab zeigt 'Keine Anlässe' wenn keine Events vorhanden", as
   await userEvent.click(eventsTab);
 
   await waitFor(() => {
-    expect(
-      screen.getByText(/keine anlässe vorhanden/i)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/keine anlässe vorhanden/i)).toBeInTheDocument();
   });
 });
 
@@ -269,7 +267,12 @@ test("7b – Anlässe-Tab zeigt Events des Benutzers", async () => {
       pictureSrc: "",
       cooks: [],
       dates: [
-        {uid: "d1", sortOrder: 0, dateFrom: new Date("2025-07-01"), dateTo: new Date("2025-07-05")},
+        {
+          uid: "d1",
+          sortOrder: 0,
+          dateFrom: new Date("2025-07-01"),
+          dateTo: new Date("2025-07-05"),
+        },
       ],
       createdAt: new Date("2025-06-01"),
       createdBy: null,

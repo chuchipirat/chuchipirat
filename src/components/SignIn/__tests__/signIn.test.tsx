@@ -4,7 +4,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter, useLocation} from "react-router";
 
@@ -25,17 +24,17 @@ import {
 // =================================================================== */
 
 /** Mock für den AuthService (database.auth) */
-const mockSignInWithPassword = jest.fn();
-const mockResendConfirmationEmail = jest.fn();
+const mockSignInWithPassword = vi.fn();
+const mockResendConfirmationEmail = vi.fn();
 
 /** Mock für UserRepository */
-const mockFindById = jest.fn();
-const mockFindOwnProfile = jest.fn();
-const mockRegisterSignIn = jest.fn();
-const mockSignOut = jest.fn();
+const mockFindById = vi.fn();
+const mockFindOwnProfile = vi.fn();
+const mockRegisterSignIn = vi.fn();
+const mockSignOut = vi.fn();
 
 /** Mock: globalSettings.getSettings — pro Test überschreibbar für maintenanceMode */
-const mockGetSettings = jest.fn().mockResolvedValue({
+const mockGetSettings = vi.fn().mockResolvedValue({
   allowSignUp: true,
   maintenanceMode: false,
 });
@@ -45,13 +44,13 @@ const mockDatabase = {
   auth: {
     signInWithPassword: mockSignInWithPassword,
     resendConfirmationEmail: mockResendConfirmationEmail,
-    signUp: jest.fn(),
+    signUp: vi.fn(),
     signOut: mockSignOut,
-    resetPassword: jest.fn(),
-    updatePassword: jest.fn(),
-    onAuthStateChange: jest.fn(),
-    getUser: jest.fn(),
-    getSession: jest.fn(),
+    resetPassword: vi.fn(),
+    updatePassword: vi.fn(),
+    onAuthStateChange: vi.fn(),
+    getUser: vi.fn(),
+    getSession: vi.fn(),
   },
   users: {
     findById: mockFindById,
@@ -64,15 +63,15 @@ const mockDatabase = {
 } as unknown as import("../../Database/DatabaseService").default;
 
 /** Mock: User.registerSignIn (kein Seiteneffekt nötig) */
-jest.mock("../../User/user.class", () => ({
+vi.mock("../../User/user.class", () => ({
   __esModule: true,
   default: {
-    registerSignIn: jest.fn(),
+    registerSignIn: vi.fn(),
   },
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../constants/imageRepository", () => ({
+vi.mock("../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({
       SIGN_IN_HEADER: "test-image.png",
@@ -81,8 +80,8 @@ jest.mock("../../../constants/imageRepository", () => ({
 }));
 
 /** Mock: Sentry */
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
 }));
 
 /** Location-Helfer für Navigations-Assertions */
@@ -134,7 +133,7 @@ const getPasswordField = () => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe("SignInPage", () => {
@@ -299,7 +298,10 @@ describe("SignInPage", () => {
       mockSignInWithPassword.mockResolvedValueOnce({
         user: {id: "supabase-uuid"},
       });
-      mockFindOwnProfile.mockResolvedValueOnce({uid: "user-123", roles: ["basic"]});
+      mockFindOwnProfile.mockResolvedValueOnce({
+        uid: "user-123",
+        roles: ["basic"],
+      });
       renderSignInPage();
 
       await userEvent.type(
@@ -322,7 +324,10 @@ describe("SignInPage", () => {
       mockSignInWithPassword.mockResolvedValueOnce({
         user: {id: "supabase-uuid"},
       });
-      mockFindOwnProfile.mockResolvedValueOnce({uid: "user-123", roles: ["basic"]});
+      mockFindOwnProfile.mockResolvedValueOnce({
+        uid: "user-123",
+        roles: ["basic"],
+      });
       renderSignInPage();
 
       await userEvent.type(
@@ -369,7 +374,7 @@ describe("SignInPage", () => {
       // liest den Wartungsmodus zusätzlich zum initialen Mount-Fetch
       // nochmals frisch ab, um die Race Condition mit dem asynchron
       // geladenen State zu vermeiden. mockResolvedValue würde die
-      // Standardimplementierung dauerhaft überschreiben (jest.clearAllMocks
+      // Standardimplementierung dauerhaft überschreiben (vi.clearAllMocks
       // in beforeEach setzt nur Aufruf-Historie zurück, keine
       // Implementierungen) und so spätere Tests in dieser Datei verfälschen.
       mockGetSettings
@@ -623,9 +628,7 @@ describe("Unbestätigte E-Mail-Adresse", () => {
     );
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/erneut gesendet/i),
-      ).toBeInTheDocument();
+      expect(screen.getByText(/erneut gesendet/i)).toBeInTheDocument();
     });
 
     // Resend-Button verschwindet nach Erfolg
@@ -644,10 +647,7 @@ describe("Unbestätigte E-Mail-Adresse", () => {
     mockSignInWithPassword.mockRejectedValueOnce(supabaseError);
     renderSignInPage();
 
-    await userEvent.type(
-      screen.getByLabelText(/e-mail/i),
-      "test@example.com",
-    );
+    await userEvent.type(screen.getByLabelText(/e-mail/i), "test@example.com");
     await userEvent.type(getPasswordField(), "falsch");
     await userEvent.click(screen.getByRole("button", {name: /anmelden/i}));
 

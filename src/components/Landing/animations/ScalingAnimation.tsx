@@ -1,5 +1,6 @@
 import React from "react";
-import {Box, Typography} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 import {alpha} from "@mui/system";
 import GroupsIcon from "@mui/icons-material/Groups";
 
@@ -166,10 +167,7 @@ const ScalingAnimationBase = ({isActive}: {isActive: boolean}) => {
       })}
     >
       {/* Rezepttitel */}
-      <Typography
-        variant="subtitle2"
-        sx={{fontWeight: 700, mb: 1.5}}
-      >
+      <Typography variant="subtitle2" sx={{fontWeight: 700, mb: 1.5}}>
         🍝 Hörnli und Ghackets
       </Typography>
 

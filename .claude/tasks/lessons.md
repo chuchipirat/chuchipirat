@@ -118,6 +118,83 @@
 
 Der Nutzer antwortete auf meinen Vorschlag `buildReminderGreeting` mit «No» und erklärte, was er gemeint hatte. Ich schrieb trotzdem sofort die Tests und gab ihm die Umbauschritte, statt nachzufragen. **Regel:** Lehnt der Nutzer einen Vorschlag ab, nichts dazu bauen, auch keine Tests. Auch wenn der Vorschlag nach der Klärung noch sinnvoll scheint: Begründung und einfachere Alternative nennen, dann auf sein Ja warten.
 
+## Browser-Checklisten aus den Importen ableiten, nicht aus der Erinnerung (2026-11-05)
+
+**What happened**: Im Abhängigkeits-Upgrade schrieb ich zweimal falsche Prüfschritte: Tiptap «im Rezept» (steckt nur in Mail-Konsole und Systemmeldungen) und Fuse «in der Rezeptsuche» (die sucht per Datenbank-`ilike`, Fuse nur im Duplikat-Hinweis). Der Nutzer suchte dann nach einem Fehler, der keiner war.
+
+**Rule**: Bevor ich einen Browser-Test für ein Paket vorschlage, `grep -rln "<paket>" src` und daraus die Seiten ableiten.
+
+**How to apply**: Die Fundstellen (Datei:Zeile) direkt in den Prüfschritt schreiben, damit der Nutzer sieht, woher er kommt.
+
+## Behauptungen über Bibliotheken und Bundles erst messen (2026-11-06)
+
+**What happened**: Im Tooling-Epic sagte ich zweimal etwas Falsches mit Überzeugung: «FeedbackFab-Farben wirken nie» (Sentry übernimmt sie zur Laufzeit doch, nur der Typ verbietet es) und «Haupt-Bundle 30 % kleiner mit Vite 8» (die Startladung war gleich, nur auf 65 Dateien verteilt). Dazu schlug ich einen abgeleiteten Typ vor, der in Wahrheit `any` war.
+
+**Rule**: Vor einer Aussage über Bibliotheksverhalten den Code in `node_modules` lesen; Bundle-Gewinne an den Dateien messen, die `build/index.html` beim Start lädt; jeden aus einer Bibliothek abgeleiteten Typ mit einem falschen Wert gegen `tsc` prüfen.
+
+**How to apply**: In Plänen kennzeichnen, was gemessen und was vermutet ist («Vermutung, prüfe ich beim Umsetzen»).
+
+## «Darf nicht vorkommen»-Tests vollständig machen (2026-11-06)
+
+**What happened**: Mein Test «`attachTo` bekommt nur Texte» prüfte `themeLight`/`themeDark`, nicht `colorScheme`; das doppelte `colorScheme` fiel erst im Review auf.
+
+**Rule**: Bei Negativ-Tests jede Eigenschaft prüfen, die vor der Änderung an dieser Stelle stand.
+
+## Commit nur hinter grünem Testlauf (2026-11-06)
+
+**What happened**: Im MUI-Epic committete ich, obwohl der volle Jest-Lauf 69 Fehler zeigte. Die Befehlskette prüfte nur die Ausgabe per `grep`, nicht den Exit-Code. Ursache der Fehler: Test-Mocks von `@mui/x-charts/LineChart` versteckten den neu importierten `lineClasses`.
+
+**Rule**: `git commit` nur in einer Kette hinter `npx vitest run && npx tsc --noEmit && npm run lint`. Wird ein Modul in Tests gemockt, das neu auch Hilfswerte exportiert, im Mock `...(await vi.importActual(...))` behalten.
+
+## zsh: Dateilisten nie als einfache Variable (2026-11-06)
+
+**What happened**: Für eine Wegwerf-Prüfung legte ich `FILES="a b c"` an und sicherte mit `for f in $FILES`. zsh teilt unquotierte Variablen nicht auf; Sicherung und Rücksetzen schlugen fehl, die Dateien des Nutzers enthielten danach meine Probeänderungen. Wiederhergestellt per Gegen-Ersetzung.
+
+**Rule**: Listen als Array (`files=(a b c)`, `for f in $files`) oder über `… | while read -r f`. Vor jedem Rücksetzen prüfen, dass die Sicherung existiert (`ls`), und danach mit `git diff` gegen den erwarteten Nutzerstand vergleichen.
+
+## Realtime-Fehler gegen einen Ablauf testen, nicht gegen ein Echo (2026-11-06)
+
+**What happened**: «Eigene Änderung leuchtet auf» behob ich zuerst mit einer längeren Nachlaufzeit. Die Ursache war, dass verworfene eigene Echos die Vergleichsbasis veralten liessen; das zeigte sich erst beim zweiten Klick.
+
+**Rule**: Bei Realtime-/Echo-Fehlern klären, ob der Zeitpunkt oder die Verarbeitung des Echos falsch ist, und einen Test mit mehreren aufeinanderfolgenden Echos schreiben (eigenes, dann fremdes).
+
+
+## Datenschutz-Option erst beim Leser prüfen (2026-11-06)
+
+**What happened**: Für Sentry 11 schlug ich `httpHeaders: false` vor, um keine Header zu senden. Im Browser liest `httpContextIntegration` aber genau daraus den User-Agent; ohne ihn fehlen Browser/OS an jedem Event und Sentrys Crawler-Filter greift nicht mehr. Aufgefallen erst durch die Rückfrage des Nutzers.
+
+**Rule**: Bevor eine SDK-Option ausgeschaltet wird, im Quellcode (`node_modules/@sentry/*/build/esm`) nachsehen, welche Integrationen sie lesen, und die Folgen nennen. Bei einem neuen Major die Vorgaben in den Typen lesen; sie können still mehr Daten sammeln.
+
+## Asynchroner Test, der vor dem Ergebnis grün ist (2026-11-06)
+
+**What happened**: Der zxcvbn-Test ohne Mock erwartete «Schwach» für «passwort» und ein deutsches Wort. Die Anzeige startet mit Score 0 = «Schwach», also war der Test grün, bevor die Bibliothek antwortete; die Mutation «ohne deutsches Wörterbuch» blieb grün.
+
+**Rule**: Entspricht der Startzustand dem erwarteten Ergebnis, zuerst einen anderen Zustand herstellen und abwarten (starkes Passwort → «Stark»), dann per `rerender` auf das Ziel wechseln. Mutationsprobe vor dem Commit.
+
+## Vergleichsbuilds mit explizitem Node (2026-11-06)
+
+**What happened**: Ein Build im Worktree unter `$CLAUDE_JOB_DIR` lief mit Node 20 und brach ab; `.nvmrc` greift dort nicht.
+
+**Rule**: Für Builds ausserhalb des Repos `PATH=~/.nvm/versions/node/v24.*/bin:$PATH` setzen und beide Seiten eines Vergleichs mit derselben Version bauen.
+
+## Sitzungs-Node vor dem Messen prüfen (2026-11-06)
+
+**What happened**: Die Hintergrund-Sitzung lief mit Node 20 / npm 10.8, obwohl `.nvmrc` und der nvm-Standard des Nutzers 24 sind. `npm outdated` zeigte darum «Latest»-Versionen, die älter waren als die installierten, und ich erklärte das zuerst falsch mit Registry-dist-tags.
+
+**Rule**: Am Anfang jeder Messung `node -v && npm -v` ausgeben. Weicht die Version ab, `PATH=~/.nvm/versions/node/v24.*/bin:$PATH` setzen und Messungen wiederholen. Unplausible Werte eines Werkzeugs zuerst auf die Umgebung prüfen, bevor eine Erklärung behauptet wird.
+
+## Browser-Rundgang: Layoutverschiebung und Geräteansicht (2026-11-06)
+
+**What happened**: Zwei gebündelte Klicks auf DataGrid-Zeilen trafen «alle auswählen», weil nach dem ersten Klick eine Auswahlleiste erschien und die Tabelle nach unten schob. In der DevTools-Geräteansicht liefen Mausklicks der Chrome-Erweiterung in einen 30-s-Timeout.
+
+**Rule**: Nach einem Klick, der Layout ändern kann (Auswahl, Dialog, Leiste), vor dem nächsten Klick einen Screenshot nehmen. Bei offener Geräteansicht Buttons per `element.click()` über `javascript_tool` auslösen und nur das Layout per Screenshot prüfen.
+
+## Gestapelte PRs: zuerst umhängen, dann Branch löschen (2026-11-07)
+
+**What happened**: Beim Mergen des PR-Stapels (#252 → #261) löschte `gh pr merge --delete-branch` den Branch von #252. GitHub hat den darauf aufbauenden PR #254 dabei nicht umgehängt, sondern **geschlossen**. Reparatur: Branch aus dem Head-Commit wiederherstellen, #254 öffnen, Basis auf `develop`, Branch wieder löschen.
+
+**Rule**: Vor jedem Merge eines gestapelten PRs den nächsten PR per `gh pr edit <next> --base develop` umhängen, erst dann mit `--delete-branch` mergen. CI startet nach einem Basiswechsel nicht von selbst (nur `opened`/`synchronize`/`reopened`), darum den umgehängten PR einmal schliessen und wieder öffnen. Zwischen zwei Merges auf den TEST-Deploy warten, der Workflow hat keine `concurrency`-Sperre. Und: `gh pr merge` wechselt lokal auf die Basis und löscht den lokalen Branch, wenn man auf dem Head-Branch steht.
+
 ## Before planning, prove claims about the code with grep/ls (2026-11-08)
 
 **What happened**: In Product Matching 1.3/1.4 I justified a hook fallback with "the admin pages open the dialog in CREATE mode with an empty name". Both `/products` and `/materials` open it in EDIT mode only. In 1.5 the plan said "`dialogMaterial.test.tsx` doesn't exist yet"; it had 12 tests.
@@ -133,3 +210,69 @@ Der Nutzer antwortete auf meinen Vorschlag `buildReminderGreeting` mit «No» un
 **Rule**: In coaching mode, bulk edits (`sed`, scripts) touch only files I wrote. For the user's files, list the places and let the user change them.
 
 **How to apply**: Before a `sed -i` over several files, `grep -l` first and drop every file that isn't mine.
+
+## Sort tests: every level must contradict the next one (2026-11-14)
+
+**What happened**: In Product Matching 2.4–2.7, twelve mutation probes on sort orders stayed green. The test data happened to give the same order with a level removed: alphabetical matched the position in the name, alphabetical matched the score ("Tomatem" < "Zimt"), contains/similar never had a counter-example.
+
+**Rule**: For each sort level, the test data contains a pair where this level and the next lower one disagree.
+
+**How to apply**: Before writing an order test, write down for each level: "without this level, the result would be …". If that equals the expected result, change the data.
+
+## Check fixture expectations against existing functions (2026-11-14)
+
+**What happened**: Case 14 of the matching fixture expected "similar, score 1" for "griechischer joghurt laktosefrei". After `normalizeName` it was the same name as an existing product, so it must block. Found only in 2.6.
+
+**Rule**: When a fixture states an expected result, run its inputs through the functions that already exist (normalization, analysis) and check the expectation still makes sense.
+
+**How to apply**: After writing a fixture case, run a one-off script with the existing functions on its input.
+
+## Lists for people: look at volume and top entries on real data while planning (2026-11-14)
+
+**What happened**: The plan for the duplicate search took "same matches as the creation check" literally. Only the measurement after the tests showed 15,964 pairs, the top 300 mostly property variants ("Rahm" ↔ "Rahm, vegan") that are never duplicates. A decision (same properties only) had to be added afterwards.
+
+**Rule**: For any output a person works through (QA list, suggestions), check during planning how many entries real data gives and what the top 20 look like, not just the runtime.
+
+**How to apply**: Run the throwaway implementation on the local data export before showing the plan, and put count + top examples into the plan.
+
+## Prüfskripte für Migrationen pro Schritt schneiden (2026-11-14, Product Matching 3.1)
+
+- **Fehler:** Ein Prüfskript für eine ganze Migration, die Schritte ✋ aber einzeln. Die Anleitung «Teil 1 auskommentieren» für Schritt 2 war falsch, weil Synonym-Prüfungen in vier Teilen steckten; zudem verdeckte ein Node-EPIPE-Stacktrace das `ERROR:` von psql, der Nutzer meldete «grün», obwohl `CREATE TABLE` scheiterte.
+- **Regel:** Prüfskripte so aufteilen, dass jeder ✋-Schritt eine eigene Datei/einen eigenen Aufruf hat, und jede Anleitung «Schritt X prüfen» vorher selbst gegen eine Referenz nur mit den Schritten bis X laufen lassen. Erzeugende Skripte in einer Pipe übergehen EPIPE. Im Aufruf sagen, woran «grün» zu erkennen ist (letzte Zeile «… BESTANDEN»), und eine Meldung «grün» selbst nachprüfen.
+
+## Text-Tabellen im Plan: eine Konstante pro Zeile (2026-11-22, Product Matching 3.6b)
+
+- **Fehler:** Zwei Texte in einer Zelle mit Klammer-Notiz («… Teste nochmals. (Auswirkung: «… Berechne nochmals.»)»); die Notiz landete wörtlich im Code. Eine Text-Funktion, die die Tests importierten, fehlte ganz in der Tabelle.
+- **Regel:** Jede Konstante eine eigene Zeile mit Namen und exaktem Wortlaut, keine Anmerkungen in der Wortlaut-Spalte. Vor dem Zeigen des Plans die Tabelle gegen die Importe der vorab geschriebenen Tests abgleichen.
+
+## Zwischenspeicher: jeden Teil des Schlüssels testen (2026-11-21, Product Matching 3.6a)
+
+- **Fehler:** Der gespeicherte Index hing an `saved` **und** `products`; getestet war nur `saved`. Die Mutation «Produkte ignorieren» blieb grün.
+- **Regel:** Für jeden Teil eines Cache-Schlüssels einen eigenen Test: nur diesen Teil ändern, Neuaufbau erwarten.
+
+## Layout-Fehler, die nur der Browser zeigt (2026-11-22, Product Matching 3.6b)
+
+- **Fehler:** `sx={{width: 1}}` ist 100 %, nicht 1 px (unsichtbare Beschriftung wurde volle Breite, waagrechter Bildlauf); `gridArea` ohne `gridTemplateAreas` setzte Zellen falsch. Tests in jsdom sahen beides nicht.
+- **Regel:** In `sx` Pixel als Text schreiben; Raster mit benannten Bereichen. Nach jeder Layout-Änderung im Browser `scrollWidth > clientWidth` des Dialogs prüfen.
+
+
+## Umsetzungsschritte in Teilschritten erklären (2026-11-22, Product Matching 4.1)
+
+- **Fehler:** Die «Deep Dive»-Erklärung zu Schritt 2 (`toMatchCandidates`) packte vier Änderungen, zwei Designfragen, Testtabelle und Stolperfallen in eine Nachricht. Nutzer: «i dont get it. lets do step by step».
+- **Regel:** Ein Schritt mit mehreren Änderungen wird in Teilschritte zerlegt (2a, 2b, …), jeder mit einem Ziel in einem Satz, «Was du tust» als nummerierte Liste und einer Prüfung mit erwartetem Testbild (welcher Test grün/rot und warum). Erst den nächsten Teilschritt zeigen, wenn der Nutzer den vorherigen meldet. Vorher ein konkretes Ein-/Ausgabe-Beispiel des Ziels.
+
+## Rückblick Epic 4 (2026-12-09, Product Matching)
+
+- **Lazy geladene Listen:** Der Plan für den Material-Dialog nahm an, der Menüplan habe die Produkte schon; sie kamen erst später (B1, nur im Browser gesehen). **Regel:** Im Plan pro Aufrufer nachlesen, wann die übergebene Liste geladen wird, und den Fall «noch leer» als Test oder Browser-Schritt aufnehmen.
+- **Eigene Regeln beim Planen anwenden:** `secondaryAction` für einen Button vorgegeben, obwohl die Checkliste UI das seit Epic 3 verbietet. **Regel:** Vor jedem UI-Plan die Checkliste UI durchgehen und die betroffenen Punkte im Plan nennen.
+- **Probe-Skripte:** In zsh teilt `$FILES` nicht auf (kumulierte Proben, später leere Ergebnisse); macOS-bash 3 kennt keine assoziativen Arrays. **Regel:** Proben in `bash` mit Arrays (`"${T[@]}"`) und `case` statt `declare -A`; jede Probe muss eine «Tests:»-Zeile liefern, leer heisst «Skript kaputt», nicht «grün». Nach `git checkout --detach` zeigt `HEAD` auf den Commit, nicht mehr auf den Branch.
+- **Versionen von Regeln:** `MATCHING_RULES_VERSION` im Plan erhöht, obwohl die Version nie live war (Nutzer hat es beanstandet). **Regel:** Versionen, die ins Protokoll oder in die DB gehen, erst nach einem Release erhöhen; vorher prüfen, was auf PROD tatsächlich steht.
+- **Formatieren:** Selbst `prettier --write` auf vorher unsaubere Dateien laufen lassen. **Regel:** Vor dem Schreiben in eine bestehende Datei prüfen, ob sie sauber war; sonst nur die eigenen Zeilen formatieren.
+
+## Rückblick Epic 6 (2026-12-10, Product Matching)
+
+- **Policies beim Planen vollständig lesen:** Der Plan sicherte `usable` nur auf dem UPDATE-Weg ab; die bestehende INSERT-Policy liess alle Angemeldeten einen schon deaktivierten Eintrag mit eigenem Hinweistext anlegen (gefunden durch `security-reviewer`). **Regel:** Bei neuen Spalten, die andere Personen sehen, im Plan jede Policy der Tabelle gegen die neuen Felder prüfen und den Fall als Prüfung ins Prüfskript nehmen.
+- **Prüfskripte wiederholbar halten:** Nach dem lokalen Anwenden brachen die Skripte an `CREATE TYPE` ab. **Regel:** Zu Migrations-Paketen gleich ein Rückbau-Skript in `checks/` legen.
+- **Autosquash-Basis:** Die erste Runde ab `2a6d5ca1~1` übersah den `fixup!` auf ein älteres Epic-5-Commit. **Regel:** Basis = ältestes Ziel aller `fixup!`-Commits `~1`, danach `grep fixup!` im Log; vorher sagen, wenn dabei Commits eines früheren Epics neu geschrieben werden.
+- **Review nach dem Flug:** Formatter-Reste und gelöschte Warum-Kommentare waren schon committet; `format:changed:check` fand sie nicht mehr. **Regel:** Beim Review eines ganzen Epics `prettier --check` über alle Dateien seit der Basis und den Diff gegen die Referenz auch auf gelöschte Kommentare lesen.
+- **Abweichende Abläufe zur Entscheidung stellen:** Tab «Aliasse» speichert sofort, die Geschwister-Tabs über den Entwurf; als «Kann später» abgehakt, der Nutzer wollte es gleich. **Regel:** Weicht ein Tab oder Dialog im Ablauf von seinen Geschwistern ab, die Abweichung ausdrücklich zur Entscheidung stellen.

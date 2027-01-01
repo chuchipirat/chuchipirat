@@ -73,5 +73,14 @@
   },
   "[javascriptreact]": {
     "editor.formatOnSaveMode": "modificationsIfAvailable"
-  }
+  },
+
+  // ── Prettier: immer die Version des Projekts ──────────────────────────
+  // Fehlt `prettier` in node_modules, nimmt die Extension still ihre
+  // mitgelieferte Version (Dezember 2026: 3.7.4). Deren Bereichsformatierung
+  // (siehe "modificationsIfAvailable" oben) hängt bei jedem Speichern ein
+  // weiteres «;» an («};;;;»); die festgelegte 3.10.1 tut das nicht. Mit festem
+  // Pfad meldet die Extension einen Fehler, statt still auszuweichen; dann
+  // `npm install` laufen lassen.
+  "prettier.prettierPath": "./node_modules/prettier"
 }

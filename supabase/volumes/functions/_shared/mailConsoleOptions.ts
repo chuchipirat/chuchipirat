@@ -2,7 +2,7 @@
  * Optionen der Admin-Mail-Konsole: Titel-Block und Abmelde-Footer.
  *
  * Eigenständiges, von Deno-spezifischen Imports freies Modul (analog zu
- * personalize.ts), damit die Regeln direkt per Jest testbar sind, ohne die
+ * personalize.ts), damit die Regeln direkt per Vitest testbar sind, ohne die
  * Edge Function `send-mail` starten zu müssen.
  *
  * @example

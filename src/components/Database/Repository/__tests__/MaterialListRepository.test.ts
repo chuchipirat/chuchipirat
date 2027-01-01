@@ -17,25 +17,25 @@ import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import * as Sentry from "@sentry/react";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual(
-    "../../../Shared/sessionStorageHandler.class",
-  );
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
 
-jest.mock("@sentry/react", () => ({
-  captureException: jest.fn(),
-  addBreadcrumb: jest.fn(),
+vi.mock("@sentry/react", () => ({
+  captureException: vi.fn(),
+  addBreadcrumb: vi.fn(),
 }));
 
 /* =====================================================================
@@ -131,7 +131,7 @@ describe("MaterialListRepository", () => {
   let queryMock: ReturnType<typeof createSupabaseMock>["queryMock"];
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     ({client, queryMock} = createSupabaseMock());
     repo = new MaterialListRepository();
     (repo as any).client = client;
@@ -288,13 +288,16 @@ describe("MaterialListRepository", () => {
       });
       // insert() für die Items — zweiter from()-Aufruf
       const itemQueryMock = {
-        insert: jest.fn().mockResolvedValue({data: null, error: null}),
+        insert: vi.fn().mockResolvedValue({data: null, error: null}),
       };
       client.from
         .mockReturnValueOnce(queryMock) // event_material_lists
         .mockReturnValueOnce(itemQueryMock); // event_material_list_items
 
-      const header: Omit<MaterialListHeaderDomain, "id" | "eventId" | "updatedAt"> = {
+      const header: Omit<
+        MaterialListHeaderDomain,
+        "id" | "eventId" | "updatedAt"
+      > = {
         name: "Samstag Material",
         selectedMenues: ["menue-001", "menue-002"],
         selectedMeals: ["meal-001"],
@@ -328,7 +331,10 @@ describe("MaterialListRepository", () => {
         error: null,
       });
 
-      const header: Omit<MaterialListHeaderDomain, "id" | "eventId" | "updatedAt"> = {
+      const header: Omit<
+        MaterialListHeaderDomain,
+        "id" | "eventId" | "updatedAt"
+      > = {
         name: "Samstag Material",
         selectedMenues: [],
         selectedMeals: [],
@@ -347,16 +353,19 @@ describe("MaterialListRepository", () => {
         error: {message: "Insert failed"},
       });
 
-      const header: Omit<MaterialListHeaderDomain, "id" | "eventId" | "updatedAt"> = {
+      const header: Omit<
+        MaterialListHeaderDomain,
+        "id" | "eventId" | "updatedAt"
+      > = {
         name: "Test",
         selectedMenues: [],
         selectedMeals: [],
         hasManuallyAddedItems: false,
       };
 
-      await expect(
-        repo.createList(EVENT_ID, header, []),
-      ).rejects.toEqual({message: "Insert failed"});
+      await expect(repo.createList(EVENT_ID, header, [])).rejects.toEqual({
+        message: "Insert failed",
+      });
     });
   });
 
@@ -365,7 +374,11 @@ describe("MaterialListRepository", () => {
   // ===================================================================== */
   describe("saveListItems", () => {
     it("ruft die Diff-RPC save_material_list_items mit list-id, items und knownIds", async () => {
-      await repo.saveListItems("list-001", [testInsertItem], ["row-001", "row-002"]);
+      await repo.saveListItems(
+        "list-001",
+        [testInsertItem],
+        ["row-001", "row-002"],
+      );
 
       expect(client.rpc).toHaveBeenCalledTimes(1);
       expect(client.rpc).toHaveBeenCalledWith("save_material_list_items", {
@@ -461,9 +474,9 @@ describe("MaterialListRepository", () => {
         error: {message: "Update failed"},
       });
 
-      await expect(
-        repo.updateItemChecked("item-001", false),
-      ).rejects.toEqual({message: "Update failed"});
+      await expect(repo.updateItemChecked("item-001", false)).rejects.toEqual({
+        message: "Update failed",
+      });
     });
   });
 
@@ -497,9 +510,9 @@ describe("MaterialListRepository", () => {
         error: {message: "Update failed"},
       });
 
-      await expect(
-        repo.updateItem("item-001", {quantity: 5}),
-      ).rejects.toEqual({message: "Update failed"});
+      await expect(repo.updateItem("item-001", {quantity: 5})).rejects.toEqual({
+        message: "Update failed",
+      });
     });
   });
 
@@ -525,9 +538,9 @@ describe("MaterialListRepository", () => {
         error: {message: "Insert failed"},
       });
 
-      await expect(
-        repo.insertItem("list-001", testInsertItem),
-      ).rejects.toEqual({message: "Insert failed"});
+      await expect(repo.insertItem("list-001", testInsertItem)).rejects.toEqual(
+        {message: "Insert failed"},
+      );
     });
   });
 
@@ -562,19 +575,17 @@ describe("MaterialListRepository", () => {
   // ===================================================================== */
   describe("subscribeToLists", () => {
     it("should create channel and return unsubscribe function", () => {
-      const onData = jest.fn();
-      const onError = jest.fn();
+      const onData = vi.fn();
+      const onError = vi.fn();
       const mockChannel = {
-        on: jest.fn().mockReturnThis(),
-        subscribe: jest.fn().mockReturnThis(),
+        on: vi.fn().mockReturnThis(),
+        subscribe: vi.fn().mockReturnThis(),
       };
       client.channel.mockReturnValue(mockChannel);
 
       const {unsubscribe} = repo.subscribeToLists(EVENT_ID, onData, onError);
 
-      expect(client.channel).toHaveBeenCalledWith(
-        `materiallists:${EVENT_ID}`,
-      );
+      expect(client.channel).toHaveBeenCalledWith(`materiallists:${EVENT_ID}`);
       expect(mockChannel.on).toHaveBeenCalledWith(
         "postgres_changes",
         expect.objectContaining({
@@ -593,14 +604,14 @@ describe("MaterialListRepository", () => {
     });
 
     it("sollte nach CHANNEL_ERROR automatisch einen neuen Channel aufbauen (Reconnect)", () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       try {
-        const onData = jest.fn();
-        const onError = jest.fn();
+        const onData = vi.fn();
+        const onError = vi.fn();
 
         const createMockChannel = () => ({
-          on: jest.fn().mockReturnThis(),
-          subscribe: jest.fn().mockReturnThis(),
+          on: vi.fn().mockReturnThis(),
+          subscribe: vi.fn().mockReturnThis(),
         });
         const channels: ReturnType<typeof createMockChannel>[] = [];
         client.channel.mockImplementation(() => {
@@ -621,7 +632,7 @@ describe("MaterialListRepository", () => {
         expect(channels).toHaveLength(1);
 
         // Nach dem Backoff (1s) wird tatsächlich neu verbunden
-        jest.advanceTimersByTime(1000);
+        vi.advanceTimersByTime(1000);
         expect(channels).toHaveLength(2);
         expect(client.channel).toHaveBeenLastCalledWith(
           `materiallists:${EVENT_ID}`,
@@ -632,20 +643,20 @@ describe("MaterialListRepository", () => {
         secondSubscribeCallback("SUBSCRIBED", undefined);
         expect(onError).not.toHaveBeenCalled();
       } finally {
-        jest.useRealTimers();
+        vi.useRealTimers();
       }
     });
 
     it("sollte onStatusChange('failed') erst nach Ausschöpfen aller Retries aufrufen (nicht onError)", () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       try {
-        const onData = jest.fn();
-        const onError = jest.fn();
-        const onStatusChange = jest.fn();
+        const onData = vi.fn();
+        const onError = vi.fn();
+        const onStatusChange = vi.fn();
 
         const createMockChannel = () => ({
-          on: jest.fn().mockReturnThis(),
-          subscribe: jest.fn().mockReturnThis(),
+          on: vi.fn().mockReturnThis(),
+          subscribe: vi.fn().mockReturnThis(),
         });
         const channels: ReturnType<typeof createMockChannel>[] = [];
         client.channel.mockImplementation(() => {
@@ -664,7 +675,7 @@ describe("MaterialListRepository", () => {
           const lastChannel = channels[channels.length - 1];
           const subscribeCallback = lastChannel.subscribe.mock.calls[0][0];
           subscribeCallback("CHANNEL_ERROR", new Error("boom"));
-          jest.advanceTimersByTime(delay);
+          vi.advanceTimersByTime(delay);
         }
 
         // 6. Fehlversuch (auf dem letzten der 5 Retry-Channels) — retryCount
@@ -679,7 +690,7 @@ describe("MaterialListRepository", () => {
         expect(onError).not.toHaveBeenCalled();
         expect(onStatusChange).toHaveBeenLastCalledWith("failed");
       } finally {
-        jest.useRealTimers();
+        vi.useRealTimers();
       }
     });
   });
@@ -689,11 +700,11 @@ describe("MaterialListRepository", () => {
   // ===================================================================== */
   describe("subscribeToListItems", () => {
     it("should create channel for items and return unsubscribe function", () => {
-      const onData = jest.fn();
-      const onError = jest.fn();
+      const onData = vi.fn();
+      const onError = vi.fn();
       const mockChannel = {
-        on: jest.fn().mockReturnThis(),
-        subscribe: jest.fn().mockReturnThis(),
+        on: vi.fn().mockReturnThis(),
+        subscribe: vi.fn().mockReturnThis(),
       };
       client.channel.mockReturnValue(mockChannel);
 
@@ -703,9 +714,7 @@ describe("MaterialListRepository", () => {
         onError,
       );
 
-      expect(client.channel).toHaveBeenCalledWith(
-        `materiallistitems:list-001`,
-      );
+      expect(client.channel).toHaveBeenCalledWith(`materiallistitems:list-001`);
       expect(mockChannel.on).toHaveBeenCalledWith(
         "postgres_changes",
         expect.objectContaining({

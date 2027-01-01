@@ -11,8 +11,6 @@
  */
 import React from "react";
 import {fireEvent, render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {PaymentDetailsForm} from "../paymentDetailsForm";
 import {UserPaymentDetailsDomain} from "../userPaymentDetails.types";
 import {FormValidationFieldError} from "../../Shared/fieldValidation.error.class";
@@ -49,7 +47,7 @@ const renderForm = (
   values: UserPaymentDetailsDomain = emptyValues,
   formValidation: FormValidationFieldError[] = [],
 ) => {
-  const onFieldChange = jest.fn();
+  const onFieldChange = vi.fn();
   render(
     <PaymentDetailsForm
       values={values}
@@ -228,7 +226,7 @@ describe("PaymentDetailsForm: Fokus beim Anzeigen", () => {
         values={emptyValues}
         formValidation={[]}
         autoFocus={false}
-        onFieldChange={jest.fn()}
+        onFieldChange={vi.fn()}
       />,
     );
 

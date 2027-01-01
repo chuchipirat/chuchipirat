@@ -9,23 +9,21 @@ import * as Sentry from "@sentry/react";
 import React from "react";
 import dayjs, {Dayjs} from "dayjs";
 
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  TextField,
-  Stack,
-  Typography,
-  Checkbox,
-  FormControlLabel,
-  FormGroup,
-  CircularProgress,
-  Alert,
-  Box,
-  Divider,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormGroup from "@mui/material/FormGroup";
+import CircularProgress from "@mui/material/CircularProgress";
+import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import Divider from "@mui/material/Divider";
 import {DatePicker} from "@mui/x-date-pickers";
 
 import {useDatabase} from "../../Database/DatabaseContext";
@@ -149,9 +147,7 @@ function buildInitialSlices(sourceDates: SourceDateSlice[]): SliceState[] {
       sourceDate.dateTo,
     );
     const newFrom =
-      index === 0
-        ? today
-        : suggestNextSliceStart(originalSlices, today, index);
+      index === 0 ? today : suggestNextSliceStart(originalSlices, today, index);
 
     return {
       originalFrom: sourceDate.dateFrom,
@@ -336,9 +332,7 @@ const CopyEventDialog = ({
         extra: {context: "Event kopieren"},
       });
       setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : TEXT_COPY_EVENT_ERROR,
+        error instanceof Error ? error.message : TEXT_COPY_EVENT_ERROR,
       );
       setIsSubmitting(false);
     }

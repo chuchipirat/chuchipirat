@@ -10,7 +10,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {MemoryRouter} from "react-router";
 
 /* ===================================================================
@@ -18,7 +17,7 @@ import {MemoryRouter} from "react-router";
 // =================================================================== */
 
 /** Mock: useCustomStyles */
-jest.mock("../../../constants/styles", () => ({
+vi.mock("../../../constants/styles", () => ({
   useCustomStyles: () => ({
     container: {},
     card: {},
@@ -40,21 +39,21 @@ const mockAuthUser = {
 
 let authUserValue: typeof mockAuthUser | null = mockAuthUser;
 
-jest.mock("../../Session/authUserContext", () => ({
+vi.mock("../../Session/authUserContext", () => ({
   useAuthUser: () => authUserValue,
 }));
 
 /** Mock: useDatabase — nur events.getEvent wird von DonatePage verwendet. */
-jest.mock("../../Database/DatabaseContext", () => ({
+vi.mock("../../Database/DatabaseContext", () => ({
   useDatabase: () => ({
     events: {
-      getEvent: jest.fn().mockResolvedValue(null),
+      getEvent: vi.fn().mockResolvedValue(null),
     },
   }),
 }));
 
 /** Mock: PageTitle — Stub-Komponente. */
-jest.mock("../../Shared/pageTitle", () => ({
+vi.mock("../../Shared/pageTitle", () => ({
   PageTitle: ({title, subTitle}: {title: string; subTitle: string}) => (
     <div data-testid="page-title">
       {title} - {subTitle}
@@ -63,14 +62,14 @@ jest.mock("../../Shared/pageTitle", () => ({
 }));
 
 /** Mock: DonationGoalWidget — Stub-Komponente. */
-jest.mock("../DonationGoalWidget", () => ({
+vi.mock("../DonationGoalWidget", () => ({
   DonationGoalWidget: () => (
     <div data-testid="donation-goal-widget">DonationGoalWidget</div>
   ),
 }));
 
 /** Mock: DonationForm — Stub-Komponente. */
-jest.mock("../DonationForm", () => ({
+vi.mock("../DonationForm", () => ({
   DonationForm: ({returnPath}: {returnPath?: string}) => (
     <div data-testid="donation-form">DonationForm returnPath={returnPath}</div>
   ),

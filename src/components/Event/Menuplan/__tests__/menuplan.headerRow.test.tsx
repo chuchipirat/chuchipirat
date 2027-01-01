@@ -5,7 +5,6 @@
  * Einstellungs-Schaltern und Kontext-Menü.
  */
 import React from "react";
-import "@testing-library/jest-dom";
 import {render, screen, fireEvent} from "@testing-library/react";
 
 import {MenuplanHeaderRow} from "../menuplan.headerRow";
@@ -21,14 +20,14 @@ import {
   DELETE as TEXT_DELETE,
 } from "../../../../constants/text";
 
-const mockCustomDialog = jest.fn().mockResolvedValue({valid: false, input: ""});
-jest.mock("../../../Shared/customDialogContext", () => ({
+const mockCustomDialog = vi.fn().mockResolvedValue({valid: false, input: ""});
+vi.mock("../../../Shared/customDialogContext", () => ({
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
   DialogType: {SingleTextInput: "SingleTextInput"},
 }));
 
-jest.mock("../../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({menuplanItem: {}, cardDate: {}})),
+vi.mock("../../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({menuplanItem: {}, cardDate: {}})),
 }));
 
 function buildDates(): Date[] {
@@ -47,16 +46,16 @@ const defaultProps = {
   dates: buildDates(),
   notes: buildNotes(),
   menuplanSettings: buildSettings(),
-  onSwitchShowDetails: jest.fn(),
-  onSwitchEnableDragAndDrop: jest.fn(),
-  onMealTypeUpdate: jest.fn(),
-  onNoteUpdate: jest.fn(),
-  onPrint: jest.fn(),
+  onSwitchShowDetails: vi.fn(),
+  onSwitchEnableDragAndDrop: vi.fn(),
+  onMealTypeUpdate: vi.fn(),
+  onNoteUpdate: vi.fn(),
+  onPrint: vi.fn(),
 };
 
 describe("MenuplanHeaderRow", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("sollte Einstellungs-Schalter rendern", () => {

@@ -15,6 +15,12 @@ import {ERROR_NO_RECIPES_FOUND as TEXT_ERROR_NO_RECIPES_FOUND} from "../../../co
 import Recipe, {RecipeMaterialPosition, Recipes} from "../../Recipe/recipe.class";
 import {ProductTrace} from "../ShoppingList/shoppingListCollection.class";
 import {ItemType} from "../ShoppingList/shoppingList.class";
+import {
+  MissingListItem,
+  MissingListItemCollection,
+  noteMissingListItem,
+  sortMissingListItems,
+} from "../ShoppingList/missingListItems";
 
 /**
  * Einzelne Liste mit Properties und Items.
@@ -101,6 +107,20 @@ interface CreateNewListParams {
   materials: Material[];
   recipes: Recipes;
 }
+/** Ergebnis von `createNewList`. */
+export type CreatedMaterialListEntry = {
+  /** Die generierte Liste. */
+  listEntry: MaterialListEntry;
+  /** Materialien, die nicht geladen waren, sortiert nach Name. */
+  missingItems: MissingListItem[];
+};
+/** Ergebnis von `refreshList`. */
+export type RefreshedMaterialList = {
+  /** Alle Listen, die aktualisierte eingeschlossen. */
+  materialList: MaterialList;
+  /** Materialien, die nicht geladen waren, sortiert nach Name. */
+  missingItems: MissingListItem[];
+};
 interface RefreshListParams {
   listUidToRefresh: string;
   materialList: MaterialList;
@@ -130,10 +150,12 @@ export class MaterialList {
    * Erstellt eine neue Materialliste aus dem Menüplan.
    *
    * Verwendet vorgeladene Rezepte statt Firebase-Calls. Berechnet
-   * Materialbedarfe über Math.max (Peak-Bedarf, nicht Summe).
+   * Materialbedarfe über Math.max (Peak-Bedarf, nicht Summe). Materialien,
+   * die nicht geladen sind (deaktiviert oder nach dem Öffnen des Anlasses
+   * angelegt), werden gemeldet statt still weggelassen.
    *
    * @param params - Name, Menüs, Menüplan, Materialien, Rezepte
-   * @returns MaterialListEntry mit berechneten Items
+   * @returns Liste mit berechneten Items und die fehlenden Materialien
    * @throws {Error} Wenn keine Rezepte gefunden werden
    */
   static createNewList({
@@ -142,7 +164,8 @@ export class MaterialList {
     menueplan,
     materials,
     recipes,
-  }: CreateNewListParams): MaterialListEntry {
+  }: CreateNewListParams): CreatedMaterialListEntry {
+    const missingItems: MissingListItemCollection = new Map();
     const listEntry: MaterialListEntry = {
       properties: {
         uid: Utils.generateUid(5),
@@ -199,8 +222,17 @@ export class MaterialList {
             const material = materials.find(
               (candidate) => candidate.uid === recipeMaterial.material.uid,
             );
+            if (!material) {
+              noteMissingListItem(missingItems, {
+                uid: recipeMaterial.material.uid,
+                name: recipeMaterial.material.name,
+                itemType: ItemType.material,
+                recipeName: recipe.name,
+              });
+              return;
+            }
 
-            if (material?.type === MaterialType.usage) {
+            if (material.type === MaterialType.usage) {
               listEntry.items = MaterialList.addMaterialToList({
                 material: material,
                 list: listEntry.items,
@@ -223,7 +255,15 @@ export class MaterialList {
         const material = materials.find(
           (candidate) => candidate.uid === menuPlanMaterialEntry.materialUid,
         );
-        if (material?.type === MaterialType.usage) {
+        if (!material) {
+          noteMissingListItem(missingItems, {
+            uid: menuPlanMaterialEntry.materialUid,
+            name: menuPlanMaterialEntry.materialName,
+            itemType: ItemType.material,
+          });
+          return;
+        }
+        if (material.type === MaterialType.usage) {
           listEntry.items = MaterialList.addMaterialToList({
             material: material,
             list: listEntry.items,
@@ -234,7 +274,7 @@ export class MaterialList {
       });
     });
 
-    return listEntry;
+    return {listEntry, missingItems: sortMissingListItems(missingItems)};
   }
   /**
    * Aktualisiert eine bestehende Materialliste mit dem aktuellen Menüplan.
@@ -243,7 +283,7 @@ export class MaterialList {
    * manuell hinzugefügte Items.
    *
    * @param params - Liste-ID, MaterialList, Flags, Menüplan, Materialien, Rezepte
-   * @returns Aktualisierte MaterialList
+   * @returns Aktualisierte MaterialList und die fehlenden Materialien
    */
   static refreshList({
     listUidToRefresh,
@@ -252,7 +292,7 @@ export class MaterialList {
     menueplan,
     materials,
     recipes,
-  }: RefreshListParams): MaterialList {
+  }: RefreshListParams): RefreshedMaterialList {
     let manuallyAddedItems: MaterialListMaterial[] = [];
     // Tiefe Kopie erstellen
     const updatedMaterialList = JSON.parse(JSON.stringify(materialList)) as MaterialList;
@@ -285,7 +325,7 @@ export class MaterialList {
       });
     }
 
-    const result = MaterialList.createNewList({
+    const {listEntry: result, missingItems} = MaterialList.createNewList({
       name: listToUpdate.properties.name,
       selectedMenues: listToUpdate.properties.selectedMenues,
       menueplan: menueplan,
@@ -314,7 +354,7 @@ export class MaterialList {
       updatedMaterialList.lists[listUidToRefresh].items,
     );
 
-    return updatedMaterialList;
+    return {materialList: updatedMaterialList, missingItems};
   }
 
   /**

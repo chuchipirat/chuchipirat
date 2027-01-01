@@ -16,16 +16,18 @@ import {createSupabaseMock} from "../__mocks__/supabaseMock";
 import {AuthUser} from "../../../Session/authUser.class";
 
 // SessionStorageHandler mocken, damit Caching die Tests nicht beeinflusst
-jest.mock("../../../Shared/sessionStorageHandler.class", () => {
-  const actual = jest.requireActual("../../../Shared/sessionStorageHandler.class");
+vi.mock("../../../Shared/sessionStorageHandler.class", async () => {
+  const actual = await vi.importActual<
+    typeof import("../../../Shared/sessionStorageHandler.class")
+  >("../../../Shared/sessionStorageHandler.class");
   return {
     ...actual,
     SessionStorageHandler: {
-      getDocument: jest.fn().mockReturnValue(null),
-      upsertDocument: jest.fn(),
-      deleteDocument: jest.fn(),
-      updateDocumentField: jest.fn(),
-      incrementFieldValue: jest.fn(),
+      getDocument: vi.fn().mockReturnValue(null),
+      upsertDocument: vi.fn(),
+      deleteDocument: vi.fn(),
+      updateDocumentField: vi.fn(),
+      incrementFieldValue: vi.fn(),
     },
   };
 });
@@ -105,25 +107,37 @@ describe("RecipeRatingRepository", () => {
   describe("getRatingForUser()", () => {
     test("Lädt die Bewertung eines Benutzers für ein Rezept", async () => {
       // getRatingForUser verwendet maybeSingle() statt single()
-      supabaseMock.queryMock.maybeSingle = jest
+      supabaseMock.queryMock.maybeSingle = vi
         .fn()
         .mockResolvedValue({data: testRow, error: null});
 
-      const result = await repo.getRatingForUser("recipe-uuid-001", "user-auth-uuid-001");
+      const result = await repo.getRatingForUser(
+        "recipe-uuid-001",
+        "user-auth-uuid-001",
+      );
 
       expect(supabaseMock.client.from).toHaveBeenCalledWith("recipe_ratings");
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("recipe_id", "recipe-uuid-001");
-      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith("user_id", "user-auth-uuid-001");
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "recipe_id",
+        "recipe-uuid-001",
+      );
+      expect(supabaseMock.queryMock.eq).toHaveBeenCalledWith(
+        "user_id",
+        "user-auth-uuid-001",
+      );
       expect(result).not.toBeNull();
       expect(result!.rating).toBe(4);
     });
 
     test("Gibt null zurück wenn keine Bewertung vorhanden", async () => {
-      supabaseMock.queryMock.maybeSingle = jest
+      supabaseMock.queryMock.maybeSingle = vi
         .fn()
         .mockResolvedValue({data: null, error: null});
 
-      const result = await repo.getRatingForUser("recipe-uuid-001", "user-auth-uuid-001");
+      const result = await repo.getRatingForUser(
+        "recipe-uuid-001",
+        "user-auth-uuid-001",
+      );
 
       expect(result).toBeNull();
     });

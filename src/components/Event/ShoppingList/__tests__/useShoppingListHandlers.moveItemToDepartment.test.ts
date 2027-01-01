@@ -10,29 +10,8 @@
 import {TextEncoder, TextDecoder} from "util";
 Object.assign(globalThis, {TextEncoder, TextDecoder});
 
-// @react-pdf/renderer ist ESM-only und wird von Jest nicht transformiert —
-// useShoppingListHandlers.tsx importiert transitiv davon.
-jest.mock("@react-pdf/renderer", () => ({
-  Document: () => null,
-  Page: () => null,
-  View: () => null,
-  Text: () => null,
-  Link: () => null,
-  Svg: () => null,
-  Path: () => null,
-  Font: {register: jest.fn(), registerEmojiSource: jest.fn()},
-  StyleSheet: {create: (styles: unknown) => styles},
-  pdf: jest.fn(),
-}));
-jest.mock("@react-pdf/types", () => ({}));
-jest.mock("../../../Shared/pdfFontRegistration", () => ({}));
-
 import {moveItemToDepartment} from "../useShoppingListHandlers";
-import {
-  ShoppingList,
-  ShoppingListItem,
-  ItemType,
-} from "../shoppingList.class";
+import {ShoppingList, ShoppingListItem, ItemType} from "../shoppingList.class";
 import Department from "../../../Department/department.class";
 
 /* =====================================================================
@@ -54,7 +33,11 @@ const createItem = (
 });
 
 /** Erzeugt eine Abteilung mit Position und UID. */
-const createDepartment = (pos: number, uid: string, name: string): Department => {
+const createDepartment = (
+  pos: number,
+  uid: string,
+  name: string,
+): Department => {
   const department = new Department();
   department.pos = pos;
   department.uid = uid;

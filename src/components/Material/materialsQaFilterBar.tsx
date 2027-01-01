@@ -5,23 +5,19 @@
  * «Nur mit Problemen»-Chip und Materialanzahl.
  */
 import React from "react";
-import {
-  Box,
-  TextField,
-  Select,
-  MenuItem,
-  InputAdornment,
-  IconButton,
-  Chip,
-  Typography,
-  FormControl,
-  InputLabel,
-  SelectChangeEvent,
-} from "@mui/material";
-import {
-  Search as SearchIcon,
-  Clear as ClearIcon,
-} from "@mui/icons-material";
+import Box from "@mui/material/Box";
+import TextField from "@mui/material/TextField";
+import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
+import InputAdornment from "@mui/material/InputAdornment";
+import IconButton from "@mui/material/IconButton";
+import Chip from "@mui/material/Chip";
+import Typography from "@mui/material/Typography";
+import FormControl from "@mui/material/FormControl";
+import InputLabel from "@mui/material/InputLabel";
+import {SelectChangeEvent} from "@mui/material/Select";
+import SearchIcon from "@mui/icons-material/Search";
+import ClearIcon from "@mui/icons-material/Clear";
 import {
   MATERIALS as TEXT_MATERIALS,
   FROM as TEXT_FROM,
@@ -53,6 +49,7 @@ export type MaterialTypeFilter = "" | "none" | "consumable" | "usage";
  * @param searchString - Aktueller Suchtext
  * @param onUpdateSearchString - Callback bei Textänderung
  * @param onClearSearchString - Callback zum Leeren des Suchtexts
+ * @param onSearchFieldBlur - Callback beim Verlassen des Suchfelds
  * @param materialTypeFilter - Aktueller Materialtyp-Filter
  * @param onMaterialTypeFilterChange - Callback bei Materialtyp-Filteränderung
  * @param qaFilter - Aktueller QA-Filterstatus
@@ -68,6 +65,7 @@ interface MaterialsQaFilterBarProps {
     event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
   ) => void;
   onClearSearchString: () => void;
+  onSearchFieldBlur: () => void;
   materialTypeFilter: MaterialTypeFilter;
   onMaterialTypeFilterChange: (filter: MaterialTypeFilter) => void;
   qaFilter: QaFilterStatus;
@@ -85,6 +83,7 @@ export const MaterialsQaFilterBar = ({
   searchString,
   onUpdateSearchString,
   onClearSearchString,
+  onSearchFieldBlur,
   materialTypeFilter,
   onMaterialTypeFilterChange,
   qaFilter,
@@ -111,6 +110,7 @@ export const MaterialsQaFilterBar = ({
           placeholder="Suche..."
           value={searchString}
           onChange={onUpdateSearchString}
+          onBlur={onSearchFieldBlur}
           sx={{minWidth: 200, flex: 1, maxWidth: 400}}
           slotProps={{
             input: {

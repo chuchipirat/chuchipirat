@@ -2,7 +2,7 @@
  * Maskiert HTML-Sonderzeichen, um XSS zu verhindern.
  *
  * Eigenständiges, von Deno-spezifischen Imports freies Modul (analog zu
- * chunkArray.ts/fetchAllRows.ts), damit es direkt per Jest testbar ist und
+ * chunkArray.ts/fetchAllRows.ts), damit es direkt per Vitest testbar ist und
  * von anderen testbaren Modulen (z.B. personalize.ts) importiert werden
  * kann, ohne den nicht-testbaren `denomailer`-Import aus emailService.ts
  * mitzuschleppen. emailService.ts re-exportiert diese Funktion unverändert,

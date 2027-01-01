@@ -22,8 +22,8 @@ const createClient = (
 ) => {
   const updates: Record<string, unknown>[] = [];
   const client: DonationConfirmationClient = {
-    rpc: jest.fn(async () => receiptResults.shift()!),
-    from: jest.fn(() => ({
+    rpc: vi.fn(async () => receiptResults.shift()!),
+    from: vi.fn(() => ({
       update: (values: Record<string, unknown>) => ({
         eq: async () => {
           updates.push(values);

@@ -1,21 +1,19 @@
 import React, {SyntheticEvent} from "react";
 
-import {
-  Backdrop,
-  Button,
-  Card,
-  CardContent,
-  CircularProgress,
-  Container,
-  List,
-  ListItem,
-  ListItemText,
-  SnackbarCloseReason,
-  Stack,
-  Switch,
-  TextField,
-  useTheme,
-} from "@mui/material";
+import Backdrop from "@mui/material/Backdrop";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import CircularProgress from "@mui/material/CircularProgress";
+import Container from "@mui/material/Container";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemText from "@mui/material/ListItemText";
+import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
+import TextField from "@mui/material/TextField";
+import {SnackbarCloseReason} from "@mui/material/Snackbar";
+import {useTheme} from "@mui/material/styles";
 
 import {
   SAVE_SUCCESS as TEXT_SAVE_SUCCESS,

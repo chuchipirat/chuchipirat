@@ -1,4 +1,4 @@
-import {Grid} from "@mui/material";
+import Grid from "@mui/material/Grid";
 
 import {AddBudgetCard, BudgetCard} from "./budgetCard";
 import {BudgetWithProgress} from "./budget.types";

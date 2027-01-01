@@ -1,5 +1,6 @@
 import React from "react";
-import {Box, Typography} from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 import {alpha} from "@mui/system";
 import CheckBoxIcon from "@mui/icons-material/CheckBox";
 import CheckBoxOutlineBlankIcon from "@mui/icons-material/CheckBoxOutlineBlank";
@@ -136,10 +137,7 @@ const OfflineAnimationBase = ({isActive}: {isActive: boolean}) => {
           mb: 1.5,
         })}
       >
-        <Typography
-          variant="body2"
-          sx={{fontWeight: 700, mb: 0.5}}
-        >
+        <Typography variant="body2" sx={{fontWeight: 700, mb: 0.5}}>
           🍝 Hörnli und Ghackets
         </Typography>
         <Typography
@@ -161,10 +159,7 @@ const OfflineAnimationBase = ({isActive}: {isActive: boolean}) => {
           {quantity: "4.2", unit: "kg", name: "Hackfleisch"},
           {quantity: "21", unit: "", name: "Zwiebeln"},
         ].map((ingredient) => (
-          <Box
-            key={ingredient.name}
-            sx={{display: "flex", gap: 0.5, mb: 0.25}}
-          >
+          <Box key={ingredient.name} sx={{display: "flex", gap: 0.5, mb: 0.25}}>
             <Typography
               variant="caption"
               sx={{
@@ -269,9 +264,7 @@ const OfflineAnimationBase = ({isActive}: {isActive: boolean}) => {
             mb: 1,
           }}
         >
-          <PictureAsPdfIcon
-            sx={{fontSize: 16, color: "error.main"}}
-          />
+          <PictureAsPdfIcon sx={{fontSize: 16, color: "error.main"}} />
           <Typography
             variant="caption"
             sx={{fontWeight: 700, fontSize: "0.7rem"}}
@@ -284,8 +277,7 @@ const OfflineAnimationBase = ({isActive}: {isActive: boolean}) => {
         {PDF_LINES.map((line, index) => {
           const isChecked = index < state.checkedLines;
           const isNew =
-            index === state.checkedLines - 1 &&
-            state.checkedLines > 0;
+            index === state.checkedLines - 1 && state.checkedLines > 0;
 
           return (
             <Box

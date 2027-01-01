@@ -1,3 +1,4 @@
+import type {Mock} from "vitest";
 import {
   fireEvent,
   render,
@@ -5,11 +6,11 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import "@testing-library/jest-dom";
 import {ExpenseDetailDialog} from "../expenseDetailDialog";
 import {BudgetDomain} from "../../Budget/budget.types";
 import {budget, budget2} from "../../Budget/__mocks__/budget.mock";
 import {expense} from "../__mocks__/expense.mock";
+import {ExpensePayeeType} from "../expense.types";
 import {
   PLEASE_PROVIDE_LABEL as TEXT_PLEASE_PROVIDE_LABEL,
   PLEASE_PROVIDE_AMOUNT as TEXT_PLEASE_PROVIDE_AMOUNT,
@@ -32,7 +33,7 @@ import dayjs from "dayjs";
 import {Cook} from "../../../Event/event.class";
 import {cook1, cook2} from "../../../Event/__mocks__/event.mock";
 
-jest.mock("@mui/x-date-pickers", () => ({
+vi.mock("@mui/x-date-pickers", () => ({
   DatePicker: (props: any) => (
     <div>
       <input
@@ -50,7 +51,7 @@ const cooks: Cook[] = [cook1, cook2];
 
 describe("Ausgabe Detail Test", () => {
   test("zeigt Validierungsfehler bei leerem Formular", () => {
-    const onCreate = jest.fn();
+    const onCreate = vi.fn();
     render(
       <ExpenseDetailDialog
         open
@@ -58,10 +59,10 @@ describe("Ausgabe Detail Test", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
+        onClose={vi.fn()}
         onCreate={onCreate}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
       />,
     );
     fireEvent.click(screen.getByRole("radio", {name: "Bestehende Person"}));
@@ -82,7 +83,7 @@ describe("Ausgabe Detail Test", () => {
   });
   describe("Zeigt Validierungsfehler bei falschen Einträgen", () => {
     test("Validierungsfehler: Datum", () => {
-      const onEdit = jest.fn();
+      const onEdit = vi.fn();
       const mockExpense = {...expense};
       mockExpense.date = new Date(NaN);
 
@@ -93,10 +94,10 @@ describe("Ausgabe Detail Test", () => {
           budgets={budgets}
           defaultBudgetId={null}
           cooks={cooks}
-          onClose={jest.fn()}
-          onCreate={jest.fn()}
+          onClose={vi.fn()}
+          onCreate={vi.fn()}
           onEdit={onEdit}
-          onDelete={jest.fn()}
+          onDelete={vi.fn()}
         />,
       );
       fireEvent.click(screen.getByRole("button", {name: "Speichern"}));
@@ -104,7 +105,7 @@ describe("Ausgabe Detail Test", () => {
       expect(onEdit).not.toHaveBeenCalled();
     });
     test("Validierungsfehler: Betrag", () => {
-      const onEdit = jest.fn();
+      const onEdit = vi.fn();
       const mockExpense = {...expense};
       mockExpense.amountInCents = -100;
 
@@ -115,10 +116,10 @@ describe("Ausgabe Detail Test", () => {
           budgets={budgets}
           defaultBudgetId={null}
           cooks={cooks}
-          onClose={jest.fn()}
-          onCreate={jest.fn()}
+          onClose={vi.fn()}
+          onCreate={vi.fn()}
           onEdit={onEdit}
-          onDelete={jest.fn()}
+          onDelete={vi.fn()}
         />,
       );
       fireEvent.click(screen.getByRole("button", {name: "Speichern"}));
@@ -126,7 +127,7 @@ describe("Ausgabe Detail Test", () => {
       expect(onEdit).not.toHaveBeenCalled();
     });
     test("Validierungsfehler: Bezeichnung", () => {
-      const onEdit = jest.fn();
+      const onEdit = vi.fn();
       const mockExpense = {...expense};
       mockExpense.label = "      ";
 
@@ -137,10 +138,10 @@ describe("Ausgabe Detail Test", () => {
           budgets={budgets}
           defaultBudgetId={null}
           cooks={cooks}
-          onClose={jest.fn()}
-          onCreate={jest.fn()}
+          onClose={vi.fn()}
+          onCreate={vi.fn()}
           onEdit={onEdit}
-          onDelete={jest.fn()}
+          onDelete={vi.fn()}
         />,
       );
       fireEvent.click(screen.getByRole("button", {name: "Speichern"}));
@@ -149,7 +150,7 @@ describe("Ausgabe Detail Test", () => {
     });
   });
   test("ruft onCreate mit den eingegebenen Werten auf, wenn gültig", () => {
-    const onCreate = jest.fn();
+    const onCreate = vi.fn();
     render(
       <ExpenseDetailDialog
         open
@@ -157,10 +158,10 @@ describe("Ausgabe Detail Test", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
+        onClose={vi.fn()}
         onCreate={onCreate}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -195,6 +196,26 @@ describe("Ausgabe Detail Test", () => {
       }),
     );
   });
+  test("Betrag öffnet auf dem Handy die Zahlentastatur", () => {
+    render(
+      <ExpenseDetailDialog
+        open
+        expense={null}
+        budgets={budgets}
+        defaultBudgetId={null}
+        cooks={cooks}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByLabelText("Betrag")).toHaveAttribute(
+      "inputmode",
+      "decimal",
+    );
+  });
   test("Richtige Vorbelegung des Budgets", () => {
     render(
       <ExpenseDetailDialog
@@ -203,10 +224,10 @@ describe("Ausgabe Detail Test", () => {
         budgets={budgets}
         defaultBudgetId={"budget-id-002"}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -221,10 +242,10 @@ describe("Ausgabe Detail Test", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -240,10 +261,10 @@ describe("Ausgabe Detail Test", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -254,7 +275,7 @@ describe("Ausgabe Detail Test", () => {
   test("Kommentar ist optional", () => {
     const mockExpense = {...expense};
     mockExpense.comment = null;
-    const onEdit = jest.fn();
+    const onEdit = vi.fn();
 
     render(
       <ExpenseDetailDialog
@@ -263,10 +284,10 @@ describe("Ausgabe Detail Test", () => {
         budgets={budgets}
         defaultBudgetId={"budget-id-002"}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
         onEdit={onEdit}
-        onDelete={jest.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -275,7 +296,7 @@ describe("Ausgabe Detail Test", () => {
   });
   test("Leere Budget hat keinen Einfluss", () => {
     const mockExpense = {...expense};
-    const onEdit = jest.fn();
+    const onEdit = vi.fn();
 
     render(
       <ExpenseDetailDialog
@@ -284,10 +305,10 @@ describe("Ausgabe Detail Test", () => {
         budgets={[]}
         defaultBudgetId={"budget-id-002"}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
         onEdit={onEdit}
-        onDelete={jest.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -302,10 +323,10 @@ describe("Ausgabe Detail Test", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
       />,
     );
     fireEvent.click(screen.getByRole("radio", {name: "Bestehende Person"}));
@@ -333,7 +354,10 @@ describe("Ausgabe Detail Test", () => {
   });
 });
 describe("Bestehende Person vorauswählen", () => {
-  const renderWithCooks = (dialogCooks: Cook[]) =>
+  const renderWithCooks = (
+    dialogCooks: Cook[],
+    overrides: Partial<React.ComponentProps<typeof ExpenseDetailDialog>> = {},
+  ) =>
     render(
       <ExpenseDetailDialog
         open
@@ -341,10 +365,11 @@ describe("Bestehende Person vorauswählen", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={dialogCooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        {...overrides}
       />,
     );
   const nameField = () => screen.getByRole("combobox", {name: "Name"});
@@ -366,6 +391,67 @@ describe("Bestehende Person vorauswählen", () => {
     expect(nameField()).not.toHaveTextContent(cook2.displayName);
   });
 
+  test("neue Ausgabe: die eigene Person ist ausgewählt und wird gespeichert", () => {
+    const onCreate = vi.fn();
+    renderWithCooks(cooks, {
+      authUserId: cook2.uid,
+      budgets: [budget],
+      onCreate,
+    });
+
+    fireEvent.click(screen.getByRole("radio", {name: "Bestehende Person"}));
+    expect(nameField()).toHaveTextContent(cook2.displayName);
+
+    fireEvent.change(screen.getByLabelText("Bezeichnung"), {
+      target: {value: "Sackmesser"},
+    });
+    fireEvent.change(screen.getByLabelText("Betrag"), {
+      target: {value: "12.00"},
+    });
+    fireEvent.click(screen.getByRole("button", {name: "Speichern"}));
+
+    expect(onCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        payeeType: ExpensePayeeType.EXISTING_USER,
+        payeeUserId: cook2.uid,
+      }),
+    );
+  });
+
+  test("neue Ausgabe: eine andere Person bleibt wählbar", () => {
+    renderWithCooks(cooks, {authUserId: cook2.uid});
+
+    fireEvent.click(screen.getByRole("radio", {name: "Bestehende Person"}));
+    fireEvent.mouseDown(nameField());
+    fireEvent.click(screen.getByRole("option", {name: cook1.displayName}));
+
+    expect(nameField()).toHaveTextContent(cook1.displayName);
+  });
+
+  test("eigene Person gehört nicht zum Anlass: keine Vorauswahl", () => {
+    renderWithCooks(cooks, {authUserId: "user-uid-unknown"});
+
+    fireEvent.click(screen.getByRole("radio", {name: "Bestehende Person"}));
+
+    expect(nameField()).not.toHaveTextContent(cook1.displayName);
+    expect(nameField()).not.toHaveTextContent(cook2.displayName);
+  });
+
+  test("bestehende Ausgabe: die eigene Person wird nicht vorgeschlagen", () => {
+    renderWithCooks(cooks, {
+      authUserId: cook2.uid,
+      expense: {
+        ...expense,
+        payeeType: ExpensePayeeType.NO_REFUND_NEEDED,
+        payeeUserId: null,
+      },
+    });
+
+    fireEvent.click(screen.getByRole("radio", {name: "Bestehende Person"}));
+
+    expect(nameField()).not.toHaveTextContent(cook2.displayName);
+  });
+
   test("ohne Bestehende Person: nichts vorausgewählt", () => {
     renderWithCooks([cook1]);
 
@@ -377,7 +463,7 @@ describe("Bestehende Person vorauswählen", () => {
 
 describe("Mutationsprobe", () => {
   test("Nach Typ-Wechsel wird die alte Auswahl nicht mitgeschickt", () => {
-    const onCreate = jest.fn();
+    const onCreate = vi.fn();
     render(
       <ExpenseDetailDialog
         open
@@ -385,10 +471,10 @@ describe("Mutationsprobe", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
+        onClose={vi.fn()}
         onCreate={onCreate}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -473,10 +559,10 @@ describe("Ausgaben-Beleg", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -484,7 +570,7 @@ describe("Ausgaben-Beleg", () => {
   });
 
   test("«Beleg anzeigen» öffnet den bestehenden Beleg", () => {
-    const handleOpenAttachment = jest.fn();
+    const handleOpenAttachment = vi.fn();
     render(
       <ExpenseDetailDialog
         open
@@ -496,10 +582,10 @@ describe("Ausgaben-Beleg", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
         handleOpenAttachment={handleOpenAttachment}
       />,
     );
@@ -511,7 +597,7 @@ describe("Ausgaben-Beleg", () => {
     );
   });
 
-  const renderWithOpenAttachment = (handleOpenAttachment: jest.Mock) =>
+  const renderWithOpenAttachment = (handleOpenAttachment: Mock) =>
     render(
       <ExpenseDetailDialog
         open
@@ -523,16 +609,16 @@ describe("Ausgaben-Beleg", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
         handleOpenAttachment={handleOpenAttachment}
       />,
     );
 
   test("Fehler beim Öffnen erscheint im Dialog", async () => {
-    renderWithOpenAttachment(jest.fn().mockRejectedValue(new Error("intern")));
+    renderWithOpenAttachment(vi.fn().mockRejectedValue(new Error("intern")));
 
     fireEvent.click(screen.getByRole("button", {name: "Beleg anzeigen"}));
 
@@ -543,7 +629,7 @@ describe("Ausgaben-Beleg", () => {
 
   test("Tab blockiert: zeigt einen echten Link auf den Beleg", async () => {
     const signedUrl = "https://storage.test/sign/quittung.pdf?token=test";
-    renderWithOpenAttachment(jest.fn().mockResolvedValue(signedUrl));
+    renderWithOpenAttachment(vi.fn().mockResolvedValue(signedUrl));
 
     fireEvent.click(screen.getByRole("button", {name: "Beleg anzeigen"}));
 
@@ -559,7 +645,7 @@ describe("Ausgaben-Beleg", () => {
   });
 
   test("Tab geöffnet: zeigt weder Link noch Fehler", async () => {
-    const handleOpenAttachment = jest.fn().mockResolvedValue(null);
+    const handleOpenAttachment = vi.fn().mockResolvedValue(null);
     renderWithOpenAttachment(handleOpenAttachment);
 
     fireEvent.click(screen.getByRole("button", {name: "Beleg anzeigen"}));
@@ -586,10 +672,10 @@ describe("Ausgaben-Beleg", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -607,10 +693,10 @@ describe("Ausgaben-Beleg", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -630,10 +716,10 @@ describe("Ausgaben-Beleg", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -654,10 +740,10 @@ describe("Ausgaben-Beleg", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -677,10 +763,10 @@ describe("Ausgaben-Beleg", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -701,10 +787,10 @@ describe("Ausgaben-Beleg", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -731,10 +817,10 @@ describe("Ausgaben-Beleg", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -762,10 +848,10 @@ describe("Ausgaben-Beleg", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -781,7 +867,7 @@ describe("Ausgaben-Beleg", () => {
   });
 
   test("Speichern nach dem Markieren zum Entfernen sendet removeAttachment:true, ohne attachmentFile", () => {
-    const onEdit = jest.fn();
+    const onEdit = vi.fn();
     const mockExpense = {
       ...expense,
       attachmentPath: "evt-1/expenses/expense-id-001.pdf",
@@ -794,10 +880,10 @@ describe("Ausgaben-Beleg", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
         onEdit={onEdit}
-        onDelete={jest.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -811,7 +897,7 @@ describe("Ausgaben-Beleg", () => {
   });
 
   test("eine neue Datei nach dem Markieren zum Entfernen hebt die Markierung wieder auf", () => {
-    const onEdit = jest.fn();
+    const onEdit = vi.fn();
     const mockExpense = {
       ...expense,
       attachmentPath: "evt-1/expenses/expense-id-001.pdf",
@@ -824,10 +910,10 @@ describe("Ausgaben-Beleg", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
         onEdit={onEdit}
-        onDelete={jest.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -849,7 +935,7 @@ describe("Ausgaben-Beleg", () => {
   });
 
   test("Speichern einer neuen Ausgabe mit ausgewähltem Beleg sendet die Datei mit", () => {
-    const onCreate = jest.fn();
+    const onCreate = vi.fn();
     render(
       <ExpenseDetailDialog
         open
@@ -857,10 +943,10 @@ describe("Ausgaben-Beleg", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
+        onClose={vi.fn()}
         onCreate={onCreate}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
       />,
     );
 
@@ -895,10 +981,10 @@ describe("Aufbewahrungsfrist vorbei", () => {
         budgets={budgets}
         defaultBudgetId={null}
         cooks={cooks}
-        onClose={jest.fn()}
-        onCreate={jest.fn()}
-        onEdit={jest.fn()}
-        onDelete={jest.fn()}
+        onClose={vi.fn()}
+        onCreate={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
         isReceiptRetentionOver={isReceiptRetentionOver}
       />,
     );

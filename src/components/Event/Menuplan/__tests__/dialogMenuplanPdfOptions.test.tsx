@@ -10,9 +10,8 @@
  */
 import React from "react";
 import {render, screen, fireEvent} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
-import {DialogMenuplanPdfOptions,
+import {
+  DialogMenuplanPdfOptions,
   MENUPLAN_PDF_OPTIONS_INITIAL,
 } from "../dialogMenuplanPdfOptions";
 
@@ -25,15 +24,13 @@ import {
   PRINTVERSION,
 } from "../../../../constants/text";
 
-
 /** Standard-Props für den Dialog erstellen. */
 const createDefaultProps = (overrides: Record<string, unknown> = {}) => ({
   open: true,
-  onConfirm: jest.fn(),
-  onCancel: jest.fn(),
+  onConfirm: vi.fn(),
+  onCancel: vi.fn(),
   ...overrides,
 });
-
 
 /** Prüft die Struktur und Standardwerte der Exportoptionen-Konstante. */
 describe("MENUPLAN_PDF_OPTIONS_INITIAL", () => {
@@ -64,15 +61,9 @@ describe("DialogMenuplanPdfOptions — Rendering", () => {
     expect(screen.getByText(MENUPLAN_PDF_OPTIONS_TITLE)).toBeInTheDocument();
 
     // Drei Schalter-Labels prüfen
-    expect(
-      screen.getByText(MENUPLAN_PDF_SHOW_PRODUCTS)
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(MENUPLAN_PDF_SHOW_MATERIALS)
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(MENUPLAN_PDF_SHOW_PORTIONS)
-    ).toBeInTheDocument();
+    expect(screen.getByText(MENUPLAN_PDF_SHOW_PRODUCTS)).toBeInTheDocument();
+    expect(screen.getByText(MENUPLAN_PDF_SHOW_MATERIALS)).toBeInTheDocument();
+    expect(screen.getByText(MENUPLAN_PDF_SHOW_PORTIONS)).toBeInTheDocument();
 
     // Buttons prüfen
     expect(screen.getByText(CANCEL)).toBeInTheDocument();

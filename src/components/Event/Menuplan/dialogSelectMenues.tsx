@@ -1,30 +1,28 @@
 import React from "react";
 
-import {
-  Dialog,
-  Container,
-  Typography,
-  Button,
-  Card,
-  CardHeader,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  FormControlLabel,
-  Checkbox,
-  CardActions,
-  Radio,
-  RadioGroup,
-  Box,
-  useTheme,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Checkbox from "@mui/material/Checkbox";
+import CardActions from "@mui/material/CardActions";
+import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
+import Box from "@mui/material/Box";
+import {useTheme} from "@mui/material/styles";
 
 import {Menue, Meal, MealType, MenuplanData} from "./menuplan.types";
 import {Utils} from "../../Shared/utils.class";
 import {useCustomStyles} from "../../../constants/styles";
 import {FormValidationFieldError} from "../../Shared/fieldValidation.error.class";
 
-import {DoneAll as DoneAllIcon} from "@mui/icons-material";
+import DoneAllIcon from "@mui/icons-material/DoneAll";
 
 import {
   NO_MENUES_MARKED as TEXT_NO_MENUES_MARKED,
@@ -177,7 +175,6 @@ export const getMealForMealTypeAndDate = (
   );
 };
 
-
 /**
  * Props für den Menü-Auswahldialog.
  *
@@ -280,7 +277,9 @@ export const DialogSelectMenues = ({
   // Für RadioGroup.value: aktuell selektierte UID ableiten
   const selectedMenueUid = React.useMemo(() => {
     if (!singleSelection || !dialogValues) return "";
-    return Object.keys(dialogValues).find((menueUid) => dialogValues[menueUid]) ?? "";
+    return (
+      Object.keys(dialogValues).find((menueUid) => dialogValues[menueUid]) ?? ""
+    );
   }, [dialogValues, singleSelection]);
 
   // ------------------------------------------
@@ -294,7 +293,8 @@ export const DialogSelectMenues = ({
     let newValueToSet = true;
 
     const meal = Object.values(meals).find(
-      (candidate) => candidate.date === selectedDate && candidate.menuOrder.length !== 0,
+      (candidate) =>
+        candidate.date === selectedDate && candidate.menuOrder.length !== 0,
     );
     if (meal) {
       newValueToSet = !dialogValues[meal.menuOrder[0]];
@@ -474,9 +474,10 @@ export const DialogSelectMenues = ({
                 sx={rowContentsStyle}
               >
                 {dates.map((date) => {
-                  const actualMeal = mealLookup.get(
-                    `${mealTypeUid}_${Utils.dateAsString(date)}`,
-                  ) ?? null;
+                  const actualMeal =
+                    mealLookup.get(
+                      `${mealTypeUid}_${Utils.dateAsString(date)}`,
+                    ) ?? null;
 
                   return (
                     <Container
@@ -505,9 +506,10 @@ export const DialogSelectMenues = ({
             ) : (
               <>
                 {dates.map((date) => {
-                  const actualMeal = mealLookup.get(
-                    `${mealTypeUid}_${Utils.dateAsString(date)}`,
-                  ) ?? null;
+                  const actualMeal =
+                    mealLookup.get(
+                      `${mealTypeUid}_${Utils.dateAsString(date)}`,
+                    ) ?? null;
 
                   return (
                     <Container

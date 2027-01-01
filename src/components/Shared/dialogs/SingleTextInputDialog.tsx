@@ -1,14 +1,12 @@
 import React from "react";
-import {
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Button,
-  Typography,
-  TextField,
-  useTheme,
-} from "@mui/material";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import Button from "@mui/material/Button";
+import Typography from "@mui/material/Typography";
+import TextField from "@mui/material/TextField";
+import {useTheme} from "@mui/material/styles";
 
 interface SingleTextInputDialogProps {
   visible: boolean;
@@ -75,9 +73,7 @@ export const SingleTextInputDialog = ({
 
   return (
     <Dialog open={visible} maxWidth="xs" fullWidth>
-      {title !== "" && (
-        <DialogTitle id="dialogTitle">{title}</DialogTitle>
-      )}
+      {title !== "" && <DialogTitle id="dialogTitle">{title}</DialogTitle>}
       <DialogContent>
         <Typography sx={{marginBottom: theme.spacing(1)}}>{text}</Typography>
         <TextField

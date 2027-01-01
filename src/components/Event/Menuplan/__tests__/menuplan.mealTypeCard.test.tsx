@@ -4,7 +4,6 @@
  * Testet das Rendering der Mahlzeitentyp-Karte mit Kontextmenü.
  */
 import React from "react";
-import "@testing-library/jest-dom";
 import {render, screen, fireEvent} from "@testing-library/react";
 
 import {MealTypeCard} from "../menuplan.mealTypeCard";
@@ -16,14 +15,14 @@ import {
   TOOLTIP_MOVE_DOWN as TEXT_TOOLTIP_MOVE_DOWN,
 } from "../../../../constants/text";
 
-const mockCustomDialog = jest.fn().mockResolvedValue({valid: false, input: ""});
-jest.mock("../../../Shared/customDialogContext", () => ({
+const mockCustomDialog = vi.fn().mockResolvedValue({valid: false, input: ""});
+vi.mock("../../../Shared/customDialogContext", () => ({
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
   DialogType: {SingleTextInput: "SingleTextInput"},
 }));
 
-jest.mock("../../../../constants/styles", () => ({
-  useCustomStyles: jest.fn(() => ({cardMealType: {}})),
+vi.mock("../../../../constants/styles", () => ({
+  useCustomStyles: vi.fn(() => ({cardMealType: {}})),
 }));
 
 const defaultMealType: MealType = {uid: "mt-1", name: "Frühstück"};
@@ -32,13 +31,13 @@ const defaultProps = {
   mealType: defaultMealType,
   index: 0,
   isLastElement: false,
-  onMealTypeUpdate: jest.fn(),
-  onMoveDragAndDropElement: jest.fn(),
+  onMealTypeUpdate: vi.fn(),
+  onMoveDragAndDropElement: vi.fn(),
 };
 
 describe("MealTypeCard", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("sollte den Namen des Mahlzeitentyps anzeigen", () => {
@@ -76,9 +75,7 @@ describe("MealTypeCard", () => {
     const menuButton = screen.getByRole("button", {name: "settings"});
     fireEvent.click(menuButton);
 
-    const moveDownItem = screen
-      .getByText(TEXT_TOOLTIP_MOVE_DOWN)
-      .closest("li");
+    const moveDownItem = screen.getByText(TEXT_TOOLTIP_MOVE_DOWN).closest("li");
     expect(moveDownItem).toHaveAttribute("aria-disabled", "true");
   });
 
@@ -93,7 +90,7 @@ describe("MealTypeCard", () => {
       expect.objectContaining({
         action: expect.anything(),
         mealType: defaultMealType,
-      })
+      }),
     );
   });
 
@@ -108,7 +105,7 @@ describe("MealTypeCard", () => {
       expect.objectContaining({
         direction: "down",
         itemUid: "mt-1",
-      })
+      }),
     );
   });
 

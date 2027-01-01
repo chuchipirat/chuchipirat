@@ -2,6 +2,7 @@ import {
   LoggedNameHint,
   NameHintKind,
   NameHintSuggestion,
+  NameHint,
 } from "../Matching/nameHint.types";
 
 /**
@@ -46,6 +47,36 @@ export const toLoggedHint = (
       id: hintItem.uid,
       name: hintItem.name,
       source,
+    })),
+  };
+};
+
+/**
+ * Baut aus einem Hinweis der Abgleich-Logik einen Hinweis fürs Protokoll.
+ *
+ * Regel und Score stammen vom ersten, also besten Vorschlag; Wort-Hinweise
+ * ohne Vorschläge haben keine. Die Felder werden einzeln übernommen, damit
+ * nur ID, Name und Quelle der Vorschläge im Protokoll landen, keine weiteren
+ * Stammdaten oder Anzeige-Angaben wie `replacementName`.
+ *
+ * @param hint Hinweis aus `buildNameHints`.
+ * @returns Hinweis in der Form, wie er im Protokoll gespeichert wird.
+ * @example
+ * toLoggedNameHint(similarTomatenHint)
+ * // {kind: "similar_product", rule: "typo", score: 0.9, word: null,
+ * //  suggestions: [{id: "p1", name: "Tomaten", source: "product"}]}
+ */
+export const toLoggedNameHint = (hint: NameHint): LoggedNameHint => {
+  const bestSuggestion = hint.suggestions[0];
+  return {
+    kind: hint.kind,
+    rule: bestSuggestion?.rule ?? null,
+    score: bestSuggestion?.score ?? null,
+    word: hint.word ?? null,
+    suggestions: hint.suggestions.map(({candidate}) => ({
+      id: candidate.uid,
+      name: candidate.name,
+      source: candidate.source,
     })),
   };
 };

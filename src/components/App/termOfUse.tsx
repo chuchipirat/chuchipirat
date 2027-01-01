@@ -1,10 +1,8 @@
-import {
-  Container,
-  Typography,
-  Card,
-  CardHeader,
-  CardContent,
-} from "@mui/material";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import Card from "@mui/material/Card";
+import CardHeader from "@mui/material/CardHeader";
+import CardContent from "@mui/material/CardContent";
 import {PageTitle} from "../Shared/pageTitle";
 import {
   TERM_OF_USE as TEXT_TERM_OF_USE,
@@ -52,9 +50,9 @@ const TermOfUseText = () => {
       </Typography>
       <Typography sx={{mb: 2}}>
         Aktuell ist die Nutzung des chuchipirat kostenlos. Die App-Betreiber
-        schätzen jedoch eine freiwillige Spende in Höhe von Fr. 5.00 pro
-        Anlass, um die laufenden Fixkosten der App zu decken und deren
-        Fortbestand zu unterstützen.
+        schätzen jedoch eine freiwillige Spende in Höhe von Fr. 5.00 pro Anlass,
+        um die laufenden Fixkosten der App zu decken und deren Fortbestand zu
+        unterstützen.
       </Typography>
       <Typography sx={{mb: 2}}>
         Es wird darauf hingewiesen, dass diese Spende rein freiwillig ist und
@@ -62,12 +60,12 @@ const TermOfUseText = () => {
         finanziellen Beiträgen.
       </Typography>
       <Typography sx={{mb: 2}}>
-        Zukünftige Kosten: Die Betreiber behalten sich das Recht vor, in
-        Zukunft Kosten für die Nutzung der App zu erheben, wenn die laufenden
-        Betriebskosten nicht mehr vollständig durch freiwillige Spenden
-        gedeckt werden können. Jegliche Kostenänderungen werden den Nutzenden
-        rechtzeitig mitgeteilt, und es liegt in der Verantwortung der
-        Nutzenden, sich über die aktuellen Konditionen zu informieren.
+        Zukünftige Kosten: Die Betreiber behalten sich das Recht vor, in Zukunft
+        Kosten für die Nutzung der App zu erheben, wenn die laufenden
+        Betriebskosten nicht mehr vollständig durch freiwillige Spenden gedeckt
+        werden können. Jegliche Kostenänderungen werden den Nutzenden
+        rechtzeitig mitgeteilt, und es liegt in der Verantwortung der Nutzenden,
+        sich über die aktuellen Konditionen zu informieren.
       </Typography>
       <Typography sx={{mb: 2}}>
         Die Betreiber verpflichten sich, transparent über jegliche

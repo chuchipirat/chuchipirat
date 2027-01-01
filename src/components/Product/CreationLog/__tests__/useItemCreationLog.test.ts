@@ -13,25 +13,28 @@ import {
   LEGACY_RULES_VERSION,
 } from "../creationLog.types";
 import {LoggedNameHint, NameHintKind} from "../../Matching/nameHint.types";
+import {MATCHING_RULES_VERSION} from "../../Matching/productMatching.types";
 
-const mockLogCreation = jest.fn();
+const mockLogCreation = vi.fn();
 
 // Stabile Instanz wie im echten Context.
 const mockDatabase = {
   itemCreationLogs: {logCreation: mockLogCreation},
 };
-jest.mock("../../../Database/DatabaseContext", () => ({
+vi.mock("../../../Database/DatabaseContext", () => ({
   useDatabase: () => mockDatabase,
 }));
 
-const mockCaptureUnexpectedError = jest.fn();
-jest.mock("../../../../utils/errorUtils", () => ({
-  ...jest.requireActual("../../../../utils/errorUtils"),
+const mockCaptureUnexpectedError = vi.fn();
+vi.mock("../../../../utils/errorUtils", async () => ({
+  ...(await vi.importActual<typeof import("../../../../utils/errorUtils")>(
+    "../../../../utils/errorUtils",
+  )),
   captureUnexpectedError: (...args: unknown[]) =>
     mockCaptureUnexpectedError(...args),
 }));
 
-jest.mock("@sentry/react", () => ({captureException: jest.fn()}));
+vi.mock("@sentry/react", () => ({captureException: vi.fn()}));
 
 import {useItemCreationLog} from "../useItemCreationLog";
 
@@ -85,7 +88,7 @@ const onUnhandledRejection = () => {
 // ===================================================================== */
 describe("useItemCreationLog", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockLogCreation.mockResolvedValue(undefined);
     unhandledRejections = 0;
     process.on("unhandledRejection", onUnhandledRejection);
@@ -371,6 +374,35 @@ describe("useItemCreationLog", () => {
       });
 
       expect(returned).toBeUndefined();
+    });
+  });
+
+  /* ------------------------------------------
+  // Regelversion
+  // ------------------------------------------ */
+  describe("Regelversion", () => {
+    test("ohne Angabe: Version der alten Prüfung", () => {
+      const {result} = renderLogHook();
+
+      result.current.startAttempt("Tomatem");
+      result.current.finishAttempt({decision: CreationDecision.CANCELLED});
+
+      expect(loggedEntry().rulesVersion).toBe(LEGACY_RULES_VERSION);
+    });
+
+    test("mit Angabe: diese Version", () => {
+      const {result} = renderHook(() =>
+        useItemCreationLog({
+          itemType: CreationItemType.PRODUCT,
+          origin: CreationOrigin.RECIPE,
+          rulesVersion: MATCHING_RULES_VERSION,
+        }),
+      );
+
+      result.current.startAttempt("Tomatem");
+      result.current.finishAttempt({decision: CreationDecision.CANCELLED});
+
+      expect(loggedEntry().rulesVersion).toBe(MATCHING_RULES_VERSION);
     });
   });
 

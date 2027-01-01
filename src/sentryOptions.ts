@@ -7,7 +7,7 @@ import {
 
 /**
  * Werte für Sentry, die je Umgebung verschieden sind. Kommen in `index.jsx`
- * aus `import.meta.env` und `package.json`, damit dieses Modul in Jest ohne
+ * aus `import.meta.env` und `package.json`, damit dieses Modul in Vitest ohne
  * Vite-Umgebung testbar bleibt.
  *
  * @property dsn - Projekt-DSN von Sentry.

@@ -34,8 +34,6 @@ export const DELETE_MATERIAL_CONFIRM = (name: string) =>
   `Material «${name}» wirklich löschen?`;
 export const DELETE_MATERIAL_SUCCESS = (name: string) =>
   `Material «${name}» wurde gelöscht.`;
-export const MATERIAL_IN_USE_WARNING =
-  "Dieses Material wird an folgenden Stellen verwendet. Bei einer Löschung gehen diese Referenzen verloren:";
 export const MATERIAL_NOT_IN_USE =
   "Dieses Material wird nirgends verwendet und kann bedenkenlos gelöscht werden.";
 

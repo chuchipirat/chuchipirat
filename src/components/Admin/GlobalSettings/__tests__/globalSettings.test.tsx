@@ -11,7 +11,6 @@ Object.assign(global, {TextEncoder, TextDecoder});
 
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
-import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import {MemoryRouter} from "react-router";
 
@@ -28,27 +27,29 @@ const mockAuthUser = {
   email: "admin@chuchipirat.ch",
   roles: ["admin"],
 };
-jest.mock("../../../Session/authUserContext", () => ({
+vi.mock("../../../Session/authUserContext", () => ({
   useAuthUser: () => mockAuthUser,
 }));
 
 /** Mock: useCustomDialog — simuliert den Bestätigungsdialog */
-const mockCustomDialog = jest.fn();
-jest.mock("../../../Shared/customDialogContext", () => ({
-  ...jest.requireActual("../../../Shared/customDialogContext"),
+const mockCustomDialog = vi.fn();
+vi.mock("../../../Shared/customDialogContext", async () => ({
+  ...(await vi.importActual<
+    typeof import("../../../Shared/customDialogContext")
+  >("../../../Shared/customDialogContext")),
   useCustomDialog: () => ({customDialog: mockCustomDialog}),
 }));
 
 /** Mock: ImageRepository */
-jest.mock("../../../../constants/imageRepository", () => ({
+vi.mock("../../../../constants/imageRepository", () => ({
   ImageRepository: {
     getEnvironmentRelatedPicture: () => ({SIGN_IN_HEADER: "test-image.png"}),
   },
 }));
 
 /** Mock: supabaseClient — für supabase.functions.invoke */
-const mockInvoke = jest.fn();
-jest.mock("../../../Database/supabaseClient", () => ({
+const mockInvoke = vi.fn();
+vi.mock("../../../Database/supabaseClient", () => ({
   supabase: {
     functions: {
       invoke: (...args: any[]) => mockInvoke(...args),
@@ -57,8 +58,8 @@ jest.mock("../../../Database/supabaseClient", () => ({
 }));
 
 /** Mock: GlobalSettingsRepository-Methoden */
-const mockGetSettings = jest.fn();
-const mockSaveSettings = jest.fn();
+const mockGetSettings = vi.fn();
+const mockSaveSettings = vi.fn();
 
 /** Mock-DatabaseService */
 const mockDatabase = {
@@ -88,7 +89,7 @@ const renderGlobalSettingsPage = () => {
       <DatabaseContext.Provider value={mockDatabase}>
         <GlobalSettingsPage />
       </DatabaseContext.Provider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 };
 
@@ -97,7 +98,7 @@ const renderGlobalSettingsPage = () => {
 // =================================================================== */
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockGetSettings.mockResolvedValue({
     allowSignUp: true,
     maintenanceMode: false,
@@ -116,7 +117,9 @@ describe("GlobalSettingsPage", () => {
       renderGlobalSettingsPage();
 
       await waitFor(() => {
-        expect(screen.getByRole("heading", {name: "Globale Einstellungen"})).toBeInTheDocument();
+        expect(
+          screen.getByRole("heading", {name: "Globale Einstellungen"}),
+        ).toBeInTheDocument();
       });
     });
 
@@ -134,10 +137,10 @@ describe("GlobalSettingsPage", () => {
       // TEXT_EDIT = "anpassen", TEXT_SAVE = "Speichern"
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /anpassen/i})
+          screen.getByRole("button", {name: /anpassen/i}),
         ).toBeInTheDocument();
         expect(
-          screen.getByRole("button", {name: /Speichern/i})
+          screen.getByRole("button", {name: /Speichern/i}),
         ).toBeInTheDocument();
       });
     });
@@ -146,9 +149,7 @@ describe("GlobalSettingsPage", () => {
       renderGlobalSettingsPage();
 
       await waitFor(() => {
-        expect(
-          screen.getByRole("button", {name: /Speichern/i})
-        ).toBeDisabled();
+        expect(screen.getByRole("button", {name: /Speichern/i})).toBeDisabled();
       });
     });
 
@@ -177,7 +178,9 @@ describe("GlobalSettingsPage", () => {
       renderGlobalSettingsPage();
 
       await waitFor(() => {
-        const rateLimitInput = document.getElementById("emailLookupRateLimit") as HTMLInputElement;
+        const rateLimitInput = document.getElementById(
+          "emailLookupRateLimit",
+        ) as HTMLInputElement;
         expect(rateLimitInput).toBeInTheDocument();
         expect(rateLimitInput.value).toBe("10");
       });
@@ -187,7 +190,9 @@ describe("GlobalSettingsPage", () => {
       renderGlobalSettingsPage();
 
       await waitFor(() => {
-        const rateLimitInput = document.getElementById("emailLookupRateLimit") as HTMLInputElement;
+        const rateLimitInput = document.getElementById(
+          "emailLookupRateLimit",
+        ) as HTMLInputElement;
         expect(rateLimitInput).toBeDisabled();
       });
     });
@@ -201,9 +206,7 @@ describe("GlobalSettingsPage", () => {
         expect(getSwitch("allowSignUp")).toBeDisabled();
       });
 
-      await userEvent.click(
-        screen.getByRole("button", {name: /anpassen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
 
       expect(getSwitch("allowSignUp")).toBeEnabled();
       expect(getSwitch("maintenanceMode")).toBeEnabled();
@@ -213,18 +216,12 @@ describe("GlobalSettingsPage", () => {
       renderGlobalSettingsPage();
 
       await waitFor(() => {
-        expect(
-          screen.getByRole("button", {name: /Speichern/i})
-        ).toBeDisabled();
+        expect(screen.getByRole("button", {name: /Speichern/i})).toBeDisabled();
       });
 
-      await userEvent.click(
-        screen.getByRole("button", {name: /anpassen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
 
-      expect(
-        screen.getByRole("button", {name: /Speichern/i})
-      ).toBeEnabled();
+      expect(screen.getByRole("button", {name: /Speichern/i})).toBeEnabled();
     });
 
     test("Switch-Änderung aktualisiert den Wert", async () => {
@@ -235,9 +232,7 @@ describe("GlobalSettingsPage", () => {
       });
 
       // Bearbeitungsmodus aktivieren
-      await userEvent.click(
-        screen.getByRole("button", {name: /anpassen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
 
       // Wartungsmodus aktivieren
       await userEvent.click(getSwitch("maintenanceMode"));
@@ -255,14 +250,10 @@ describe("GlobalSettingsPage", () => {
       });
 
       // Bearbeitungsmodus aktivieren
-      await userEvent.click(
-        screen.getByRole("button", {name: /anpassen/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
 
       // Speichern klicken
-      await userEvent.click(
-        screen.getByRole("button", {name: /Speichern/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
       await waitFor(() => {
         expect(mockSaveSettings).toHaveBeenCalledWith(
@@ -271,7 +262,7 @@ describe("GlobalSettingsPage", () => {
             maintenanceMode: false,
             emailLookupRateLimit: 10,
           }),
-          mockAuthUser
+          mockAuthUser,
         );
       });
     });
@@ -284,12 +275,8 @@ describe("GlobalSettingsPage", () => {
         expect(mockGetSettings).toHaveBeenCalled();
       });
 
-      await userEvent.click(
-        screen.getByRole("button", {name: /anpassen/i})
-      );
-      await userEvent.click(
-        screen.getByRole("button", {name: /Speichern/i})
-      );
+      await userEvent.click(screen.getByRole("button", {name: /anpassen/i}));
+      await userEvent.click(screen.getByRole("button", {name: /Speichern/i}));
 
       await waitFor(() => {
         expect(screen.getByRole("alert")).toBeInTheDocument();
@@ -303,7 +290,7 @@ describe("GlobalSettingsPage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /Alle abmelden/i})
+          screen.getByRole("button", {name: /Alle abmelden/i}),
         ).toBeInTheDocument();
       });
     });
@@ -314,18 +301,18 @@ describe("GlobalSettingsPage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /Alle abmelden/i})
+          screen.getByRole("button", {name: /Alle abmelden/i}),
         ).toBeInTheDocument();
       });
 
       await userEvent.click(
-        screen.getByRole("button", {name: /Alle abmelden/i})
+        screen.getByRole("button", {name: /Alle abmelden/i}),
       );
 
       expect(mockCustomDialog).toHaveBeenCalledWith(
         expect.objectContaining({
           dialogType: expect.any(Number),
-        })
+        }),
       );
     });
 
@@ -336,12 +323,12 @@ describe("GlobalSettingsPage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /Alle abmelden/i})
+          screen.getByRole("button", {name: /Alle abmelden/i}),
         ).toBeInTheDocument();
       });
 
       await userEvent.click(
-        screen.getByRole("button", {name: /Alle abmelden/i})
+        screen.getByRole("button", {name: /Alle abmelden/i}),
       );
 
       await waitFor(() => {
@@ -355,12 +342,12 @@ describe("GlobalSettingsPage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /Alle abmelden/i})
+          screen.getByRole("button", {name: /Alle abmelden/i}),
         ).toBeInTheDocument();
       });
 
       await userEvent.click(
-        screen.getByRole("button", {name: /Alle abmelden/i})
+        screen.getByRole("button", {name: /Alle abmelden/i}),
       );
 
       await waitFor(() => {
@@ -379,12 +366,12 @@ describe("GlobalSettingsPage", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByRole("button", {name: /Alle abmelden/i})
+          screen.getByRole("button", {name: /Alle abmelden/i}),
         ).toBeInTheDocument();
       });
 
       await userEvent.click(
-        screen.getByRole("button", {name: /Alle abmelden/i})
+        screen.getByRole("button", {name: /Alle abmelden/i}),
       );
 
       await waitFor(() => {

@@ -14,15 +14,15 @@ import {prefersReducedMotion, scrollToElementAndFocus} from "../scrollUtils";
  * @param reduce `true` = «Bewegung reduzieren» ist eingeschaltet.
  */
 const mockReducedMotion = (reduce: boolean) => {
-  window.matchMedia = jest.fn((query: string) => ({
+  window.matchMedia = vi.fn((query: string) => ({
     matches: reduce && query === "(prefers-reduced-motion: reduce)",
     media: query,
     onchange: null,
-    addListener: jest.fn(),
-    removeListener: jest.fn(),
-    addEventListener: jest.fn(),
-    removeEventListener: jest.fn(),
-    dispatchEvent: jest.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
   }));
 };
 
@@ -35,7 +35,7 @@ const buildTarget = () => {
   const element = document.createElement("div");
   element.tabIndex = -1;
   document.body.appendChild(element);
-  const scrollIntoView = jest.fn();
+  const scrollIntoView = vi.fn();
   element.scrollIntoView = scrollIntoView;
   return {element, scrollIntoView};
 };
@@ -96,7 +96,7 @@ describe("scrollToElementAndFocus()", () => {
   it("setzt den Fokus auf das Element, ohne ein zweites Mal zu scrollen", () => {
     mockReducedMotion(false);
     const {element} = buildTarget();
-    const focus = jest.spyOn(element, "focus");
+    const focus = vi.spyOn(element, "focus");
 
     scrollToElementAndFocus(element);
 

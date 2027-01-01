@@ -16,6 +16,8 @@ export const AnalyticsEvent = {
   RECIPE_VARIANT_CREATED: "recipe_variant_created",
   RECIPE_SCALED: "recipe_scaled",
   RECIPE_FILTER_APPLIED: "recipe_filter_applied",
+  RECIPE_SEARCH: "recipe_search",
+  RECIPE_SEARCH_RESULT_SELECTED: "recipe_search_result_selected",
   RECIPE_COMMENT_CREATED: "recipe_comment_created",
   RECIPE_RATING_SET: "recipe_rating_set",
   RECIPE_TYPE_CHANGED: "recipe_type_changed",
@@ -71,6 +73,7 @@ export const AnalyticsEvent = {
   PRODUCT_DELETED: "product_deleted",
   MATERIAL_CREATED: "material_created",
   MATERIAL_DELETED: "material_deleted",
+  NAME_RULES_SAVED: "name_rules_saved",
   UNIT_DELETED: "unit_deleted",
 
   // ── Medien ──
@@ -92,7 +95,10 @@ export const AnalyticsEvent = {
   DONATION_STARTED: "donation_started",
   DONATION_AMOUNT_CHANGED: "donation_amount_changed",
   DONATION_MESSAGE_ADDED: "donation_message_added",
+  // Kommt vom Server (payment-webhook) und zählt den Umsatz. Umami sieht darin
+  // eine andere Person als im Browser: für Funnels DONATION_SUCCESS_VIEWED nehmen
   DONATION_COMPLETED: "donation_completed",
+  DONATION_SUCCESS_VIEWED: "donation_success_viewed",
   DONATION_CANCELLED: "donation_cancelled",
   DONATION_RECEIPT_DOWNLOADED: "donation_receipt_downloaded",
 
@@ -103,6 +109,7 @@ export const AnalyticsEvent = {
   HOME_FEED_SHOW_MORE: "home_feed_show_more",
 
   // ── System ──
+  APP_STARTED: "app_started",
   SYSTEM_LOG_OUT_ALL_USERS: "system_log_out_all_users",
 } as const;
 

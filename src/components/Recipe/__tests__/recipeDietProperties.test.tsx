@@ -6,8 +6,6 @@
  */
 import React from "react";
 import {render, screen} from "@testing-library/react";
-import "@testing-library/jest-dom";
-
 import {DietProperties} from "../recipeDietProperties";
 import {recipe} from "../__mocks__/recipe.mock";
 import {Allergen, Diet} from "../../Product/product.types";
