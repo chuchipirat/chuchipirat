@@ -3,7 +3,8 @@
  *
  * Stellt `initAnalytics()` (Script-Injection) und `trackEvent()`
  * (Custom-Event-Tracking) bereit. Kein React-Context nötig — der
- * Service ist zustandslos und kann überall importiert werden.
+ * Service kann überall importiert werden. Er merkt sich nur die Events,
+ * die vor dem Laden des Umami-Scripts anfallen.
  */
 import {AnalyticsEvent, AnalyticsEventName} from "./analyticsEvents";
 import AuthUser from "../Session/authUser.class";
@@ -27,6 +28,23 @@ type UmamiBeforeSendPayload = {
  * `browser` in einem normalen Browser-Tab.
  */
 export type DisplayMode = "standalone" | "browser";
+
+/**
+ * Ein Event, das auf das Laden des Umami-Scripts wartet.
+ *
+ * @param eventName - Name des Events.
+ * @param eventData - Optionale Event-Properties.
+ */
+type PendingEvent = {
+  eventName: AnalyticsEventName;
+  eventData?: Record<string, string | number | boolean>;
+};
+
+/**
+ * Events, die vor dem Laden des Scripts anfallen. `null` = es wird auf kein
+ * Script gewartet (nicht konfiguriert, bereits geladen oder blockiert).
+ */
+let pendingEvents: PendingEvent[] | null = null;
 
 /** Umami stellt `window.umami` zur Verfügung, sobald das Script geladen ist. */
 declare global {
@@ -134,9 +152,21 @@ export function initAnalytics(): void {
     script.setAttribute("data-domains", "chuchipirat.ch");
   }
 
-  // Erst nach dem Laden melden: Vorher verwirft `trackEvent` den Aufruf
+  // Ab jetzt merkt sich `trackEvent` Events, bis das Script geladen ist. Sonst
+  // gingen sie nach einem vollen Seitenaufruf verloren, zum Beispiel bei der
+  // Rückkehr von der Zahlungsseite
+  pendingEvents = [];
   script.onload = () => {
+    const waitingEvents = pendingEvents ?? [];
+    pendingEvents = null;
     trackEvent(AnalyticsEvent.APP_STARTED, {displayMode: getDisplayMode()});
+    waitingEvents.forEach(({eventName, eventData}) =>
+      trackEvent(eventName, eventData),
+    );
+  };
+  // Script blockiert (zum Beispiel Ad-Blocker): nicht endlos weitersammeln
+  script.onerror = () => {
+    pendingEvents = null;
   };
 
   document.head.appendChild(script);
@@ -166,8 +196,9 @@ export function getAnalyticsRole(
 /**
  * Sendet ein Custom-Event an Umami.
  *
- * Ignoriert den Aufruf stillschweigend, wenn Umami (noch) nicht
- * geladen ist — z.B. in Tests oder bei fehlendem Script.
+ * Lädt das Umami-Script noch, wird das Event gemerkt und nach dem Laden
+ * gesendet. Ohne Umami (zum Beispiel in Tests oder bei blockiertem Script)
+ * wird der Aufruf stillschweigend ignoriert.
  *
  * @param eventName Name des Events (aus `AnalyticsEvent`).
  * @param eventData Optionale Key-Value-Paare als Event-Properties.
@@ -180,6 +211,7 @@ export function trackEvent(
   eventData?: Record<string, string | number | boolean>,
 ): void {
   if (!window.umami) {
+    pendingEvents?.push({eventName, eventData});
     return;
   }
   window.umami.track(eventName, eventData);

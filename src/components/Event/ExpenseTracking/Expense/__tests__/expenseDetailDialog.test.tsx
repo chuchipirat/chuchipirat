@@ -10,6 +10,7 @@ import {ExpenseDetailDialog} from "../expenseDetailDialog";
 import {BudgetDomain} from "../../Budget/budget.types";
 import {budget, budget2} from "../../Budget/__mocks__/budget.mock";
 import {expense} from "../__mocks__/expense.mock";
+import {ExpensePayeeType} from "../expense.types";
 import {
   PLEASE_PROVIDE_LABEL as TEXT_PLEASE_PROVIDE_LABEL,
   PLEASE_PROVIDE_AMOUNT as TEXT_PLEASE_PROVIDE_AMOUNT,
@@ -353,7 +354,10 @@ describe("Ausgabe Detail Test", () => {
   });
 });
 describe("Bestehende Person vorauswählen", () => {
-  const renderWithCooks = (dialogCooks: Cook[]) =>
+  const renderWithCooks = (
+    dialogCooks: Cook[],
+    overrides: Partial<React.ComponentProps<typeof ExpenseDetailDialog>> = {},
+  ) =>
     render(
       <ExpenseDetailDialog
         open
@@ -365,6 +369,7 @@ describe("Bestehende Person vorauswählen", () => {
         onCreate={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
+        {...overrides}
       />,
     );
   const nameField = () => screen.getByRole("combobox", {name: "Name"});
@@ -383,6 +388,67 @@ describe("Bestehende Person vorauswählen", () => {
     fireEvent.click(screen.getByRole("radio", {name: "Bestehende Person"}));
 
     expect(nameField()).not.toHaveTextContent(cook1.displayName);
+    expect(nameField()).not.toHaveTextContent(cook2.displayName);
+  });
+
+  test("neue Ausgabe: die eigene Person ist ausgewählt und wird gespeichert", () => {
+    const onCreate = vi.fn();
+    renderWithCooks(cooks, {
+      authUserId: cook2.uid,
+      budgets: [budget],
+      onCreate,
+    });
+
+    fireEvent.click(screen.getByRole("radio", {name: "Bestehende Person"}));
+    expect(nameField()).toHaveTextContent(cook2.displayName);
+
+    fireEvent.change(screen.getByLabelText("Bezeichnung"), {
+      target: {value: "Sackmesser"},
+    });
+    fireEvent.change(screen.getByLabelText("Betrag"), {
+      target: {value: "12.00"},
+    });
+    fireEvent.click(screen.getByRole("button", {name: "Speichern"}));
+
+    expect(onCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        payeeType: ExpensePayeeType.EXISTING_USER,
+        payeeUserId: cook2.uid,
+      }),
+    );
+  });
+
+  test("neue Ausgabe: eine andere Person bleibt wählbar", () => {
+    renderWithCooks(cooks, {authUserId: cook2.uid});
+
+    fireEvent.click(screen.getByRole("radio", {name: "Bestehende Person"}));
+    fireEvent.mouseDown(nameField());
+    fireEvent.click(screen.getByRole("option", {name: cook1.displayName}));
+
+    expect(nameField()).toHaveTextContent(cook1.displayName);
+  });
+
+  test("eigene Person gehört nicht zum Anlass: keine Vorauswahl", () => {
+    renderWithCooks(cooks, {authUserId: "user-uid-unknown"});
+
+    fireEvent.click(screen.getByRole("radio", {name: "Bestehende Person"}));
+
+    expect(nameField()).not.toHaveTextContent(cook1.displayName);
+    expect(nameField()).not.toHaveTextContent(cook2.displayName);
+  });
+
+  test("bestehende Ausgabe: die eigene Person wird nicht vorgeschlagen", () => {
+    renderWithCooks(cooks, {
+      authUserId: cook2.uid,
+      expense: {
+        ...expense,
+        payeeType: ExpensePayeeType.NO_REFUND_NEEDED,
+        payeeUserId: null,
+      },
+    });
+
+    fireEvent.click(screen.getByRole("radio", {name: "Bestehende Person"}));
+
     expect(nameField()).not.toHaveTextContent(cook2.displayName);
   });
 

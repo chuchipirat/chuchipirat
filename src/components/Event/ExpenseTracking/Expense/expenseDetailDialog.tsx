@@ -92,6 +92,9 @@ import UndoOutlined from "@mui/icons-material/UndoOutlined";
  * @param defaultBudgetId - Vorbelegung der Budget-Auswahl im Anlegen-Modus
  *   (zuletzt verwendetes Budget, sonst `null`); bei genau einem Budget wird
  *   stattdessen immer dieses eine vorausgewählt.
+ * @param cooks - Köch*innen des Events, für die Auswahl der bezahlenden Person.
+ * @param authUserId - User-ID der angemeldeten Person; wird bei einer neuen
+ *   Ausgabe als bezahlende Person vorgeschlagen.
  * @param onClose - Wird beim Schliessen aufgerufen.
  * @param onCreate - Wird beim Speichern einer neuen Ausgabe aufgerufen.
  * @param onEdit - Wird beim Speichern einer bestehenden Ausgabe aufgerufen.
@@ -107,6 +110,7 @@ interface ExpenseDetailDialogProps {
   budgets: BudgetDomain[];
   defaultBudgetId: string | null;
   cooks: Cook[];
+  authUserId?: string;
   onClose: () => void;
   onCreate: (budget: ExpenseDetailDialogState) => void;
   onEdit: (expenseId: string, expense: ExpenseDetailDialogState) => void;
@@ -166,6 +170,28 @@ const INITIAL_FORM_STATE: ExpenseDetailDialogState = {
 };
 
 /**
+ * Bestimmt, welche Person beim Wechsel auf «Bestehende Person» vorausgewählt ist.
+ *
+ * @param cooks - Köch*innen des Events.
+ * @param suggestedUserId - User-ID, die vorgeschlagen werden soll;
+ *   `undefined` = kein Vorschlag.
+ * @returns User-ID der vorausgewählten Person oder `null`, wenn die Auswahl
+ *   offen bleibt.
+ * @example
+ * getDefaultPayeeUserId(event.cooks, authUser.uid)
+ */
+const getDefaultPayeeUserId = (
+  cooks: Cook[],
+  suggestedUserId: string | undefined,
+): string | null => {
+  // Wer nicht (mehr) zum Event gehört, steht nicht in der Auswahl
+  const suggestedCook = cooks.find((cook) => cook.uid === suggestedUserId);
+  if (suggestedCook) return suggestedCook.uid;
+  // Bei nur einer Person gibt es nichts zu wählen
+  return cooks.length === 1 ? cooks[0].uid : null;
+};
+
+/**
  * Dialog zum Anlegen und Bearbeiten einer Ausgabe. Ist `expense` gesetzt,
  * werden die Felder vorbelegt und «Löschen» angeboten; sonst ist es ein
  * leeres Anlegen-Formular (Budget-Auswahl vorbelegt mit `defaultBudgetId`
@@ -181,6 +207,7 @@ export const ExpenseDetailDialog: React.FC<ExpenseDetailDialogProps> = ({
   budgets,
   defaultBudgetId,
   cooks,
+  authUserId,
   onCreate,
   onClose,
   onEdit,
@@ -509,9 +536,13 @@ export const ExpenseDetailDialog: React.FC<ExpenseDetailDialogProps> = ({
               payeeType,
               payeeUserId:
                 payeeType === ExpensePayeeType.EXISTING_USER
-                  ? // Bei nur einer Person gibt es nichts zu wählen
+                  ? // Nur bei einer neuen Ausgabe die eigene Person vorschlagen:
+                    // Beim Bearbeiten hat vielleicht jemand anderes bezahlt
                     (prev.payeeUserId ??
-                    (cooks.length === 1 ? cooks[0].uid : null))
+                    getDefaultPayeeUserId(
+                      cooks,
+                      expense ? undefined : authUserId,
+                    ))
                   : null,
               payeeName:
                 payeeType === ExpensePayeeType.NEW_PERSON ? prev.payeeName : "",

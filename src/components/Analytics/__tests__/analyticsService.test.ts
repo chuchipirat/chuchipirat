@@ -6,15 +6,18 @@
  * zu halten, sowie `getAnalyticsRole()`, welche Admin-/Community-Leader-
  * getriebene Aktionen von organischer Nutzung unterscheidbar macht.
  * Dazu die Erkennung der Darstellung (Home-Bildschirm oder Browser) und
- * das Ereignis `app_started`, das `initAnalytics()` nach dem Laden sendet.
+ * das Ereignis `app_started`, das `initAnalytics()` nach dem Laden sendet,
+ * und die Events, die bis zum Laden des Scripts warten.
  */
 import {
   normalizeAnalyticsUrl,
   getAnalyticsRole,
   getDisplayMode,
   initAnalytics,
+  trackEvent,
   trackVirtualPageview,
 } from "../analyticsService";
+import {AnalyticsEvent} from "../analyticsEvents";
 import AuthUser from "../../Session/authUser.class";
 import {Role} from "../../../constants/roles";
 
@@ -186,6 +189,56 @@ describe("initAnalytics", () => {
       expect(track.mock.calls).toEqual([["app_started", {displayMode}]]);
     },
   );
+
+  test("sendet Events von vor dem Laden danach einmal und in Reihenfolge", () => {
+    initAnalytics();
+    trackEvent(AnalyticsEvent.DONATION_SUCCESS_VIEWED);
+    trackEvent(AnalyticsEvent.RECIPE_SCALED, {portions: 20});
+
+    const track = vi.fn();
+    window.umami = {track};
+    findScripts()[0].dispatchEvent(new Event("load"));
+
+    expect(track.mock.calls).toEqual([
+      ["app_started", {displayMode: "browser"}],
+      ["donation_success_viewed", undefined],
+      ["recipe_scaled", {portions: 20}],
+    ]);
+
+    trackEvent(AnalyticsEvent.RECIPE_CREATED);
+    expect(track).toHaveBeenCalledTimes(4);
+  });
+
+  test("verwirft wartende Events, wenn das Script nicht lädt", () => {
+    initAnalytics();
+    trackEvent(AnalyticsEvent.RECIPE_CREATED);
+    findScripts()[0].dispatchEvent(new Event("error"));
+    trackEvent(AnalyticsEvent.RECIPE_DELETED);
+
+    const track = vi.fn();
+    window.umami = {track};
+    findScripts()[0].dispatchEvent(new Event("load"));
+
+    expect(track.mock.calls).toEqual([
+      ["app_started", {displayMode: "browser"}],
+    ]);
+  });
+
+  test("merkt sich ohne Konfiguration keine Events", () => {
+    vi.stubEnv("VITE_UMAMI_HOST", "");
+    initAnalytics();
+    trackEvent(AnalyticsEvent.RECIPE_CREATED);
+
+    vi.stubEnv("VITE_UMAMI_HOST", "https://umami.example.com");
+    initAnalytics();
+    const track = vi.fn();
+    window.umami = {track};
+    findScripts()[0].dispatchEvent(new Event("load"));
+
+    expect(track.mock.calls).toEqual([
+      ["app_started", {displayMode: "browser"}],
+    ]);
+  });
 
   test.each(["VITE_UMAMI_HOST", "VITE_UMAMI_WEBSITE_ID"])(
     "tut ohne %s nichts",

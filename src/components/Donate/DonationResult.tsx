@@ -84,6 +84,15 @@ const DonationResultPage = () => {
   // verlässt sich nur auf den URL-Parameter `status` und würde doppelt
   // zählen bzw. verpasst werden, wenn der Browser nie zurückgeleitet wird.
 
+  // Für den Spenden-Funnel meldet der Browser die Rückkehr zusätzlich selbst:
+  // Das Event vom Server ordnet Umami einer anderen Person zu. Ohne Betrag,
+  // damit der Umsatz nicht doppelt zählt.
+  useEffect(() => {
+    if (status === "success") {
+      trackEvent(AnalyticsEvent.DONATION_SUCCESS_VIEWED);
+    }
+  }, [status]);
+
   // Entgangener Umsatz bei Abbruch (Umami Revenue) — separates Event, damit
   // sich abgebrochene von tatsächlicher Spenden-Revenue getrennt auswerten lässt.
   useEffect(() => {

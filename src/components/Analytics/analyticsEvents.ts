@@ -95,7 +95,10 @@ export const AnalyticsEvent = {
   DONATION_STARTED: "donation_started",
   DONATION_AMOUNT_CHANGED: "donation_amount_changed",
   DONATION_MESSAGE_ADDED: "donation_message_added",
+  // Kommt vom Server (payment-webhook) und zählt den Umsatz. Umami sieht darin
+  // eine andere Person als im Browser: für Funnels DONATION_SUCCESS_VIEWED nehmen
   DONATION_COMPLETED: "donation_completed",
+  DONATION_SUCCESS_VIEWED: "donation_success_viewed",
   DONATION_CANCELLED: "donation_cancelled",
   DONATION_RECEIPT_DOWNLOADED: "donation_receipt_downloaded",
 
