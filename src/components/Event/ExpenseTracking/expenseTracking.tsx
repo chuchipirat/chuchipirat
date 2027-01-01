@@ -671,6 +671,7 @@ const EventExpenseTrackingPage = ({
         budgets={state.budgets ?? []}
         defaultBudgetId={defaultBudgetId}
         cooks={event.cooks}
+        authUserId={authUser?.uid}
         onCreate={handleCreateExpense}
         onEdit={handleUpdateExpense}
         onDelete={handleDeleteExpense}
