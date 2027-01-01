@@ -145,6 +145,27 @@ describe("DonationResultPage", () => {
     });
   });
 
+  /* ----- Funnel-Tracking ----- */
+
+  describe("Funnel-Tracking der Rückkehr", () => {
+    test("meldet eine erfolgreiche Spende genau einmal und ohne Betrag", () => {
+      renderResult("?status=success&amount=1500&eventId=event-123");
+
+      expect(mockTrackEvent.mock.calls).toEqual([["donation_success_viewed"]]);
+    });
+
+    test.each(["?status=failed", "?status=cancel", "?status=xyz", ""])(
+      "meldet bei '%s' keine erfolgreiche Spende",
+      (searchParams) => {
+        renderResult(searchParams);
+
+        expect(mockTrackEvent).not.toHaveBeenCalledWith(
+          "donation_success_viewed",
+        );
+      },
+    );
+  });
+
   /* ----- Status: failed ----- */
 
   describe("Status: failed", () => {
